@@ -108,6 +108,7 @@ public partial class DiscParametersState : ObservableObject
     [ObservableProperty] private bool _dvdFilesAtOuterRing;
     [ObservableProperty] private bool _dvdOuterRingBleed;
     [ObservableProperty] private bool _dvdReadCompatibility;
+    [ObservableProperty] private string _dvdReadCompatibilityMode = DvdReadCompatibilityModes.Current;
     [ObservableProperty, NotifyPropertyChangedFor(nameof(DvdPitchSummary), nameof(DvdActualPitchSummary))] private string _dvdTotalSectors = "2295104";
     [ObservableProperty] private string _dvdUsableSectors = string.Empty;
     [ObservableProperty, NotifyPropertyChangedFor(nameof(DvdPitchSummary))] private string _dvdInnerRadius = "24.0";
@@ -232,6 +233,24 @@ public partial class DiscParametersState : ObservableObject
 
     partial void OnCdDataDirectoryChanged(string value) => NormalizeCdOutputFormat();
 
+    // The audio format (.wav or .raw) last chosen for the CD output, restored when the
+    // output returns from a data-disc ISO to an audio track.
+    private string _cdAudioExtension = ".wav";
+
+    /// <summary>Takes the audio format from the project being opened (its saved output path),
+    /// so neither the previous project's choice nor an unchanged path string leaks through.</summary>
+    internal void ResetCdAudioFormat(string? projectOutputPath)
+        => _cdAudioExtension = Path.GetExtension(projectOutputPath?.Trim() ?? string.Empty)
+            .Equals(".raw", StringComparison.OrdinalIgnoreCase) ? ".raw" : ".wav";
+
+    partial void OnCdOutputPathChanged(string value)
+    {
+        string extension = Path.GetExtension(value.Trim());
+        if (extension.Equals(".wav", StringComparison.OrdinalIgnoreCase)
+            || extension.Equals(".raw", StringComparison.OrdinalIgnoreCase))
+            _cdAudioExtension = extension.ToLowerInvariant();
+    }
+
     internal void NormalizeCdOutputFormat()
     {
         string output = CdOutputPath.Trim();
@@ -244,7 +263,7 @@ public partial class DiscParametersState : ObservableObject
         }
         else if (!HasCdFiles && extension.Equals(".iso", StringComparison.OrdinalIgnoreCase))
         {
-            CdOutputPath = Path.ChangeExtension(output, ".wav");
+            CdOutputPath = Path.ChangeExtension(output, _cdAudioExtension);
         }
     }
 

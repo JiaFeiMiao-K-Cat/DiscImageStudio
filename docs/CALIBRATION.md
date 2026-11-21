@@ -1,5 +1,7 @@
 # 辅助标定
 
+**简体中文** | [English](CALIBRATION.en.md)
+
 第一次使用可结合 [DVD 标定实操教程：Verbatim AZO DVD-R](CALIBRATION_TUTORIAL.md)，查看三个阶段的真实记录、实际取点和精标后的盘面效果。本文先说明各阶段共用的照片矫正，再说明生成、测量、应用与再次精标。
 
 CD/DVD 工程也可从新建工程页面启动[自动标定向导](AUTO_CALIBRATION_WIZARD.md)，使用源自 Discratcher 的 C# 移植实现测量或导入 Discratcher 几何预设。该移植版的测量效果不代表 Discratcher 本体。
