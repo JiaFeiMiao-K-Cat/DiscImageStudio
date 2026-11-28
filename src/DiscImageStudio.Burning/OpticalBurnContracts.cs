@@ -241,6 +241,21 @@ public sealed record CdExtraBurnRequest(
 
     /// <summary>See <see cref="OpticalBurnRequest.ConfirmWithoutCdText"/>.</summary>
     public Func<string, bool>? ConfirmWithoutCdText { get; init; }
+
+    /// <summary>Silence between consecutive tracks in blocks (one entry fewer than tracks),
+    /// as the user chose it; null or all <see cref="DefaultTrackGapSectors"/> is the
+    /// Track-at-Once layout. Other gaps are written Session-at-Once; when the recorder cannot,
+    /// <see cref="ConfirmDefaultTrackGaps"/> decides whether to continue with the default.</summary>
+    public IReadOnlyList<long>? TrackGapSectors { get; init; }
+
+    /// <summary>Asked with the reason when the chosen gaps cannot be written; true continues
+    /// with the default gap of about two seconds, false cancels before anything is written.</summary>
+    public Func<string, bool>? ConfirmDefaultTrackGaps { get; init; }
+
+    /// <summary>Two run-out blocks and the 150-block pause a Track-at-Once recorder leaves.</summary>
+    public const int DefaultTrackGapSectors = RunOutSectors + 150;
+
+    public bool HasCustomTrackGaps => TrackGapSectors?.Any(gap => gap != DefaultTrackGapSectors) == true;
     public const int MaximumAudioTracks = 98;
     /// <summary>Run-out blocks the recorder writes behind every Track-at-Once track.</summary>
     public const int RunOutSectors = 2;
@@ -270,6 +285,13 @@ public sealed record CdExtraBurnRequest(
                     $"Each audio track needs at least {CdExtraAudioTrack.MinimumSectors} sectors.");
         }
         CdText?.Validate();
+        if (TrackGapSectors is { } gaps)
+        {
+            if (gaps.Count != AudioTracks.Count - 1)
+                throw new ArgumentOutOfRangeException(nameof(TrackGapSectors), "Every track after the first needs one gap.");
+            if (gaps.Any(gap => gap is < 0 or > 60 * 75))
+                throw new ArgumentOutOfRangeException(nameof(TrackGapSectors), "A gap between tracks must be 0..4500 blocks.");
+        }
         if (PredictedSession2StartLba <= 0 || PredictedDataSectors <= 0)
             throw new ArgumentOutOfRangeException(nameof(PredictedSession2StartLba),
                 "The predicted picture session must start after LBA 0 and contain sectors.");

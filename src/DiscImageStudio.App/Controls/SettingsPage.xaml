@@ -7,6 +7,83 @@
              Background="{DynamicResource BackgroundBrush}"
              KeyboardNavigation.TabNavigation="Cycle"
              FocusManager.IsFocusScope="False">
+    <UserControl.Resources>
+        <DataTemplate x:Key="CleanupItemTemplate">
+            <Border x:Name="Row" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,0,1"
+                    Padding="0,10" Background="Transparent" Cursor="Hand">
+                <Border.InputBindings>
+                    <MouseBinding Gesture="LeftClick" Command="{Binding ToggleCommand}" />
+                </Border.InputBindings>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}" IsEnabled="{Binding HasContent}"
+                              VerticalAlignment="Center" AutomationProperties.Name="{Binding Title}" />
+                    <iconPacks:PackIconLucide Grid.Column="1" Kind="{Binding Icon}" Width="18" Height="18"
+                                              Margin="14,0,12,0" VerticalAlignment="Center"
+                                              Foreground="{DynamicResource TextMutedBrush}" />
+                    <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Title}" Style="{StaticResource RowText}" />
+                        <TextBlock x:Name="Hint" Text="{Binding Description}" Style="{StaticResource CompactHint}"
+                                   TextWrapping="Wrap" Margin="0,2,0,0" />
+                    </StackPanel>
+                    <TextBlock Grid.Column="3" Text="{Binding SizeText}" Style="{StaticResource RowText}"
+                               VerticalAlignment="Center" Margin="16,0,0,0" />
+                </Grid>
+            </Border>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsRisky}" Value="True">
+                    <Setter TargetName="Hint" Property="Foreground" Value="{DynamicResource WarningBrush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding HasContent}" Value="False">
+                    <Setter TargetName="Row" Property="Cursor" Value="Arrow" />
+                </DataTrigger>
+                <Trigger SourceName="Row" Property="IsMouseOver" Value="True">
+                    <Setter TargetName="Row" Property="Background" Value="{DynamicResource HoverOverlayBrush}" />
+                </Trigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+        <DataTemplate x:Key="CleanupPackageTemplate">
+            <Border x:Name="Row" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,0,1"
+                    Padding="0,8" Background="Transparent" Cursor="Hand"
+                    ToolTip="{Binding Directory}">
+                <Border.InputBindings>
+                    <MouseBinding Gesture="LeftClick" Command="{Binding ToggleCommand}" />
+                </Border.InputBindings>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}" VerticalAlignment="Center"
+                              AutomationProperties.Name="{Binding Name}" />
+                    <StackPanel Grid.Column="1" Margin="14,0,12,0" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Name}" Style="{StaticResource RowText}"
+                                   TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{Binding DetailText}" Style="{StaticResource CompactHint}"
+                                   Margin="0,2,0,0" />
+                    </StackPanel>
+                    <Button Grid.Column="2" Style="{StaticResource IconButton}" VerticalAlignment="Center"
+                            ToolTip="{loc:Text 打开所在文件夹}"
+                            AutomationProperties.Name="{loc:Text 打开所在文件夹}"
+                            Command="{Binding DataContext.OpenPackageCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                            CommandParameter="{Binding}">
+                        <iconPacks:PackIconLucide Kind="FolderOpen" Width="15" Height="15" />
+                    </Button>
+                </Grid>
+            </Border>
+            <DataTemplate.Triggers>
+                <Trigger SourceName="Row" Property="IsMouseOver" Value="True">
+                    <Setter TargetName="Row" Property="Background" Value="{DynamicResource HoverOverlayBrush}" />
+                </Trigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+    </UserControl.Resources>
     <!-- Windows 10 Settings layout inside the main window: a back arrow and a light 28 px
          title, categories on the left, the active category on the right, Save/Cancel at the
          bottom. The page opens out of the title-bar gear and closes back into it
@@ -45,6 +122,8 @@
                                       Activated="GeneralNav_Activated" />
                 <controls:SideNavItem x:Name="StorageNav" LabelText="{loc:Text Settings.Storage}"
                                       IconKind="HardDrive" Activated="StorageNav_Activated" />
+                <controls:SideNavItem x:Name="CleanupNav" LabelText="{loc:Text 清理}"
+                                      IconKind="BrushCleaning" Activated="CleanupNav_Activated" />
                 <controls:SideNavItem x:Name="AboutNav" LabelText="{loc:Text Xaml.About}"
                                       IconKind="Info" Activated="AboutNav_Activated" />
             </StackPanel>
@@ -140,6 +219,69 @@
                                 </StackPanel>
                             </StackPanel>
                         </controls:SectionCard>
+                    </StackPanel>
+
+                    <!-- Cleanup: what the app leaves on disk, measured when the category opens.
+                         Rows follow the settings card rhythm (icon, title, one-line hint, size on
+                         the right); deleting acts at once after a confirmation card, outside
+                         Save/Cancel, like 清空缓存. -->
+                    <StackPanel x:Name="CleanupPanel" Visibility="Collapsed" DataContext="{Binding Cleanup}">
+                        <TextBlock Text="{loc:Text 清理}" Style="{StaticResource H1Title}" FontSize="22" FontWeight="Normal" />
+                        <TextBlock Text="{loc:Text 删除缓存、日志和不再需要的刻录包，释放磁盘空间。}"
+                                   Style="{StaticResource PageSubtitle}" Margin="0,4,0,0" />
+
+                        <controls:SectionCard Header="{loc:Text 缓存与记录}" IconKind="HardDrive" Margin="0,20,0,0">
+                            <ItemsControl ItemsSource="{Binding Items}" ItemTemplate="{StaticResource CleanupItemTemplate}" Focusable="False">
+                            </ItemsControl>
+                        </controls:SectionCard>
+
+                        <controls:SectionCard Header="{loc:Text CD Extra 刻录包}" IconKind="PackageOpen" Margin="0,16,0,0">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource CompactHint}" TextWrapping="Wrap"
+                                           Text="{loc:Text 这里列出 11.1.4 起准备或打开过的刻录包。更早的刻录包可以用“查找刻录包…”添加。}" />
+                                <ItemsControl ItemsSource="{Binding Packages}" ItemTemplate="{StaticResource CleanupPackageTemplate}" Focusable="False" Margin="0,8,0,0">
+                                </ItemsControl>
+                                <TextBlock Text="{loc:Text 还没有记录的刻录包。}" Margin="0,10,0,0">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock" BasedOn="{StaticResource HintText}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding HasPackages}" Value="True">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                                    <Button Content="{loc:Text 全选}" Style="{StaticResource CompactButton}"
+                                            Command="{Binding SelectAllPackagesCommand}" />
+                                    <Button Content="{loc:Text 查找刻录包…}" Style="{StaticResource CompactButton}"
+                                            Margin="8,0,0,0" Command="{Binding FindPackagesCommand}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </controls:SectionCard>
+
+                        <Grid Margin="0,20,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+                                <TextBlock Text="{Binding SelectionText}" Style="{StaticResource RowText}" />
+                                <TextBlock Text="{Binding Message}" Style="{StaticResource CompactHint}" TextWrapping="Wrap"
+                                           Margin="0,2,0,0" AutomationProperties.LiveSetting="Polite" />
+                            </StackPanel>
+                            <Button Grid.Column="1" Style="{StaticResource GhostButton}" Padding="10,0"
+                                    Command="{Binding RefreshAgainCommand}" AutomationProperties.Name="{loc:Text 重新计算}">
+                                <StackPanel Orientation="Horizontal">
+                                    <iconPacks:PackIconLucide Kind="RefreshCw" Width="15" Height="15" VerticalAlignment="Center" />
+                                    <TextBlock Text="{loc:Text 重新计算}" Margin="6,0,0,0" VerticalAlignment="Center" FontSize="13" />
+                                </StackPanel>
+                            </Button>
+                            <Button Grid.Column="2" Content="{loc:Text 清理所选}" Style="{StaticResource DangerButton}"
+                                    MinWidth="96" Margin="8,0,0,0" Command="{Binding CleanCommand}" />
+                        </Grid>
                     </StackPanel>
 
                     <!-- About: the old standalone dialog folded in, in its own plain layout —
@@ -263,6 +405,7 @@
         </Border>
 
         <controls:ConfirmModal x:Name="ClearCacheConfirm" Grid.Row="0" Grid.RowSpan="3" Panel.ZIndex="30" />
+        <controls:ConfirmModal x:Name="CleanupConfirm" Grid.Row="0" Grid.RowSpan="3" Panel.ZIndex="30" />
         <controls:ConfirmModal x:Name="UpdateConfirm" Grid.Row="0" Grid.RowSpan="3" Panel.ZIndex="31" />
         <controls:ConfirmModal x:Name="UnsavedConfirm" Grid.Row="0" Grid.RowSpan="3" Panel.ZIndex="32" />
     </Grid>

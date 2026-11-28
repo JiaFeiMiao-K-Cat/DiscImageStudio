@@ -24,6 +24,8 @@
 - 新增 CD-TEXT（实验性）：设计页可填写专辑、艺术家和每首曲名，音频 CD 与 CD-Extra 均以 Session-at-Once 写入导入区；光驱不支持时先确认，可不带 CD-TEXT 按原路径继续。仅含 ISO-8859-1 字符时按拉丁字母写入，含中文或日文时整盘改用 MS-JIS，并逐项标出 MS-JIS 无法表示的字。导出 WAV+CUE 时写入 TITLE/PERFORMER 与 CDTEXTFILE。
 - CD Extra 窗口可选择 CD-TEXT 来源（本窗口音乐的标签或设计页信息），可在确认后联网查找专辑信息（MusicBrainz 优先、Apple Music 备选），逐项对照后只填入勾选项；查找结果不会改动设计页。
 - 设计页音乐可直接添加 MP3、FLAC、M4A（AAC）、WMA 和非 CD 格式的 WAV，后台转换为 CD 音频并缓存，工程仍保存原文件路径。
+- 设置新增“清理”页：列出预览缓存、音乐转换缓存、CD Extra 日志、刻录断点各占多少空间，以及准备或打开过的 CD Extra 刻录包，勾选后确认即可删除。只删除程序自己写入的文件；刻录包文件夹里用户自己放的文件会保留；正在使用的文件跳过。刻录断点和刻录包默认不勾选，删除后无法再接着刻。从此版本起，准备或打开刻录包时会记下它的位置；更早的刻录包可用“查找刻录包…”添加。
+- CD Extra 窗口的音乐列表中，第 2 首起每首都可以单独设置前面的停顿（0–60 秒，0 为紧接上一首），也可一键“全部不停顿”或“全部 2 秒”。停顿保存在刻录包里，布局与图案区起点随之计算。停顿不是 2 秒时用 Session-at-Once 写入音乐区段（不论是否带 CD-TEXT）；光驱不支持时先询问，可改用约 2 秒的停顿继续。旧刻录包和全部 2 秒的刻录与以前相同。
 - 界面改为 Windows 10 风格；所有确认改用应用内确认卡片，不再弹出系统对话框。
 - 以上 CD-TEXT 与 CD Extra 窗口部分目前只在 Wine 中通过自动测试，尚未在实体刻录机上验证；实机测试清单见 `docs/CD-TEXT-hardware-test.md`。
 
@@ -49,6 +51,8 @@
 - Added CD-TEXT (experimental): album, artist and per-track titles on the design page, written to the lead-in Session-at-Once for audio CDs and CD-Extra. If the recorder cannot write CD-TEXT the user is asked first and may continue without it on the previous path. Text limited to ISO-8859-1 is written as Latin; any Chinese or Japanese switches the whole block to MS-JIS, and characters MS-JIS cannot hold are named field by field. WAV+CUE export writes TITLE/PERFORMER and CDTEXTFILE.
 - The CD Extra window chooses the CD-TEXT source (tags of its own music or the design page) and can look up album information online after confirmation (MusicBrainz first, Apple Music as an alternative), filling only the rows ticked in a side-by-side comparison; lookups never change the design page.
 - Design-page music accepts MP3, FLAC, M4A (AAC), WMA and non-CD-format WAV; files are converted to CD audio in the background and cached, while the project keeps the original paths.
+- Settings gain a "Clean up" page listing the space used by the preview cache, the music conversion cache, CD Extra logs and interrupted burns, plus the CD Extra burn packages prepared or opened, and deleting the ticked items after a confirmation. Only files the app wrote are removed; files the user put into a package folder stay, and files in use are skipped. Interrupted burns and packages are unticked by default because they can no longer be resumed afterwards. From this version on, packages are recorded when prepared or opened; older ones can be added with "Find packages…".
+- In the CD Extra window every track after the first can have its own gap in front of it (0–60 s, 0 plays straight on), with "No gaps" and "2 s everywhere" shortcuts. The gaps are stored in the package and used for the layout and the picture's start. Gaps other than 2 s are written Session-at-Once, with or without CD-TEXT; a recorder that cannot is asked about first and may continue with the default gap of about two seconds. Old packages and all-2-second gaps burn as before.
 - The interface is restyled in a Windows 10 look, and every confirmation uses the in-app confirmation card instead of a system dialog.
 - The CD-TEXT and CD Extra window changes above pass automated tests under Wine only and have not yet been verified on a physical recorder; the hardware checklist is in `docs/CD-TEXT-hardware-test.md`.
 

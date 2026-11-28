@@ -10,7 +10,12 @@ using NAudio.Wave;
 namespace DiscImageStudio.Services;
 
 internal sealed record CdExtraProgress(string Message, double? Fraction = null);
-internal sealed record CdExtraPackageTrack(string File, string Title, string Sha256, long Sectors);
+/// <summary>One track of a burn package. <paramref name="GapBefore"/> is the silence in front of
+/// it in blocks (75 per second), chosen in the CD Extra window; absent on the first track and
+/// in packages made before 11.1.4, which use <see cref="CdExtraLayout.DefaultTrackGapSectors"/>.</summary>
+internal sealed record CdExtraPackageTrack(string File, string Title, string Sha256, long Sectors,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    long? GapBefore = null);
 
 /// <summary>CD-TEXT of a burn package: album fields and one entry per track, in track order.
 /// Absent in packages without CD-TEXT (and in all packages made before CD-TEXT support), which then
@@ -27,11 +32,24 @@ internal sealed record CdExtraPackage(int Version, CdDiscParameters Geometry, To
 {
     internal const string ManifestName = "package.cdextra.json";
     internal static readonly JsonSerializerOptions Json = new() { WriteIndented = true };
-    internal long EstimatedStart => CdExtraLayout.Plan(Geometry, Tracks.Select(t => t.Sectors).ToArray()).Session2StartLba;
+    internal long EstimatedStart => CdExtraLayout.Plan(Geometry, Tracks.Select(t => t.Sectors).ToArray(),
+        trackGaps: TrackGaps).Session2StartLba;
+
+    /// <summary>Silence between consecutive tracks; null when every gap is the default, so
+    /// such packages burn exactly as before (Track-at-Once unless CD-TEXT needs SAO).</summary>
+    internal IReadOnlyList<long>? TrackGaps
+    {
+        get
+        {
+            long[] gaps = Tracks.Skip(1).Select(track => track.GapBefore ?? CdExtraLayout.DefaultTrackGapSectors).ToArray();
+            return CdExtraLayout.IsDefaultGaps(gaps) ? null : gaps;
+        }
+    }
 
     internal static CdExtraPackage Create(string directory, string image, IReadOnlyList<string> music,
         CdDiscParameters geometry, ToneProfile tone, Action<string> progress, CancellationToken token,
-        IProgress<CdExtraProgress>? status = null, CdExtraPackageCdText? cdText = null)
+        IProgress<CdExtraProgress>? status = null, CdExtraPackageCdText? cdText = null,
+        IReadOnlyList<long>? trackGaps = null)
     {
         if (cdText is not null)
         {
@@ -40,12 +58,15 @@ internal sealed record CdExtraPackage(int Version, CdDiscParameters Geometry, To
         }
         geometry.Validate(); tone.Validate();
         if (music.Count is < 1 or > 98) throw new ArgumentException("请选择 1–98 首音乐。");
+        if (trackGaps is not null && (trackGaps.Count != music.Count - 1
+            || trackGaps.Any(gap => gap is < 0 or > CdExtraLayout.MaximumTrackGapSectors)))
+            throw new ArgumentException("曲间停顿必须在 0–60 秒之间。");
         token.ThrowIfCancellationRequested();
         string staging = directory + ".partial-" + Guid.NewGuid().ToString("N");
         Directory.CreateDirectory(staging);
         try
         {
-            CdExtraPackage created = WritePackage(staging, image, music, geometry, tone, progress, token, status, cdText);
+            CdExtraPackage created = WritePackage(staging, image, music, geometry, tone, progress, token, status, cdText, trackGaps);
             token.ThrowIfCancellationRequested();
             Directory.Move(staging, directory);
             return created;
@@ -58,7 +79,7 @@ internal sealed record CdExtraPackage(int Version, CdDiscParameters Geometry, To
 
     private static CdExtraPackage WritePackage(string directory, string image, IReadOnlyList<string> music,
         CdDiscParameters geometry, ToneProfile tone, Action<string> progress, CancellationToken token,
-        IProgress<CdExtraProgress>? status, CdExtraPackageCdText? cdText)
+        IProgress<CdExtraProgress>? status, CdExtraPackageCdText? cdText, IReadOnlyList<long>? trackGaps)
     {
         File.Copy(image, Path.Combine(directory, "artwork.png"), overwrite: false);
         List<CdExtraPackageTrack> tracks = [];
@@ -69,8 +90,10 @@ internal sealed record CdExtraPackage(int Version, CdDiscParameters Geometry, To
             string name = $"track-{i + 1:D2}.wav";
             string path = Path.Combine(directory, name);
             long sectors = ConvertAudio(music[i], path, geometry.TotalBytes, token);
-            tracks.Add(new(name, Path.GetFileName(music[i]), Hash(path), sectors));
-            _ = CdExtraLayout.Plan(geometry, tracks.Select(t => t.Sectors).ToArray());
+            tracks.Add(new(name, Path.GetFileName(music[i]), Hash(path), sectors,
+                i > 0 && trackGaps is not null ? trackGaps[i - 1] : null));
+            _ = CdExtraLayout.Plan(geometry, tracks.Select(t => t.Sectors).ToArray(),
+                trackGaps: trackGaps?.Take(tracks.Count - 1).ToArray());
             status?.Report(new($"已转换音乐 {i + 1}/{music.Count}", (i + 1.0) / music.Count));
         }
         CdExtraPackage package = new(1, geometry, tone, Hash(Path.Combine(directory, "artwork.png")), tracks, cdText);
@@ -101,6 +124,9 @@ internal sealed record CdExtraPackage(int Version, CdDiscParameters Geometry, To
             string path = Path.Combine(directory, track.File);
             ValidateWave(path, track.Sectors);
             if (Hash(path) != track.Sha256) throw new InvalidDataException("音乐文件已变化：" + track.File);
+            if (track.GapBefore is { } gap && (ReferenceEquals(track, package.Tracks[0])
+                || gap is < 0 or > CdExtraLayout.MaximumTrackGapSectors))
+                throw new InvalidDataException("刻录包的曲间停顿无效。");
         }
         if (package.CdText is { } text)
         {
@@ -123,9 +149,10 @@ internal sealed record CdExtraPackage(int Version, CdDiscParameters Geometry, To
         File.WriteAllText(Path.Combine(files, "README.TXT"),
             "DiscImageStudio artwork data session. Audio is in the first session.\r\n");
         string[] tracks = Tracks.Select(t => Path.Combine(directory, t.File)).ToArray();
-        CdExtraPlan plan = CdExtraPlanner.Plan(Geometry, tracks, files, "CD_EXTRA", false, cancellationToken: token);
+        IReadOnlyList<long>? gaps = TrackGaps;
+        CdExtraPlan plan = CdExtraPlanner.Plan(Geometry, tracks, files, "CD_EXTRA", false, cancellationToken: token, trackGaps: gaps);
         CdExtraBurnRequest request = CdExtraPlanner.CreateBurnRequest(Path.Combine(directory, "artwork.png"), Geometry, plan, files,
-            "CD_EXTRA", false, Tone, deviceId, speed, prepareImage: SaveMeasuredImage);
+            "CD_EXTRA", false, Tone, deviceId, speed, prepareImage: SaveMeasuredImage, trackGaps: gaps);
         CdTextAlbum? album = CdText?.ToAlbum();
         return album is null || album.IsEmpty ? request
             : request with { CdText = new CdTextLeadIn(CdTextPacks.Encode(album).Packs) };

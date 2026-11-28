@@ -260,6 +260,20 @@ internal static class AlbumInfoTests
                 "the table lists the window's music from its own files, not the design page");
             Require(Find<ItemsControl>("CdTextTrackList").Items.Count == 2, "the table is shown");
 
+            // The music list shows one row per file; the second row carries the gap field.
+            var musicRows = (System.Collections.ObjectModel.ObservableCollection<CdExtraMusicRow>)typeof(CdExtraWindow)
+                .GetField("_rows", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(window)!;
+            Require(musicRows.Count == 2 && !musicRows[0].HasGap && musicRows[1].HasGap && musicRows[1].GapText == "2"
+                    && Find<Button>("NoGapsButton").IsEnabled, "each later track shows its gap, two seconds by default");
+            Find<Button>("NoGapsButton").RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+            Require(musicRows[1].GapText == "0", "“no gaps” sets every later track to 0");
+            music.Move(1, 0);
+            Require(musicRows[0].Path == second && musicRows[1].Path == first && musicRows[1].GapText == "2",
+                "after reordering, the moved track keeps its own gap and the new second track has the default");
+            music.Move(1, 0);
+            Require(musicRows[1].GapText == "0", "moving back restores the chosen gap");
+            Shot(window, "cdextra-gaps");
+
             Find<CheckBox>("CdTextCheck").IsChecked = true;
             Require(Find<RadioButton>("SourceDesignChoice").IsEnabled, "the design page can be chosen once CD-TEXT is ticked");
             Find<RadioButton>("SourceDesignChoice").IsChecked = true;

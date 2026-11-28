@@ -57,6 +57,8 @@ internal sealed record CdSaoCapability(bool Present, bool Current, bool SessionA
 /// later track has a 152-block INDEX 00 pre-gap (the TAO run-out plus pause), and two blocks of
 /// silence close the last track, so the lead-out (and with it the second session of a
 /// CD-Extra disc) starts where a TAO recording would put it. All gaps are digital silence.
+/// <see cref="TrackGaps"/> replaces the 152-block pre-gaps with the lengths the user chose
+/// for each track (0 writes the tracks back to back, without an INDEX 00).
 /// </summary>
 internal sealed record CdSaoLayout(IReadOnlyList<long> TrackSectors, bool HasCdText, int TrailingSilence = CdSaoLayout.TrailingSilenceSectors)
 {
@@ -64,6 +66,12 @@ internal sealed record CdSaoLayout(IReadOnlyList<long> TrackSectors, bool HasCdT
     internal const int LaterPregapSectors = 152;
     internal const int TrailingSilenceSectors = 2;
     internal const int LeadInBlockBytes = 96;
+
+    /// <summary>Silence in front of each later track (one entry fewer than tracks); null keeps
+    /// <see cref="LaterPregapSectors"/>.</summary>
+    internal IReadOnlyList<long>? TrackGaps { get; init; }
+
+    internal long GapBefore(int index) => TrackGaps is { } gaps ? gaps[index - 1] : LaterPregapSectors;
 
     internal IReadOnlyList<long> TrackStarts
     {
@@ -73,7 +81,7 @@ internal sealed record CdSaoLayout(IReadOnlyList<long> TrackSectors, bool HasCdT
             long next = 0;
             for (int i = 0; i < starts.Length; i++)
             {
-                if (i > 0) next += LaterPregapSectors;
+                if (i > 0) next += GapBefore(i);
                 starts[i] = next;
                 next += TrackSectors[i];
             }
@@ -94,8 +102,9 @@ internal sealed record CdSaoLayout(IReadOnlyList<long> TrackSectors, bool HasCdT
         for (int i = 0; i < starts.Count; i++)
         {
             byte track = (byte)(i + 1);
-            long pregap = starts[i] - (i == 0 ? FirstPregapSectors : LaterPregapSectors);
-            entries.Add(Entry(track, 0, pregap));
+            long pregap = i == 0 ? FirstPregapSectors : GapBefore(i);
+            // A track played straight after the previous one has no INDEX 00.
+            if (pregap > 0) entries.Add(Entry(track, 0, starts[i] - pregap));
             entries.Add(Entry(track, 1, starts[i]));
         }
         entries.Add(Entry(0xaa, 1, LeadoutLba, dataForm: 0x01));

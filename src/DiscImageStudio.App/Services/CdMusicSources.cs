@@ -193,6 +193,59 @@ internal static class CdMusicSources
         });
     }
 
+    /// <summary>Converted files and leftovers directly in the cache folder, for the cleanup page.</summary>
+    internal static (int Files, long Bytes) MeasureCache()
+    {
+        int files = 0;
+        long bytes = 0;
+        foreach (FileInfo file in EnumerateCacheFiles())
+        {
+            try { bytes += file.Length; files++; }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException) { }
+        }
+        return (files, bytes);
+    }
+
+    /// <summary>Deletes every finished conversion and leftover part file, except those of a
+    /// conversion that is still running and files another reader holds open. A deleted
+    /// conversion is made again the next time the music is needed.</summary>
+    internal static (int Files, long Bytes) ClearCache()
+    {
+        int removed = 0;
+        long bytes = 0;
+        lock (Gate)
+        {
+            foreach (FileInfo file in EnumerateCacheFiles())
+            {
+                string target = file.Name.EndsWith(".part", StringComparison.OrdinalIgnoreCase)
+                    ? Path.Combine(file.DirectoryName!, file.Name[..file.Name.IndexOf('.')] + ".wav")
+                    : file.FullName;
+                if (Pending.ContainsKey(target)) continue;
+                long length;
+                try { length = file.Length; }
+                catch (Exception exception) when (exception is IOException or UnauthorizedAccessException) { continue; }
+                if (!TryDelete(file)) continue;
+                Touched.Remove(file.FullName);
+                removed++;
+                bytes += length;
+            }
+        }
+        return (removed, bytes);
+    }
+
+    private static IEnumerable<FileInfo> EnumerateCacheFiles()
+    {
+        DirectoryInfo directory = new(CacheDirectory);
+        if (!directory.Exists) return [];
+        try
+        {
+            return directory.EnumerateFiles().Where(file =>
+                file.Extension.Equals(".wav", StringComparison.OrdinalIgnoreCase)
+                || file.Name.EndsWith(".part", StringComparison.OrdinalIgnoreCase)).ToArray();
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException) { return []; }
+    }
+
     /// <summary>Deletes conversions unused for <see cref="UnusedLifetime"/> and leftover
     /// partial files, then the least recently used ones while the cache exceeds the budget.</summary>
     internal static int Trim(string directory, DateTime nowUtc, string? keep = null, long budget = CacheBudgetBytes)

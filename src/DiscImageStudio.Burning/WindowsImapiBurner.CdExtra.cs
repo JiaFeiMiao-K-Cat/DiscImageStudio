@@ -217,18 +217,13 @@ public sealed partial class WindowsImapiBurner : ICdExtraBurner
             speed = session.ConfigureWrite(request.WriteSpeed);
             tracker.Stage("speed", $"设备设置速度={speed.GetMultiplier(OpticalBurnMediaKind.CdAudio):0.#}×（设备返回的设置值）。");
 
-            // CD-TEXT needs the lead-in, which only Session-at-Once lets the host write. Every
-            // check happens before the first WRITE, so a refusal leaves a blank disc that the
+            // CD-TEXT needs the lead-in and gaps other than the Track-at-Once two seconds need
+            // the host-written pre-gaps, both of which only Session-at-Once allows. Every check
+            // happens before the first WRITE, so a refusal leaves a blank disc that the
             // unchanged Track-at-Once sequence below can still record.
-            CdSaoLayout? sao = null;
-            long leadInStart = 0;
-            string? cdTextSkipped = null;
-            if (request.CdText is { } cdText)
-            {
-                (sao, leadInStart, cdTextSkipped) = PrepareSessionAtOnce(session, request, cdText,
-                    tracks: request.AudioTracks.Select(track => track.Sectors).ToArray(), finalize: false,
-                    Set, Diagnose, cancellationToken);
-            }
+            (CdSaoLayout? sao, long leadInStart, string? cdTextSkipped) = PrepareCdExtraSessionAtOnce(
+                session, request, request.AudioTracks.Select(track => track.Sectors).ToArray(),
+                Set, Diagnose, cancellationToken);
 
             long audioBase = 0;
             IDisposable? pinnedAudio = null;
@@ -244,7 +239,7 @@ public sealed partial class WindowsImapiBurner : ICdExtraBurner
                 if (sao is not null)
                 {
                     writeStarted = true;
-                    audioBase = WriteSessionAtOnce(session, sao, leadInStart, request.CdText!,
+                    audioBase = WriteSessionAtOnce(session, sao, leadInStart, sao.HasCdText ? request.CdText : null,
                         request.AudioTracks.Select(track => (track.Sectors, track.ContentLength, track.ProducePcm)).ToArray(),
                         request.EffectiveBufferOptions, tracker, Set, cancellationToken);
                     trackStarts.AddRange(sao.TrackStarts);
@@ -353,7 +348,7 @@ public sealed partial class WindowsImapiBurner : ICdExtraBurner
             }
 
             CdTextBurnOutcome? cdTextOutcome = request.CdText is null ? null
-                : sao is null ? new CdTextBurnOutcome(false, null, null, cdTextSkipped)
+                : sao is not { HasCdText: true } ? new CdTextBurnOutcome(false, null, null, cdTextSkipped)
                 : request.TestWrite ? new CdTextBurnOutcome(false, null, null, "模拟写入不会写入 CD-TEXT。")
                 : ReadBackCdText(session, Set, Diagnose);
 
@@ -479,23 +474,85 @@ public sealed partial class WindowsImapiBurner : ICdExtraBurner
         return (null, 0, refusal);
     }
 
-    private static (CdSaoLayout? Layout, long LeadInStart, string? SkippedReason) PrepareSessionAtOnce(
-        ICdExtraSession session, CdExtraBurnRequest request, CdTextLeadIn cdText, IReadOnlyList<long> tracks,
-        bool finalize, Action<string, string> set, Action<string> diagnose, CancellationToken cancellationToken)
-        => PrepareSessionAtOnce(session, cdText, tracks, finalize, request.TestWrite, request.ConfirmWithoutCdText,
-            set, diagnose, cancellationToken);
+    /// <summary>Decides how the CD-Extra music session is written. Session-at-Once is needed
+    /// for CD-TEXT and for any gap other than the Track-at-Once default; when the recorder
+    /// cannot, the user decides (CD-TEXT and gaps separately) whether to go on without them,
+    /// and null selects the unchanged Track-at-Once path. Nothing is written here. Returns the
+    /// reason CD-TEXT was dropped, if it was.</summary>
+    internal static (CdSaoLayout? Layout, long LeadInStart, string? CdTextSkipped) PrepareCdExtraSessionAtOnce(
+        ICdExtraSession session, CdExtraBurnRequest request, IReadOnlyList<long> tracks,
+        Action<string, string> set, Action<string> diagnose, CancellationToken cancellationToken)
+    {
+        bool wantText = request.CdText is not null;
+        bool wantGaps = request.HasCustomTrackGaps;
+        if (!wantText && !wantGaps) return (null, 0, null);
+
+        set("media", wantText ? "检查光驱能否写入 CD-TEXT（Session-at-Once）" : "检查光驱能否按所选停顿写入（Session-at-Once）");
+        CdSaoLayout layout = new(tracks, HasCdText: wantText) { TrackGaps = wantGaps ? request.TrackGapSectors : null };
+        string? refusal = null;
+        try
+        {
+            CdSaoCapability capability = session.ReadSaoCapability();
+            diagnose($"Session-at-Once 写入能力：{capability.Describe()}。");
+            if (!capability.CanWriteCdText)
+                refusal = "所选光驱没有报告 Session-at-Once（SAO）写入。";
+            else if (request.TestWrite && !capability.TestWrite)
+                refusal = "所选光驱不支持 SAO 模式的模拟写入。";
+            else
+            {
+                long leadIn = wantText ? session.ReadLeadInStart() : 0;
+                byte[] cue = layout.BuildCueSheet();
+                if (capability.MaximumCueSheetLength > 0 && cue.Length > capability.MaximumCueSheetLength)
+                    refusal = $"光驱的 cue sheet 上限为 {capability.MaximumCueSheetLength} 字节，本盘需要 {cue.Length} 字节。";
+                else
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    session.BeginSessionAtOnce(cue, finalize: false, request.TestWrite);
+                    diagnose($"已发送 SAO cue sheet：{cue.Length / 8} 项；"
+                        + (wantText ? $"导入区起点 LBA {leadIn}；CD-TEXT {request.CdText!.PackCount} 个数据包；" : "无 CD-TEXT；")
+                        + $"音轨起点 {string.Join(",", layout.TrackStarts)}；导出区 LBA {layout.LeadoutLba}。");
+                    return (layout, leadIn, null);
+                }
+            }
+        }
+        catch (Exception exception) when (exception is IOException or COMException or TimeoutException or NotSupportedException)
+        {
+            refusal = $"光驱拒绝了 Session-at-Once 写入：{exception.Message}";
+        }
+
+        diagnose(refusal + " 尚未向盘片写入任何数据。");
+        if (wantText)
+        {
+            string reason = refusal + "无法写入 CD-TEXT。";
+            if (request.ConfirmWithoutCdText?.Invoke(reason) != true)
+                throw new OperationCanceledException($"{reason} 已按你的选择取消刻录，盘片未被写入。");
+            diagnose("已确认不带 CD-TEXT 继续。");
+        }
+        if (wantGaps)
+        {
+            string reason = refusal + "无法按所选的曲间停顿写入，只能用光驱默认的约 2 秒停顿。";
+            if (request.ConfirmDefaultTrackGaps?.Invoke(reason) != true)
+                throw new OperationCanceledException($"{reason} 已按你的选择取消刻录，盘片未被写入。");
+            diagnose("已确认改用约 2 秒的默认曲间停顿。");
+        }
+        diagnose("改用 Track-at-Once 写入音乐区段。");
+        return (null, 0, wantText ? refusal + "无法写入 CD-TEXT。" : null);
+    }
 
     /// <summary>Writes the whole SAO audio session: lead-in with CD-TEXT, the 150-block pre-gap,
     /// each track (later tracks behind a 152-block silent pre-gap) and two closing blocks of
     /// silence. Returns the music bytes written.</summary>
     internal static long WriteSessionAtOnce(ICdExtraSession session, CdSaoLayout layout, long leadInStart,
-        CdTextLeadIn cdText, IReadOnlyList<(long Sectors, long Bytes, Action<Stream, CancellationToken> Produce)> tracks,
+        CdTextLeadIn? cdText, IReadOnlyList<(long Sectors, long Bytes, Action<Stream, CancellationToken> Produce)> tracks,
         OpticalBurnBufferOptions buffer, CdExtraProgressTracker tracker, Action<string, string> set,
         CancellationToken cancellationToken)
     {
-        set("write", "写入导入区 CD-TEXT");
-        using (cancellationToken.Register(session.CancelWrite))
-            session.WriteSaoLeadIn(leadInStart, cdText);
+        if (cdText is not null)
+        {
+            set("write", "写入导入区 CD-TEXT");
+            using (cancellationToken.Register(session.CancelWrite))
+                session.WriteSaoLeadIn(leadInStart, cdText);
+        }
         using (cancellationToken.Register(session.CancelWrite))
             session.WriteSaoSilence(-CdSaoLayout.FirstPregapSectors, CdSaoLayout.FirstPregapSectors);
         IReadOnlyList<long> starts = layout.TrackStarts;
@@ -503,12 +560,12 @@ public sealed partial class WindowsImapiBurner : ICdExtraBurner
         for (int index = 0; index < tracks.Count; index++)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (index > 0)
+            if (index > 0 && layout.GapBefore(index) is > 0 and var gap)
             {
                 using (cancellationToken.Register(session.CancelWrite))
-                    session.WriteSaoSilence(starts[index] - CdSaoLayout.LaterPregapSectors, CdSaoLayout.LaterPregapSectors);
+                    session.WriteSaoSilence(starts[index] - gap, gap);
             }
-            string label = $"第 1 区段：写入第 {index + 1}/{tracks.Count} 首音乐（SAO，含 CD-TEXT）";
+            string label = $"第 1 区段：写入第 {index + 1}/{tracks.Count} 首音乐（SAO{(cdText is null ? "" : "，含 CD-TEXT")}）";
             set("write", label);
             tracker.BeginPhase(label, audioBase);
             using GeneratedContentComStream pcm = new(tracks[index].Bytes, tracks[index].Produce, null,

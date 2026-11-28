@@ -59,6 +59,8 @@ public partial class SettingsPage : UserControl
         viewModel.ConfirmClearCache = ConfirmClearCacheAsync;
         viewModel.ConfirmUpdate = ConfirmUpdateAsync;
         viewModel.RequestUpdateRestart = RequestUpdateRestart;
+        viewModel.Cleanup.Confirm = (title, message, confirm) => CleanupConfirm.ShowAsync(title, message, confirm);
+        viewModel.Cleanup.PickDirectory = PickFolder;
         SelectCategory(0);
         ContentScroller.ScrollToVerticalOffset(0);
         _completion = new TaskCompletionSource<SettingsOutcome>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -142,6 +144,7 @@ public partial class SettingsPage : UserControl
         // page that is folding away.
         _viewModel?.CancelPendingOperations();
         ClearCacheConfirm.CancelPending();
+        CleanupConfirm.CancelPending();
         UpdateConfirm.CancelPending();
         UnsavedConfirm.CancelPending();
         if (outcome != SettingsOutcome.UpdateRequested)
@@ -188,11 +191,20 @@ public partial class SettingsPage : UserControl
     internal void FocusFirst()
     {
         if (!IsActiveSession) return;
-        SideNavItem active = GeneralNav.IsActive ? GeneralNav : StorageNav.IsActive ? StorageNav : AboutNav;
+        SideNavItem active = GeneralNav.IsActive ? GeneralNav : StorageNav.IsActive ? StorageNav
+            : CleanupNav.IsActive ? CleanupNav : AboutNav;
         active.Focus();
     }
 
-    internal void ShowCategoryForSnapshot(int index) => SelectCategory(index);
+    internal void ShowCategoryForSnapshot(int index)
+    {
+        SelectCategory(index, measure: index != CleanupCategory);
+        if (index == CleanupCategory) _viewModel?.Cleanup.RefreshNow();
+    }
+
+    // Category indexes predate the cleanup page, so it takes the next free number while
+    // sitting between Storage and About in the list.
+    private const int CleanupCategory = 3;
 
     private void GeneralNav_Activated(object sender, RoutedEventArgs e) => SelectCategory(0);
 
@@ -200,16 +212,24 @@ public partial class SettingsPage : UserControl
 
     private void AboutNav_Activated(object sender, RoutedEventArgs e) => SelectCategory(2);
 
+    private void CleanupNav_Activated(object sender, RoutedEventArgs e) => SelectCategory(CleanupCategory);
+
     private int _category = -1;
 
-    private void SelectCategory(int index)
+    private void SelectCategory(int index, bool measure = true)
     {
         GeneralNav.IsActive = index == 0;
         StorageNav.IsActive = index == 1;
         AboutNav.IsActive = index == 2;
+        CleanupNav.IsActive = index == CleanupCategory;
         GeneralPanel.Visibility = index == 0 ? Visibility.Visible : Visibility.Collapsed;
         StoragePanel.Visibility = index == 1 ? Visibility.Visible : Visibility.Collapsed;
         AboutPanel.Visibility = index == 2 ? Visibility.Visible : Visibility.Collapsed;
+        CleanupPanel.Visibility = index == CleanupCategory ? Visibility.Visible : Visibility.Collapsed;
+        if (index == CleanupCategory && _category != index && measure && _viewModel is not null)
+        {
+            _ = _viewModel.Cleanup.RefreshAsync();
+        }
         if (_category != index && _category >= 0 && IsLoaded)
         {
             ContentScroller.ScrollToVerticalOffset(0);
@@ -222,7 +242,8 @@ public partial class SettingsPage : UserControl
     /// <summary>Escape first closes an open confirmation; otherwise it leaves settings.</summary>
     internal bool HandleEscape()
     {
-        if (ClearCacheConfirm.HandleKeyDown(Key.Escape) || UpdateConfirm.HandleKeyDown(Key.Escape)
+        if (ClearCacheConfirm.HandleKeyDown(Key.Escape) || CleanupConfirm.HandleKeyDown(Key.Escape)
+            || UpdateConfirm.HandleKeyDown(Key.Escape)
             || UnsavedConfirm.HandleKeyDown(Key.Escape))
         {
             return true;

@@ -27,6 +27,11 @@ public sealed partial class CdExtraWindow : TransitionWindow
     private readonly CdDiscParameters _geometry;
     private readonly ToneProfile _tone;
     private readonly ObservableCollection<string> _music = [];
+    // The list shows one row per file with the silence in front of it; gaps are kept per file
+    // so they follow a track that is moved, and survive removing and re-adding the rows.
+    private readonly ObservableCollection<ViewModels.CdExtraMusicRow> _rows = [];
+    private readonly Dictionary<string, long> _gapBefore = new(StringComparer.OrdinalIgnoreCase);
+    private bool _rebuildingRows;
     private CdExtraPackage? _package;
     private readonly ViewModels.CdExtraCdTextModel _text;
     private bool _switchingSource;
@@ -38,7 +43,7 @@ public sealed partial class CdExtraWindow : TransitionWindow
     private bool _refreshMediaAfterTask;
     private bool _closed;
     private StreamWriter? _historyLog;
-    private static string LogDirectory => Path.Combine(
+    internal static string LogDirectory => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DiscImageStudio", "CDExtra", "Logs");
 
     public CdExtraWindow(string? artwork, CdDiscParameters geometry, ToneProfile tone,
@@ -68,7 +73,7 @@ public sealed partial class CdExtraWindow : TransitionWindow
         MilestoneGate.SetBinding(VisibilityGate.IsOpenProperty,
             new System.Windows.Data.Binding(nameof(ViewModels.BurnMilestonesViewModel.IsVisible)) { Source = _milestones });
 
-        _list.ItemsSource = _music;
+        _list.ItemsSource = _rows;
         _summary.Text = artwork is null
             ? "可打开已有刻录包。准备新包前，请在设计页导入图案。"
             : "使用当前工程的图案与影调。";
@@ -78,7 +83,10 @@ public sealed partial class CdExtraWindow : TransitionWindow
         {
             SortMusicButton.IsEnabled = _music.Count > 1;
             _text.SyncTracks(_music);
+            RebuildRows();
         };
+        NoGapsButton.Click += (_, _) => SetAllGaps("0");
+        DefaultGapsButton.Click += (_, _) => SetAllGaps("2");
         MoveUpButton.Click += (_, _) => Move(-1);
         MoveDownButton.Click += (_, _) => Move(1);
         RemoveMusicButton.Click += (_, _) =>
@@ -181,6 +189,50 @@ public sealed partial class CdExtraWindow : TransitionWindow
         if (from < 0 || to < 0 || to >= _music.Count) return;
         _music.Move(from, to); _list.SelectedIndex = to; InvalidatePackage();
     }
+    private void RebuildRows()
+    {
+        _rebuildingRows = true;
+        try
+        {
+            _rows.Clear();
+            for (int index = 0; index < _music.Count; index++)
+            {
+                string path = _music[index];
+                _rows.Add(new ViewModels.CdExtraMusicRow(path, index + 1,
+                    _gapBefore.TryGetValue(path, out long gap) ? gap : null, OnGapChanged));
+            }
+        }
+        finally
+        {
+            _rebuildingRows = false;
+        }
+        bool several = _music.Count > 1;
+        NoGapsButton.IsEnabled = several;
+        DefaultGapsButton.IsEnabled = several;
+    }
+
+    private void OnGapChanged(ViewModels.CdExtraMusicRow row)
+    {
+        if (_rebuildingRows) return;
+        if (!row.GapInvalid) _gapBefore[row.Path] = row.GapSectors;
+        if (_package is not null) InvalidatePackage("曲间停顿已修改，请重新准备刻录包。");
+    }
+
+    private void SetAllGaps(string seconds)
+    {
+        foreach (ViewModels.CdExtraMusicRow row in _rows.Where(row => row.HasGap)) row.GapText = seconds;
+    }
+
+    /// <summary>The silence before each track after the first, in blocks; null when they are
+    /// all the default. Throws when a field does not hold 0–60 seconds.</summary>
+    private long[]? CollectGaps()
+    {
+        if (_rows.Skip(1).FirstOrDefault(row => row.GapInvalid) is { } bad)
+            throw new ArgumentException($"第 {bad.Number} 首前的停顿要填 0 到 60 秒之间的数字。");
+        long[] gaps = _rows.Skip(1).Select(row => row.GapSectors).ToArray();
+        return CdExtraLayout.IsDefaultGaps(gaps) ? null : gaps;
+    }
+
     private void InvalidatePackage(string reason = "音乐列表已变化，请重新准备刻录包。")
     {
         _package = null; _directory = null; _burn.IsEnabled = false;
@@ -285,6 +337,9 @@ public sealed partial class CdExtraWindow : TransitionWindow
         OpenFolderDialog dialog = new() { Title = "选择刻录包的保存目录（将在其中新建子目录）" };
         if (dialog.ShowDialog(this) != true) return;
         string[] music = _music.ToArray();
+        long[]? gaps;
+        try { gaps = CollectGaps(); }
+        catch (ArgumentException e) { Append(e.Message); return; }
         CdExtraPackageCdText? cdText = CdTextCheck.IsChecked == true ? CollectCdText(music) : null;
         if (cdText is not null)
         {
@@ -296,7 +351,7 @@ public sealed partial class CdExtraWindow : TransitionWindow
         {
             IProgress<string> progress = new Progress<string>(Append);
             var package = await StaWorker.RunAsync(() => CdExtraPackage.Create(destination, _artwork, music,
-                _geometry, _tone, progress.Report, token, status, cdText));
+                _geometry, _tone, progress.Report, token, status, cdText, gaps));
             SetPackage(destination, package);
             Append("刻录包准备完成：" + destination);
         });
@@ -359,6 +414,8 @@ public sealed partial class CdExtraWindow : TransitionWindow
         await RunAsync("打开刻录包", async (token, _) =>
         {
             var package = await Task.Run(() => { token.ThrowIfCancellationRequested(); return CdExtraPackage.Load(directory); }, token);
+            for (int i = 1; i < package.Tracks.Count; i++)
+                _gapBefore[Path.Combine(directory, package.Tracks[i].File)] = package.Tracks[i].GapBefore ?? CdExtraLayout.DefaultTrackGapSectors;
             _music.Clear(); foreach (var t in package.Tracks) _music.Add(Path.Combine(directory, t.File));
             CdTextCheck.IsChecked = package.CdText is not null;
             _text.LoadPackage(package.CdText);
@@ -369,6 +426,8 @@ public sealed partial class CdExtraWindow : TransitionWindow
     private void SetPackage(string directory, CdExtraPackage package)
     {
         _package = package; _directory = directory;
+        // Listed on the settings cleanup page; the user picks the folder, so nothing else records it.
+        CdExtraPackageIndex.Remember(directory);
         ShowRanges(package, directory);
         double minutes = package.Tracks.Sum(t => t.Sectors) / 75.0 / 60;
         double radius = package.Geometry.RadiusFromByte(package.EstimatedStart * 2352);
@@ -380,7 +439,8 @@ public sealed partial class CdExtraWindow : TransitionWindow
     /// measures the real one). Clicking a ring selects the track in the list and back.</summary>
     private void ShowRanges(CdExtraPackage package, string directory)
     {
-        CdExtraLayout layout = CdExtraLayout.Plan(package.Geometry, package.Tracks.Select(t => t.Sectors).ToArray());
+        CdExtraLayout layout = CdExtraLayout.Plan(package.Geometry, package.Tracks.Select(t => t.Sectors).ToArray(),
+            trackGaps: package.TrackGaps);
         PackageRangeDisc.Tracks = Controls.CdTrackRange.FromLayout(layout, index =>
         {
             CdTextTrack? text = package.CdText is { } cd && index < cd.Tracks.Count ? cd.Tracks[index] : null;
@@ -388,7 +448,9 @@ public sealed partial class CdExtraWindow : TransitionWindow
         });
         PackageRangeDisc.Session2InnerRadiusMm = layout.PictureInnerRadiusMm;
         PackageRangeDisc.Session2OuterRadiusMm = layout.PictureOuterRadiusMm;
-        PackageRangeDisc.ModeText = ViewModels.CdMusicViewModel.DescribeWriteMode(package.CdText is not null);
+        PackageRangeDisc.ModeText = package.CdText is null && package.TrackGaps is not null
+            ? "按 SAO（自定义曲间停顿）"
+            : ViewModels.CdMusicViewModel.DescribeWriteMode(package.CdText is not null);
         PackageRangeDisc.Visibility = Visibility.Visible;
         if (!_rangeLinked)
         {
@@ -425,6 +487,15 @@ public sealed partial class CdExtraWindow : TransitionWindow
                     ConfirmWithoutCdText = reason => Dispatcher.InvokeAsync(() => CdTextConfirm.ShowAsync("光驱无法写入 CD-TEXT",
                         reason + "\n\n继续刻录时盘片不会带有专辑、曲名和艺术家文字，音乐与图案照常写入；盘片目前仍未写入任何数据。是否不带 CD-TEXT 继续？",
                         "不带 CD-TEXT 继续")).Task.Unwrap().GetAwaiter().GetResult(),
+                };
+            }
+            if (request.HasCustomTrackGaps)
+            {
+                request = request with
+                {
+                    ConfirmDefaultTrackGaps = reason => Dispatcher.InvokeAsync(() => CdTextConfirm.ShowAsync("光驱无法按所选停顿写入",
+                        reason + "\n\n继续刻录时每两首之间会是约 2 秒的停顿，音乐与图案照常写入；盘片目前仍未写入任何数据。是否改用 2 秒停顿继续？",
+                        "改用 2 秒继续")).Task.Unwrap().GetAwaiter().GetResult(),
                 };
             }
             string? lastPhase = null;

@@ -182,7 +182,7 @@ internal static class CdTextTests
             "lead-in addresses are sent as 32-bit two's complement");
     }
 
-    private static byte[] Entry(byte track, byte index, long lba, byte form = 0)
+    internal static byte[] Entry(byte track, byte index, long lba, byte form = 0)
     {
         (byte m, byte s, byte f) = CdSaoLayout.Msf(lba);
         return [0x01, track, index, form, 0, m, s, f];
@@ -410,15 +410,15 @@ internal static class CdTextTests
             "the .cdt holds the same packs behind a cdrecord length header");
     }
 
-    private static Action<Stream, CancellationToken> Producer(byte[] bytes) => (output, _) => output.Write(bytes);
+    internal static Action<Stream, CancellationToken> Producer(byte[] bytes) => (output, _) => output.Write(bytes);
 
-    private static byte[] Pcm(long sectors, int seed)
+    internal static byte[] Pcm(long sectors, int seed)
         => Enumerable.Range(0, checked((int)(sectors * 2352))).Select(index => (byte)(index * seed + seed)).ToArray();
 
     /// <summary>A recorder that understands both TAO and SAO. Its lead-in keeps the R-W
     /// symbols the host wrote, and READ TOC format 5 returns the packs a drive would decode
     /// from them, so the read-back reflects what was actually written.</summary>
-    private sealed class SaoRecorder : ICdExtraSession
+    internal sealed class SaoRecorder : ICdExtraSession
     {
         internal List<string> Steps { get; } = [];
         internal List<byte[]> Audio { get; } = [];
@@ -426,6 +426,9 @@ internal static class CdTextTests
         internal long LeadInStart { get; } = -11_634;
         internal bool RefuseCue { get; init; }
         internal bool FailAudio { get; init; }
+        /// <summary>False for a burn that uses SAO only for the track gaps.</summary>
+        internal bool ExpectCdText { get; init; } = true;
+        internal byte[]? CueSheet { get; private set; }
         internal long LeadInBlocks { get; private set; }
         private byte[]? _leadInSymbols;
         private bool _finalized;
@@ -468,7 +471,8 @@ internal static class CdTextTests
         {
             if (RefuseCue) throw new IOException("ILLEGAL REQUEST: invalid cue sheet");
             Steps.Add($"begin-sao:{cueSheet.Length / 8}:{finalize}:{testWrite}");
-            if (cueSheet[3] != 0x41) throw new IOException("lead-in entry lacks the CD-TEXT flag");
+            CueSheet = cueSheet;
+            if (cueSheet[3] != (ExpectCdText ? 0x41 : 0x01)) throw new IOException("lead-in entry has the wrong CD-TEXT flag");
         }
         public void WriteSaoLeadIn(long leadInStart, CdTextLeadIn cdText)
         {

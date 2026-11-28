@@ -73,13 +73,13 @@ internal static class CdExtraPlanner
     internal static CdExtraPlan Plan(CdDiscParameters parameters, IReadOnlyList<string> trackPaths,
         string? dataDirectory, string volumeLabel, bool filesAtOuterRing,
         long? measuredSession2StartLba = null, long? dataTrackSectorLimit = null,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default, IReadOnlyList<long>? trackGaps = null)
         => Plan(parameters, Probe(trackPaths, cancellationToken), dataDirectory, volumeLabel, filesAtOuterRing,
-            measuredSession2StartLba, dataTrackSectorLimit);
+            measuredSession2StartLba, dataTrackSectorLimit, trackGaps);
 
     internal static CdExtraPlan Plan(CdDiscParameters parameters, IReadOnlyList<CdExtraTrackProbe> probes,
         string? dataDirectory, string volumeLabel, bool filesAtOuterRing,
-        long? measuredSession2StartLba = null, long? dataTrackSectorLimit = null)
+        long? measuredSession2StartLba = null, long? dataTrackSectorLimit = null, IReadOnlyList<long>? trackGaps = null)
     {
         ArgumentNullException.ThrowIfNull(parameters);
         ArgumentNullException.ThrowIfNull(probes);
@@ -95,7 +95,7 @@ internal static class CdExtraPlanner
         {
             layout = CdExtraLayout.Plan(parameters,
                 probes.Select(probe => probe.Info!.RecordedSectors).ToArray(),
-                measuredSession2StartLba, dataTrackSectorLimit);
+                measuredSession2StartLba, dataTrackSectorLimit, trackGaps);
         }
         catch (Exception exception) when (IsCapacity(exception))
         {
@@ -198,7 +198,8 @@ internal static class CdExtraPlanner
         string deviceId,
         OpticalWriteSpeed? writeSpeed,
         bool testWrite = false,
-        Func<CdExtraLayout, CdDataLayoutPlan, CdExtraDataContent, CdExtraDataContent>? prepareImage = null)
+        Func<CdExtraLayout, CdDataLayoutPlan, CdExtraDataContent, CdExtraDataContent>? prepareImage = null,
+        IReadOnlyList<long>? trackGaps = null)
     {
         ArgumentNullException.ThrowIfNull(plan);
         parameters.Validate();
@@ -223,9 +224,15 @@ internal static class CdExtraPlanner
         CdExtraLayout predicted = plan.Layout!;
         return new CdExtraBurnRequest(deviceId, audio, start =>
             {
+                // The gaps the recorder actually wrote: the chosen ones, or the Track-at-Once
+                // default when the user agreed to fall back to it.
+                IReadOnlyList<long>? written = start.AudioTrackStarts.Count == sectors.Length
+                    ? CdExtraLayout.GapsFromStarts(start.AudioTrackStarts, sectors)
+                    : trackGaps;
                 CdExtraLayout layout = start.Simulated
                     ? predicted
-                    : CdExtraLayout.Plan(parameters, sectors, start.NextWritableAddress, start.FreeBlocks);
+                    : CdExtraLayout.Plan(parameters, sectors, start.NextWritableAddress, start.FreeBlocks,
+                        written is { } gaps && gaps.All(gap => gap is >= 0 and <= CdExtraLayout.MaximumTrackGapSectors) ? gaps : null);
                 CdDataLayoutPlan data = CdDataImageGenerator.PrepareSessionLayout(parameters,
                     layout.Session2StartLba, layout.DataTrackSectors, folder, label, filesAtOuterRing);
                 var content = new CdExtraDataContent(data.TrackSectors, (output, token) =>
@@ -237,7 +244,10 @@ internal static class CdExtraPlanner
             plan.DataPlan!.TrackSectors,
             writeSpeed,
             TestWrite: testWrite,
-            PrepareAudio: () => pinned.Pin(tracks));
+            PrepareAudio: () => pinned.Pin(tracks))
+        {
+            TrackGapSectors = trackGaps,
+        };
     }
 
     /// <summary>Hands the music files pinned by PrepareAudio to the track producers. Without a

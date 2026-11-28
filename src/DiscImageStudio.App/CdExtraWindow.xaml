@@ -88,7 +88,37 @@
                                              AutomationProperties.Name="音乐曲目">
                                         <ListBox.ItemTemplate>
                                             <DataTemplate>
-                                                <TextBlock Text="{Binding}" ToolTip="{Binding}" Style="{StaticResource RowText}" />
+                                                <Grid Margin="6,0,2,0">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Text="{Binding Number}" Style="{StaticResource CompactHint}" MinWidth="18"
+                                                               VerticalAlignment="Center" Margin="0,0,8,0" />
+                                                    <TextBlock Grid.Column="1" Text="{Binding Name}" ToolTip="{Binding Path}"
+                                                               Style="{StaticResource RowText}" TextTrimming="CharacterEllipsis"
+                                                               VerticalAlignment="Center" />
+                                                    <!-- Silence in front of this track; the first track has the fixed pre-gap. -->
+                                                    <StackPanel x:Name="Gap" Grid.Column="2" Orientation="Horizontal" Margin="10,2,0,2"
+                                                                ToolTip="这首歌前的停顿，0 为紧接上一首播放">
+                                                        <TextBlock Text="前停顿" Style="{StaticResource CompactHint}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                                        <TextBox x:Name="GapBox" Text="{Binding GapText, UpdateSourceTrigger=PropertyChanged}"
+                                                                 Style="{StaticResource CompactTextBox}" Width="46" Height="26" Padding="4,0"
+                                                                 HorizontalContentAlignment="Right" VerticalContentAlignment="Center"
+                                                                 AutomationProperties.Name="前停顿（秒）" />
+                                                        <TextBlock Text="秒" Style="{StaticResource CompactHint}" VerticalAlignment="Center" Margin="4,0,0,0" />
+                                                    </StackPanel>
+                                                </Grid>
+                                                <DataTemplate.Triggers>
+                                                    <DataTrigger Binding="{Binding HasGap}" Value="False">
+                                                        <Setter TargetName="Gap" Property="Visibility" Value="Hidden" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding GapInvalid}" Value="True">
+                                                        <Setter TargetName="GapBox" Property="BorderBrush" Value="{DynamicResource DangerBrush}" />
+                                                        <Setter TargetName="GapBox" Property="ToolTip" Value="请填 0 到 60 秒之间的数字" />
+                                                    </DataTrigger>
+                                                </DataTemplate.Triggers>
                                             </DataTemplate>
                                         </ListBox.ItemTemplate>
                                     </ListBox>
@@ -114,7 +144,14 @@
                                 <Button x:Name="MoveDownButton" Content="下移" Style="{StaticResource CompactButton}" Margin="0,0,6,0" />
                                 <Button x:Name="RemoveMusicButton" Content="移除" Style="{StaticResource QuietButton}" Height="32" />
                             </WrapPanel>
-                            <TextBlock Text="按列表顺序播放。支持 WAV、MP3、FLAC、M4A、AAC、WMA，取决于 Windows 解码器。"
+                            <WrapPanel Margin="0,8,0,0">
+                                <TextBlock Text="曲间停顿" Style="{StaticResource InlineText}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                <Button x:Name="NoGapsButton" Content="全部不停顿" Style="{StaticResource CompactButton}"
+                                        ToolTip="每首紧接上一首播放（需要光驱支持 SAO 写入）" IsEnabled="False" Margin="0,0,6,0" />
+                                <Button x:Name="DefaultGapsButton" Content="全部 2 秒" Style="{StaticResource CompactButton}"
+                                        ToolTip="恢复默认的约 2 秒停顿" IsEnabled="False" />
+                            </WrapPanel>
+                            <TextBlock Text="按列表顺序播放。支持 WAV、MP3、FLAC、M4A、AAC、WMA，取决于 Windows 解码器。每首前的停顿可在列表右侧单独修改（0–60 秒）；不是 2 秒时需要光驱支持 SAO 写入。"
                                        Style="{StaticResource CompactHint}" Margin="0,12,0,0" />
                             <Border Height="1" Background="{DynamicResource DividerBrush}" Margin="0,14,0,12" />
                             <CheckBox x:Name="CdTextCheck" Content="写入 CD-TEXT（专辑、曲名、艺术家）"

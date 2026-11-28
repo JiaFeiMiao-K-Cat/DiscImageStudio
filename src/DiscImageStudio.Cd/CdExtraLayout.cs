@@ -19,6 +19,8 @@ public sealed record CdExtraAudioTrackLayout(int Number, long StartLba, long Sec
 /// Addresses follow MMC TAO recording: the first track starts at LBA 0 behind its drive
 /// written pre-gap; every later track follows two run-out blocks and a 150-block
 /// pause; the first session's lead-out starts two run-out blocks after the last track.
+/// Gaps chosen per track replace the run-out plus pause; such a session is written
+/// Session-at-Once, which ends the same way, with two blocks of silence before the lead-out.
 /// The next session's program area begins 11,400 blocks later (6,750 lead-out +
 /// 4,500 lead-in + 150 pre-gap, see cdrtools README.multi and ECMA-394). The drive
 /// reports the real next writable address once session 1 is closed; the picture must
@@ -38,6 +40,14 @@ public sealed record CdExtraLayout(
     public const int MaximumAudioTracks = 98;
     public const int TrackPauseSectors = 150;
     public const int RunOutSectors = 2;
+
+    /// <summary>Silence between two tracks when nothing else is chosen: what Track-at-Once
+    /// recording leaves (two run-out blocks plus the 150-block pause). Any other length needs
+    /// Session-at-Once, where the host writes each track's INDEX 00 pre-gap itself.</summary>
+    public const int DefaultTrackGapSectors = RunOutSectors + TrackPauseSectors;
+
+    /// <summary>Longest silence the window offers between two tracks: one minute.</summary>
+    public const int MaximumTrackGapSectors = 60 * 75;
     public const int FirstLeadoutSectors = 6750;
     public const int NextLeadinSectors = 4500;
     public const int DataPregapSectors = 150;
@@ -90,29 +100,40 @@ public sealed record CdExtraLayout(
             && lba >= MinimumSession2StartLba;
     }
 
+    /// <summary>True when every gap is the Track-at-Once default (or none were chosen).</summary>
+    public static bool IsDefaultGaps(IReadOnlyList<long>? trackGaps)
+        => trackGaps is null || trackGaps.All(gap => gap == DefaultTrackGapSectors);
+
     /// <summary>Predicted address of session 2 for a list of recorded track lengths.</summary>
-    public static long PredictSession2StartLba(IReadOnlyList<long> trackSectors)
+    /// <param name="trackGaps">Silence between consecutive tracks (one entry fewer than tracks);
+    /// null uses <see cref="DefaultTrackGapSectors"/> everywhere.</param>
+    public static long PredictSession2StartLba(IReadOnlyList<long> trackSectors, IReadOnlyList<long>? trackGaps = null)
     {
         ValidateTracks(trackSectors);
-        long end = MusicEndFor(trackSectors);
+        ValidateGaps(trackSectors, trackGaps);
+        long end = MusicEndFor(trackSectors, trackGaps);
         return checked(end + RunOutSectors + SessionGapSectors);
     }
 
     /// <param name="measuredSession2StartLba">The next writable address the drive reported after
     /// session 1 was closed; null predicts it from the TAO layout.</param>
     /// <param name="dataTrackSectorLimit">Free blocks the drive reported for the data track.</param>
+    /// <param name="trackGaps">Silence between consecutive tracks (one entry fewer than tracks,
+    /// 0..<see cref="MaximumTrackGapSectors"/>); null uses <see cref="DefaultTrackGapSectors"/>.</param>
     public static CdExtraLayout Plan(CdDiscParameters parameters, IReadOnlyList<long> trackSectors,
-        long? measuredSession2StartLba = null, long? dataTrackSectorLimit = null)
+        long? measuredSession2StartLba = null, long? dataTrackSectorLimit = null, IReadOnlyList<long>? trackGaps = null)
     {
         ArgumentNullException.ThrowIfNull(parameters);
         parameters.Validate();
         ValidateTracks(trackSectors);
+        ValidateGaps(trackSectors, trackGaps);
         List<CdExtraAudioTrackLayout> tracks = new(trackSectors.Count);
         long start = 0;
         for (int index = 0; index < trackSectors.Count; index++)
         {
+            if (index > 0) start = checked(start + GapBefore(trackGaps, index));
             tracks.Add(new CdExtraAudioTrackLayout(index + 1, start, trackSectors[index]));
-            start = checked(start + trackSectors[index] + RunOutSectors + TrackPauseSectors);
+            start = checked(start + trackSectors[index]);
         }
 
         long musicEnd = tracks[^1].EndLbaExclusive;
@@ -148,12 +169,44 @@ public sealed record CdExtraLayout(
             measuredSession2StartLba.HasValue, dataEnd);
     }
 
-    private static long MusicEndFor(IReadOnlyList<long> trackSectors)
+    private static long MusicEndFor(IReadOnlyList<long> trackSectors, IReadOnlyList<long>? trackGaps)
     {
         long end = 0;
         for (int index = 0; index < trackSectors.Count; index++)
-            end = checked(end + trackSectors[index] + (index == 0 ? 0 : RunOutSectors + TrackPauseSectors));
+            end = checked(end + trackSectors[index] + (index == 0 ? 0 : GapBefore(trackGaps, index)));
         return end;
+    }
+
+    /// <summary>Silence in front of track <paramref name="index"/> (0-based, at least 1).</summary>
+    public static long GapBefore(IReadOnlyList<long>? trackGaps, int index)
+        => trackGaps is null ? DefaultTrackGapSectors : trackGaps[index - 1];
+
+    /// <summary>The gaps between tracks that start at <paramref name="trackStarts"/>, as a
+    /// recorder actually wrote them.</summary>
+    public static long[] GapsFromStarts(IReadOnlyList<long> trackStarts, IReadOnlyList<long> trackSectors)
+    {
+        ArgumentNullException.ThrowIfNull(trackStarts);
+        ArgumentNullException.ThrowIfNull(trackSectors);
+        if (trackStarts.Count != trackSectors.Count)
+            throw new ArgumentException("Every track needs a start address.", nameof(trackStarts));
+        long[] gaps = new long[Math.Max(0, trackStarts.Count - 1)];
+        for (int index = 1; index < trackStarts.Count; index++)
+            gaps[index - 1] = trackStarts[index] - trackStarts[index - 1] - trackSectors[index - 1];
+        return gaps;
+    }
+
+    private static void ValidateGaps(IReadOnlyList<long> trackSectors, IReadOnlyList<long>? trackGaps)
+    {
+        if (trackGaps is null) return;
+        if (trackGaps.Count != trackSectors.Count - 1)
+            throw new ArgumentOutOfRangeException(nameof(trackGaps),
+                $"{trackSectors.Count} tracks need {trackSectors.Count - 1} gaps, not {trackGaps.Count}.");
+        foreach (long gap in trackGaps)
+        {
+            if (gap is < 0 or > MaximumTrackGapSectors)
+                throw new ArgumentOutOfRangeException(nameof(trackGaps),
+                    $"A gap between tracks must be 0..{MaximumTrackGapSectors} sectors.");
+        }
     }
 
     private static void ValidateTracks(IReadOnlyList<long> trackSectors)

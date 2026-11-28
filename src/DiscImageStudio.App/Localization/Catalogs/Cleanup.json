@@ -1,0 +1,172 @@
+{
+  "清理": {
+    "zh-CN": "清理",
+    "en": "Clean up",
+    "zh-TW": "清理"
+  },
+  "删除缓存、日志和不再需要的刻录包，释放磁盘空间。": {
+    "zh-CN": "删除缓存、日志和不再需要的刻录包，释放磁盘空间。",
+    "en": "Free disk space by removing caches, logs and burn packages you no longer need.",
+    "zh-TW": "刪除快取、記錄檔和不再需要的燒錄包，釋放磁碟空間。"
+  },
+  "缓存与记录": {
+    "zh-CN": "缓存与记录",
+    "en": "Caches and records",
+    "zh-TW": "快取與記錄"
+  },
+  "CD Extra 刻录包": {
+    "zh-CN": "CD Extra 刻录包",
+    "en": "CD Extra burn packages",
+    "zh-TW": "CD Extra 燒錄包"
+  },
+  "这里列出 11.1.4 起准备或打开过的刻录包。更早的刻录包可以用“查找刻录包…”添加。": {
+    "zh-CN": "这里列出 11.1.4 起准备或打开过的刻录包。更早的刻录包可以用“查找刻录包…”添加。",
+    "en": "Lists the packages prepared or opened since 11.1.4. Add older packages with “Find packages…”.",
+    "zh-TW": "這裡列出 11.1.4 起準備或開啟過的燒錄包。更早的燒錄包可以用「尋找燒錄包…」加入。"
+  },
+  "打开所在文件夹": {
+    "zh-CN": "打开所在文件夹",
+    "en": "Open folder",
+    "zh-TW": "開啟所在資料夾"
+  },
+  "还没有记录的刻录包。": {
+    "zh-CN": "还没有记录的刻录包。",
+    "en": "No packages recorded yet.",
+    "zh-TW": "還沒有記錄的燒錄包。"
+  },
+  "全选": {
+    "zh-CN": "全选",
+    "en": "Select all",
+    "zh-TW": "全選"
+  },
+  "查找刻录包…": {
+    "zh-CN": "查找刻录包…",
+    "en": "Find packages…",
+    "zh-TW": "尋找燒錄包…"
+  },
+  "重新计算": {
+    "zh-CN": "重新计算",
+    "en": "Recalculate",
+    "zh-TW": "重新計算"
+  },
+  "清理所选": {
+    "zh-CN": "清理所选",
+    "en": "Clean up selected",
+    "zh-TW": "清理所選"
+  },
+  "预览缓存": {
+    "zh-CN": "预览缓存",
+    "en": "Preview cache",
+    "zh-TW": "預覽快取"
+  },
+  "缩略图、合成图和预览图片。需要时会重新生成。": {
+    "zh-CN": "缩略图、合成图和预览图片。需要时会重新生成。",
+    "en": "Thumbnails, composites and preview images. They are made again when needed.",
+    "zh-TW": "縮圖、合成圖和預覽圖片。需要時會重新產生。"
+  },
+  "音乐转换缓存": {
+    "zh-CN": "音乐转换缓存",
+    "en": "Music conversion cache",
+    "zh-TW": "音樂轉換快取"
+  },
+  "MP3、FLAC 等音乐转换出的 CD 音频。需要时会重新转换。": {
+    "zh-CN": "MP3、FLAC 等音乐转换出的 CD 音频。需要时会重新转换。",
+    "en": "CD audio converted from MP3, FLAC and other music. It is converted again when needed.",
+    "zh-TW": "MP3、FLAC 等音樂轉換出的 CD 音訊。需要時會重新轉換。"
+  },
+  "CD Extra 日志": {
+    "zh-CN": "CD Extra 日志",
+    "en": "CD Extra logs",
+    "zh-TW": "CD Extra 記錄檔"
+  },
+  "CD Extra 窗口每次任务的历史日志。": {
+    "zh-CN": "CD Extra 窗口每次任务的历史日志。",
+    "en": "History logs of each task in the CD Extra window.",
+    "zh-TW": "CD Extra 視窗每次工作的歷史記錄檔。"
+  },
+  "刻录断点": {
+    "zh-CN": "刻录断点",
+    "en": "Interrupted burns",
+    "zh-TW": "燒錄中斷點"
+  },
+  "刻到一半中断时留下的图案数据。删除后这些盘无法再接着刻。": {
+    "zh-CN": "刻到一半中断时留下的图案数据。删除后这些盘无法再接着刻。",
+    "en": "Picture data kept when a burn stopped halfway. Without it those discs cannot be resumed.",
+    "zh-TW": "燒到一半中斷時留下的圖案資料。刪除後這些光碟無法再接著燒。"
+  },
+  "{0} 首": {
+    "zh-CN": "{0} 首",
+    "en": "{0} tracks",
+    "zh-TW": "{0} 首"
+  },
+  "没有内容": {
+    "zh-CN": "没有内容",
+    "en": "Empty",
+    "zh-TW": "沒有內容"
+  },
+  "已选 {0}": {
+    "zh-CN": "已选 {0}",
+    "en": "{0} selected",
+    "zh-TW": "已選 {0}"
+  },
+  "未选择要清理的内容": {
+    "zh-CN": "未选择要清理的内容",
+    "en": "Nothing selected",
+    "zh-TW": "未選擇要清理的內容"
+  },
+  "{0} 个 CD Extra 刻录包（{1}）": {
+    "zh-CN": "{0} 个 CD Extra 刻录包（{1}）",
+    "en": "{0} CD Extra burn packages ({1})",
+    "zh-TW": "{0} 個 CD Extra 燒錄包（{1}）"
+  },
+  "将永久删除：": {
+    "zh-CN": "将永久删除：",
+    "en": "This permanently deletes:",
+    "zh-TW": "將永久刪除："
+  },
+  "删除刻录包或刻录断点后，无法再用它们刻录或接着刻录。": {
+    "zh-CN": "删除刻录包或刻录断点后，无法再用它们刻录或接着刻录。",
+    "en": "Deleted packages and interrupted burns can no longer be burned or resumed.",
+    "zh-TW": "刪除燒錄包或燒錄中斷點後，無法再用它們燒錄或接著燒錄。"
+  },
+  "清理所选内容": {
+    "zh-CN": "清理所选内容",
+    "en": "Clean up selected items",
+    "zh-TW": "清理所選內容"
+  },
+  "正在清理…": {
+    "zh-CN": "正在清理…",
+    "en": "Cleaning up…",
+    "zh-TW": "正在清理…"
+  },
+  "已释放 {0}。": {
+    "zh-CN": "已释放 {0}。",
+    "en": "Freed {0}.",
+    "zh-TW": "已釋放 {0}。"
+  },
+  "已释放 {0}。有 {1} 项正在使用或无法删除，已跳过。": {
+    "zh-CN": "已释放 {0}。有 {1} 项正在使用或无法删除，已跳过。",
+    "en": "Freed {0}. Skipped {1} items that are in use or could not be deleted.",
+    "zh-TW": "已釋放 {0}。有 {1} 項正在使用或無法刪除，已略過。"
+  },
+  "选择刻录包所在的文件夹": {
+    "zh-CN": "选择刻录包所在的文件夹",
+    "en": "Choose the folder with the burn packages",
+    "zh-TW": "選擇燒錄包所在的資料夾"
+  },
+  "这个文件夹里没有找到刻录包。": {
+    "zh-CN": "这个文件夹里没有找到刻录包。",
+    "en": "No burn packages found in this folder.",
+    "zh-TW": "這個資料夾裡沒有找到燒錄包。"
+  },
+  "找到 {0} 个刻录包。": {
+    "zh-CN": "找到 {0} 个刻录包。",
+    "en": "Found {0} burn packages.",
+    "zh-TW": "找到 {0} 個燒錄包。"
+  },
+  "无法打开文件夹：": {
+    "zh-CN": "无法打开文件夹：",
+    "en": "Cannot open the folder: ",
+    "zh-TW": "無法開啟資料夾："
+  }
+}

@@ -129,7 +129,7 @@ internal static class UnifiedCommandRunner
                           [--dock] [--burn-source project|calibration]
                           [--preset-dialog] [--settings-dialog]
                           [--language zh-CN|zh-TW|en|ja|tr|es|cs|system]
-                          [--settings-view general|storage|about] [--theme dark|light|system]
+                          [--settings-view general|storage|cleanup|about] [--theme dark|light|system]
                           [--expand] [--scroll N] [--home-hover]
                           [--focus-target ELEMENT_NAME]
                           [--burn-progress write|buffer|finalize|write-complete|verify|flush|close-track|close-disc|release]

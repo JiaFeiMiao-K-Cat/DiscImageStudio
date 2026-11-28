@@ -251,7 +251,8 @@ internal static class UiPreviewRenderer
             null or "" or "general" => 0,
             "storage" => 1,
             "about" => 2,
-            _ => throw new ArgumentException("Settings snapshot view must be general, storage or about.", nameof(view)),
+            "cleanup" => 3,
+            _ => throw new ArgumentException("Settings snapshot view must be general, storage, cleanup or about.", nameof(view)),
         };
         // The snapshot never saves, but keep its throwaway store beside the requested output
         // instead of the system temp folder.
