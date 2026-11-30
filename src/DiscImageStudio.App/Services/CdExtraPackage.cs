@@ -99,7 +99,7 @@ internal sealed record CdExtraPackage(int Version, CdDiscParameters Geometry, To
         CdExtraPackage package = new(1, geometry, tone, Hash(Path.Combine(directory, "artwork.png")), tracks, cdText);
         File.WriteAllText(Path.Combine(directory, ManifestName), JsonSerializer.Serialize(package, Json));
         File.WriteAllText(Path.Combine(directory, "README.txt"),
-            "CD Extra 刻录包\r\n在 DiscImageStudio 导出页打开 CD Extra，选择“打开刻录包”。\r\n"
+            "CD Extra 刻录包\r\n在 DiscImageStudio 刻录页打开 CD Extra，选择“打开刻录包”。\r\n"
             + "第一会话是 track-XX.wav 音乐，第二会话是图案数据。不要把图案另刻为 AUDIO 轨。\r\n"
             + "图案数据镜像在音乐刻完、读取实际第二会话起点后生成；不要手工拼接 WAV 与 ISO。\r\n"
             + "音乐越长，外圈可绘图范围越小。每轨不足 4 秒时补静音至 4 秒。\r\n"

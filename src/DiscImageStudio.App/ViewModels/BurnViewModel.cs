@@ -232,6 +232,13 @@ public partial class BurnViewModel : ObservableObject
     /// preview, so what is confirmed here is what the design page planned.</summary>
     public CdMusicViewModel Music => _design.Music;
 
+    /// <summary>The CD Extra package tool is offered for a CD project (not a calibration burn).</summary>
+    public bool ShowCdExtraTool => !UseCalibrationPattern
+        && _shell.CurrentProject?.Family == OpticalDiscFamily.CompactDisc;
+
+    /// <summary>Opens the CD Extra window with the project's picture and parameters.</summary>
+    public CommunityToolkit.Mvvm.Input.IAsyncRelayCommand OpenCdExtraCommand => _shell.Export.OpenCdExtraCommand;
+
     public bool IsCdExtraBurn => !UseCalibrationPattern
         && _shell.CurrentProject?.Family == OpticalDiscFamily.CompactDisc
         && _state.CdExtraEnabled;
@@ -302,6 +309,7 @@ public partial class BurnViewModel : ObservableObject
     private void OnFamilyInputsChanged()
     {
         OnPropertyChanged(nameof(IsDvdBurn));
+        OnPropertyChanged(nameof(ShowCdExtraTool));
         OnPropertyChanged(nameof(DvdReadCompatibility));
         OnPropertyChanged(nameof(DvdReadCompatibilityMode));
         OnPropertyChanged(nameof(IsBluRayBurn));

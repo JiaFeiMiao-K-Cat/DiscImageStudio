@@ -41,16 +41,6 @@
                 </StackPanel>
             </controls:SectionCard>
 
-            <controls:VisibilityGate IsOpen="{Binding IsCd}">
-                <controls:SectionCard Header="{loc:Text Xaml.CdExtraPackages}" IconKind="Music" Margin="0,0,0,24">
-                    <StackPanel>
-                        <TextBlock Style="{StaticResource HintText}" TextWrapping="Wrap"
-                                   Text="{loc:Text Xaml.CdExtraPackagesHint}" />
-                        <Button Content="{loc:Text Xaml.OpenCdExtraPackageTool}" Style="{StaticResource PrimaryButton}"
-                                HorizontalAlignment="Left" Margin="0,12,0,0" Command="{Binding OpenCdExtraCommand}" />
-                    </StackPanel>
-                </controls:SectionCard>
-            </controls:VisibilityGate>
 
             <!-- The artifact's file options. The on-disc folder (随盘文件) is configured on
                  the design page next to the composite; this card only names the output file. -->
