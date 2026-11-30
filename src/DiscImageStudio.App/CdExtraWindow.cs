@@ -471,6 +471,7 @@ public sealed partial class CdExtraWindow : TransitionWindow
             $"即将写入 {device.DisplayName}：\n{_package.Tracks.Count} 首音乐＋外圈图案数据，最后封盘。\n\n"
             + "需要空白 CD-R。开始后取消或断电可能使盘片报废。是否开始？", "开始刻录")) return;
         string directory = _directory;
+        bool eject = EjectCheck.IsChecked == true;
         await RunAsync("刻录 CD Extra", async (token, status) =>
         {
             _refreshMediaAfterTask = true;
@@ -479,6 +480,7 @@ public sealed partial class CdExtraWindow : TransitionWindow
             IProgress<string> progress = new Progress<string>(Append);
             var request = await StaWorker.RunAsync(() => package.CreateBurnRequest(
                 directory, device.Id, choice.Speed, token, progress.Report));
+            request = request with { EjectOnSuccess = eject };
             if (request.CdText is not null)
             {
                 request = request with

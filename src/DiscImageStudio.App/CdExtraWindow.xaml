@@ -362,6 +362,8 @@
                                               MinWidth="104" AutomationProperties.Name="请求倍速" />
                                 </StackPanel>
                                 <TextBlock x:Name="_speedHint" Style="{StaticResource CompactHint}" Margin="0,8,0,0" />
+                                <CheckBox x:Name="EjectCheck" Content="刻录完成后弹出光盘"
+                                          Style="{StaticResource CompactCheckBox}" Margin="0,8,0,0" />
                                 <Button x:Name="ResumePictureButton" Content="图案断点续写 / 校验…"
                                         Style="{StaticResource CompactButton}" HorizontalAlignment="Left" Margin="0,8,0,0" />
                                 <Button x:Name="CheckMediaButton" Content="检查空白盘（不刻录）"
