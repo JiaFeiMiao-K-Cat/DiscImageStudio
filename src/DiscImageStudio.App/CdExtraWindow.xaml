@@ -364,6 +364,9 @@
                                 <TextBlock x:Name="_speedHint" Style="{StaticResource CompactHint}" Margin="0,8,0,0" />
                                 <CheckBox x:Name="EjectCheck" Content="刻录完成后弹出光盘"
                                           Style="{StaticResource CompactCheckBox}" Margin="0,8,0,0" />
+                                <CheckBox x:Name="VerifyPictureCheck" Content="刻录后读回校验图案（较慢）"
+                                          Style="{StaticResource CompactCheckBox}" Margin="0,8,0,0"
+                                          ToolTip="封盘后把整条图案轨再读一遍，和源图逐字节比较。不勾选可以省下这段时间，也少磨损光驱。" />
                                 <Button x:Name="ResumePictureButton" Content="图案断点续写 / 校验…"
                                         Style="{StaticResource CompactButton}" HorizontalAlignment="Left" Margin="0,8,0,0" />
                                 <Button x:Name="CheckMediaButton" Content="检查空白盘（不刻录）"

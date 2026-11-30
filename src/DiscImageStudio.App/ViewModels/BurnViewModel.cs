@@ -253,6 +253,11 @@ public partial class BurnViewModel : ObservableObject
 
     partial void OnCdExtraTestWriteChanged(bool value) => UpdateSourceSummary();
 
+    /// <summary>CD-Extra only: read the whole picture track back after closing the disc. Off by
+    /// default: the pass takes as long as reading the track and wears the drive.</summary>
+    [ObservableProperty]
+    private bool _cdExtraVerifyPicture;
+
     private OpticalBurnMediaKind CurrentMediaKind => IsBluRayBurn
         ? OpticalBurnMediaKind.BluRayData
         : IsDvdBurn
@@ -814,7 +819,7 @@ public partial class BurnViewModel : ObservableObject
                         return (CdExtraPlanner.CreateBurnRequest(compositePath, parameters, extra, dataDirectory, volumeLabel,
                             filesAtOuterRing, tone, device.Id, speed, testWrite), extra);
                     });
-                    cdExtraRequest = prepared.Request with { CdText = cdTextLeadIn };
+                    cdExtraRequest = prepared.Request with { CdText = cdTextLeadIn, VerifyPicture = CdExtraVerifyPicture };
                     CdExtraLayout layout = prepared.Plan.Layout!;
                     contentDescription = L.F($"CD-Extra · 第 1 区段 {music.Count} 首音乐（{CdMusicViewModel.FormatDuration(prepared.Plan.MusicDuration)}）")
                         + L.F($" · 第 2 区段图片预计从 LBA {layout.Session2StartLba:N0} 开始，约占盘面 {layout.PictureAreaFraction:P0}")
@@ -971,7 +976,7 @@ public partial class BurnViewModel : ObservableObject
             ConfirmChecked = false;
             if (cdExtraRequest?.TestWrite == true)
                 _shell.ShowToast(L.T("模拟写入完成"), L.T("光驱接受了全部写入命令，盘片没有被改变。"), ToastKind.Success);
-            else if (cdExtraRequest is not null)
+            else if (cdExtraRequest is { VerifyPicture: true })
                 _shell.ShowToast(L.T("图案读回校验通过"), device.DisplayName, ToastKind.Success);
             else
                 _shell.ShowToast(L.T("流式刻录完成"), L.T("流式刻录已经完成，可以取出光盘。"), ToastKind.Success);

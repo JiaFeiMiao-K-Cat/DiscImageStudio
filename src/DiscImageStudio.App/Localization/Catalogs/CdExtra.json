@@ -47,6 +47,15 @@
     "zh-CN": "可添加 WAV、MP3、FLAC、M4A、AAC、WMA。44.1 kHz、16 位、立体声的 WAV 样本原样写入；其他文件在这里只读取长度，刻录或导出时才用 Windows 解码器转换为 CD 音频（转换结果缓存在本机，工程只记录原文件）。按 Track-at-Once 写入：曲目之间有 2 秒间隔，不足 4 秒的曲目补静音。音频 CD 机只读取第 1 区段，图片区段不会被当作音轨播放。",
     "en": "WAV, MP3, FLAC, M4A, AAC and WMA can be added. A 44.1 kHz 16-bit stereo WAV is written with its samples unchanged; for other files only the length is read here; they are converted to CD audio with the Windows decoders when the disc is burned or exported (the conversion is cached on this computer; the project stores the original file). Recording uses Track-at-Once: tracks are separated by 2-second gaps and tracks shorter than 4 seconds are padded with silence. Audio CD players read only session 1, so the picture session is never played as audio."
   },
+  "Xaml.CdExtraVerifyPicture": {
+    "zh-CN": "刻录后读回校验图案（较慢）",
+    "en": "Read the picture back and verify it after burning (slower)",
+    "zh-TW": "燒錄後讀回並驗證圖案（較慢）",
+    "ja": "書き込み後に画像を読み戻して照合する（時間がかかります）",
+    "tr": "Yazdıktan sonra resmi geri okuyup doğrula (daha yavaş)",
+    "es": "Leer y verificar la imagen tras la grabación (más lento)",
+    "cs": "Po vypálení obrázek načíst zpět a ověřit (pomalejší)"
+  },
   "Xaml.CdExtraTestWrite": {
     "zh-CN": "模拟写入（不改变盘片）",
     "en": "Test write (the disc is not changed)"
@@ -94,8 +103,8 @@
     "ja": "パッケージツールを開く…"
   },
   "Xaml.CdExtraBurnHint": {
-    "zh-CN": "CD-Extra 用 Track-at-Once 命令依次写入并关闭音乐区段，再按光驱报告的第 2 区段地址生成图片并封盘。封盘后会逐扇区读回校验图案。图案写入超时、光驱断连或命令返回 0xC0AA0301 时，会尝试重连原光驱。确认盘片仍可写且已写内容与镜像一致后，从光驱报告的位置续写。模拟写入只检查光驱是否接受命令。",
-    "en": "CD-Extra writes and closes the music session with Track-at-Once commands, then generates the picture for the session 2 address the recorder reports and closes the disc. The picture is read back and verified after finalization. After a timeout, disconnection, or ambiguous 0xC0AA0301 response, the job attempts to reconnect to the original recorder. It resumes at the reported address after confirming the disc is writable and the recorded prefix matches the image. Test writes only check command acceptance."
+    "zh-CN": "CD-Extra 用 Track-at-Once 命令依次写入并关闭音乐区段，再按光驱报告的第 2 区段地址生成图片并封盘。勾选“刻录后读回校验图案”时，封盘后会逐扇区读回校验。图案写入超时、光驱断连或命令返回 0xC0AA0301 时，会尝试重连原光驱。确认盘片仍可写且已写内容与镜像一致后，从光驱报告的位置续写。模拟写入只检查光驱是否接受命令。",
+    "en": "CD-Extra writes and closes the music session with Track-at-Once commands, then generates the picture for the session 2 address the recorder reports and closes the disc. With \"Read the picture back and verify it\" ticked, the picture is read back and verified after finalization. After a timeout, disconnection, or ambiguous 0xC0AA0301 response, the job attempts to reconnect to the original recorder. It resumes at the reported address after confirming the disc is writable and the recorded prefix matches the image. Test writes only check command acceptance."
   },
   " · 模拟写入": {
     "zh-CN": " · 模拟写入",

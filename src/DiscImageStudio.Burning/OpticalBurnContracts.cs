@@ -247,8 +247,13 @@ public sealed record CdExtraBurnRequest(
     /// <summary>See <see cref="OpticalBurnRequest.ConfirmWithoutCdText"/>.</summary>
     public Func<string, bool>? ConfirmWithoutCdText { get; init; }
 
-    /// <summary>Eject the disc after a real burn that finished and verified (never after a test write).</summary>
+    /// <summary>Eject the disc after a real burn that finished (never after a test write).</summary>
     public bool EjectOnSuccess { get; init; }
+
+    /// <summary>Read the whole picture track back after closing the disc and compare it with the
+    /// source image. Off skips that pass (it takes about as long as reading the track and wears
+    /// the drive); a resumed picture write always verifies.</summary>
+    public bool VerifyPicture { get; init; } = true;
 
     /// <summary>Silence between consecutive tracks in blocks (one entry fewer than tracks),
     /// as the user chose it; null or all <see cref="DefaultTrackGapSectors"/> is the

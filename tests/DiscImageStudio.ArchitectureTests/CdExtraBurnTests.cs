@@ -762,6 +762,18 @@ internal static class CdExtraBurnTests
         }, (_, _) => {});
         Require(sealedOpens == 1 && sealedResult.VerifiedPictureSectors == 1000, "verified on the reopened sealed disc");
 
+        // The readback is optional: without it the disc is still closed, nothing is read back
+        // and the result reports no verified sectors.
+        var unverifiedDisc = new FakeTaoRecorder();
+        int eventsBefore = events.Count;
+        CdExtraBurnResult unverified;
+        using (var unverifiedSession = Session(unverifiedDisc, tracker))
+            unverified = WindowsImapiBurner.BurnCdExtra(unverifiedSession, request with { VerifyPicture = false }, tracker, default);
+        Require(unverified.VerifiedPictureSectors == 0 && unverifiedDisc.DiscStatus == 2
+            && unverified.DataBytesWritten == 1000 * 2048 && unverifiedDisc.TrackData[2].SequenceEqual(DataBytes(1000))
+            && !events.Skip(eventsBefore).Any(e => e.Stage == "verify"),
+            "the picture readback is skipped when not requested; the disc is still written and closed");
+
         foreach (string mode in new[] { "cancel", "offline", "same-nwa", "wrong-disc", "corrupt-prefix", "fatal" })
         {
             var medium = new FakeTaoRecorder { DataTimeoutAfterBlocks = mode == "same-nwa" ? 0 : 7,

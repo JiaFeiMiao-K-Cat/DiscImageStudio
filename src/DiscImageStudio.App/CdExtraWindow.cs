@@ -492,6 +492,7 @@ public sealed partial class CdExtraWindow : TransitionWindow
             + "需要空白 CD-R。开始后取消或断电可能使盘片报废。是否开始？", "开始刻录")) return;
         string directory = _directory;
         bool eject = EjectCheck.IsChecked == true;
+        bool verifyPicture = VerifyPictureCheck.IsChecked == true;
         await RunAsync("刻录 CD Extra", async (token, status) =>
         {
             _refreshMediaAfterTask = true;
@@ -520,6 +521,7 @@ public sealed partial class CdExtraWindow : TransitionWindow
                         "改用 2 秒继续")).Task.Unwrap().GetAwaiter().GetResult(),
                 };
             }
+            request = request with { VerifyPicture = verifyPicture };
             string? lastPhase = null;
             _milestones.Begin(testWrite: request.TestWrite, cdText: request.CdText is not null);
             var deviceProgress = new Progress<OpticalBurnProgress>(value =>
@@ -541,8 +543,16 @@ public sealed partial class CdExtraWindow : TransitionWindow
                 throw;
             }
 
-            _milestones.Succeed(L.F($"图案轨 {result.VerifiedPictureSectors:N0} 个扇区读回一致"));
-            Append($"已封盘，图案轨 {result.VerifiedPictureSectors:N0} 个扇区全部读回校验通过。");
+            if (result.VerifiedPictureSectors > 0)
+            {
+                _milestones.Succeed(L.F($"图案轨 {result.VerifiedPictureSectors:N0} 个扇区读回一致"));
+                Append($"已封盘，图案轨 {result.VerifiedPictureSectors:N0} 个扇区全部读回校验通过。");
+            }
+            else
+            {
+                _milestones.Succeed();
+                Append("已封盘；本次没有读回校验图案。");
+            }
             if (package.CdText is { } expected)
                 Append(ViewModels.CdTextReadback.Report(_milestones, expected.ToAlbum(), result.CdText));
         });

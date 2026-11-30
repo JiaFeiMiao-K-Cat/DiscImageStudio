@@ -169,7 +169,9 @@ public sealed partial class WindowsImapiBurner : ICdExtraBurner
 
         tracker.Stage("complete", request.TestWrite
             ? "模拟写入完成：光驱接受了全部写入命令，盘片没有被改变。"
-            : $"盘片已封盘，图案轨全部 {result!.VerifiedPictureSectors:N0} 个扇区读回校验通过。");
+            : result!.VerifiedPictureSectors == 0
+                ? "盘片已封盘；按设置没有读回校验图案。"
+                : $"盘片已封盘，图案轨全部 {result!.VerifiedPictureSectors:N0} 个扇区读回校验通过。");
         return result!;
     }
 
@@ -189,6 +191,7 @@ public sealed partial class WindowsImapiBurner : ICdExtraBurner
         bool writeStarted = false;
         bool session1Closed = false;
         bool finalized = false;
+        bool verified = false;
         string? checkpoint = null;
         CdExtraCheckpoint? picture = null;
         OpticalWriteSpeed? speed = null;
@@ -345,11 +348,16 @@ public sealed partial class WindowsImapiBurner : ICdExtraBurner
                 Set("finalize", "关闭第 2 区段并封盘（请等待完成）");
                 session.CloseSession(finalize: true);
                 finalized = true;
-                Set("verify", "盘片已封盘，正在读回校验整条图案轨");
-                tracker.Verify(0, data.Sectors);
-                session.VerifyPicture(reference!, start.NextWritableAddress, data.Sectors,
-                    done => tracker.Verify(done, data.Sectors), cancellationToken);
-                Diagnose($"图案校验通过：LBA {start.NextWritableAddress} 起的 {data.Sectors} 个扇区与源镜像逐字节一致。");
+                if (request.VerifyPicture)
+                {
+                    Set("verify", "盘片已封盘，正在读回校验整条图案轨");
+                    tracker.Verify(0, data.Sectors);
+                    session.VerifyPicture(reference!, start.NextWritableAddress, data.Sectors,
+                        done => tracker.Verify(done, data.Sectors), cancellationToken);
+                    Diagnose($"图案校验通过：LBA {start.NextWritableAddress} 起的 {data.Sectors} 个扇区与源镜像逐字节一致。");
+                    verified = true;
+                }
+                else Diagnose("按设置跳过图案读回校验：盘片已封盘，光驱接受了全部写入命令。");
             }
 
             CdTextBurnOutcome? cdTextOutcome = request.CdText is null ? null
@@ -360,12 +368,12 @@ public sealed partial class WindowsImapiBurner : ICdExtraBurner
             Set("release", "释放刻录机");
             return new CdExtraBurnResult(request.DeviceId, trackStarts.AsReadOnly(), start.NextWritableAddress,
                 audioBase, dataBytes, timer.Elapsed, speed, request.TestWrite)
-            { VerifiedPictureSectors = finalized ? data.Sectors : 0, CdText = cdTextOutcome };
+            { VerifiedPictureSectors = verified ? data.Sectors : 0, CdText = cdTextOutcome };
         }
         catch (Exception exception)
         {
             failure = exception;
-            string state = finalized ? "盘片已封盘，图案读回校验未通过或未完成。" : session1Closed
+            string state = finalized ? (request.VerifyPicture ? "盘片已封盘，图案读回校验未通过或未完成。" : "盘片已封盘。") : session1Closed
                 ? "第 1 区段（音乐）已经关闭，音乐会话已写入，图片区段的完成状态未能确认。"
                 : writeStarted && !request.TestWrite
                     ? "第 1 区段没有关闭，这张盘可能无法在 CD 机上播放。"
