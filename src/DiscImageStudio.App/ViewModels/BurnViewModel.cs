@@ -82,6 +82,9 @@ public partial class BurnViewModel : ObservableObject
     private bool _allowRewritableOverwrite;
 
     [ObservableProperty]
+    private bool _ejectOnSuccess;
+
+    [ObservableProperty]
     private bool _isBurnRunning;
 
     public BurnViewModel(ShellViewModel shell, DiscParametersState state, DesignViewModel design)
@@ -659,6 +662,7 @@ public partial class BurnViewModel : ObservableObject
             int preparationRevision = _burnPreparationRevision;
             OpticalBurnMediaKind mediaKind = CurrentMediaKind;
             BurnWriteSpeedOption selectedWriteSpeed = SelectedSpeed ?? BurnWriteSpeedOption.Automatic;
+            bool ejectOnSuccess = EjectOnSuccess;
             OpticalBurnRequest? request = null;
             CdExtraBurnRequest? cdExtraRequest = null;
             CdTextAlbum? cdTextAlbum = null;
@@ -838,6 +842,9 @@ public partial class BurnViewModel : ObservableObject
             if (cdTextRequested)
                 contentDescription += Environment.NewLine + L.F($"CD-TEXT：{cdTextAlbum!.Title ?? cdTextAlbum.Tracks[0].Title}（按 SAO 写入导入区，刻录后读回核对）");
 
+            if (request is not null) request = request with { EjectOnSuccess = ejectOnSuccess };
+            if (cdExtraRequest is not null) cdExtraRequest = cdExtraRequest with { EjectOnSuccess = ejectOnSuccess };
+
             // In-app danger modal; default focus sits on the refusing button.
             string warning = cdExtraRequest is null
                 ? (bluRayPreparation is not null
@@ -897,15 +904,15 @@ public partial class BurnViewModel : ObservableObject
             else if (request is not null && capacity.RequiresErase)
             {
                 Dispatcher dispatcher = Dispatcher.CurrentDispatcher;
-                request = request with
-                {
-                    ConfirmDvdDataLoss = media => dispatcher.InvokeAsync(() => _shell.ConfirmAsync(
-                        L.T("确认清除盘片数据"),
-                        L.F($"光驱：{device.DisplayName}\n盘片：{media}\n\n")
-                            + L.T("继续刻录将先擦除盘片，原有数据将丢失。是否继续？"),
-                        L.T("擦除并刻录")))
-                        .Task.Unwrap().GetAwaiter().GetResult(),
-                };
+                bool ConfirmDataLoss(string media) => dispatcher.InvokeAsync(() => _shell.ConfirmAsync(
+                    L.T("确认清除盘片数据"),
+                    L.F($"光驱：{device.DisplayName}\n盘片：{media}\n\n")
+                        + L.T("继续刻录将先擦除盘片，原有数据将丢失。是否继续？"),
+                    L.T("擦除并刻录")))
+                    .Task.Unwrap().GetAwaiter().GetResult();
+                request = request.MediaKind is OpticalBurnMediaKind.CdAudio or OpticalBurnMediaKind.CdData
+                    ? request with { ConfirmCdRwErase = () => ConfirmDataLoss("CD-RW") }
+                    : request with { ConfirmDvdDataLoss = ConfirmDataLoss };
             }
             _shell.BeginBurnDockJob(cdExtraRequest is null ? request!.MediaKind : OpticalBurnMediaKind.CdAudio,
                 cdExtraRequest?.PredictedTotalBytes ?? request!.ContentLength);

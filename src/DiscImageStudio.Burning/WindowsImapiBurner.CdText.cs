@@ -49,9 +49,13 @@ public sealed partial class WindowsImapiBurner
         }
         finally
         {
+            // As the IMAPI path: eject only after a finished burn (the fallback below ejects itself).
             CompleteBurnCleanup(failure, cleanupWarnings,
                 () => { if (format is not null) ImapiCom.ReleaseComObject((object)format); },
-                () => ImapiCom.ReleaseComObject((object)recorder));
+                () => ImapiCom.ReleaseComObject((object)recorder),
+                ejectMedia: request.EjectOnSuccess && result is not null ? () => recorder.EjectMedia() : null,
+                reportEjectDiagnostic: message => tracker.Stage("diagnostic", message),
+                cancellationToken: cancellationToken);
         }
 
         if (result is not null) return result;

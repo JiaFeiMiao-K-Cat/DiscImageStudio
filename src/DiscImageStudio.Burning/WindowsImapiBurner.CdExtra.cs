@@ -150,9 +150,14 @@ public sealed partial class WindowsImapiBurner : ICdExtraBurner
                 }
                 catch { /* Optional diagnostics must preserve the original failure. */ }
             }
+            // As the IMAPI path: eject after a finished real burn, never after a test write.
             CompleteBurnCleanup(failure, cleanupWarnings,
                 () => { if (format is not null) ImapiCom.ReleaseComObject((object)format); },
-                () => ImapiCom.ReleaseComObject((object)recorder));
+                () => ImapiCom.ReleaseComObject((object)recorder),
+                ejectMedia: request.EjectOnSuccess && !request.TestWrite && result is not null
+                    ? () => recorder.EjectMedia() : null,
+                reportEjectDiagnostic: message => tracker.Stage("diagnostic", message),
+                cancellationToken: cancellationToken);
         }
 
         void ReportDevice(Func<string?> describe)
