@@ -75,6 +75,24 @@
     "zh-CN": "确认原盘与已写数据后续写缺失部分。已封盘时只读校验。",
     "en": "The recorded prefix is compared before the missing sectors are written. A finalized disc is verified read-only."
   },
+  "Xaml.CdExtraPackages": {
+    "zh-CN": "CD Extra 刻录包",
+    "en": "CD Extra burn packages",
+    "zh-TW": "CD Extra 燒錄包",
+    "ja": "CD Extra 書き込みパッケージ"
+  },
+  "Xaml.CdExtraPackagesHint": {
+    "zh-CN": "将音乐和当前图案保存为刻录包，或打开已有的刻录包。",
+    "en": "Save the music and the current picture as a burn package, or open an existing package.",
+    "zh-TW": "將音樂和目前圖案儲存為燒錄包，或開啟既有的燒錄包。",
+    "ja": "音楽と現在の画像を書き込みパッケージとして保存するか、既存のパッケージを開きます。"
+  },
+  "Xaml.OpenCdExtraPackageTool": {
+    "zh-CN": "打开刻录包工具…",
+    "en": "Open the package tool…",
+    "zh-TW": "開啟燒錄包工具…",
+    "ja": "パッケージツールを開く…"
+  },
   "Xaml.CdExtraBurnHint": {
     "zh-CN": "CD-Extra 用 Track-at-Once 命令依次写入并关闭音乐区段，再按光驱报告的第 2 区段地址生成图片并封盘。封盘后会逐扇区读回校验图案。图案写入超时、光驱断连或命令返回 0xC0AA0301 时，会尝试重连原光驱。确认盘片仍可写且已写内容与镜像一致后，从光驱报告的位置续写。模拟写入只检查光驱是否接受命令。",
     "en": "CD-Extra writes and closes the music session with Track-at-Once commands, then generates the picture for the session 2 address the recorder reports and closes the disc. The picture is read back and verified after finalization. After a timeout, disconnection, or ambiguous 0xC0AA0301 response, the job attempts to reconnect to the original recorder. It resumes at the reported address after confirming the disc is writable and the recorded prefix matches the image. Test writes only check command acceptance."
