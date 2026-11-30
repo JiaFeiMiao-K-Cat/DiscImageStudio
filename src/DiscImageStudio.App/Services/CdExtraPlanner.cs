@@ -49,8 +49,11 @@ internal sealed record CdExtraPlan(
 /// burning, so all of them see the same rings and the same picture session.</summary>
 internal static class CdExtraPlanner
 {
+    /// <summary>One probe per listed file, so the number of tracks is the number of files.
+    /// For layouts and previews a file in another format is only measured; with
+    /// <paramref name="forWriting"/> its converted CD-audio WAV is required (burning).</summary>
     internal static IReadOnlyList<CdExtraTrackProbe> Probe(IReadOnlyList<string> paths,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default, bool forWriting = false)
     {
         ArgumentNullException.ThrowIfNull(paths);
         List<CdExtraTrackProbe> probes = new(paths.Count);
@@ -59,7 +62,8 @@ internal static class CdExtraPlanner
             cancellationToken.ThrowIfCancellationRequested();
             try
             {
-                probes.Add(new CdExtraTrackProbe(path, CdMusicFile.Inspect(CdMusicSources.Resolve(path))));
+                probes.Add(new CdExtraTrackProbe(path, forWriting
+                    ? CdMusicFile.Inspect(CdMusicSources.Resolve(path)) : CdMusicSources.Measure(path)));
             }
             catch (Exception exception) when (exception is IOException or InvalidDataException
                 or UnauthorizedAccessException or ArgumentException or NotSupportedException)
@@ -73,8 +77,8 @@ internal static class CdExtraPlanner
     internal static CdExtraPlan Plan(CdDiscParameters parameters, IReadOnlyList<string> trackPaths,
         string? dataDirectory, string volumeLabel, bool filesAtOuterRing,
         long? measuredSession2StartLba = null, long? dataTrackSectorLimit = null,
-        CancellationToken cancellationToken = default, IReadOnlyList<long>? trackGaps = null)
-        => Plan(parameters, Probe(trackPaths, cancellationToken), dataDirectory, volumeLabel, filesAtOuterRing,
+        CancellationToken cancellationToken = default, IReadOnlyList<long>? trackGaps = null, bool forWriting = false)
+        => Plan(parameters, Probe(trackPaths, cancellationToken, forWriting), dataDirectory, volumeLabel, filesAtOuterRing,
             measuredSession2StartLba, dataTrackSectorLimit, trackGaps);
 
     internal static CdExtraPlan Plan(CdDiscParameters parameters, IReadOnlyList<CdExtraTrackProbe> probes,
@@ -131,7 +135,9 @@ internal static class CdExtraPlanner
             CdExtraPlanProblem.NoMusic => L.T("CD-Extra 需要至少一首音乐：请在设计页添加音乐，或切换回“整盘图片”。"),
             CdExtraPlanProblem.UnreadableMusic when plan.Tracks.Any(track => track.Info is null)
                 && plan.Tracks.All(track => track.Info is not null || CdMusicSources.IsConverting(track.Failure))
-                => L.T("音乐正在转换为 CD 音频，完成后显示布局。"),
+                => plan.Tracks.Any(track => track.Failure is CdMusicConvertingException { MeasuringOnly: false })
+                    ? L.T("音乐正在转换为 CD 音频，完成后显示布局。")
+                    : L.T("正在读取音乐长度，完成后显示布局。"),
             CdExtraPlanProblem.UnreadableMusic => L.T("有音乐文件无法使用，请删除或替换标红的音轨。"),
             CdExtraPlanProblem.DataCapacity => L.T("随盘文件太大：图片区段放不下这些文件。"),
             CdExtraPlanProblem.DataError => L.F($"图片区段无法规划：{plan.DataFailure?.Message}"),
@@ -141,6 +147,7 @@ internal static class CdExtraPlanner
 
     internal static string DescribeProbeError(Exception exception) => exception switch
     {
+        CdMusicConvertingException { MeasuringOnly: true } => L.T("正在读取长度…"),
         CdMusicConvertingException => L.T("正在转换为 CD 音频…"),
         CdMusicDecodeException { InnerException: System.Runtime.InteropServices.COMException or NotImplementedException } decode
             => L.F($"Windows 无法解码此文件（{DescribeDecoderCode(decode.InnerException!)}）：可能缺少解码器，或文件已损坏"),

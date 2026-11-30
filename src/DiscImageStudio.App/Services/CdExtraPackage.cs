@@ -198,6 +198,30 @@ internal sealed record CdExtraPackage(int Version, CdDiscParameters Geometry, To
         }
     }
 
+    /// <summary>The CD-audio bytes <see cref="ConvertAudio"/> would decode from
+    /// <paramref name="input"/> (before sector padding), counted without writing anything.</summary>
+    internal static long MeasureAudio(string input, long maximumBytes, CancellationToken token)
+    {
+        using WaveStream source = Path.GetExtension(input).Equals(".wav", StringComparison.OrdinalIgnoreCase)
+            ? new WaveFileReader(input) : new MediaFoundationReader(input);
+        bool exact = source.WaveFormat.Encoding == WaveFormatEncoding.Pcm
+            && source.WaveFormat.SampleRate == 44100 && source.WaveFormat.BitsPerSample == 16
+            && source.WaveFormat.Channels == 2;
+        using MediaFoundationResampler? converter = exact ? null : new(source, new WaveFormat(44100, 16, 2)) { ResamplerQuality = 60 };
+        IWaveProvider provider = converter is null ? source : converter;
+        byte[] buffer = new byte[2352 * 64];
+        long count = 0;
+        int read;
+        while ((read = provider.Read(buffer, 0, buffer.Length)) > 0)
+        {
+            token.ThrowIfCancellationRequested();
+            count = checked(count + read);
+            if (count > maximumBytes) throw new ArgumentException("音乐超出盘片容量。");
+        }
+        if (count == 0 || count % 4 != 0) throw new InvalidDataException("音乐解码后没有完整的立体声样本。");
+        return count;
+    }
+
     internal static long ConvertAudio(string input, string output, long maximumBytes, CancellationToken token)
     {
         using WaveStream source = Path.GetExtension(input).Equals(".wav", StringComparison.OrdinalIgnoreCase)

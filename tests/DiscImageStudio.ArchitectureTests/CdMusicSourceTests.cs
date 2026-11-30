@@ -23,6 +23,7 @@ internal static class CdMusicSourceTests
         try
         {
             TestCdWaveInPlace(scratch);
+            TestMeasureWithoutConverting(scratch);
             TestConversion(scratch);
             TestFailure(scratch);
             TestTrim(scratch);
@@ -50,6 +51,51 @@ internal static class CdMusicSourceTests
         Require(calls == 0 && !Directory.Exists(CdMusicSources.CacheDirectory), "a CD WAV is never converted or cached");
     }
 
+    /// <summary>The design page and the previews: three imported files are three tracks, their
+    /// lengths are read without writing a WAV, and the converter is never called.</summary>
+    private static void TestMeasureWithoutConverting(string scratch)
+    {
+        string[] songs = ["a.mp3", "b.flac", "c.m4a"];
+        for (int i = 0; i < songs.Length; i++)
+        {
+            songs[i] = Path.Combine(scratch, "measure-" + songs[i]);
+            File.WriteAllBytes(songs[i], [1, 2, 3, (byte)i]);
+        }
+        int conversions = 0, measured = 0;
+        var originalMeter = CdMusicSources.Meter;
+        CdMusicSources.Converter = (_, _, _, _) => { conversions++; return 0; };
+        CdMusicSources.Meter = (_, _, _) => { Interlocked.Increment(ref measured); return 2352L * 1000 + 4; };
+        try
+        {
+            IReadOnlyList<CdExtraTrackProbe> pending = CdExtraPlanner.Probe(songs);
+            Require(pending.Count == 3, "three imported files are three tracks");
+            Require(pending.All(probe => probe.Info is null
+                    && probe.Failure is CdMusicConvertingException { MeasuringOnly: true }),
+                "a new file reports that its length is being read");
+            Require(CdExtraPlanner.DescribeProblem(CdExtraPlanner.Plan(Geometry(), pending, null, "CD_EXTRA", false)).Contains("长度"),
+                "the layout waits for the lengths");
+            CdMusicSources.WhenIdleAsync().GetAwaiter().GetResult();
+            IReadOnlyList<CdExtraTrackProbe> ready = CdExtraPlanner.Probe(songs);
+            Require(ready.All(probe => probe.Info is { RecordedSectors: 1001 }), "the plan uses the measured length, rounded up to sectors");
+            Require(ready[0].Info!.Path == Path.GetFullPath(songs[0]), "a measured track still names the imported file");
+            Require(CdExtraPlanner.Plan(Geometry(), ready, null, "CD_EXTRA", false).IsValid, "measured tracks give a layout");
+            _ = CdExtraPlanner.Probe(songs);
+            Require(measured == 3, "each file is measured once");
+            Require(conversions == 0, "measuring never converts");
+            Require(Directory.GetFiles(CdMusicSources.CacheDirectory).All(file => Path.GetFileName(file) == "lengths.txt"),
+                "measuring writes no WAV, only the list of lengths");
+            File.WriteAllBytes(songs[0], [7, 7, 7, 7, 7]);
+            File.SetLastWriteTimeUtc(songs[0], DateTime.UtcNow.AddMinutes(1));
+            Require(CdExtraPlanner.Probe(songs)[0].Info is null, "a changed file is measured again");
+            CdMusicSources.WhenIdleAsync().GetAwaiter().GetResult();
+            Require(measured == 4, "the changed file was measured");
+        }
+        finally
+        {
+            CdMusicSources.Meter = originalMeter;
+        }
+    }
+
     private static void TestConversion(string scratch)
     {
         string mp3 = Path.Combine(scratch, "song.mp3");
@@ -68,7 +114,7 @@ internal static class CdMusicSourceTests
         CdMusicSources.Changed += onChanged;
         try
         {
-            IReadOnlyList<CdExtraTrackProbe> pending = CdExtraPlanner.Probe([mp3, wav48]);
+            IReadOnlyList<CdExtraTrackProbe> pending = CdExtraPlanner.Probe([mp3, wav48], forWriting: true);
             Require(pending.All(probe => probe.Info is null && CdMusicSources.IsConverting(probe.Failure)),
                 "non-CD files report that they are converting");
             CdExtraPlan waiting = CdExtraPlanner.Plan(Geometry(), pending, null, "CD_EXTRA", false);
@@ -78,7 +124,7 @@ internal static class CdMusicSourceTests
             Require(changed == 2, "each finished conversion is announced");
             Require(converted.Count == 2, "an MP3 and a 48 kHz WAV are both converted");
 
-            IReadOnlyList<CdExtraTrackProbe> ready = CdExtraPlanner.Probe([mp3, wav48]);
+            IReadOnlyList<CdExtraTrackProbe> ready = CdExtraPlanner.Probe([mp3, wav48], forWriting: true);
             Require(ready.All(probe => probe.Info is not null), "converted tracks are planned");
             Require(ready[0].Path == mp3 && ready[0].Info!.Path.StartsWith(CdMusicSources.CacheDirectory, StringComparison.Ordinal),
                 "the list keeps the source while the samples come from the cache");
@@ -167,6 +213,8 @@ internal static class CdMusicSourceTests
         Require(seconds is > 4.9 and < 5.2, $"the resampled track keeps its length ({seconds:F3} s)");
         Console.WriteLine("music-sources: 48 kHz WAV resampled by Media Foundation passed");
         Require(info.RecordedSectors * 2352 == new FileInfo(info.Path).Length - 44, "the converted WAV is sector-aligned CD audio");
+        long counted = CdExtraPackage.MeasureAudio(source, long.MaxValue, default);
+        Require((counted + 2351) / 2352 == info.RecordedSectors, "measuring without converting gives the converted length");
     }
 
     private static bool IsWine()

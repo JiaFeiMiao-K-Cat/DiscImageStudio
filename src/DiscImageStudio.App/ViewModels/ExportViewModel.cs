@@ -272,6 +272,13 @@ public partial class ExportViewModel : ObservableObject
 
     private async Task GenerateCdAsync(string compositePath)
     {
+        if (_state.CdExtraEnabled && _state.HasCdMusic)
+        {
+            // Music in other formats is converted to CD audio here, not on the design page.
+            try { _ = await Services.CdMusicSources.ResolveAllAsync(_state.CdMusicTracks); }
+            catch (Services.CdMusicDecodeException) { }
+            catch (System.IO.IOException) { }
+        }
         CdImageRequest request = CreateCdImageRequest(compositePath);
         bool cdExtra = request.MusicTracks is not null;
         string output = request.OutputPath;

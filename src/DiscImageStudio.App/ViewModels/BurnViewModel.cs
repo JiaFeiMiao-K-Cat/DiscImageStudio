@@ -796,10 +796,13 @@ public partial class BurnViewModel : ObservableObject
                     ToneProfile tone = _state.Tone;
                     bool testWrite = CdExtraTestWrite;
                     OpticalWriteSpeed? speed = selectedWriteSpeed.Speed;
+                    // Music in other formats is converted to CD audio here, not on the design page.
+                    try { _ = await CdMusicSources.ResolveAllAsync(music); }
+                    catch (CdMusicDecodeException) { }
                     (CdExtraBurnRequest Request, CdExtraPlan Plan) prepared = await StaWorker.RunAsync(() =>
                     {
                         CdExtraPlan extra = CdExtraPlanner.Plan(parameters, music,
-                            dataDirectory.Length == 0 ? null : dataDirectory, volumeLabel, filesAtOuterRing);
+                            dataDirectory.Length == 0 ? null : dataDirectory, volumeLabel, filesAtOuterRing, forWriting: true);
                         return (CdExtraPlanner.CreateBurnRequest(compositePath, parameters, extra, dataDirectory, volumeLabel,
                             filesAtOuterRing, tone, device.Id, speed, testWrite), extra);
                     });

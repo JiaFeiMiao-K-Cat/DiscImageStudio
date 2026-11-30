@@ -10,6 +10,9 @@ namespace DiscImageStudio.Services;
 internal sealed class CdMusicConvertingException(string path)
     : IOException(L.T("正在转换为 CD 音频…") + " " + path)
 {
+    /// <summary>Only the length is being read (design page and previews); no WAV is written.</summary>
+    public bool MeasuringOnly { get; init; }
+
     public string SourcePath { get; } = path;
 }
 
@@ -23,7 +26,8 @@ internal sealed class CdMusicDecodeException(string path, Exception inner)
 /// <summary>
 /// Lets the design-page music list hold any format the standalone CD-Extra window accepts.
 /// A WAV that is already CD audio (44.1 kHz, 16-bit, stereo PCM) is used in place, exactly as
-/// before. Every other file is converted in the background with the CD-Extra window's
+/// before. For layouts and previews every other file is only measured (<see cref="Measure"/>),
+/// writing no WAV. When the disc is burned or exported it is converted with the CD-Extra window's
 /// converter into a CD-audio WAV under <c>%LOCALAPPDATA%\DiscImageStudio\MusicCache</c>; the
 /// project keeps the original path. A cached copy is named after the source's full path, size
 /// and modification time, so editing the source makes a new conversion. Copies unused for 30
@@ -85,6 +89,125 @@ internal static class CdMusicSources
             StartLocked(full, cached);
         }
         throw new CdMusicConvertingException(full);
+    }
+
+    /// <summary>Test seam: counts the CD-audio bytes a source decodes to, writing nothing.</summary>
+    internal static Func<string, long, CancellationToken, long> Meter { get; set; } = CdExtraPackage.MeasureAudio;
+
+    private static readonly Dictionary<string, long> Lengths = new(StringComparer.OrdinalIgnoreCase);
+    private static string? _lengthsLoadedFrom;
+
+    private static string LengthsPath => Path.Combine(CacheDirectory, "lengths.txt");
+
+    private static void LoadLengthsLocked()
+    {
+        if (string.Equals(_lengthsLoadedFrom, CacheDirectory, StringComparison.OrdinalIgnoreCase)) return;
+        _lengthsLoadedFrom = CacheDirectory;
+        Lengths.Clear();
+        try
+        {
+            if (!File.Exists(LengthsPath)) return;
+            foreach (string line in File.ReadAllLines(LengthsPath))
+            {
+                int split = line.IndexOf('=');
+                if (split > 0 && long.TryParse(line.AsSpan(split + 1), out long bytes) && bytes > 0)
+                    Lengths[line[..split]] = bytes;
+            }
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException) { }
+    }
+
+    private static void SaveLengthsLocked()
+    {
+        try
+        {
+            Directory.CreateDirectory(CacheDirectory);
+            // A few bytes per track; only the newest thousand are kept.
+            File.WriteAllLines(LengthsPath, Lengths.TakeLast(1000).Select(pair => pair.Key + "=" + pair.Value));
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException) { }
+    }
+
+    /// <summary>The length of <paramref name="source"/> as CD audio, for layouts and previews,
+    /// without converting it: a CD WAV is inspected in place; any other file is decoded once
+    /// in the background only to count its samples (nothing is written but one line in
+    /// <c>lengths.txt</c>). The returned info of a non-CD file has no samples to read; burning
+    /// and export use <see cref="Resolve"/>. Throws like <see cref="Resolve"/>.</summary>
+    internal static CdMusicTrackInfo Measure(string source)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(source);
+        string full = Path.GetFullPath(source);
+        if (IsCdWave(full)) return CdMusicFile.Inspect(full);
+        FileInfo info = new(full);
+        if (!info.Exists) throw new FileNotFoundException(L.T("文件不存在"), full);
+        string cached = CachePath(info);
+        string key = Path.GetFileNameWithoutExtension(cached);
+        lock (Gate)
+        {
+            LoadLengthsLocked();
+            if (Lengths.TryGetValue(key, out long bytes))
+                return new CdMusicTrackInfo(full, 0, bytes, info.Length, info.LastWriteTimeUtc);
+            if (File.Exists(cached))
+            {
+                // Already converted for an earlier burn or export: its length is the answer.
+                CdMusicTrackInfo converted = CdMusicFile.Inspect(cached);
+                return new CdMusicTrackInfo(full, 0, converted.PcmBytes, info.Length, info.LastWriteTimeUtc);
+            }
+            if (Failures.TryGetValue(cached, out Exception? failure)) throw new CdMusicDecodeException(full, failure);
+            string pending = cached + "#length";
+            if (!Pending.ContainsKey(pending))
+            {
+                Pending[pending] = Task.Run(async () =>
+                {
+                    await Worker.WaitAsync().ConfigureAwait(false);
+                    try
+                    {
+                        long measured = Meter(full, MaximumTrackBytes, CancellationToken.None);
+                        lock (Gate)
+                        {
+                            LoadLengthsLocked();
+                            Lengths[key] = measured;
+                            SaveLengthsLocked();
+                        }
+                    }
+                    catch (Exception exception)
+                    {
+                        lock (Gate) Failures[cached] = exception;
+                    }
+                    finally
+                    {
+                        lock (Gate) Pending.Remove(pending);
+                        Worker.Release();
+                        try { Changed?.Invoke(); }
+                        catch { }
+                    }
+                });
+            }
+        }
+        throw new CdMusicConvertingException(full) { MeasuringOnly = true };
+    }
+
+    /// <summary>Starts reading the lengths a list still needs, without waiting.</summary>
+    internal static void RequestLengths(IEnumerable<string> sources)
+    {
+        foreach (string source in sources)
+        {
+            try { Measure(source); }
+            catch (Exception exception) when (exception is IOException or InvalidDataException
+                or UnauthorizedAccessException or ArgumentException or NotSupportedException) { }
+        }
+    }
+
+    /// <summary>Converts what burning or export needs and returns the CD-audio WAVs once every
+    /// conversion has finished. This is the only place the design-page music is converted.</summary>
+    internal static async Task<IReadOnlyList<string>> ResolveAllAsync(IReadOnlyList<string> sources)
+    {
+        while (true)
+        {
+            try { return ResolveAll(sources); }
+            catch (CdMusicConvertingException) { }
+            await WhenIdleAsync().ConfigureAwait(false);
+        }
     }
 
     internal static IReadOnlyList<string> ResolveAll(IEnumerable<string> sources)

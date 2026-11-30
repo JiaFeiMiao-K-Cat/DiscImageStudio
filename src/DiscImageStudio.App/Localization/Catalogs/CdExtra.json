@@ -44,8 +44,8 @@
     "en": "Session gap (lead-out and lead-in)"
   },
   "Xaml.CdExtraHint": {
-    "zh-CN": "可添加 WAV、MP3、FLAC、M4A、AAC、WMA。44.1 kHz、16 位、立体声的 WAV 样本原样写入；其他文件在后台用 Windows 解码器转换为 CD 音频（缓存在本机，工程只记录原文件）。按 Track-at-Once 写入：曲目之间有 2 秒间隔，不足 4 秒的曲目补静音。音频 CD 机只读取第 1 区段，图片区段不会被当作音轨播放。",
-    "en": "WAV, MP3, FLAC, M4A, AAC and WMA can be added. A 44.1 kHz 16-bit stereo WAV is written with its samples unchanged; other files are converted to CD audio in the background with the Windows decoders (cached on this computer; the project stores the original file). Recording uses Track-at-Once: tracks are separated by 2-second gaps and tracks shorter than 4 seconds are padded with silence. Audio CD players read only session 1, so the picture session is never played as audio."
+    "zh-CN": "可添加 WAV、MP3、FLAC、M4A、AAC、WMA。44.1 kHz、16 位、立体声的 WAV 样本原样写入；其他文件在这里只读取长度，刻录或导出时才用 Windows 解码器转换为 CD 音频（转换结果缓存在本机，工程只记录原文件）。按 Track-at-Once 写入：曲目之间有 2 秒间隔，不足 4 秒的曲目补静音。音频 CD 机只读取第 1 区段，图片区段不会被当作音轨播放。",
+    "en": "WAV, MP3, FLAC, M4A, AAC and WMA can be added. A 44.1 kHz 16-bit stereo WAV is written with its samples unchanged; for other files only the length is read here; they are converted to CD audio with the Windows decoders when the disc is burned or exported (the conversion is cached on this computer; the project stores the original file). Recording uses Track-at-Once: tracks are separated by 2-second gaps and tracks shorter than 4 seconds are padded with silence. Audio CD players read only session 1, so the picture session is never played as audio."
   },
   "Xaml.CdExtraTestWrite": {
     "zh-CN": "模拟写入（不改变盘片）",
@@ -272,6 +272,14 @@
   "添加音乐后，这里会显示音乐区与图片区各占多少盘面。": {
     "zh-CN": "添加音乐后，这里会显示音乐区与图片区各占多少盘面。",
     "en": "Add music to see how much of the disc the music and the picture take."
+  },
+  "正在读取长度…": {
+    "zh-CN": "正在读取长度…",
+    "en": "Reading the length…"
+  },
+  "正在读取音乐长度，完成后显示布局。": {
+    "zh-CN": "正在读取音乐长度，完成后显示布局。",
+    "en": "Reading the length of the music; the layout appears when it is done."
   },
   "正在转换为 CD 音频…": {
     "zh-CN": "正在转换为 CD 音频…",

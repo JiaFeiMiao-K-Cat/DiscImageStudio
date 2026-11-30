@@ -253,8 +253,9 @@ public sealed partial class CdMusicViewModel : ObservableObject
         int number = 1;
         foreach (string path in _state.CdMusicTracks)
             Tracks.Add(new CdMusicTrackRowViewModel(number++, path));
-        // Non-CD files start converting now; the plan is redone when each one is ready.
-        CdMusicSources.Request(_state.CdMusicTracks);
+        // Non-CD files are only measured (no WAV is written); the plan is redone when each
+        // length is known. They are converted when the disc is burned or exported.
+        CdMusicSources.RequestLengths(_state.CdMusicTracks);
         SelectedTrack = selectedPath is null ? null
             : Tracks.FirstOrDefault(row => string.Equals(row.Path, selectedPath, StringComparison.OrdinalIgnoreCase));
         OnPropertyChanged(nameof(HasTracks));
