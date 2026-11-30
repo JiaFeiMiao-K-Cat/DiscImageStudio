@@ -34,12 +34,21 @@ internal static class MotionTransitionTests
         {
             window.Show();
             Pump(20);
-            reveal.IsExpanded = true;
-            Pump(45);
-            if (Motion.Enabled)
+            if (!Motion.Enabled) reveal.IsExpanded = true;
+            else
             {
-                Require(reveal.Height > 0 && reveal.Height < 180,
-                    "SizeChanged does not cancel the panel's own height animation");
+                // A fixed wait races the animation on a slow machine (seen on the ARM64 runner):
+                // watch the rendered frames for one that shows the panel part-way open. A long
+                // hitch can skip a whole animation, so the expansion gets three attempts.
+                bool partWayOpen = false;
+                for (int attempt = 0; attempt < 3 && !partWayOpen; attempt++)
+                {
+                    if (attempt > 0) { reveal.IsExpanded = false; Pump(350); }
+                    reveal.IsExpanded = true;
+                    partWayOpen = SeesFrame(() => reveal.Height > 0 && reveal.Height < 180,
+                        () => double.IsNaN(reveal.Height));
+                }
+                Require(partWayOpen, "SizeChanged does not cancel the panel's own height animation");
                 double interrupted = reveal.Height;
                 reveal.IsExpanded = false;
                 double firstFrame = AnimationSettlementTests.ReadNextRenderedValue(() => reveal.Height);
@@ -96,6 +105,26 @@ internal static class MotionTransitionTests
         timer.Tick += (_, _) => { timer.Stop(); frame.Continue = false; };
         timer.Start();
         Dispatcher.PushFrame(frame);
+    }
+
+    /// <summary>Watches rendered frames until one satisfies <paramref name="wanted"/> (true) or
+    /// <paramref name="over"/> says the moment has passed (false); gives up after two seconds.</summary>
+    private static bool SeesFrame(Func<bool> wanted, Func<bool> over)
+    {
+        DispatcherFrame frame = new();
+        bool seen = false;
+        EventHandler handler = (_, _) =>
+        {
+            if (wanted()) { seen = true; frame.Continue = false; }
+            else if (over()) frame.Continue = false;
+        };
+        DispatcherTimer timeout = new() { Interval = TimeSpan.FromSeconds(2) };
+        timeout.Tick += (_, _) => frame.Continue = false;
+        CompositionTarget.Rendering += handler;
+        timeout.Start();
+        try { Dispatcher.PushFrame(frame); }
+        finally { timeout.Stop(); CompositionTarget.Rendering -= handler; }
+        return seen;
     }
 
     private static void WaitUntil(Func<bool> condition, string operation)
