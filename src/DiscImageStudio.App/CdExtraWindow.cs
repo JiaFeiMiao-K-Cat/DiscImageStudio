@@ -23,7 +23,21 @@ namespace DiscImageStudio;
 /// the project's ordinary data-disc placement or its calibrated preset.</summary>
 public sealed partial class CdExtraWindow : TransitionWindow
 {
-    private readonly string? _artwork;
+    private string? _artwork;
+
+    /// <summary>Renders the project's full-size picture when a package is first prepared. The
+    /// 8192 px composite takes seconds, so the window opens without it; the design page cannot
+    /// change while this modal window is open, so the later render gives the same picture.</summary>
+    public Func<Task<string>>? ArtworkSource
+    {
+        get => _artworkSource;
+        init
+        {
+            _artworkSource = value;
+            if (value is not null) _summary.Text = "使用当前工程的图案与影调。";
+        }
+    }
+    private readonly Func<Task<string>>? _artworkSource;
     private readonly CdDiscParameters _geometry;
     private readonly ToneProfile _tone;
     private readonly ObservableCollection<string> _music = [];
@@ -332,7 +346,7 @@ public sealed partial class CdExtraWindow : TransitionWindow
     }
     private async Task PrepareAsync()
     {
-        if (_artwork is null) { Append("请先在设计页导入图案。"); return; }
+        if (_artwork is null && _artworkSource is null) { Append("请先在设计页导入图案。"); return; }
         if (CdTextCheck.IsChecked == true && !await ConfirmCdTextIssuesAsync()) return;
         OpenFolderDialog dialog = new() { Title = "选择刻录包的保存目录（将在其中新建子目录）" };
         if (dialog.ShowDialog(this) != true) return;
@@ -350,7 +364,13 @@ public sealed partial class CdExtraWindow : TransitionWindow
         await RunAsync("准备刻录包", async (token, status) =>
         {
             IProgress<string> progress = new Progress<string>(Append);
-            var package = await StaWorker.RunAsync(() => CdExtraPackage.Create(destination, _artwork, music,
+            if (_artwork is null)
+            {
+                Append("正在生成当前工程的图案…");
+                _artwork = await _artworkSource!();
+            }
+            string artwork = _artwork;
+            var package = await StaWorker.RunAsync(() => CdExtraPackage.Create(destination, artwork, music,
                 _geometry, _tone, progress.Report, token, status, cdText, gaps));
             SetPackage(destination, package);
             Append("刻录包准备完成：" + destination);

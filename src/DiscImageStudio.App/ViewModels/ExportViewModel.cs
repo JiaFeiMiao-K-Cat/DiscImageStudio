@@ -126,9 +126,13 @@ public partial class ExportViewModel : ObservableObject
                 PitchCubic: ParameterParser.ParseDouble(_state.CdPitchCubic, "CD 轨距三次项"),
                 UsableSectors: _state.GetUsableSectors(OpticalDiscFamily.CompactDisc));
             parameters.Validate();
-            string? composite = HasLayers ? await _design.EnsureExportCompositeAsync() : null;
-            new CdExtraWindow(composite, parameters, _state.Tone, _state.CdText, _state.CdTrackTexts)
-            { Owner = System.Windows.Application.Current.MainWindow }.ShowDialog();
+            // The full-size composite is rendered when a package is prepared, not here: the
+            // window used to wait several seconds for it before it appeared.
+            new CdExtraWindow(null, parameters, _state.Tone, _state.CdText, _state.CdTrackTexts)
+            {
+                Owner = System.Windows.Application.Current.MainWindow,
+                ArtworkSource = HasLayers ? _design.EnsureExportCompositeAsync : null,
+            }.ShowDialog();
         }
         catch (Exception e) { _shell.ShowValidationError(e); }
     }

@@ -16,6 +16,7 @@
 - 界面改为 Windows 10 风格；所有确认改用应用内确认卡片，不再弹出系统对话框。
 - 「刻录完成后弹出光盘」对带 CD-TEXT 的音频 CD 和 CD-Extra 的实际刻录同样生效（模拟写入不弹出）。
 - CD Extra 窗口新增「刻录完成后弹出光盘」选项；此前只有刻录页能选。
+- CD Extra 窗口打开变快：整张设计图的 8192 像素合成推迟到「准备刻录包」时才渲染，不再在窗口出现之前渲染。
 - 上面的 CD-TEXT 与 CD Extra 窗口已各实刻一张盘：CD-TEXT 在 Windows 媒体播放器中正确显示，曲间停顿读回的音轨位置与设定一致；目前只有一台刻录机的结果，日文曲名、不支持 Session-at-Once 的光驱等项目尚未逐项验证，清单见 `docs/CD-TEXT-hardware-test.md`。
 
 ### English
@@ -32,6 +33,7 @@
 - The interface is restyled in a Windows 10 look, and every confirmation uses the in-app confirmation card instead of a system dialog.
 - "Eject disc after burning" also applies to audio CDs with CD-TEXT and to real CD-Extra burns (never after a test write).
 - The CD Extra window gains its own "Eject disc after burning" option; it was only on the burn page.
+- The CD Extra window opens quickly: the 8192 px design composite is rendered when a package is prepared, not before the window appears.
 - The CD-TEXT and CD Extra window changes above have each been burned to a real disc: the CD-TEXT shows correctly in Windows Media Player and the track positions read back match the chosen gaps. That is one recorder so far; Japanese titles, recorders without Session-at-Once and similar cases are not yet verified one by one — see `docs/CD-TEXT-hardware-test.md`.
 
 ## [1.7.0] - 2026-11-27
