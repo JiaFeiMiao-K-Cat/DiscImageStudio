@@ -1373,17 +1373,18 @@ public sealed class WindowsImapiBurner : IOpticalDiscBurner
                 + $"ElapsedMs={(burnTimer.Elapsed - operationStarted).TotalMilliseconds:F0}。");
     }
 
-    private static int ValidateRequestedMedia(
+    internal static int ValidateRequestedMedia(
         OpticalBurnMediaKind mediaKind,
         dynamic recorder,
-        dynamic format)
+        dynamic format,
+        IMmcCommandTransport? transport = null)
     {
         int? currentProfile = null;
         if (mediaKind == OpticalBurnMediaKind.BluRayData)
         {
             // An unformatted BD-RE may not be usable through IMAPI's data writer.
             // Its actual MMC profile selects the direct command path.
-            var commands = new BluRayMmcCommands(new ImapiMmcCommandTransport((object)recorder));
+            var commands = new BluRayMmcCommands(transport ?? new ImapiMmcCommandTransport((object)recorder));
             currentProfile = commands.ReadCurrentProfile();
             if (currentProfile == BluRayRewritableProfile) return BluRayRewritableMediaType;
         }
@@ -1392,16 +1393,17 @@ public sealed class WindowsImapiBurner : IOpticalDiscBurner
         int[] profiles = currentProfiles is Array values
             ? values.Cast<object>().Select(value => Convert.ToInt32(value)).ToArray()
             : [];
-        int physicalMediaType = Convert.ToInt32(format.CurrentPhysicalMediaType);
+        int reportedMediaType = Convert.ToInt32(format.CurrentPhysicalMediaType);
+        int physicalMediaType = ResolveCdMediaType(reportedMediaType, profiles);
         if (mediaKind == OpticalBurnMediaKind.BluRayData
-            ? currentProfile == BluRaySequentialProfile && IsWritableBluRayMedia(physicalMediaType, profiles)
+            ? currentProfile == BluRaySequentialProfile && IsWritableBluRayMedia(physicalMediaType, [currentProfile.Value])
             : IsWritableMedia(mediaKind, physicalMediaType, profiles))
             return physicalMediaType;
 
         if (mediaKind == OpticalBurnMediaKind.DvdData && IsRewritableDvd(physicalMediaType))
         {
             // Some drives omit the current profile from the IMAPI profile list.
-            var commands = new BluRayMmcCommands(new ImapiMmcCommandTransport((object)recorder));
+            var commands = new BluRayMmcCommands(transport ?? new ImapiMmcCommandTransport((object)recorder));
             currentProfile = commands.ReadCurrentProfile();
             if (IsWritableMedia(mediaKind, physicalMediaType, [currentProfile.Value]))
                 return physicalMediaType;
@@ -1417,13 +1419,25 @@ public sealed class WindowsImapiBurner : IOpticalDiscBurner
         string reportedProfiles = string.Join(", ", profiles.Select(profile => $"0x{profile:X4}"));
         string directProfile = currentProfile is int direct ? $"；MMC 当前配置档=0x{direct:X4}" : "";
         throw new InvalidOperationException($"所选刻录模式需要可写的 {medium} 盘片；当前盘片不兼容。"
-            + $"介质类型=0x{physicalMediaType:X2}；IMAPI 配置档=[{reportedProfiles}]{directProfile}。");
+            + $"介质类型=0x{reportedMediaType:X2}；IMAPI 配置档=[{reportedProfiles}]{directProfile}。");
+    }
+
+    private static int ResolveCdMediaType(int physicalMediaType, IReadOnlyCollection<int> currentProfiles)
+    {
+        // IMAPI's generic CDROM type also covers CD-R/RW. Use the loaded medium's
+        // profile to retain the recordable/rewritable distinction downstream.
+        if (physicalMediaType != 0x1) return physicalMediaType;
+        bool recordable = currentProfiles.Contains(0x9);
+        bool rewritable = currentProfiles.Contains(0xA);
+        if (recordable == rewritable) return physicalMediaType;
+        return recordable ? 0x2 : CdRewritableMediaType;
     }
 
     internal static bool IsWritableMedia(OpticalBurnMediaKind mediaKind, int physicalMediaType,
         IReadOnlyCollection<int> currentProfiles)
     {
         ArgumentNullException.ThrowIfNull(currentProfiles);
+        physicalMediaType = ResolveCdMediaType(physicalMediaType, currentProfiles);
         // Pair the physical disc type with the loaded medium's current profile.
         // IMAPI's data format also accepts CDs and BDs, so its generic support
         // check alone must not determine whether a DVD drawing can be written.

@@ -10,6 +10,15 @@ using System.Runtime.InteropServices.ComTypes;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
+if (args is ["--test-media-identification"])
+{
+    MediaIdentificationTests.Run();
+    MediaSectorCountTests.Run();
+    BurnWriteSpeedSelectionTests.Run();
+    BluRayRewritableBurnTests.Run();
+    return;
+}
+
 if (args is ["--test-toast"])
 {
     ToastHostTests.Run();
@@ -245,6 +254,7 @@ CdParallelAudioTests.Run();
 CdDataImageTests.Run();
 VolumeLabelTests.Run();
 CdParallelDataTests.Run();
+MediaIdentificationTests.Run();
 CdDataBurnTests.Run();
 DvdRewritableOverwriteTests.Run();
 CdDataDaoWorkflowTests.Run();

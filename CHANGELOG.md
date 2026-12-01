@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### 中文
+
+- 修复通用 CD 类型（0x01）搭配 CD-R／CD-RW 当前配置档时的误判，并保留后续空白检查与擦除确认。BD-R 通过直接查询确认配置档后，可兼容 IMAPI 配置档列表缺项的设备。
+
+### English
+
+- Fixed generic CD media (0x01) being rejected with a current CD-R or CD-RW profile, preserving blank-disc checks and erase confirmation. BD-R identification now accepts a directly confirmed current profile when the IMAPI profile list omits it.
+
 ## [1.7.0] - 2026-11-27
 
 ### 中文
