@@ -87,6 +87,37 @@ public static class BluRayPreviewRenderer
         WritePng(outputPath, outputSize, pixels, cancellationToken);
     }
 
+    /// <summary>Projects the same diffraction area mixture and drawing interval used for the ISO.</summary>
+    public static void RenderDiffractionProjection(string sourcePath, string outputPath, BluRayIsoPlan plan,
+        double imageOuterRadiusMm, int outputSize, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        Validate(plan.Disc, outputSize);
+        BluRayDiffractionArtwork artwork = BluRayImageLoader.LoadDiffraction(
+            sourcePath, plan.Disc, imageOuterRadiusMm, cancellationToken);
+        BluRayTrackGeometry geometry = new(plan.Disc);
+        PixelProjection projection = new(plan.Disc, outputSize);
+        byte[] pixels = new byte[checked(outputSize * outputSize * 4)];
+        for (int y = 0; y < outputSize; y++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            for (int x = 0; x < outputSize; x++)
+            {
+                if (!projection.TryGetSector(x, y, out double sector)
+                    || sector < plan.DrawingStartSector || sector >= plan.DrawingEndSectorExclusive)
+                    continue;
+                BluRayTrackPoint point = geometry.AtSector(sector);
+                var (red, green, blue) = artwork.PreviewColorAt(point.Xmm, point.Ymm);
+                int offset = (y * outputSize + x) * 4;
+                pixels[offset] = blue;
+                pixels[offset + 1] = green;
+                pixels[offset + 2] = red;
+                pixels[offset + 3] = 255;
+            }
+        }
+        WritePng(outputPath, outputSize, pixels, cancellationToken);
+    }
+
     /// <summary>Samples generated host bytes after reapplying the BD scrambler and
     /// places them at the nominal post-LDC/BIS byte positions. Reads only selected
     /// sectors in bounded batches sorted by file offset, instead of scanning the

@@ -18,14 +18,16 @@ internal static class DvdDataFrameBuilder
     ];
     private static readonly byte[][] PayloadScramblerMasks = BuildPayloadScramblerMasks();
 
-    internal static byte[] BuildScrambledFrame(ReadOnlySpan<byte> payload, uint physicalSectorNumber)
+    internal static byte[] BuildScrambledFrame(
+        ReadOnlySpan<byte> payload, uint physicalSectorNumber, DvdReplayMedia media = DvdReplayMedia.DvdR)
     {
-        byte[] frame = BuildDataFrame(payload, physicalSectorNumber);
+        byte[] frame = BuildDataFrame(payload, physicalSectorNumber, media);
         ScrambleMainData(frame, physicalSectorNumber);
         return frame;
     }
 
-    internal static byte[] BuildDataFrame(ReadOnlySpan<byte> payload, uint physicalSectorNumber)
+    internal static byte[] BuildDataFrame(
+        ReadOnlySpan<byte> payload, uint physicalSectorNumber, DvdReplayMedia media = DvdReplayMedia.DvdR)
     {
         if (payload.Length != PayloadBytes)
         {
@@ -38,12 +40,18 @@ internal static class DvdDataFrameBuilder
         }
 
         byte[] frame = new byte[FrameBytes];
+        // Data Zone, single layer, ordinary data. ECMA-359 §16.1 and ECMA-338 §17.1
+        // differ in bit b29, which indicates the recording medium's reflectivity class.
         frame[0] = 0x00; // Single-layer Data Zone Sector Information.
+        if (media == DvdReplayMedia.DvdRw)
+            frame[0] = 0x20;
+        else if (media != DvdReplayMedia.DvdR)
+            throw new ArgumentOutOfRangeException(nameof(media));
         frame[1] = (byte)(physicalSectorNumber >> 16);
         frame[2] = (byte)(physicalSectorNumber >> 8);
         frame[3] = (byte)physicalSectorNumber;
         ReedSolomon.AppendIed(frame.AsSpan(0, 4), frame.AsSpan(4, 2));
-        frame.AsSpan(6, 6).Clear(); // DVD-R RSV default when not specified by the application.
+        // RSV (DVD-R) and CPR_MAI (DVD-RW) default to zero when unspecified by the application.
         payload.CopyTo(frame.AsSpan(12, PayloadBytes));
 
         uint edc = ComputeEdc(frame.AsSpan(0, 2060));

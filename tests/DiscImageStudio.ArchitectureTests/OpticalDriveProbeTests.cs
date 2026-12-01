@@ -8,6 +8,8 @@ internal static class OpticalDriveProbeTests
     internal static void Run()
     {
         TestCdAtipProbe();
+        TestCdRgbkAtipGate();
+        TestCdCapacityAtipSnapshot();
         TestDvdMediaIdProbe();
         TestDvdPlusMediaIdProbe();
         TestPressedCdHidesAtip();
@@ -81,6 +83,70 @@ internal static class OpticalDriveProbeTests
             "DVD-R profile is identified");
         RequireReadOnlyCommands(transport);
         Require(transport.Remaining == 0, "DVD probe issues no unexpected command");
+    }
+
+    private static void TestCdRgbkAtipGate()
+    {
+        CdAtipInfo expected = new("97m34s23f", "79m59s74f", 359_849, IsRewritable: true);
+        OpticalBurnRequest request = new("test-cd-rw", OpticalBurnMediaKind.CdAudio, 359_847L * 2352, (_, _) => { })
+        {
+            RequiredCdAtip = expected,
+        };
+        request.Validate();
+        (request with { ContentLength = 359_846L * 2352 }).Validate();
+        Throws<ArgumentException>(() => (request with { ContentLength = 359_848L * 2352 }).Validate(),
+            "CD RGBK rejects content larger than the usable capacity");
+        Throws<ArgumentException>(() => (request with { MediaKind = OpticalBurnMediaKind.CdData, ContentLength = 359_847L * 2048 }).Validate(),
+            "CD RGBK ATIP is restricted to CD-DA");
+
+        FakeTransport correct = new();
+        correct.Expect(AtipCdb(), 64, 30, Ok(Atip(97, 34, 23, 79, 59, 74, rewritable: true)));
+        Require(WindowsImapiBurner.ValidateCdAtip(correct, expected) == 359_849,
+            "the measured 43480 ATIP is accepted");
+        foreach (byte[] wrong in new[]
+        {
+            Atip(97, 34, 24, 79, 59, 74, rewritable: true),
+            Atip(97, 34, 23, 79, 59, 73, rewritable: true),
+            Atip(97, 34, 23, 79, 59, 74, rewritable: false),
+        })
+        {
+            FakeTransport other = new();
+            other.Expect(AtipCdb(), 64, 30, Ok(wrong));
+            Throws<InvalidOperationException>(() => WindowsImapiBurner.ValidateCdAtip(other, expected),
+                "a different CD-RW lead-in, lead-out or rewritable flag is rejected");
+        }
+
+        CdAtipInfo recordable = new("97m34s23f", "79m59s73f", 359_848, IsRewritable: false);
+        OpticalBurnRequest cdr = new("test-cd-r", OpticalBurnMediaKind.CdAudio, 359_846L * 2352, (_, _) => { })
+        {
+            RequiredCdAtip = recordable,
+        };
+        cdr.Validate();
+        Throws<ArgumentException>(() => (cdr with { ContentLength = 359_847L * 2352 }).Validate(),
+            "CD-R artwork uses the calibrated writable capacity");
+        FakeTransport match = new();
+        match.Expect(AtipCdb(), 64, 30, Ok(Atip(97, 34, 23, 79, 59, 73, rewritable: false)));
+        Require(WindowsImapiBurner.ValidateCdAtip(match, recordable) == 359_848,
+            "the selected 43438 CD-R ATIP is accepted");
+        FakeTransport wrongType = new();
+        wrongType.Expect(AtipCdb(), 64, 30, Ok(Atip(97, 34, 23, 79, 59, 73, rewritable: true)));
+        Throws<InvalidOperationException>(() => WindowsImapiBurner.ValidateCdAtip(wrongType, recordable),
+            "ATIP validation checks the rewritable flag even when the addresses match");
+    }
+
+    private static void TestCdCapacityAtipSnapshot()
+    {
+        FakeTransport transport = new();
+        transport.Expect(AtipCdb(), 64, 30, Ok(Atip(97, 15, 17, 74, 0, 0, rewritable: false)));
+        OpticalMediaCapacity capacity = WindowsImapiBurner.ReadCdMediaCapacity(transport, true, 0x02);
+        Require(capacity is { TotalSectors: 332_850, WritableSectors: 332_848, RequiresErase: false }
+            && capacity.CdAtip == new CdAtipInfo("97m15s17f", "74m00s00f", 332_850, IsRewritable: false)
+            && transport.Remaining == 0, "capacity and fingerprint use a single preflight ATIP query");
+
+        transport.Expect(AtipCdb(), 64, 30, Ok(Atip(97, 99, 0, 74, 0, 0, rewritable: false)));
+        capacity = WindowsImapiBurner.ReadCdMediaCapacity(transport, true, 0x02);
+        Require(capacity is { WritableSectors: 332_848, CdAtip: null },
+            "capacity still works when firmware omits a valid lead-in fingerprint");
     }
 
     private static void TestDvdPlusMediaIdProbe()

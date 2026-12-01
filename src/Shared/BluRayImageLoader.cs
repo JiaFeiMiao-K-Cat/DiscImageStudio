@@ -10,6 +10,16 @@ public static class BluRayImageLoader
     private const long MaxFileBytes = 256L * 1024 * 1024;
     private const long MaxPixels = 64L * 1024 * 1024;
 
+    public static BluRayDiffractionArtwork LoadDiffraction(string path, BluRayDiscParameters disc,
+        double imageOuterRadiusMm, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(path);
+        cancellationToken.ThrowIfCancellationRequested();
+        BgraRaster frame = RasterCodec.LoadBgra32(path, MaxFileBytes, MaxPixels);
+        cancellationToken.ThrowIfCancellationRequested();
+        return BluRayDiffractionArtwork.FromBgra32(disc, frame.Width, frame.Height, frame.Pixels, imageOuterRadiusMm: imageOuterRadiusMm);
+    }
+
     /// <summary>Uses encoded-space Rec. 709 weights and composites straight alpha over
     /// white. Without a tone profile the conversion preserves source dimensions and performs
     /// no thresholding, dithering, ICC conversion or optical-reflectance calibration.

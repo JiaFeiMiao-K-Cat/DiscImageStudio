@@ -1,0 +1,164 @@
+{
+  "ColorArtwork.Mode": {
+    "zh-CN": "彩色绘图（实验）",
+    "en": "Color artwork (experimental)",
+    "zh-TW": "彩色繪圖（實驗）",
+    "ja": "カラー描画（試験機能）",
+    "tr": "Renkli çizim (deneysel)",
+    "es": "Dibujo en color (experimental)",
+    "cs": "Barevná kresba (experimentální)"
+  },
+  "ColorArtwork.ExportAction": {
+    "zh-CN": "生成彩色镜像",
+    "en": "Generate color image",
+    "zh-TW": "產生彩色映像",
+    "ja": "カラーイメージを生成",
+    "tr": "Renkli kalıp oluştur",
+    "es": "Generar imagen en color",
+    "cs": "Vytvořit barevný obraz"
+  },
+  "ColorArtwork.BdGenerating": {
+    "zh-CN": "正在生成蓝光彩色 ISO…",
+    "en": "Generating the Blu-ray color ISO…",
+    "zh-TW": "正在產生藍光彩色 ISO…",
+    "ja": "Blu-ray のカラー ISO を生成中…",
+    "tr": "Renkli Blu-ray ISO oluşturuluyor…",
+    "es": "Generando la ISO Blu-ray en color…",
+    "cs": "Vytváří se barevný obraz ISO pro Blu-ray…"
+  },
+  "ColorArtwork.ViewingHint": {
+    "zh-CN": "沿盘面法线观察。让白光沿观察处的轨道切向斜照，入射角从盘面法线量约 {0}°。",
+    "en": "View along the disc normal. Position a white light about {0}° from the normal, with its projection along the local track tangent.",
+    "zh-TW": "沿碟面法線觀察。讓白光沿觀察處的軌道切向斜照，入射角從碟面法線量約 {0}°。",
+    "ja": "ディスクの法線方向から観察します。白色光を法線から約 {0}° 傾け、観察位置のトラックの接線方向から当ててください。",
+    "tr": "Diske dik yönden bakın. Beyaz ışığı disk normaline göre yaklaşık {0}° açıyla, izdüşümü yerel kanal teğeti boyunca olacak şekilde yöneltin.",
+    "es": "Observa desde la normal al disco. Coloca una luz blanca a unos {0}° de la normal con su proyección en la tangente local de la pista.",
+    "cs": "Pozorujte kolmo k disku. Bílé světlo umístěte přibližně {0}° od kolmice tak, aby jeho průmět směřoval podél místní tečny stopy."
+  },
+  "ColorArtwork.BdViewingHint": {
+    "zh-CN": "从数据面正对盘片观察。用小型白光光源沿观察处的轨道切向斜照，光源方向与盘面法线约成 37°。缓慢转动盘片，依次观察不同区域。",
+    "en": "Look straight at the data side. Shine a small white light from about 37° off the disc normal, with the light aligned along the local track tangent. Slowly rotate the disc to view different areas.",
+    "zh-TW": "從資料面正對光碟觀察。用小型白光光源沿觀察處的軌道切向斜照，光源方向與碟面法線約成 37°。慢慢轉動光碟，依次觀察不同區域。",
+    "ja": "ディスクの記録面を正面から見ます。小さな白色光源を法線から約 37° 傾け、観察位置のトラックの接線方向から照らしてください。ディスクをゆっくり回すと別の領域を観察できます。",
+    "tr": "Diskin veri yüzüne dik bakın. Küçük bir beyaz ışık kaynağını, disk normalinden yaklaşık 37° sapacak ve ışığın izdüşümü o noktadaki iz teğeti boyunca olacak şekilde konumlandırın. Farklı bölgeleri görmek için diski yavaşça döndürün.",
+    "es": "Mira de frente la cara de datos. Ilumina con una pequeña fuente de luz blanca a unos 37° de la normal al disco, con su proyección alineada con la tangente local de la pista. Gira el disco despacio para ver distintas zonas.",
+    "cs": "Dívejte se kolmo na datovou stranu disku. Sviťte malým zdrojem bílého světla přibližně 37° od kolmice tak, aby jeho průmět směřoval podél místní tečny stopy. Pomalým otáčením disku si prohlédnete různé oblasti."
+  },
+  "ColorArtwork.Guide.Title": {
+    "zh-CN": "彩色盘面观察",
+    "en": "Viewing the disc artwork",
+    "zh-TW": "彩色碟面觀察",
+    "ja": "カラー描画の観察",
+    "tr": "Diskteki renkli çizimi görme",
+    "es": "Cómo ver el dibujo del disco",
+    "cs": "Pozorování kresby na disku"
+  },
+  "ColorArtwork.Guide.Open": {
+    "zh-CN": "查看打光示意图",
+    "en": "View lighting diagram",
+    "zh-TW": "查看打光示意圖",
+    "ja": "照明の図を見る",
+    "tr": "Aydınlatma şemasını görüntüle",
+    "es": "Ver esquema de iluminación",
+    "cs": "Zobrazit schéma osvětlení"
+  },
+  "ColorArtwork.Guide.Side": {
+    "zh-CN": "侧视图",
+    "en": "Side view",
+    "zh-TW": "側視圖",
+    "ja": "側面図",
+    "tr": "Yandan görünüm",
+    "es": "Vista lateral",
+    "cs": "Pohled ze strany"
+  },
+  "ColorArtwork.Guide.Top": {
+    "zh-CN": "俯视图",
+    "en": "Top view",
+    "zh-TW": "俯視圖",
+    "ja": "上面図",
+    "tr": "Üstten görünüm",
+    "es": "Vista superior",
+    "cs": "Pohled shora"
+  },
+  "ColorArtwork.Guide.SideHint": {
+    "zh-CN": "数据面朝上，从观察点正上方看。白光的入射角从垂直于盘面的法线量起。",
+    "en": "Face the data side up and look straight down at the viewing point. Measure the white light's angle from the perpendicular to the disc.",
+    "zh-TW": "資料面朝上，從觀察點正上方看。白光的入射角從垂直於碟面的法線量起。",
+    "ja": "記録面を上に向け、観察点の真上から見ます。白色光の入射角はディスク面に垂直な法線から測ります。",
+    "tr": "Veri yüzünü yukarı çevirin ve gözlem noktasına tam üstten bakın. Beyaz ışığın açısını diske dik doğrultudan ölçün.",
+    "es": "Pon la cara de datos hacia arriba y mira justo desde encima del punto de observación. Mide el ángulo de la luz blanca desde la perpendicular al disco.",
+    "cs": "Otočte disk datovou stranou nahoru a dívejte se přímo shora na pozorovaný bod. Úhel bílého světla měřte od kolmice k disku."
+  },
+  "ColorArtwork.Guide.TopHint": {
+    "zh-CN": "圆弧表示轨道，黄色虚线是观察点的切线。固定小型白光光源和视线，慢慢转动盘片，让不同区域经过亮处。",
+    "en": "The ring is a track and the dashed yellow line is its tangent at the viewing point. Keep the small white light and your view fixed as you slowly rotate the disc.",
+    "zh-TW": "圓弧表示軌道，黃色虛線是觀察點的切線。固定小型白光光源和視線，慢慢轉動光碟，讓不同區域經過亮處。",
+    "ja": "円弧はトラック、黄色の破線は観察点での接線です。小さな白色光源と視線を固定し、ディスクをゆっくり回して別の領域を明るい位置に移します。",
+    "tr": "Halka izi, sarı kesikli çizgi ise gözlem noktasındaki teğeti gösterir. Küçük beyaz ışığı ve bakış yönünü sabit tutup diski yavaşça döndürün.",
+    "es": "El anillo representa una pista y la línea amarilla discontinua es su tangente en el punto de observación. Mantén fija la luz blanca y la mirada mientras giras lentamente el disco.",
+    "cs": "Kružnice znázorňuje stopu a žlutá čárkovaná čára její tečnu v pozorovaném bodě. Nechte malý zdroj bílého světla i směr pohledu na místě a disk pomalu otáčejte."
+  },
+  "ColorArtwork.Guide.Example": {
+    "zh-CN": "例如，灯高出盘面 {0:0} cm 时，从观察点正上方沿切向横移约 {1:0.0} cm。",
+    "en": "With the light {0:0} cm above the disc, move it about {1:0.0} cm along the tangent from directly above the viewing point.",
+    "zh-TW": "例如，燈高出碟面 {0:0} cm 時，從觀察點正上方沿切向橫移約 {1:0.0} cm。",
+    "ja": "光源をディスク面から {0:0} cm の高さに置く場合、観察点の真上から接線方向に約 {1:0.0} cm 移動させます。",
+    "tr": "Işık diskten {0:0} cm yüksekteyse, gözlem noktasının tam üstünden teğet boyunca yaklaşık {1:0.0} cm kaydırın.",
+    "es": "Si la luz está a {0:0} cm sobre el disco, desplázala unos {1:0.0} cm en la dirección tangente desde la vertical del punto observado.",
+    "cs": "Při výšce světla {0:0} cm nad diskem jej posuňte přibližně o {1:0.0} cm po tečně z místa přímo nad pozorovaným bodem."
+  },
+  "ColorArtwork.CdInterleaveHint": {
+    "zh-CN": "彩色编码会补偿 CIRC 延迟，并在盘片预设有标定值时应用图案起点补偿。",
+    "en": "Color encoding compensates for CIRC delays and applies calibrated start compensation when available.",
+    "zh-TW": "彩色編碼會補償 CIRC 延遲，並在光碟預設有校準值時套用圖案起點補償。",
+    "ja": "カラーエンコードは CIRC の遅延を補正し、利用できる場合は校正済みの開始補正も適用します。",
+    "tr": "Renkli kodlama CIRC gecikmelerini telafi eder ve varsa kalibre edilmiş başlangıç düzeltmesini uygular.",
+    "es": "La codificación en color compensa los retardos de CIRC y aplica la corrección de inicio calibrada si está disponible.",
+    "cs": "Barevné kódování kompenzuje zpoždění CIRC a použije kalibrovanou korekci začátku, pokud je k dispozici."
+  },
+  "Preview.ColorArtworkTitle": {
+    "zh-CN": "彩色预览",
+    "en": "Color preview",
+    "zh-TW": "彩色預覽",
+    "ja": "カラープレビュー",
+    "tr": "Renkli önizleme",
+    "es": "Vista previa en color",
+    "cs": "Barevný náhled"
+  },
+  "Preview.ColorArtworkModelHint": {
+    "zh-CN": "设计投影模拟盘面配色。{0}",
+    "en": "Design projection simulates the disc colors. {0}",
+    "zh-TW": "設計投影模擬碟面配色。{0}",
+    "ja": "デザイン投影はディスク表面の色をシミュレートします。{0}",
+    "tr": "Tasarım yansıtması disk renklerini simüle eder. {0}",
+    "es": "La proyección del diseño simula los colores del disco. {0}",
+    "cs": "Projekce návrhu simuluje barvy disku. {0}"
+  },
+  "Preview.CdColorArtworkModelHint": {
+    "zh-CN": "设计投影模拟长色段的配色。{0}",
+    "en": "Design projection simulates colors for sustained textures. {0}",
+    "zh-TW": "設計投影模擬長色段的配色。{0}",
+    "ja": "デザイン投影は長い区間に同じ色を記録した場合の配色をシミュレートします。{0}",
+    "tr": "Tasarım izdüşümü, uzun doku bölümlerindeki renkleri simüle eder. {0}",
+    "es": "La proyección simula los colores de los tramos largos de cada textura. {0}",
+    "cs": "Projekce návrhu simuluje barvy dlouhých úseků textury. {0}"
+  },
+  "Preview.ColorArtworkRendering": {
+    "zh-CN": "正在生成彩色预览…",
+    "en": "Rendering the color preview…",
+    "zh-TW": "正在產生彩色預覽…",
+    "ja": "カラープレビューを生成中…",
+    "tr": "Renkli önizleme oluşturuluyor…",
+    "es": "Generando la vista previa en color…",
+    "cs": "Vytváří se barevný náhled…"
+  },
+  "Preview.ColorArtworkReadbackUnavailable": {
+    "zh-CN": "请切换到「{0}」查看彩色预览。",
+    "en": "Switch to “{0}” to see the color preview.",
+    "zh-TW": "請切換到「{0}」查看彩色預覽。",
+    "ja": "カラープレビューを見るには「{0}」に切り替えてください。",
+    "tr": "Renkli önizleme için “{0}” seçeneğine geçin.",
+    "es": "Cambia a «{0}» para ver la vista previa en color.",
+    "cs": "Pro barevný náhled přepněte na „{0}“."
+  }
+}

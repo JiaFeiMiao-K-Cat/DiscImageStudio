@@ -43,6 +43,9 @@ public sealed record OpticalMediaCapacity(long TotalSectors, long WritableSector
     /// <summary>Writing this medium requires a separate erase confirmation.</summary>
     public bool RequiresErase { get; init; }
 
+    /// <summary>The CD fingerprint from the same preflight query as the writable capacity, if available.</summary>
+    public CdAtipInfo? CdAtip { get; init; }
+
     public BluRayRewritablePreparation? BluRayRewritablePreparation { get; init; }
 }
 
@@ -113,6 +116,15 @@ public sealed record OpticalBurnRequest(
 {
     public bool EjectOnSuccess { get; init; }
 
+    // If set, the burner verifies the DVD-RW media ID after preventing removal and before erasing or writing.
+    public string? RequiredDvdRwMediaId { get; init; }
+
+    // A calibrated write-once DVD uses its full physical geometry and starts on a blank single-layer DVD-R.
+    public uint? RequiredDvdRecordableTotalSectors { get; init; }
+
+    // Checked under the tray lock for CD-R and CD-RW color tracks.
+    public CdAtipInfo? RequiredCdAtip { get; init; }
+
     // Invoked on the burn worker under the media lock, before erasing a used CD-RW.
     public Func<bool>? ConfirmCdRwErase { get; init; }
 
@@ -142,6 +154,27 @@ public sealed record OpticalBurnRequest(
             throw new ArgumentOutOfRangeException(
                 nameof(ContentLength),
                 $"Stream length must be a positive multiple of {sectorBytes} bytes.");
+        }
+
+        if (RequiredDvdRwMediaId is not null
+            && (MediaKind != OpticalBurnMediaKind.DvdData || string.IsNullOrWhiteSpace(RequiredDvdRwMediaId)))
+        {
+            throw new ArgumentException("A DVD-RW media ID requires a DVD data burn.", nameof(RequiredDvdRwMediaId));
+        }
+
+        if (RequiredDvdRecordableTotalSectors is uint dvdSectors
+            && (MediaKind != OpticalBurnMediaKind.DvdData || OverwriteRewritableMedia || RequiredDvdRwMediaId is not null
+                || dvdSectors < ContentLength / sectorBytes))
+        {
+            throw new ArgumentException("A DVD-R geometry guard requires a write-once DVD data burn within the physical capacity.",
+                nameof(RequiredDvdRecordableTotalSectors));
+        }
+
+        if (RequiredCdAtip is { } atip && (MediaKind != OpticalBurnMediaKind.CdAudio
+            || atip.LeadOutSectors <= 2 || string.IsNullOrWhiteSpace(atip.LeadInTime)
+            || string.IsNullOrWhiteSpace(atip.LeadOutTime) || ContentLength / sectorBytes > atip.LeadOutSectors - 2))
+        {
+            throw new ArgumentException("A CD ATIP guard requires a CD-DA stream within the usable capacity.", nameof(RequiredCdAtip));
         }
 
         if (BluRayRewritablePreparation is not null

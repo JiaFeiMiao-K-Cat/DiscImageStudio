@@ -1,4 +1,7 @@
 using System.Buffers.Binary;
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
+using System.Runtime.Intrinsics;
 
 namespace DiscImageStudio.BluRay.Encoding;
 
@@ -14,6 +17,12 @@ public static class BluRayEccEncoder
     public const int LdcClusterBytes = RecordingFrames * 152;
     public const int BisClusterBytes = RecordingFrames * 3;
     public const int UserControlBytes = SectorsPerCluster * 18;
+    private const int LdcRowBytes = 152;
+    private const int LdcColumns = 2 * LdcRowBytes;
+    private const int LdcDataRows = 216;
+    private const int LdcParityRows = 32;
+    private const int LdcCodewordRows = LdcDataRows + LdcParityRows;
+    private static readonly int[] LdcColumnPositions = BuildLdcColumnPositions();
 
     public static byte[] Encode(ReadOnlySpan<byte> userData, uint firstPhysicalSectorNumber,
         ReadOnlySpan<byte> addressFlags = default, ReadOnlySpan<byte> userControlData = default)
@@ -54,13 +63,91 @@ public static class BluRayEccEncoder
             dataBlock.AsSpan(column * 216, 216).CopyTo(codeword);
             BluRayReedSolomon.ComputeParity(codeword[..216], codeword[216..]);
             for (int row = 0; row < 248; row++)
-            {
-                int outputRow = row * 2 + column % 2;
-                int outputColumn = (column / 2 + 152 - (row * 3) % 152) % 152;
-                cluster[outputRow * 152 + outputColumn] = codeword[row];
-            }
+                cluster[LdcColumnPositions[column * 248 + row]] = codeword[row];
         }
         return cluster;
+    }
+
+    // The inverse artwork solver already holds the 432 systematic rows in recording order.
+    internal static void CompleteLdcParity(Span<byte> cluster)
+    {
+        if (Vector256.IsHardwareAccelerated && cluster.Length >= LdcClusterBytes)
+        {
+            CompleteLdcParityByRow(cluster);
+            return;
+        }
+
+        Span<byte> codeword = stackalloc byte[248];
+        for (int column = 0; column < 304; column++)
+        {
+            ReadOnlySpan<int> positions = LdcColumnPositions.AsSpan(column * 248, 248);
+            for (int row = 0; row < 216; row++) codeword[row] = cluster[positions[row]];
+            BluRayReedSolomon.ComputeParity(codeword[..216], codeword[216..]);
+            for (int row = 216; row < 248; row++) cluster[positions[row]] = codeword[row];
+        }
+    }
+
+    private static void CompleteLdcParityByRow(Span<byte> cluster)
+    {
+        Span<Vector256<byte>> sums = stackalloc Vector256<byte>[LdcColumns];
+        sums.Clear();
+        ref byte first = ref MemoryMarshal.GetReference(cluster);
+        ref var even = ref MemoryMarshal.GetReference(sums);
+        ref var odd = ref Unsafe.Add(ref even, LdcRowBytes);
+        ref var table = ref MemoryMarshal.GetReference(BluRayReedSolomon.LdcPositionProducts);
+        // One RS row is two consecutive recording frames. Undo the column rotation as they are read.
+        int rotation = 0;
+        for (int row = 0; row < LdcDataRows; row++)
+        {
+            ref var products = ref Unsafe.Add(ref table, row * 256);
+            ref byte evenInput = ref Unsafe.Add(ref first, row * LdcColumns);
+            ref byte oddInput = ref Unsafe.Add(ref evenInput, LdcRowBytes);
+            int split = LdcRowBytes - rotation;
+            AddParityRun(ref evenInput, ref oddInput, ref Unsafe.Add(ref even, rotation), ref Unsafe.Add(ref odd, rotation),
+                ref products, split);
+            AddParityRun(ref Unsafe.Add(ref evenInput, split), ref Unsafe.Add(ref oddInput, split), ref even, ref odd,
+                ref products, rotation);
+            rotation += 3;
+            if (rotation >= LdcRowBytes) rotation -= LdcRowBytes;
+        }
+
+        var parity = MemoryMarshal.AsBytes(sums);
+        for (int column = 0; column < LdcRowBytes; column++)
+        {
+            int evenStart = 2 * column * LdcCodewordRows + LdcDataRows;
+            int oddStart = evenStart + LdcCodewordRows;
+            for (int row = 0; row < LdcParityRows; row++)
+            {
+                cluster[LdcColumnPositions[evenStart + row]] = parity[column * LdcParityRows + row];
+                cluster[LdcColumnPositions[oddStart + row]] = parity[(LdcRowBytes + column) * LdcParityRows + row];
+            }
+        }
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static void AddParityRun(ref byte evenInput, ref byte oddInput, ref Vector256<byte> even,
+        ref Vector256<byte> odd, ref Vector256<byte> products, int length)
+    {
+        for (int i = 0; i < length; i++)
+        {
+            Unsafe.Add(ref even, i) ^= Unsafe.Add(ref products, Unsafe.Add(ref evenInput, i));
+            Unsafe.Add(ref odd, i) ^= Unsafe.Add(ref products, Unsafe.Add(ref oddInput, i));
+        }
+    }
+
+    internal static int LdcRecordingPosition(int column, int row) => LdcColumnPositions[column * 248 + row];
+
+    private static int[] BuildLdcColumnPositions()
+    {
+        var positions = new int[LdcClusterBytes];
+        for (int column = 0; column < 304; column++)
+        for (int row = 0; row < 248; row++)
+        {
+            int frame = row * 2 + column % 2;
+            int index = (column / 2 + 152 - row * 3 % 152) % 152;
+            positions[column * 248 + row] = frame * 152 + index;
+        }
+        return positions;
     }
 
     /// <summary>Returns 496 rows of 3 BIS bytes. Empty optional spans mean all-zero flags/control.</summary>

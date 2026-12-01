@@ -36,6 +36,9 @@ public sealed record BluRayIsoMetadata(
     [JsonPropertyName("format")]
     public string Format { get; init; } = FormatName;
 
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool IsDiffraction { get; init; }
+
     [JsonIgnore]
     public uint OutputSectors => UsableSectors ?? TotalSectors;
 
@@ -98,7 +101,9 @@ public sealed record BluRayIsoMetadata(
         catch (Exception exception) when (exception is JsonException
                                               or IOException
                                               or NotSupportedException
-                                              or InvalidDataException)
+                                              or InvalidDataException
+                                              or ArgumentException
+                                              or UnauthorizedAccessException)
         {
             return null;
         }

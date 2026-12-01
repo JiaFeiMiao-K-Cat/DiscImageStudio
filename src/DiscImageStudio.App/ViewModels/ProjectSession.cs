@@ -30,7 +30,10 @@ internal static class ProjectSession
         state.ToneLevels = tone.Levels;
         state.ToneBrightness = tone.Brightness;
         state.ToneSrgbLinearization = tone.SrgbLinearization;
+        state.CdUseRgbk = document.IsCd && outputs.CdUseRgbk;
+        state.BdUseDiffraction = document.IsBluRay && document.BluRay?.UseDiffraction == true;
         state.DvdReadCompatibility = document.IsDvd && outputs.DvdReadCompatibility;
+        state.DvdUseRgbk = document.IsDvd && outputs.DvdUseRgbk;
         state.DvdReadCompatibilityMode = document.IsDvd
             ? outputs.DvdReadCompatibilityMode ?? DvdReadCompatibilityModes.Current
             : DvdReadCompatibilityModes.Current;
@@ -156,7 +159,8 @@ internal static class ProjectSession
                     DvdReadCompatibility: state.DvdReadCompatibility,
                     OuterRingBleed: state.DvdOuterRingBleed,
                     DvdReadCompatibilityMode: state.DvdReadCompatibilityMode == DvdReadCompatibilityModes.Current
-                        ? null : state.DvdReadCompatibilityMode);
+                        ? null : state.DvdReadCompatibilityMode,
+                    DvdUseRgbk: state.DvdUseRgbk);
             case OpticalDiscFamily.BluRay:
                 return new ProjectOutputs(
                     RequireOutput(state.BdOutputPath, L.T("蓝光 ISO 输出位置")),
@@ -174,7 +178,8 @@ internal static class ProjectSession
                     state.CdVolumeLabel,
                     state.CdInterleave,
                     FilesAtOuterRing: state.CdFilesAtOuterRing,
-                    OuterRingBleed: state.CdOuterRingBleed);
+                    OuterRingBleed: state.CdOuterRingBleed,
+                    CdUseRgbk: state.CdUseRgbk);
         }
     }
 
@@ -189,10 +194,10 @@ internal static class ProjectSession
             : tone;
     }
 
-    /// <summary>BD-only mapping polarity. CD/DVD projects never carry this section.</summary>
+    /// <summary>Saves the project's Blu-ray artwork mode and ordinary mapping polarity.</summary>
     public static ProjectBluRaySettings? CaptureBluRay(ProjectDocument current, DiscParametersState state)
         => current.Family == OpticalDiscFamily.BluRay
-            ? new ProjectBluRaySettings(state.BdInvertMapping)
+            ? new ProjectBluRaySettings(state.BdInvertMapping, state.BdUseDiffraction)
             : null;
 
     public static string Format(double value)

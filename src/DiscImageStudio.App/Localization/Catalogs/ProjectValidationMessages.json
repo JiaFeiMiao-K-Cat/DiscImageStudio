@@ -1,4 +1,12 @@
 {
+  "outputs.cdUseRgbk 仅适用于 CD 工程。": {
+    "zh-CN": "outputs.cdUseRgbk 仅适用于 CD 工程。",
+    "en": "outputs.cdUseRgbk applies only to CD projects."
+  },
+  "outputs.dvdUseRgbk 仅适用于 DVD 工程。": {
+    "zh-CN": "outputs.dvdUseRgbk 仅适用于 DVD 工程。",
+    "en": "outputs.dvdUseRgbk applies only to DVD projects."
+  },
   "工程路径必须包含目录。": {
     "zh-CN": "工程路径必须包含目录。",
     "en": "The project path must include a directory.",

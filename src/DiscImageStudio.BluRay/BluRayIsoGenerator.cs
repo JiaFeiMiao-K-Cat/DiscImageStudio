@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using DiscImageStudio.BluRay.Encoding;
 using DiscImageStudio.Iso;
 
 namespace DiscImageStudio.BluRay;
@@ -136,13 +137,49 @@ public static class BluRayIsoGenerator
         if (!plan.HasFileSystem)
             return BluRayStreamingGenerator.GenerateToStream(output,
                 new(plan.Disc, 0, plan.TotalSectors), mapping, progress, cancellationToken);
+        return WriteHybrid(output, plan, destination =>
+        {
+            UdfImageWriter.WriteSequentialPrefix(plan.Filesystem, destination, plan.DrawingStartSector, cancellationToken);
+            BluRayStreamingGenerator.GenerateToStream(destination, DrawingOptions(plan), mapping,
+                cancellationToken: cancellationToken);
+        }, progress, cancellationToken);
+    }
+
+    /// <summary>Writes a UDF volume around a diffraction drawing at its absolute physical addresses.</summary>
+    public static BluRayStreamingSummary GenerateDiffractionToStream(Stream output, BluRayIsoPlan plan,
+        BluRayDiffractionArtwork artwork, IProgress<BluRayStreamingProgress>? progress = null,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(output);
+        ArgumentNullException.ThrowIfNull(plan);
+        ArgumentNullException.ThrowIfNull(artwork);
+        if (!output.CanWrite) throw new ArgumentException("A writable output stream is required.", nameof(output));
+        if (artwork.Disc != plan.Disc)
+            throw new ArgumentException("Artwork and the ISO plan must use the same physical disc geometry.", nameof(artwork));
+        cancellationToken.ThrowIfCancellationRequested();
+        if (!plan.HasFileSystem)
+            return BluRayDiffractionStreamingGenerator.GenerateToStream(output, new(plan.Disc, 0, plan.TotalSectors), artwork,
+                progress, cancellationToken);
+
+        return WriteHybrid(output, plan, destination =>
+        {
+            using var prefix = new DiffractionPrefixStream(destination, plan.Disc.FirstUserDataPhysicalSector);
+            UdfImageWriter.WriteSequentialPrefix(plan.Filesystem, prefix, plan.DrawingStartSector, cancellationToken);
+            BluRayDiffractionStreamingGenerator.GenerateAfterPrefix(destination, DrawingOptions(plan), artwork,
+                prefix.GetState(), cancellationToken);
+        }, progress, cancellationToken);
+    }
+
+    private static BluRayStreamingOptions DrawingOptions(BluRayIsoPlan plan)
+        => new(plan.Disc, plan.DrawingStartSector, plan.DrawingEndSectorExclusive - plan.DrawingStartSector);
+
+    private static BluRayStreamingSummary WriteHybrid(Stream output, BluRayIsoPlan plan, Action<Stream> writePrefixAndDrawing,
+        IProgress<BluRayStreamingProgress>? progress, CancellationToken cancellationToken)
+    {
         Stopwatch stopwatch = Stopwatch.StartNew();
         progress?.Report(new(0, plan.ContentLength, stopwatch.Elapsed));
         using ProgressStream destination = new(output, plan.ContentLength, stopwatch, progress, cancellationToken);
-        UdfImageWriter.WriteSequentialPrefix(plan.Filesystem, destination, plan.DrawingStartSector, cancellationToken);
-        BluRayStreamingGenerator.GenerateToStream(destination,
-            new(plan.Disc, plan.DrawingStartSector, plan.DrawingEndSectorExclusive - plan.DrawingStartSector), mapping,
-            cancellationToken: cancellationToken);
+        writePrefixAndDrawing(destination);
         UdfImageWriter.WriteSequentialSuffix(plan.Filesystem, destination, plan.DrawingEndSectorExclusive, cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
         if (destination.BytesWritten != plan.ContentLength)
@@ -189,6 +226,49 @@ public static class BluRayIsoGenerator
                 current = new DirectoryInfo(current).ResolveLinkTarget(returnFinalTarget: true)?.FullName ?? current;
         }
         return current;
+    }
+
+    // A file prefix also goes through the physical channel. Carry its real ending state
+    // into the first drawing cluster without changing the bytes written for the filesystem.
+    private sealed class DiffractionPrefixStream(Stream output, uint firstPsn) : Stream
+    {
+        private readonly byte[] _cluster = new byte[BluRayEccEncoder.PayloadBytes];
+        private BluRayDiffractionChannelState _state;
+        private uint _psn = firstPsn;
+        private int _filled;
+
+        public BluRayDiffractionChannelState GetState()
+        {
+            if (_filled != 0) throw new InvalidOperationException("A Blu-ray drawing must start at a cluster boundary.");
+            return _state;
+        }
+
+        public override bool CanRead => false;
+        public override bool CanSeek => false;
+        public override bool CanWrite => true;
+        public override long Length => throw new NotSupportedException();
+        public override long Position { get => throw new NotSupportedException(); set => throw new NotSupportedException(); }
+        public override void Flush() => output.Flush();
+        public override int Read(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+        public override void SetLength(long value) => throw new NotSupportedException();
+        public override void Write(byte[] buffer, int offset, int count) => Write(buffer.AsSpan(offset, count));
+
+        public override void Write(ReadOnlySpan<byte> buffer)
+        {
+            output.Write(buffer);
+            while (!buffer.IsEmpty)
+            {
+                int take = Math.Min(buffer.Length, _cluster.Length - _filled);
+                buffer[..take].CopyTo(_cluster.AsSpan(_filled));
+                buffer = buffer[take..];
+                _filled += take;
+                if (_filled != _cluster.Length) continue;
+                _state = BluRayDiffractionChannel.AdvanceCluster(_cluster, _psn, _state);
+                _psn += BluRayEccEncoder.SectorsPerCluster;
+                _filled = 0;
+            }
+        }
     }
 
     private sealed class ProgressStream(Stream output, long totalBytes, Stopwatch stopwatch,

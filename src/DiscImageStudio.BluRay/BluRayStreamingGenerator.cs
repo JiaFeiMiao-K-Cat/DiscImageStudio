@@ -58,38 +58,60 @@ public static class BluRayStreamingGenerator
         CancellationToken cancellationToken = default)
     {
         Validate(output, options, mapping, cancellationToken);
+        bool parallel = mapping is IBluRayBatchPayloadMapping batch && batch.CanGenerateInParallel(options.Disc);
+        return GenerateClusters(output, options, parallel, (cluster, firstSector, token) =>
+            FillCluster(cluster, options.Disc, firstSector, mapping!, token), progress, cancellationToken);
+    }
+
+    // Both payload solvers hand complete user-data clusters to the same ordered producer.
+    internal static BluRayStreamingSummary GenerateClusters(Stream output, BluRayStreamingOptions options,
+        bool parallel, Action<byte[], uint, CancellationToken> fillCluster,
+        IProgress<BluRayStreamingProgress>? progress, CancellationToken cancellationToken)
+        => GenerateClusters<object?>(output, options, parallel, (bytes, sector, token) =>
+        {
+            fillCluster(bytes, sector, token);
+            return null;
+        }, null, false, progress, cancellationToken);
+
+    internal static BluRayStreamingSummary GenerateClusters<T>(Stream output, BluRayStreamingOptions options,
+        bool parallel, Func<byte[], uint, CancellationToken, T> prepareCluster,
+        Action<T, byte[], CancellationToken>? completeCluster, bool replayPrefix,
+        IProgress<BluRayStreamingProgress>? progress, CancellationToken cancellationToken)
+    {
         Stopwatch stopwatch = Stopwatch.StartNew();
         long completed = 0;
         progress?.Report(new(0, options.ContentLength, stopwatch.Elapsed));
-        // Built-in raster and explicitly thread-safe pattern samplers share
-        // the same bounded batches. Other mappings retain sequential invocation.
-        int workers = mapping is IBluRayBatchPayloadMapping batch && batch.CanGenerateInParallel(options.Disc)
-            ? Math.Min(16, Math.Max(1, Environment.ProcessorCount - 1)) : 1;
-        int batchCapacity = (int)Math.Min(options.SectorCount / 32, (uint)(workers == 1 ? 1 : workers * 2));
+        int workers = parallel ? Math.Min(16, Math.Max(1, Environment.ProcessorCount - 1)) : 1;
+        uint firstSector = replayPrefix ? 0 : options.StartSector;
+        uint endSector = options.StartSector + options.SectorCount;
+        int batchCapacity = (int)Math.Min((endSector - firstSector) / 32, (uint)(workers == 1 ? 1 : workers * 2));
         byte[][] clusters = new byte[batchCapacity][];
+        T[] prepared = new T[batchCapacity];
         for (int i = 0; i < clusters.Length; i++)
             clusters[i] = new byte[BluRayDiscParameters.PayloadBytesPerCluster];
         ParallelOptions parallelOptions = new() { MaxDegreeOfParallelism = workers, CancellationToken = cancellationToken };
-        for (uint offset = 0; offset < options.SectorCount;)
+        for (uint sector = firstSector; sector < endSector;)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            int count = (int)Math.Min((options.SectorCount - offset) / 32, (uint)batchCapacity);
+            int count = (int)Math.Min((endSector - sector) / 32, (uint)batchCapacity);
             if (workers == 1 || count == 1)
-                FillCluster(clusters[0], options.Disc, options.StartSector + offset, mapping!, cancellationToken);
+                prepared[0] = prepareCluster(clusters[0], sector, cancellationToken);
             else
-                Parallel.For(0, count, parallelOptions, index => FillCluster(clusters[index], options.Disc,
-                    options.StartSector + offset + (uint)index * 32, mapping!, cancellationToken));
-            // A batch contains at most 32 clusters (2 MiB). All output and
-            // progress callbacks stay ordered on the calling thread. Workers
-            // have joined before a slow consumer can block the next batch.
+                Parallel.For(0, count, parallelOptions, index => prepared[index] = prepareCluster(clusters[index],
+                    sector + (uint)index * 32, cancellationToken));
+            // Completion, output and progress stay ordered on the calling thread.
+            // Workers have joined before a slow consumer can block the next batch.
             for (int index = 0; index < count; index++)
             {
                 cancellationToken.ThrowIfCancellationRequested();
+                completeCluster?.Invoke(prepared[index], clusters[index], cancellationToken);
+                prepared[index] = default!;
+                if (sector + (uint)index * 32 < options.StartSector) continue;
                 output.Write(clusters[index]);
                 completed += clusters[index].Length;
                 progress?.Report(new(completed, options.ContentLength, stopwatch.Elapsed));
             }
-            offset += (uint)count * 32;
+            sector += (uint)count * 32;
         }
         cancellationToken.ThrowIfCancellationRequested();
         return new(options.StartSector, options.SectorCount, completed, stopwatch.Elapsed);
@@ -157,7 +179,8 @@ public static class BluRayStreamingGenerator
 
 internal static class BluRayOutputPublisher
 {
-    internal static void Write(string outputPath, Action<Stream> write, CancellationToken cancellationToken)
+    internal static void Write(string outputPath, Action<Stream> write, CancellationToken cancellationToken,
+        Action<string>? stageSidecar = null)
     {
         cancellationToken.ThrowIfCancellationRequested();
         string finalPath = Path.GetFullPath(outputPath);
@@ -172,12 +195,56 @@ internal static class BluRayOutputPublisher
                 cancellationToken.ThrowIfCancellationRequested();
                 stream.Flush(flushToDisk: true);
             }
+            stageSidecar?.Invoke(tempPath);
             cancellationToken.ThrowIfCancellationRequested();
-            File.Move(tempPath, finalPath, overwrite: true);
+            using var publication = new FileStream(finalPath + ".publish.lock", FileMode.CreateNew, FileAccess.Write,
+                FileShare.None, 1, FileOptions.DeleteOnClose);
+            if (stageSidecar is null)
+                File.Move(tempPath, finalPath, overwrite: true);
+            else
+                PublishWithSidecar(tempPath, finalPath);
         }
         finally
         {
             if (File.Exists(tempPath)) File.Delete(tempPath);
+            if (stageSidecar is not null) File.Delete(BluRayIsoMetadata.PathFor(tempPath));
+        }
+    }
+
+    private static void PublishWithSidecar(string stagedIso, string finalIso)
+    {
+        string stagedSidecar = BluRayIsoMetadata.PathFor(stagedIso);
+        string finalSidecar = BluRayIsoMetadata.PathFor(finalIso);
+        string backup = stagedSidecar + ".previous";
+        bool hadSidecar = File.Exists(finalSidecar);
+        if (hadSidecar)
+            File.Replace(stagedSidecar, finalSidecar, backup);
+        else
+            File.Move(stagedSidecar, finalSidecar);
+
+        try
+        {
+            File.Move(stagedIso, finalIso, overwrite: true);
+        }
+        catch (Exception publicationFailure)
+        {
+            try
+            {
+                if (hadSidecar) File.Move(backup, finalSidecar, overwrite: true);
+                else File.Delete(finalSidecar);
+            }
+            catch (Exception restoreFailure)
+            {
+                throw new IOException($"Could not restore the Blu-ray sidecar. Previous copy: {backup}",
+                    new AggregateException(publicationFailure, restoreFailure));
+            }
+            throw;
+        }
+
+        if (hadSidecar)
+        {
+            try { File.Delete(backup); }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException) { }
         }
     }
 }

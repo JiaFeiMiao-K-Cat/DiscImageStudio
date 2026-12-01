@@ -37,6 +37,22 @@ public partial class LivePreviewViewModel : ObservableObject
     /// <summary>Exposed for the view's two-way bindings to the shared parameters.</summary>
     public DiscParametersState State => _state;
 
+    public bool IsDvdRgbkDesignPreview => IsCalibrationPreview
+        && SelectedFamily == OpticalDiscFamily.Dvd && _state.DvdUseRgbk;
+
+    public bool IsCdRgbkDesignPreview => IsCalibrationPreview
+        && SelectedFamily == OpticalDiscFamily.CompactDisc && _state.CdUseRgbk;
+
+    public bool IsBluRayDiffractionDesignPreview => IsCalibrationPreview
+        && IsBluRaySelected && _state.BdUseDiffraction;
+
+    public bool IsColorArtworkDesignPreview => IsCdRgbkDesignPreview || IsDvdRgbkDesignPreview
+        || IsBluRayDiffractionDesignPreview;
+
+    public string ColorArtworkDesignHint => ColorArtworkModelHint(SelectedFamily);
+
+    public bool ShowProjectionAdvancedOptions => !IsColorArtworkDesignPreview;
+
     /// <summary>The parameter panel. It is a lens over both disc families, so the family switch
     /// re-points it instead of swapping in a second copy of the panel.</summary>
     public PreviewInspectorViewModel Inspector { get; }
@@ -171,7 +187,12 @@ public partial class LivePreviewViewModel : ObservableObject
     /// </summary>
     private void State_PropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(DiscParametersState.CdTrackPath))
+        if (e.PropertyName is nameof(DiscParametersState.DvdUseRgbk) or nameof(DiscParametersState.CdUseRgbk)
+            or nameof(DiscParametersState.BdUseDiffraction))
+        {
+            RaiseProjectionMode();
+        }
+        else if (e.PropertyName == nameof(DiscParametersState.CdTrackPath))
         {
             AdoptTrackMetadata(_state.CdTrackPath.Trim());
             DownloadPreviewCommand.NotifyCanExecuteChanged();
@@ -285,7 +306,7 @@ public partial class LivePreviewViewModel : ObservableObject
             return;
         }
         CdTrackMetadata? metadata = CdTrackMetadata.TryLoad(trackPath);
-        if (metadata is null)
+        if (metadata is null || metadata.IsRgbk)
         {
             return;
         }
@@ -441,7 +462,9 @@ public partial class LivePreviewViewModel : ObservableObject
             L.F($"[{DateTime.Now:HH:mm:ss}] 已按 {System.IO.Path.GetFileName(isoPath)} 的 sidecar 载入几何：")
             + L.F($"r0={innerRadius} mm, r1={outerRadius} mm, {sectors} 扇区，")
             + L.F($"绘图 {metadata.DrawingStartSector}..{metadata.DrawingEndSectorExclusive - 1}，")
-            + L.F($"极性={(metadata.InvertMapping ? L.T("反转 3T/6T") : L.T("标准 3T/6T"))}。\n"));
+            + (metadata.IsDiffraction ? L.T("ColorArtwork.Mode")
+                : L.F($"极性={(metadata.InvertMapping ? L.T("反转 3T/6T") : L.T("标准 3T/6T"))}"))
+            + "。\n");
     }
 
     private static string FormatNumber(double value)
@@ -518,6 +541,7 @@ public partial class LivePreviewViewModel : ObservableObject
     internal void Relocalize()
     {
         Inspector.Relocalize();
+        OnPropertyChanged(nameof(ColorArtworkDesignHint));
         RaiseEmptyStateAction();
         if (!HasResultImage)
         {
@@ -553,6 +577,7 @@ public partial class LivePreviewViewModel : ObservableObject
 
     internal void UpdateMode(bool clearResult)
     {
+        RaiseProjectionMode();
         HasFileRegionOverlay = false;
         _readyStatus = null;
         _livePreviewFailure = null;
@@ -755,7 +780,11 @@ public partial class LivePreviewViewModel : ObservableObject
         CancellationTokenSource cancellation = new();
         _livePreviewCancellation = cancellation;
 
-        if (IsCalibrationPreview)
+        if (IsCdRgbkDesignPreview)
+        {
+            await RefreshRgbkDesignAsync(revision, cancellation.Token, cd: true);
+        }
+        else if (IsCalibrationPreview)
         {
             await RefreshCdCalibrationAsync(revision, cancellation.Token);
         }
@@ -769,6 +798,13 @@ public partial class LivePreviewViewModel : ObservableObject
     /// logical bytes onto the spiral described by the calibration geometry.</summary>
     private async Task RefreshCdReadbackAsync(int revision, CancellationToken cancellationToken)
     {
+        string track = _state.CdTrackPath.Trim();
+        if (track.Length > 0 && CdTrackMetadata.TryLoad(track) is { IsRgbk: true })
+        {
+            SetLivePreviewUnavailable(L.Format("Preview.ColorArtworkReadbackUnavailable", L.T("Xaml.DesignProjection")));
+            return;
+        }
+
         if (!TryReadCdSettings(
                 out string trackPath,
                 out CdDiscParameters parameters,
@@ -931,7 +967,11 @@ public partial class LivePreviewViewModel : ObservableObject
         CancellationTokenSource cancellation = new();
         _livePreviewCancellation = cancellation;
 
-        if (IsCalibrationPreview)
+        if (IsDvdRgbkDesignPreview)
+        {
+            await RefreshRgbkDesignAsync(revision, cancellation.Token, cd: false);
+        }
+        else if (IsCalibrationPreview)
         {
             await RefreshDvdCalibrationAsync(revision, cancellation.Token);
         }
@@ -945,6 +985,14 @@ public partial class LivePreviewViewModel : ObservableObject
     /// bytes and splats them under the measured disc geometry.</summary>
     private async Task RefreshDvdReadbackAsync(int revision, CancellationToken cancellationToken)
     {
+        string artifact = _state.DvdIsoPath.Trim();
+        DvdImageMetadata? metadata = DvdImageMetadata.TryLoad(artifact);
+        if (metadata is { IsRgbk: true })
+        {
+            SetLivePreviewUnavailable(L.Format("Preview.ColorArtworkReadbackUnavailable", L.T("Xaml.DesignProjection")));
+            return;
+        }
+
         string? outputPath = null;
         if (!TryBuildDvdReadbackOptions(
                 out string isoPath,
@@ -962,7 +1010,6 @@ public partial class LivePreviewViewModel : ObservableObject
         try
         {
             outputPath = TempFiles.GetCacheFilePath($"dvd-live-preview-{revision}.png");
-            DvdImageMetadata? metadata = DvdImageMetadata.TryLoad(isoPath);
             DvdStreamingOptions actual = ReadDvdPreviewGeometry(calibration: false);
             bool overlay = metadata is { HasFileSystem: true };
             await StaWorker.RunAsync(() =>
@@ -993,6 +1040,110 @@ public partial class LivePreviewViewModel : ObservableObject
         {
             ReportPreviewFailure(revision, cancellationToken, exception,
                 () => JobDiagnostics.FormatLog($"DVD preview · {options}", exception));
+        }
+        finally
+        {
+            if (!keepOutput)
+            {
+                TempFiles.TryDeleteTemporaryFile(outputPath);
+            }
+        }
+    }
+
+    private void RaiseProjectionMode()
+    {
+        OnPropertyChanged(nameof(IsCdRgbkDesignPreview));
+        OnPropertyChanged(nameof(IsDvdRgbkDesignPreview));
+        OnPropertyChanged(nameof(IsBluRayDiffractionDesignPreview));
+        OnPropertyChanged(nameof(IsColorArtworkDesignPreview));
+        OnPropertyChanged(nameof(ColorArtworkDesignHint));
+        OnPropertyChanged(nameof(ShowProjectionAdvancedOptions));
+    }
+
+    private static string ColorArtworkModelHint(OpticalDiscFamily family) => family switch
+    {
+        OpticalDiscFamily.CompactDisc => L.Format("Preview.CdColorArtworkModelHint", CdRgbkProject.ViewingHint),
+        OpticalDiscFamily.Dvd => L.Format("Preview.ColorArtworkModelHint", DvdRgbkProject.ViewingHint),
+        _ => L.Format("Preview.ColorArtworkModelHint", L.T("ColorArtwork.BdViewingHint")),
+    };
+
+    private async Task RefreshRgbkDesignAsync(int revision, CancellationToken cancellationToken, bool cd)
+    {
+        string imagePath = (cd ? _state.CdImagePath : _state.DvdImagePath).Trim();
+        if (imagePath.Length == 0 || !File.Exists(imagePath))
+        {
+            SetLivePreviewUnavailable(L.T("请先在设计页导入图片，合成图会自动填入。"));
+            return;
+        }
+
+        string? outputPath = null;
+        bool keepOutput = false;
+        try
+        {
+            int outputSize = Math.Clamp(ParameterParser.ParsePositiveInt(cd ? _state.CdPreviewSize : _state.DvdPreviewSize,
+                L.T("预览尺寸")), 256, MaximumPreviewSize);
+            Action<string> render;
+            bool hasFileOverlay = false;
+            if (cd)
+            {
+                if (!CdRgbkProject.IsAvailable(_shell.CurrentProject, _state))
+                {
+                    SetLivePreviewUnavailable(CdRgbkProject.UnavailableReason(_state));
+                    return;
+                }
+                CdDiscParameters options = CdRgbkProject.ReadOptions(_shell.CurrentProject, _state);
+                render = path => CdRgbkStreamingGenerator.RenderPreview(imagePath, path, options,
+                    outputSize, cancellationToken);
+            }
+            else
+            {
+                if (!DvdRgbkProject.IsAvailable(_shell.CurrentProject, _state))
+                {
+                    SetLivePreviewUnavailable(L.T("DvdRgbk.ProjectRequired"));
+                    return;
+                }
+                DvdStreamingOptions options = DvdRgbkProject.ReadOptions(_shell.CurrentProject, _state);
+                DvdHybridStreamingPlan? plan = DvdRgbkProject.PrepareHybrid(options, _state);
+                hasFileOverlay = plan is not null;
+                render = path =>
+                {
+                    if (plan is null)
+                        DvdRgbkStreamingGenerator.RenderPreview(imagePath, path, options, outputSize, cancellationToken);
+                    else
+                    {
+                        DvdRgbkStreamingGenerator.RenderHybridPreview(imagePath, path, options, plan, outputSize, cancellationToken);
+                        FileRegionPreviewOverlay.ApplyDvd(path, options, plan.DrawingStartLba, plan.DrawingEndLbaExclusive,
+                            cancellationToken);
+                    }
+                };
+            }
+
+            StatusText = L.T("Preview.ColorArtworkRendering");
+            string prefix = cd ? "cd-live-" : "dvd-live-";
+            string previewPath = TempFiles.GetCacheFilePath($"{prefix}rgbk-preview-{revision}.png");
+            outputPath = previewPath;
+            await StaWorker.RunAsync(() =>
+            {
+                render(previewPath);
+                return 0;
+            });
+            cancellationToken.ThrowIfCancellationRequested();
+            if (revision != _livePreviewRevision)
+            {
+                return;
+            }
+
+            PublishPreview(previewPath, imagePath, "Preview.ColorArtworkTitle", hasFileOverlay);
+            keepOutput = true;
+            SetReadyStatus(() => ColorArtworkModelHint(cd ? OpticalDiscFamily.CompactDisc : OpticalDiscFamily.Dvd));
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (Exception exception)
+        {
+            ReportPreviewFailure(revision, cancellationToken, exception,
+                () => JobDiagnostics.FormatLog((cd ? "CD" : "DVD") + " RGBK preview · " + imagePath, exception));
         }
         finally
         {
@@ -1095,23 +1246,29 @@ public partial class LivePreviewViewModel : ObservableObject
             return;
         }
 
+        bool diffraction = IsBluRayDiffractionDesignPreview;
         BluRayDiscParameters generated, actual;
         int outputSize;
         ToneProfile tone;
         bool invert;
+        double imageOuterRadiusMm;
         BluRayIsoPlan plan;
         try
         {
-            generated = ReadBluRayDisc(_state.BdTotalSectors, _state.BdInnerRadius, _state.BdOuterRadius,
+            generated = diffraction ? BluRayDiffractionProject.ReadParameters(_state)
+                : ReadBluRayDisc(_state.BdTotalSectors, _state.BdInnerRadius, _state.BdOuterRadius,
                 _state.BdPitchLinear, _state.BdPitchQuadratic, _state.BdPitchCubic);
-            actual = ReadBluRayDisc(_state.BdTotalSectors,
+            actual = diffraction ? generated : ReadBluRayDisc(_state.BdTotalSectors,
                 _state.BdActualInnerRadius, _state.BdActualOuterRadius,
                 _state.BdActualPitchLinear, _state.BdActualPitchQuadratic, _state.BdActualPitchCubic);
             outputSize = Math.Clamp(
                 ParameterParser.ParsePositiveInt(_state.BdPreviewSize, L.T("预览尺寸")), 64, MaximumPreviewSize);
             tone = _state.BluRayTone;
             invert = _state.BdInvertMapping;
-            plan = PrepareBluRayProjectionPlan(generated);
+            plan = diffraction ? BluRayDiffractionProject.PrepareDrawing(_state, generated)
+                : PrepareBluRayProjectionPlan(generated);
+            imageOuterRadiusMm = diffraction ? BluRayDiffractionProject.ReadImageOuterRadius(_state, generated)
+                : generated.OutputOuterRadiusMm;
         }
         catch (Exception exception) when (exception is FormatException
                                               or OverflowException
@@ -1125,24 +1282,19 @@ public partial class LivePreviewViewModel : ObservableObject
         }
 
         string? outputPath = null;
-        StatusText = L.F($"正在刷新 {outputSize} px 蓝光设计投影…");
+        StatusText = diffraction ? L.T("Preview.ColorArtworkRendering") : L.F($"正在刷新 {outputSize} px 蓝光设计投影…");
         bool keepOutput = false;
         try
         {
             outputPath = TempFiles.GetCacheFilePath($"bd-live-projection-{revision}.png");
             await StaWorker.RunAsync(() =>
             {
-                BluRayPreviewRenderer.RenderCalibration(
-                    imagePath,
-                    outputPath,
-                    generated,
-                    actual,
-                    plan.DrawingStartSector,
-                    plan.DrawingEndSectorExclusive,
-                    outputSize,
-                    invert,
-                    cancellationToken,
-                    tone);
+                if (diffraction)
+                    BluRayPreviewRenderer.RenderDiffractionProjection(imagePath, outputPath, plan,
+                        imageOuterRadiusMm, outputSize, cancellationToken);
+                else
+                    BluRayPreviewRenderer.RenderCalibration(imagePath, outputPath, generated, actual,
+                        plan.DrawingStartSector, plan.DrawingEndSectorExclusive, outputSize, invert, cancellationToken, tone);
                 if (plan.HasFileSystem)
                     FileRegionPreviewOverlay.ApplyBluRay(outputPath, actual,
                         plan.DrawingStartSector, plan.DrawingEndSectorExclusive, cancellationToken);
@@ -1154,9 +1306,10 @@ public partial class LivePreviewViewModel : ObservableObject
                 return;
             }
 
-            PublishPreview(outputPath, imagePath, "预览 - BD", plan.HasFileSystem);
+            PublishPreview(outputPath, imagePath, diffraction ? "Preview.ColorArtworkTitle" : "预览 - BD", plan.HasFileSystem);
             keepOutput = true;
-            SetReadyStatus(() => L.F($"已实时更新 · 设计投影 · 3T/6T 类别图")
+            SetReadyStatus(diffraction ? () => ColorArtworkModelHint(OpticalDiscFamily.BluRay)
+                : () => L.F($"已实时更新 · 设计投影 · 3T/6T 类别图")
                 + $" · {(invert ? L.T("反转 3T/6T") : L.T("标准 3T/6T"))}"
                 + $" · {(tone.SrgbLinearization ? L.T("sRGB 线性化 · ") : string.Empty)}{outputSize} px");
         }
@@ -1191,7 +1344,12 @@ public partial class LivePreviewViewModel : ObservableObject
             SetLivePreviewUnavailable(message);
             return;
         }
-
+        BluRayIsoMetadata? metadata = BluRayIsoMetadata.TryLoad(isoPath);
+        if (metadata is { IsDiffraction: true })
+        {
+            SetLivePreviewUnavailable(L.Format("Preview.ColorArtworkReadbackUnavailable", L.T("Xaml.DesignProjection")));
+            return;
+        }
         BluRayDiscParameters actual;
         int outputSize;
         try
@@ -1216,7 +1374,6 @@ public partial class LivePreviewViewModel : ObservableObject
         try
         {
             outputPath = TempFiles.GetCacheFilePath($"bd-live-readback-{revision}.png");
-            BluRayIsoMetadata? metadata = BluRayIsoMetadata.TryLoad(isoPath);
             bool overlay = metadata?.UdfTimestamp is not null;
             await StaWorker.RunAsync(() =>
             {

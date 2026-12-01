@@ -124,20 +124,30 @@ public partial class BurnViewModel : ObservableObject
         _state.PropertyChanged += (_, args) =>
         {
             if (!UseCalibrationPattern && args.PropertyName is
-                nameof(DiscParametersState.DvdReadCompatibility) or nameof(DiscParametersState.DvdReadCompatibilityMode))
+                nameof(DiscParametersState.DvdReadCompatibility) or nameof(DiscParametersState.DvdReadCompatibilityMode)
+                or nameof(DiscParametersState.DvdUseRgbk))
             {
-                OnPropertyChanged(args.PropertyName);
+                OnPropertyChanged(nameof(DvdReadCompatibility));
+                OnPropertyChanged(nameof(DvdReadCompatibilityMode));
+                OnPropertyChanged(nameof(IsDvdRgbk));
+                OnPropertyChanged(nameof(CanEditDvdReadCompatibility));
                 UpdateSourceSummary();
             }
-            if (args.PropertyName == nameof(DiscParametersState.CdDataDirectory)
-                && !UseCalibrationPattern
-                && _shell.CurrentProject?.Family == OpticalDiscFamily.CompactDisc)
+            if (!UseCalibrationPattern && _shell.CurrentProject?.IsCd == true && args.PropertyName is
+                nameof(DiscParametersState.CdDataDirectory) or nameof(DiscParametersState.CdUseRgbk))
             {
                 OnFamilyInputsChanged();
+            }
+            if (!UseCalibrationPattern && args.PropertyName == nameof(DiscParametersState.BdUseDiffraction))
+            {
+                OnPropertyChanged(nameof(UseBluRayDiffraction));
+                UpdateSourceSummary();
             }
         };
         PropertyChanged += (_, args) =>
         {
+            if (args.PropertyName is nameof(IsSetupEnabled))
+                NotifyColorModeEditability();
             if (args.PropertyName is nameof(IsBurnRunning))
             {
                 CancelBurnCommand.NotifyCanExecuteChanged();
@@ -165,10 +175,10 @@ public partial class BurnViewModel : ObservableObject
     {
         get => UseCalibrationPattern
             ? _shell.Calibration.Target?.Parameters.DvdReadCompatibility ?? false
-            : _state.DvdReadCompatibility;
+            : !IsDvdRgbk && _state.DvdReadCompatibility;
         set
         {
-            if (!UseCalibrationPattern) _state.DvdReadCompatibility = value;
+            if (!UseCalibrationPattern && !IsDvdRgbk) _state.DvdReadCompatibility = value;
         }
     }
 
@@ -180,11 +190,30 @@ public partial class BurnViewModel : ObservableObject
             : _state.DvdReadCompatibilityMode;
         set
         {
-            if (!UseCalibrationPattern) _state.DvdReadCompatibilityMode = value;
+            if (!UseCalibrationPattern && !IsDvdRgbk) _state.DvdReadCompatibilityMode = value;
         }
     }
 
-    public bool CanEditDvdReadCompatibility => !UseCalibrationPattern && IsSetupEnabled;
+    public bool CanEditDvdReadCompatibility => !UseCalibrationPattern && IsSetupEnabled && !IsDvdRgbk;
+
+    public bool IsCdRgbk => !UseCalibrationPattern && _shell.CurrentProject?.IsCd == true && _state.CdUseRgbk;
+
+    private bool IsCdRgbkAvailable => CdRgbkProject.IsAvailable(_shell.CurrentProject, _state);
+    public bool ShowCdRgbkMode => !UseCalibrationPattern && _shell.CurrentProject?.IsCd == true;
+    public bool CanEditCdRgbkMode => IsSetupEnabled && (IsCdRgbk || IsCdRgbkAvailable);
+    public bool ShowCdRgbkHint => IsCdRgbk || !IsCdRgbkAvailable;
+
+    public string CdRgbkHint => IsCdRgbkAvailable
+        ? CdRgbkProject.ViewingHint : CdRgbkProject.UnavailableReason(_state);
+
+    public bool IsDvdRgbk => IsDvdBurn && !UseCalibrationPattern && _state.DvdUseRgbk;
+
+    private bool IsDvdRgbkAvailable => DvdRgbkProject.IsAvailable(_shell.CurrentProject, _state);
+    public bool ShowDvdRgbkMode => !UseCalibrationPattern && IsDvdBurn;
+    public bool CanEditDvdRgbkMode => IsSetupEnabled && (IsDvdRgbk || IsDvdRgbkAvailable);
+    public bool ShowDvdRgbkHint => IsDvdRgbk || !IsDvdRgbkAvailable;
+
+    public string DvdRgbkHint => DvdRgbkProject.WorkflowHint(_shell.CurrentProject, _state);
 
     /// <summary>Workspace navigation for the page's cross-workspace links.</summary>
     public IRelayCommand<Workspace> NavigateCommand => _shell.NavigateCommand;
@@ -200,6 +229,16 @@ public partial class BurnViewModel : ObservableObject
     public bool IsBluRayBurn => UseCalibrationPattern
         ? _shell.Calibration.Target?.Parameters.Kind == CalibrationDiscKind.BluRay
         : _shell.CurrentProject?.IsBluRay ?? false;
+
+    public bool ShowBluRayDiffraction => IsBluRayBurn && !UseCalibrationPattern;
+    public bool UseBluRayDiffraction
+    {
+        get => ShowBluRayDiffraction && _state.BdUseDiffraction;
+        set
+        {
+            if (ShowBluRayDiffraction) _state.BdUseDiffraction = value;
+        }
+    }
 
     /// <summary>Family chip in the page header; follows the material being written.</summary>
     public string FamilyLabel => UseCalibrationPattern
@@ -223,6 +262,8 @@ public partial class BurnViewModel : ObservableObject
         => !_shell.IsBusy
             && !_isPreparingBurn
             && SelectedDevice is not null
+            && (!IsCdRgbk || IsCdRgbkAvailable)
+            && (!IsDvdRgbk || IsDvdRgbkAvailable)
             && ConfirmChecked;
 
     /// <summary>Explains the disabled start button on itself: the tooltip names the missing
@@ -234,6 +275,10 @@ public partial class BurnViewModel : ObservableObject
             if (_shell.IsBusy) return L.T("已有任务正在运行。");
             if (_isPreparingBurn) return L.T("正在准备刻录…");
             if (SelectedDevice is null) return L.T("请先选择刻录机。");
+            if (IsCdRgbk && !IsCdRgbkAvailable)
+                return CdRgbkProject.UnavailableReason(_state);
+            if (IsDvdRgbk && !IsDvdRgbkAvailable)
+                return L.T("DvdRgbk.ProjectRequired");
             if (!ConfirmChecked) return L.T("请先勾选刻录确认。");
             return null;
         }
@@ -267,9 +312,14 @@ public partial class BurnViewModel : ObservableObject
     private void OnFamilyInputsChanged()
     {
         OnPropertyChanged(nameof(IsDvdBurn));
+        OnPropertyChanged(nameof(IsCdRgbk));
         OnPropertyChanged(nameof(DvdReadCompatibility));
         OnPropertyChanged(nameof(DvdReadCompatibilityMode));
+        OnPropertyChanged(nameof(IsDvdRgbk));
+        OnPropertyChanged(nameof(CanEditDvdReadCompatibility));
         OnPropertyChanged(nameof(IsBluRayBurn));
+        OnPropertyChanged(nameof(ShowBluRayDiffraction));
+        OnPropertyChanged(nameof(UseBluRayDiffraction));
         OnPropertyChanged(nameof(FamilyLabel));
         InvalidateConfirmation();
         UpdateSourceSummary();
@@ -277,8 +327,24 @@ public partial class BurnViewModel : ObservableObject
         _ = RefreshWriteSpeedsAsync();
     }
 
+    private void NotifyColorModeEditability()
+    {
+        OnPropertyChanged(nameof(CanEditCdRgbkMode));
+        OnPropertyChanged(nameof(CanEditDvdRgbkMode));
+    }
+
     public void UpdateSourceSummary()
     {
+        if (!UseCalibrationPattern)
+        {
+            NotifyColorModeEditability();
+            OnPropertyChanged(nameof(ShowCdRgbkMode));
+            OnPropertyChanged(nameof(ShowCdRgbkHint));
+            OnPropertyChanged(nameof(CdRgbkHint));
+            OnPropertyChanged(nameof(ShowDvdRgbkMode));
+            OnPropertyChanged(nameof(ShowDvdRgbkHint));
+            OnPropertyChanged(nameof(DvdRgbkHint));
+        }
         string identity;
         if (UseCalibrationPattern)
         {
@@ -319,11 +385,12 @@ public partial class BurnViewModel : ObservableObject
             SourceDetails = _design.HasLayers
                 ? L.T("确保磁盘预留适量空间") + dataSuffix
                 : L.T("合成图会自动生成本页输入。") + dataSuffix;
+            if (IsDvdRgbk) SourceDetails += " · " + L.T("ColorArtwork.Mode");
             identity = string.Join("\u001f", "dvd", _design.CompositeRevision, _state.DvdTotalSectors, _state.DvdUsableSectors,
                 _state.DvdInnerRadius, _state.DvdOuterRadius,
                 _state.DvdPitchLinear, _state.DvdPitchQuadratic, _state.DvdPitchCubic,
                 _state.DvdDataDirectory, _state.DvdVolumeLabel, _state.DvdFilesAtOuterRing, _state.DvdOuterRingBleed, _state.DvdReadCompatibility,
-                _state.DvdReadCompatibilityMode,
+                _state.DvdReadCompatibilityMode, IsDvdRgbk,
                 _state.ToneDitherStrength, _state.ToneBrightness, _state.ToneSrgbLinearization);
         }
         else if (IsBluRayBurn)
@@ -334,14 +401,15 @@ public partial class BurnViewModel : ObservableObject
             SourceTitle = _design.HasLayers
                 ? L.T("使用工程当前合成图与参数")
                 : L.T("请先在设计页导入图片");
-            string polarity = _state.BdInvertMapping ? L.T("反转 3T/6T") : L.T("标准 3T/6T");
+            string polarity = UseBluRayDiffraction ? L.T("ColorArtwork.Mode")
+                : _state.BdInvertMapping ? L.T("反转 3T/6T") : L.T("标准 3T/6T");
             SourceDetails = _design.HasLayers
                 ? L.F($"确保磁盘预留适量空间 · {polarity}") + dataSuffix
                 : L.F($"合成图会自动生成本页输入。 · {polarity}") + dataSuffix;
             identity = string.Join("\u001f", "bd", _design.CompositeRevision, _state.BdTotalSectors, _state.BdUsableSectors,
                 _state.BdInnerRadius, _state.BdOuterRadius, _state.BdDataDirectory,
                 _state.BdPitchLinear, _state.BdPitchQuadratic, _state.BdPitchCubic,
-                _state.BdVolumeLabel, _state.BdInvertMapping, _state.BdFilesAtOuterRing, _state.BdOuterRingBleed,
+                _state.BdVolumeLabel, _state.BdInvertMapping, _state.BdFilesAtOuterRing, _state.BdOuterRingBleed, UseBluRayDiffraction,
                 _state.ToneDitherStrength, _state.ToneBrightness, _state.ToneSrgbLinearization);
         }
         else
@@ -349,16 +417,14 @@ public partial class BurnViewModel : ObservableObject
             SourceTitle = _design.HasLayers
                 ? L.T("使用工程当前合成图与参数")
                 : L.T("请先在设计页导入图片");
-            // The encoding is part of the material actually written, and the burn page has
-            // no switch of its own: surfacing it here keeps the streamed bytes explainable.
-            string encoding = string.IsNullOrWhiteSpace(_state.CdDataDirectory)
+            string encoding = IsCdRgbk ? L.T("ColorArtwork.Mode") : string.IsNullOrWhiteSpace(_state.CdDataDirectory)
                 ? _state.CdInterleave ? L.T("CD 音轨 · 启用延迟交织") : L.T("CD 音轨 · 未交织")
                 : L.F($"CD 数据盘 · 文件位于{(_state.CdFilesAtOuterRing ? L.T("外圈") : L.T("内圈"))}");
             SourceDetails = _design.HasLayers
                 ? L.F($"确保磁盘预留适量空间 · {encoding}")
                 : L.F($"合成图会自动生成本页输入。 · {encoding}");
             identity = string.Join("\u001f", "cd", _design.CompositeRevision, _state.CdSectors, _state.CdUsableSectors,
-                _state.CdInnerRadius, _state.CdOuterRadius, _state.CdInterleave,
+                _state.CdInnerRadius, _state.CdOuterRadius, _state.CdInterleave, IsCdRgbk,
                 _state.CdPitchLinear, _state.CdPitchQuadratic, _state.CdPitchCubic,
                 _state.CdDataDirectory, _state.CdVolumeLabel, _state.CdFilesAtOuterRing, _state.CdOuterRingBleed,
                 _state.ToneDitherStrength, _state.ToneLevels, _state.ToneBrightness,
@@ -586,6 +652,9 @@ public partial class BurnViewModel : ObservableObject
             bool dvd = IsDvdBurn;
             bool bluRay = IsBluRayBurn;
             bool calibration = UseCalibrationPattern;
+            CdDiscParameters? cdRgbkOptions = IsCdRgbk ? CdRgbkProject.ReadOptions(_shell.CurrentProject, _state) : null;
+            bool dvdRgbk = IsDvdRgbk;
+            DvdStreamingOptions? rgbkOptions = dvdRgbk ? DvdRgbkProject.ReadOptions(_shell.CurrentProject, _state) : null;
             string? dvdCompatibilitySummary = dvd && DvdReadCompatibility
                 ? DvdReadCompatibilityText.Summary(true, DvdReadCompatibilityMode) : null;
             int preparationRevision = _burnPreparationRevision;
@@ -597,6 +666,27 @@ public partial class BurnViewModel : ObservableObject
             OpticalMediaCapacity capacity = await _opticalDiscBurner.GetMediaCapacityAsync(device.Id, mediaKind);
             if (preparationRevision != _burnPreparationRevision || !ConfirmChecked)
                 return;
+            CdAtipInfo? cdRgbkAtip = null;
+            if (cdRgbkOptions is not null)
+            {
+                cdRgbkAtip = CdRgbkProject.CalibratedAtip(cdRgbkOptions);
+                if (cdRgbkAtip is not null && (capacity.TotalSectors != cdRgbkAtip.LeadOutSectors
+                    || capacity.CdAtip is { } loaded && loaded != cdRgbkAtip))
+                    throw new ArgumentException(L.T("CdRgbk.MediaRequired"));
+                cdRgbkAtip ??= capacity.CdAtip;
+                long writable = StreamBurnCapacity.Resolve(cdRgbkOptions.OutputSectors, capacity.WritableSectors, mediaKind);
+                if (writable < cdRgbkOptions.OutputSectors)
+                {
+                    cdRgbkOptions = cdRgbkOptions with
+                    {
+                        SourceImageOuterRadiusMm = CdRgbkStreamingGenerator.GetArtworkFitRadiusMm(cdRgbkOptions),
+                        UsableSectors = writable,
+                    };
+                }
+            }
+            if (rgbkOptions is not null && (capacity.TotalSectors != rgbkOptions.TotalSectors
+                || capacity.WritableSectors != rgbkOptions.OutputSectors))
+                throw new ArgumentException(L.T("DvdRgbk.MediaRequired"));
             BluRayRewritablePreparation? bluRayPreparation = capacity.BluRayRewritablePreparation;
             if (calibration)
             {
@@ -632,26 +722,48 @@ public partial class BurnViewModel : ObservableObject
                 string compositePath = await _design.EnsureExportCompositeAsync();
                 if (bluRay)
                 {
-                    BluRayDiscParameters disc = ReadBluRayParameters();
-                    double imageOuterRadiusMm = disc.OutputOuterRadiusMm;
+                    BluRayDiscParameters disc = BluRayDiffractionProject.ReadParameters(_state);
+                    double imageOuterRadiusMm = UseBluRayDiffraction
+                        ? BluRayDiffractionProject.ReadImageOuterRadius(_state, disc)
+                        : disc.OutputOuterRadiusMm;
                     disc = disc with { UsableSectors = checked((uint)StreamBurnCapacity.Resolve(disc.OutputSectors, capacity.WritableSectors, mediaKind)) };
-                    string dataDirectory = _state.BdDataDirectory.Trim();
-                    BluRayIsoPlan plan = BluRayIsoGenerator.PrepareDrawing(
-                        disc,
-                        dataDirectory.Length == 0 ? null : dataDirectory,
-                        _state.ResolveVolumeLabel(OpticalDiscFamily.BluRay),
-                        filesAtOuterRing: dataDirectory.Length != 0 && _state.BdFilesAtOuterRing);
-                    ToneProfile tone = _state.BluRayTone;
+                    string media = bluRayPreparation is null
+                        ? L.F($"BD-R · {disc.OutputSectors} 扇区")
+                        : L.Format("Burn.BdReSectors", disc.OutputSectors);
+                    BluRayIsoPlan plan = BluRayDiffractionProject.PrepareDrawing(_state, disc);
                     bool invert = _state.BdInvertMapping;
-                    request = CreateBluRayBurnRequest(compositePath, plan, imageOuterRadiusMm,
-                        tone, invert, device.Id, selectedWriteSpeed.Speed, bluRayPreparation);
-                    contentDescription = (bluRayPreparation is null
-                            ? L.F($"BD-R · {disc.OutputSectors} 扇区")
-                            : L.Format("Burn.BdReSectors", disc.OutputSectors))
-                        + $" · {plan.ContentLength / (1024.0 * 1024.0):F1} MiB"
+                    request = UseBluRayDiffraction
+                        ? CreateBluRayDiffractionBurnRequest(compositePath, plan, imageOuterRadiusMm,
+                            device.Id, selectedWriteSpeed.Speed, bluRayPreparation)
+                        : CreateBluRayBurnRequest(compositePath, plan, imageOuterRadiusMm,
+                            _state.BluRayTone, invert, device.Id, selectedWriteSpeed.Speed, bluRayPreparation);
+                    contentDescription = media + $" · {plan.ContentLength / (1024.0 * 1024.0):F1} MiB"
                         + L.F($" · 绘图 LBA {plan.DrawingStartSector}–{plan.DrawingEndSectorExclusive - 1}")
-                        + (plan.HasFileSystem ? L.F($" · 文件：{(_state.BdFilesAtOuterRing ? L.T("外圈") : L.T("内圈"))}") : string.Empty)
-                        + (invert ? L.T(" · 反转 3T/6T") : L.T(" · 标准 3T/6T"));
+                        + (plan.HasFileSystem ? L.F($" · 文件：{(plan.FilesAtOuterRing ? L.T("外圈") : L.T("内圈"))}") : string.Empty)
+                        + (UseBluRayDiffraction ? " · " + L.T("ColorArtwork.Mode")
+                            : invert ? L.T(" · 反转 3T/6T") : L.T(" · 标准 3T/6T"));
+                }
+                else if (rgbkOptions is not null)
+                {
+                    DvdHybridStreamingPlan? plan = DvdRgbkProject.PrepareHybrid(rgbkOptions, _state);
+                    bool recordable = DvdRgbkStreamingGenerator.GetMediaKind(rgbkOptions) == DvdRgbkMediaKind.DvdR;
+                    void Produce(Stream output, CancellationToken token)
+                    {
+                        if (plan is null)
+                            DvdRgbkStreamingGenerator.Generate(compositePath, output, rgbkOptions, cancellationToken: token);
+                        else
+                            DvdRgbkStreamingGenerator.GenerateHybrid(compositePath, output, rgbkOptions, plan, cancellationToken: token);
+                    }
+                    request = new OpticalBurnRequest(device.Id, OpticalBurnMediaKind.DvdData, rgbkOptions.ContentLength,
+                        Produce, selectedWriteSpeed.Speed, OverwriteRewritableMedia: !recordable && AllowRewritableOverwrite)
+                    {
+                        RequiredDvdRwMediaId = recordable ? null : DvdRgbkStreamingGenerator.MediaId,
+                        RequiredDvdRecordableTotalSectors = recordable ? rgbkOptions.TotalSectors : null,
+                    };
+                    contentDescription = L.T("ColorArtwork.Mode")
+                        + L.F($" · {rgbkOptions.OutputSectors} 扇区 · {rgbkOptions.ContentLength / (1024.0 * 1024.0):F1} MiB");
+                    if (plan is not null)
+                        contentDescription += L.F($" · 绘图 LBA {plan.DrawingStartLba}–{plan.DrawingEndLbaExclusive - 1}");
                 }
                 else if (dvd)
                 {
@@ -701,6 +813,17 @@ public partial class BurnViewModel : ObservableObject
                             + L.F($" · 绘图 LBA {hybridPlan.DrawingStartLba}–{hybridPlan.DrawingEndLbaExclusive - 1}")
                             + $" · {options.ContentLength / (1024.0 * 1024.0):F1} MiB";
                 }
+                else if (cdRgbkOptions is { } cdColor)
+                {
+                    request = new OpticalBurnRequest(device.Id, OpticalBurnMediaKind.CdAudio, cdColor.TotalBytes,
+                        (output, token) => CdRgbkStreamingGenerator.Generate(compositePath, output, cdColor,
+                            cancellationToken: token), selectedWriteSpeed.Speed)
+                    {
+                        RequiredCdAtip = cdRgbkAtip,
+                    };
+                    contentDescription = L.T("ColorArtwork.Mode")
+                        + L.F($" · {cdColor.OutputSectors} 扇区 · {request.ContentLength / (1024.0 * 1024.0):F1} MiB");
+                }
                 else
                 {
                     CdDiscParameters parameters = ReadCdGeneratedParameters();
@@ -740,7 +863,7 @@ public partial class BurnViewModel : ObservableObject
                         ? L.T("Burn.BdRePreflight")
                         : capacity.RequiresErase
                             ? L.T("擦除已有数据前会另行确认。开始后取消或断电可能使盘片报废。是否继续？")
-                            : dvd && AllowRewritableOverwrite
+                            : dvd && request.OverwriteRewritableMedia
                                 ? L.T("已允许覆写 DVD±RW：非空白盘会被整盘擦除，空白盘照常写入。开始后取消或断电仍可能使盘片报废。是否继续？")
                                 : L.T("仅允许空白盘。开始后取消或断电可能使盘片报废。是否继续？")),
                 L.T("确认刻录"));
@@ -885,6 +1008,25 @@ public partial class BurnViewModel : ObservableObject
         };
     }
 
+    internal static OpticalBurnRequest CreateBluRayDiffractionBurnRequest(
+        string imagePath, BluRayIsoPlan plan, double imageOuterRadiusMm, string deviceId,
+        OpticalWriteSpeed? writeSpeed, BluRayRewritablePreparation? preparation)
+    {
+        void Write(Stream output, BluRayIsoPlan writePlan, CancellationToken token)
+        {
+            BluRayDiffractionArtwork artwork = BluRayImageLoader.LoadDiffraction(imagePath, writePlan.Disc, imageOuterRadiusMm, token);
+            BluRayIsoGenerator.GenerateDiffractionToStream(output, writePlan, artwork, cancellationToken: token);
+        }
+
+        return new OpticalBurnRequest(deviceId, OpticalBurnMediaKind.BluRayData, plan.ContentLength,
+            (output, token) => Write(output, plan, token), writeSpeed)
+        {
+            BluRayRewritablePreparation = preparation,
+            ProduceMappedBluRayContent = preparation is null ? null : (output, firstSector, layoutSectors, token) =>
+                Write(output, plan.WithPhysicalLayout(firstSector, layoutSectors), token),
+        };
+    }
+
     // Build the layout before physical writing and capture all generation options.
     internal static OpticalBurnRequest CreateCdBurnRequest(
         string imagePath,
@@ -992,27 +1134,6 @@ public partial class BurnViewModel : ObservableObject
             UsableSectors: _state.GetUsableSectors(OpticalDiscFamily.CompactDisc));
         parameters.Validate();
         return parameters;
-    }
-
-    private BluRayDiscParameters ReadBluRayParameters()
-    {
-        long totalSectors = ParameterParser.ParsePositiveLong(_state.BdTotalSectors, L.T("蓝光总扇区数"));
-        if (totalSectors > uint.MaxValue)
-        {
-            throw new ArgumentOutOfRangeException(L.T("蓝光总扇区数"), L.T("总扇区数超出蓝光引擎支持范围。"));
-        }
-
-        BluRayDiscParameters disc = new(
-            checked((uint)totalSectors),
-            1,
-            ParameterParser.ParsePositiveDouble(_state.BdInnerRadius, L.T("蓝光内半径")),
-            ParameterParser.ParsePositiveDouble(_state.BdOuterRadius, L.T("蓝光外半径")),
-            PitchLinear: ParameterParser.ParseDouble(_state.BdPitchLinear, L.T("相对一次项")),
-            PitchQuadratic: ParameterParser.ParseDouble(_state.BdPitchQuadratic, L.T("相对二次项")),
-            PitchCubic: ParameterParser.ParseDouble(_state.BdPitchCubic, L.T("相对三次项")),
-            UsableSectors: checked((uint)_state.GetUsableSectors(OpticalDiscFamily.BluRay)));
-        disc.Validate();
-        return disc;
     }
 
     private DvdStreamingOptions ReadDvdStreamingOptions()

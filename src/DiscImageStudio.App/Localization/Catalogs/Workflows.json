@@ -251,6 +251,82 @@
     "es": "La disposición real del disco no coincide con las direcciones de calibración Blu-ray guardadas. No se puede grabar este objetivo de calibración.",
     "cs": "Skutečné rozložení disku neodpovídá uloženým kalibračním adresám Blu-ray. Tento kalibrační terč nelze vypálit."
   },
+  "DvdRgbk.CompatibilityHint": {
+    "zh-CN": "读取兼容设置仅适用于普通 DVD 绘图。",
+    "en": "Read compatibility settings apply to standard DVD artwork only.",
+    "zh-TW": "讀取相容設定僅適用於一般 DVD 繪圖。",
+    "ja": "読み取り互換性の設定は通常の DVD 描画にのみ適用されます。",
+    "tr": "Okuma uyumluluğu ayarları yalnızca standart DVD çizimi için geçerlidir.",
+    "es": "Los ajustes de compatibilidad de lectura solo se aplican al dibujo en DVD estándar.",
+    "cs": "Nastavení kompatibility čtení platí pouze pro standardní kresbu na DVD."
+  },
+  "DvdRgbk.ProjectRequired": {
+    "zh-CN": "请选择威宝 43533 / 43523、铼德 E 时代 DVD-R，或威宝 43284 / 43285 DVD-RW 的完整实测预设。",
+    "en": "Choose the full measured preset for Verbatim 43533 / 43523, Ritek E-series DVD-R, or Verbatim 43284 / 43285 DVD-RW.",
+    "zh-TW": "請選擇威寶 43533 / 43523、錸德 E 時代 DVD-R，或威寶 43284 / 43285 DVD-RW 的完整實測預設。",
+    "ja": "Verbatim 43533 / 43523、Ritek E シリーズ DVD-R、または Verbatim 43284 / 43285 DVD-RW の全容量の実測プリセットを選択してください。",
+    "tr": "Verbatim 43533 / 43523, Ritek E serisi DVD-R veya Verbatim 43284 / 43285 DVD-RW için tam ölçülmüş ön ayarı seçin.",
+    "es": "Selecciona el ajuste medido de capacidad completa para el DVD-R Verbatim 43533 / 43523, Ritek serie E o el DVD-RW Verbatim 43284 / 43285.",
+    "cs": "Vyberte úplnou naměřenou předvolbu pro DVD-R Verbatim 43533 / 43523, Ritek řady E nebo DVD-RW Verbatim 43284 / 43285."
+  },
+  "DvdRgbk.MediaRequired": {
+    "zh-CN": "请装入与工程预设类型和容量匹配的盘片。",
+    "en": "Insert a disc that matches the type and capacity of the project preset.",
+    "zh-TW": "請裝入與專案預設類型和容量相符的光碟。",
+    "ja": "プロジェクトのプリセットと種類および容量が一致するディスクを挿入してください。",
+    "tr": "Proje ön ayarının türüne ve kapasitesine uyan bir disk takın.",
+    "es": "Inserta un disco del tipo y la capacidad del ajuste del proyecto.",
+    "cs": "Vložte disk, který odpovídá typu a kapacitě předvolby projektu."
+  },
+  "DvdRgbk.OutputInsideFileFolder": {
+    "zh-CN": "请选择随盘文件目录之外的镜像输出路径。",
+    "en": "Choose an image output path outside the disc's data folder."
+  },
+  "DvdRgbk.RawOutput": {
+    "zh-CN": "输出原始扇区镜像（.iso）",
+    "en": "Output raw sector image (.iso)",
+    "zh-TW": "輸出原始磁區映像（.iso）",
+    "ja": "生セクターイメージの出力（.iso）",
+    "tr": "Ham sektör kalıbı çıktısı (.iso)",
+    "es": "Imagen de sectores sin formato (.iso)",
+    "cs": "Výstupní obraz surových sektorů (.iso)"
+  },
+  "DvdRgbk.RawFilter": {
+    "zh-CN": "原始扇区镜像|*.iso",
+    "en": "Raw sector image|*.iso",
+    "zh-TW": "原始磁區映像|*.iso",
+    "ja": "生セクターイメージ|*.iso",
+    "tr": "Ham sektör kalıbı|*.iso",
+    "es": "Imagen de sectores sin formato|*.iso",
+    "cs": "Obraz surových sektorů|*.iso"
+  },
+  "DvdRgbk.RawPathRequired": {
+    "zh-CN": "请选择 .iso 原始扇区镜像输出位置。",
+    "en": "Choose a .iso output path for the raw sector image.",
+    "zh-TW": "請選擇 .iso 原始磁區映像的輸出位置。",
+    "ja": "生セクターイメージの出力先に .iso ファイルを指定してください。",
+    "tr": "Ham sektör kalıbı için .iso uzantılı bir çıktı yolu seçin.",
+    "es": "Selecciona un archivo .iso para la salida de sectores sin formato.",
+    "cs": "Vyberte soubor .iso pro výstup obrazu surových sektorů."
+  },
+  "DvdRgbk.ExportAction": {
+    "zh-CN": "生成彩色镜像",
+    "en": "Generate color image",
+    "zh-TW": "產生彩色映像",
+    "ja": "カラーイメージを生成",
+    "tr": "Renkli kalıbı oluştur",
+    "es": "Generar imagen en color",
+    "cs": "Vytvořit barevný obraz"
+  },
+  "DvdRgbk.Generating": {
+    "zh-CN": "正在生成彩色镜像…",
+    "en": "Generating the color image…",
+    "zh-TW": "正在產生彩色映像…",
+    "ja": "カラーイメージを生成中…",
+    "tr": "Renkli kalıp oluşturuluyor…",
+    "es": "Generando la imagen en color…",
+    "cs": "Vytváří se barevný obraz…"
+  },
   "CD 内半径": {
     "zh-CN": "CD 内半径",
     "en": "CD inner radius",

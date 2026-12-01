@@ -6,7 +6,10 @@ using DiscImageStudio.Imaging;
 using DiscImageStudio.Cd;
 using DiscImageStudio.Dvd;
 using DiscImageStudio.BluRay;
+using DiscImageStudio.Iso;
 using DiscImageStudio.Services;
+using System.IO;
+using System.Text.Json;
 
 namespace DiscImageStudio.ViewModels;
 
@@ -32,7 +35,9 @@ public partial class ExportViewModel : ObservableObject
         _design = design;
         BrowseOutputCommand = new RelayCommand(BrowseOutput, () => !_shell.IsBusy);
         BrowseDataCommand = new RelayCommand(BrowseData, () => !_shell.IsBusy);
-        GenerateCommand = new AsyncRelayCommand(GenerateAsync, () => !_shell.IsBusy);
+        GenerateCommand = new AsyncRelayCommand(GenerateAsync, () => !_shell.IsBusy
+            && (!IsCdRgbk || IsCdRgbkAvailable)
+            && (!IsDvdRgbk || IsDvdRgbkAvailable));
         _shell.BusyChanged += NotifyCommands;
         _shell.PropertyChanged += (_, args) =>
         {
@@ -43,18 +48,27 @@ public partial class ExportViewModel : ObservableObject
                 OnPropertyChanged(nameof(IsDvd));
                 OnPropertyChanged(nameof(IsBluRay));
                 OnPropertyChanged(nameof(FamilyLabel));
-                OnPropertyChanged(nameof(GenerateButtonText));
+                RefreshOutputMode();
                 UpdateSourceSummary();
             }
         };
         _design.DesignEdited += UpdateSourceSummary;
         _design.CanvasChanged += UpdateSourceSummary;
+        _design.CanvasChanged += RefreshOutputMode;
         _state.PropertyChanged += (_, args) =>
         {
-            if (args.PropertyName == nameof(DiscParametersState.CdDataDirectory))
-            {
-                OnPropertyChanged(nameof(GenerateButtonText));
-            }
+            if (args.PropertyName is nameof(DiscParametersState.DvdUseRgbk) or nameof(DiscParametersState.DvdDataDirectory)
+                or nameof(DiscParametersState.CdUseRgbk) or nameof(DiscParametersState.CdDataDirectory)
+                or nameof(DiscParametersState.BdUseDiffraction)
+                or nameof(DiscParametersState.CdOutputPath) or nameof(DiscParametersState.CdSectors)
+                or nameof(DiscParametersState.CdUsableSectors) or nameof(DiscParametersState.CdInnerRadius)
+                or nameof(DiscParametersState.CdOuterRadius) or nameof(DiscParametersState.CdPitchLinear)
+                or nameof(DiscParametersState.CdPitchQuadratic) or nameof(DiscParametersState.CdPitchCubic)
+                or nameof(DiscParametersState.DvdTotalSectors) or nameof(DiscParametersState.DvdUsableSectors)
+                or nameof(DiscParametersState.DvdInnerRadius) or nameof(DiscParametersState.DvdOuterRadius)
+                or nameof(DiscParametersState.DvdPitchLinear) or nameof(DiscParametersState.DvdPitchQuadratic)
+                or nameof(DiscParametersState.DvdPitchCubic))
+                RefreshOutputMode();
         };
     }
 
@@ -63,6 +77,26 @@ public partial class ExportViewModel : ObservableObject
     public bool IsDvd => _shell.CurrentProject?.IsDvd ?? false;
 
     public bool IsBluRay => _shell.CurrentProject?.IsBluRay ?? false;
+    public bool IsBluRayDiffraction => IsBluRay && _state.BdUseDiffraction;
+    public bool CanEditBluRayDiffraction => !_shell.IsBusy;
+    public bool IsCdRgbk => IsCd && _state.CdUseRgbk;
+    private bool IsCdRgbkAvailable => CdRgbkProject.IsAvailable(_shell.CurrentProject, _state);
+    public bool ShowCdRgbkMode => _shell.CurrentProject?.IsCd == true;
+    public bool CanEditCdRgbkMode => !_shell.IsBusy && (IsCdRgbk || IsCdRgbkAvailable);
+    public bool ShowCdRgbkHint => IsCdRgbk || !IsCdRgbkAvailable;
+    public bool ShowCdVolumeLabel => _state.HasCdFiles && !IsCdRgbk;
+    public bool ShowCdAudioEncoding => _state.IsCdAudioMode && !IsCdRgbk;
+    public bool ShowCdCue => IsCdRgbk || _state.IsCdWaveOutput;
+    public string CdOutputLabel => IsCdRgbk ? L.T("CdRgbk.WaveLabel") : _state.CdOutputLabel;
+    public string CdOutputHint => IsCdRgbk ? string.Empty : _state.CdOutputHint;
+    public string CdRgbkHint => IsCdRgbkAvailable
+        ? CdRgbkProject.ViewingHint : CdRgbkProject.UnavailableReason(_state);
+    public bool IsDvdRgbk => IsDvd && _state.DvdUseRgbk;
+    private bool IsDvdRgbkAvailable => DvdRgbkProject.IsAvailable(_shell.CurrentProject, _state);
+    public bool CanEditDvdRgbkMode => !_shell.IsBusy && (IsDvdRgbk || IsDvdRgbkAvailable);
+    public bool ShowDvdRgbkHint => IsDvdRgbk || !IsDvdRgbkAvailable;
+    public string DvdOutputLabel => L.T(IsDvdRgbk && !_state.HasDvdFiles ? "DvdRgbk.RawOutput" : "Xaml.OutputISO");
+    public string DvdRgbkHint => DvdRgbkProject.WorkflowHint(_shell.CurrentProject, _state);
 
     /// <summary>False while the design page has no layers; the source row then offers the
     /// jump to where the picture comes from instead of a dead end.</summary>
@@ -72,7 +106,10 @@ public partial class ExportViewModel : ObservableObject
     public string FamilyLabel => _shell.CurrentProject?.FamilyLabel ?? "CD";
 
     /// <summary>Primary action label: the artifact differs per family (WAV track vs ISO).</summary>
-    public string GenerateButtonText => !IsCd || _state.HasCdFiles ? L.T("生成镜像") : L.T("生成音轨");
+    public string GenerateButtonText => IsBluRayDiffraction ? L.T("ColorArtwork.ExportAction")
+        : IsDvdRgbk ? L.T("DvdRgbk.ExportAction")
+        : IsCdRgbk ? L.T("CdRgbk.ExportAction")
+        : !IsCd || _state.HasCdFiles ? L.T("生成镜像") : L.T("生成音轨");
 
     /// <summary>The source card's jump into the project dialog, where the generation geometry
     /// is edited; every other workspace shows the same affordance for the same reason.</summary>
@@ -94,8 +131,31 @@ public partial class ExportViewModel : ObservableObject
     /// from the current state so they re-read cleanly.</summary>
     internal void Relocalize()
     {
-        OnPropertyChanged(nameof(GenerateButtonText));
+        RefreshOutputMode();
         UpdateSourceSummary();
+    }
+
+    private void RefreshOutputMode()
+    {
+        OnPropertyChanged(nameof(IsBluRayDiffraction));
+        OnPropertyChanged(nameof(IsCdRgbk));
+        OnPropertyChanged(nameof(ShowCdRgbkMode));
+        OnPropertyChanged(nameof(CanEditCdRgbkMode));
+        OnPropertyChanged(nameof(ShowCdRgbkHint));
+        OnPropertyChanged(nameof(ShowCdVolumeLabel));
+        OnPropertyChanged(nameof(ShowCdAudioEncoding));
+        OnPropertyChanged(nameof(ShowCdCue));
+        OnPropertyChanged(nameof(CdOutputLabel));
+        OnPropertyChanged(nameof(CdOutputHint));
+        OnPropertyChanged(nameof(CdRgbkHint));
+        OnPropertyChanged(nameof(IsDvdRgbk));
+        OnPropertyChanged(nameof(CanEditDvdRgbkMode));
+        OnPropertyChanged(nameof(CanEditBluRayDiffraction));
+        OnPropertyChanged(nameof(ShowDvdRgbkHint));
+        OnPropertyChanged(nameof(DvdOutputLabel));
+        OnPropertyChanged(nameof(DvdRgbkHint));
+        OnPropertyChanged(nameof(GenerateButtonText));
+        GenerateCommand.NotifyCanExecuteChanged();
     }
 
     private void NotifyCommands()
@@ -103,6 +163,8 @@ public partial class ExportViewModel : ObservableObject
         BrowseOutputCommand.NotifyCanExecuteChanged();
         BrowseDataCommand.NotifyCanExecuteChanged();
         GenerateCommand.NotifyCanExecuteChanged();
+        OnPropertyChanged(nameof(CanEditCdRgbkMode));
+        OnPropertyChanged(nameof(CanEditDvdRgbkMode));
     }
 
     private void BrowseOutput()
@@ -117,11 +179,18 @@ public partial class ExportViewModel : ObservableObject
         }
         else if (IsDvd)
         {
-            string? iso = _shell.Dialogs?.PickSave(L.T("ISO 镜像|*.iso|所有文件|*.*"), ".iso", "dvd-image.iso");
-            if (iso is not null)
+            string? path = IsDvdRgbk
+                ? PickDvdRgbkOutput()
+                : _shell.Dialogs?.PickSave(L.T("ISO 镜像|*.iso|所有文件|*.*"), ".iso", "dvd-image.iso");
+            if (path is not null)
             {
-                _state.DvdOutputPath = iso;
+                _state.DvdOutputPath = path;
             }
+        }
+        else if (IsCdRgbk)
+        {
+            if (PickCdRgbkOutput() is string wav)
+                _state.CdOutputPath = wav;
         }
         else if (_state.HasCdFiles)
         {
@@ -140,6 +209,18 @@ public partial class ExportViewModel : ObservableObject
             }
         }
     }
+
+    private string? PickDvdRgbkOutput()
+        => _shell.Dialogs?.PickSave(L.T("DvdRgbk.RawFilter"), ".iso", "dvd-rgbk.iso");
+
+    private string? PickCdRgbkOutput()
+        => _shell.Dialogs?.PickSave(L.T("CdRgbk.WaveFilter"), ".wav", "cd-rgbk.wav");
+
+    private static bool IsCdRgbkOutputPath(string path)
+        => string.Equals(Path.GetExtension(path), ".wav", StringComparison.OrdinalIgnoreCase);
+
+    private static bool IsDvdRgbkOutputPath(string path)
+        => string.Equals(Path.GetExtension(path), ".iso", StringComparison.OrdinalIgnoreCase);
 
     private void BrowseData()
     {
@@ -219,6 +300,24 @@ public partial class ExportViewModel : ObservableObject
 
     private async Task GenerateCdAsync(string compositePath)
     {
+        if (IsCdRgbk)
+        {
+            CdDiscParameters rgbkOptions = CdRgbkProject.ReadOptions(_shell.CurrentProject, _state);
+            string wav = _state.CdOutputPath.Trim();
+            if (!IsCdRgbkOutputPath(wav))
+            {
+                if (PickCdRgbkOutput() is not string picked) return;
+                if (!IsCdRgbkOutputPath(picked)) throw new ArgumentException(L.T("CdRgbk.WaveRequired"));
+                _state.CdOutputPath = wav = picked;
+            }
+
+            bool writeCue = _state.CdWriteCue;
+            if (await _shell.RunImageJobAsync(L.T("CdRgbk.Generating"), wav,
+                    (progress, token) => ExportCdRgbk(compositePath, wav, rgbkOptions, writeCue, progress, token)))
+                _state.CdTrackPath = wav;
+            return;
+        }
+
         string output = RequirePath(_state.CdOutputPath,
             _state.HasCdFiles ? L.T("请选择 CD ISO 输出位置。") : L.T("请选择 CD 音轨输出位置。"));
         CdDiscParameters parameters = new(
@@ -239,8 +338,54 @@ public partial class ExportViewModel : ObservableObject
             _state.CdTrackPath = output;
     }
 
+    private DiscImageResult ExportCdRgbk(string compositePath, string path, CdDiscParameters options, bool writeCue,
+        IProgress<DiscJobProgress> progress, CancellationToken token)
+    {
+        string output = Path.GetFullPath(path);
+        string directory = Path.GetDirectoryName(output)!;
+        string staging = Path.Combine(directory, ".cd-rgbk-" + Guid.NewGuid().ToString("N"));
+        string stagedWave = Path.Combine(staging, Path.GetFileName(output));
+        Directory.CreateDirectory(staging);
+        try
+        {
+            string status = L.T("CdRgbk.Generating");
+            progress.Report(new("cd", "prepare", status));
+            CdRgbkTrackExporter.ExportWave(compositePath, stagedWave, options, writeCue, value =>
+                progress.Report(new("cd", "generate", status, value.Fraction,
+                    value.CompletedBytes, value.TotalBytes, value.Elapsed)), token, publishedPath: output);
+            token.ThrowIfCancellationRequested();
+            CalibrationOutputPublisher.Publish(staging, directory);
+            return new DiscImageResult(output);
+        }
+        finally
+        {
+            foreach (string file in new[] { stagedWave, stagedWave + ".json", Path.ChangeExtension(stagedWave, ".cue") })
+                JobDiagnostics.TryCleanup(() => File.Delete(file), _shell.AppendLog, file);
+            JobDiagnostics.TryCleanup(() => Directory.Delete(staging), _shell.AppendLog, staging);
+        }
+    }
+
     private async Task GenerateDvdAsync(string compositePath)
     {
+        if (IsDvdRgbk)
+        {
+            DvdStreamingOptions rgbkOptions = DvdRgbkProject.ReadOptions(_shell.CurrentProject, _state);
+            string raw = _state.DvdOutputPath.Trim();
+            if (!IsDvdRgbkOutputPath(raw))
+            {
+                if (PickDvdRgbkOutput() is not string picked) return;
+                if (!IsDvdRgbkOutputPath(picked))
+                    throw new ArgumentException(L.T("DvdRgbk.RawPathRequired"));
+                _state.DvdOutputPath = raw = picked;
+            }
+
+            DvdHybridStreamingPlan? plan = DvdRgbkProject.PrepareHybrid(rgbkOptions, _state);
+            if (await _shell.RunImageJobAsync(L.T("DvdRgbk.Generating"), raw,
+                    (progress, token) => ExportRgbk(compositePath, raw, rgbkOptions, plan, progress, token)))
+                _state.DvdIsoPath = raw;
+            return;
+        }
+
         string output = RequirePath(_state.DvdOutputPath, L.T("请选择 DVD ISO 输出位置。"));
         DvdStreamingOptions options = new(
             checked((uint)ParameterParser.ParsePositiveLong(_state.DvdTotalSectors, L.T("总扇区数"))),
@@ -261,24 +406,97 @@ public partial class ExportViewModel : ObservableObject
             _state.DvdIsoPath = output;
     }
 
+    private DiscImageResult ExportRgbk(string compositePath, string path, DvdStreamingOptions options,
+        DvdHybridStreamingPlan? plan,
+        IProgress<DiscJobProgress> progress, CancellationToken cancellationToken)
+    {
+        string outputPath = Path.GetFullPath(path);
+        if (plan is not null && Iso9660ImageWriter.IsWithinDirectory(outputPath, plan.SourceDirectory))
+            throw new ArgumentException(L.T("DvdRgbk.OutputInsideFileFolder"));
+        string directory = Path.GetDirectoryName(outputPath)!;
+        string staging = Path.Combine(directory, ".dvd-rgbk-" + Guid.NewGuid().ToString("N"));
+        string temporaryPath = Path.Combine(staging, Path.GetFileName(outputPath));
+        string temporaryMetadata = temporaryPath + ".json";
+        Directory.CreateDirectory(staging);
+        try
+        {
+            progress.Report(new("dvd", "prepare", L.T("DvdRgbk.Generating")));
+            DvdStreamingSummary result;
+            using (var output = new FileStream(temporaryPath, FileMode.CreateNew, FileAccess.Write,
+                FileShare.None, 1_048_576, FileOptions.SequentialScan))
+            {
+                void Report(DvdStreamingProgress value) => progress.Report(new(
+                    "dvd", "generate", L.T("DvdRgbk.Generating"), value.Fraction,
+                    value.CompletedBytes, value.TotalBytes, value.Elapsed));
+                result = plan is null
+                    ? DvdRgbkStreamingGenerator.Generate(compositePath, output, options, Report, cancellationToken)
+                    : DvdRgbkStreamingGenerator.GenerateHybrid(compositePath, output, options, plan, Report, cancellationToken);
+            }
+
+            var metadata = new
+            {
+                format = DvdImageMetadata.RgbkPayloadFormat,
+                sourceImage = Path.GetFullPath(compositePath),
+                startLba = plan?.DrawingStartLba ?? 0,
+                fillSectors = plan?.DrawingSectors ?? result.Sectors,
+                totalSectors = options.TotalSectors,
+                sectorBytes = 2048,
+                replayMedia = DvdRgbkStreamingGenerator.GetMediaKind(options) == DvdRgbkMediaKind.DvdR ? "dvd-r" : "dvd-rw",
+                filesAtOuterRing = plan?.FilesAtOuterRing ?? false,
+                iso = plan is null ? null : new
+                {
+                    mountableFilesystem = true,
+                    plan.FileCount,
+                    plan.FileBytes,
+                    plan.MetadataEndLbaExclusive,
+                    plan.FileDataStartLba,
+                    dataEndLbaExclusive = plan.FilesystemEndLbaExclusive,
+                },
+                referenceIncidenceDegrees = DvdRgbkStreamingGenerator.ReferenceIncidenceDegrees,
+                imageMapping = new
+                {
+                    options.TotalSectors,
+                    options.InnerRadiusMm,
+                    options.OuterRadiusMm,
+                    options.ChannelBitLengthNm,
+                    options.PitchLinear,
+                    options.PitchQuadratic,
+                    options.PitchCubic,
+                    usableSectors = options.OutputSectors,
+                },
+            };
+            File.WriteAllText(temporaryMetadata, JsonSerializer.Serialize(metadata, new JsonSerializerOptions
+            {
+                PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+                WriteIndented = true,
+            }));
+            cancellationToken.ThrowIfCancellationRequested();
+            CalibrationOutputPublisher.Publish(staging, directory);
+            return new DiscImageResult(outputPath);
+        }
+        finally
+        {
+            JobDiagnostics.TryCleanup(() => File.Delete(temporaryPath), _shell.AppendLog, temporaryPath);
+            JobDiagnostics.TryCleanup(() => File.Delete(temporaryMetadata), _shell.AppendLog, temporaryMetadata);
+            JobDiagnostics.TryCleanup(() => Directory.Delete(staging), _shell.AppendLog, staging);
+        }
+    }
+
     private async Task GenerateBluRayAsync(string compositePath)
     {
         string output = RequirePath(_state.BdOutputPath, L.T("请选择蓝光 ISO 输出位置。"));
-        BluRayDiscParameters parameters = new(
-            checked((uint)ParameterParser.ParsePositiveLong(_state.BdTotalSectors, L.T("总扇区数"))), 1,
-            ParameterParser.ParsePositiveDouble(_state.BdInnerRadius, L.T("内半径")),
-            ParameterParser.ParsePositiveDouble(_state.BdOuterRadius, L.T("外半径")),
-            PitchLinear: ParameterParser.ParseDouble(_state.BdPitchLinear, L.T("相对一次项")),
-            PitchQuadratic: ParameterParser.ParseDouble(_state.BdPitchQuadratic, L.T("相对二次项")),
-            PitchCubic: ParameterParser.ParseDouble(_state.BdPitchCubic, L.T("相对三次项")),
-            UsableSectors: checked((uint)_state.GetUsableSectors(OpticalDiscFamily.BluRay)));
+        BluRayDiscParameters parameters = BluRayDiffractionProject.ReadParameters(_state);
+        bool diffraction = IsBluRayDiffraction;
+        double sourceRadius = diffraction ? BluRayDiffractionProject.ReadImageOuterRadius(_state, parameters) : 0;
         BluRayImageRequest request = new(compositePath, output, parameters, _state.BluRayTone,
             _state.BdInvertMapping, _state.BdDataDirectory.Trim(),
             _state.ResolveVolumeLabel(OpticalDiscFamily.BluRay),
-            _state.BdFilesAtOuterRing);
-        BluRayImageGenerator generator = new(BluRayImageLoader.Load);
-        if (await _shell.RunImageJobAsync(L.T("正在生成蓝光 ISO…"), output,
-                (progress, token) => generator.Generate(request, progress, token), request.ToString()))
+            _state.HasBluRayFiles && _state.BdFilesAtOuterRing);
+        if (await _shell.RunImageJobAsync(L.T(diffraction ? "ColorArtwork.BdGenerating" : "正在生成蓝光 ISO…"), output,
+                (progress, token) => diffraction
+                    ? BluRayImageGenerator.GenerateDiffraction(request,
+                        (path, disc, ct) => BluRayImageLoader.LoadDiffraction(path, disc, sourceRadius, ct), progress, token)
+                    : new BluRayImageGenerator(BluRayImageLoader.Load).Generate(request, progress, token), request.ToString()))
             _state.BdIsoPath = output;
     }
 

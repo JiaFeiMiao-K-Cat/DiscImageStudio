@@ -79,6 +79,7 @@ public partial class DiscParametersState : ObservableObject
     [ObservableProperty] private string _cdPreviewSize = "1600";
     [ObservableProperty] private string _cdSamplesPerSector = "16";
     [ObservableProperty] private bool _cdInterleave = true;
+    [ObservableProperty] private bool _cdUseRgbk;
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasCdFiles), nameof(IsCdAudioMode), nameof(IsCdWaveOutput),
         nameof(CdOutputLabel), nameof(CdOutputHint))]
@@ -109,6 +110,7 @@ public partial class DiscParametersState : ObservableObject
     [ObservableProperty] private bool _dvdOuterRingBleed;
     [ObservableProperty] private bool _dvdReadCompatibility;
     [ObservableProperty] private string _dvdReadCompatibilityMode = DvdReadCompatibilityModes.Current;
+    [ObservableProperty] private bool _dvdUseRgbk;
     [ObservableProperty, NotifyPropertyChangedFor(nameof(DvdPitchSummary), nameof(DvdActualPitchSummary))] private string _dvdTotalSectors = "2295104";
     [ObservableProperty] private string _dvdUsableSectors = string.Empty;
     [ObservableProperty, NotifyPropertyChangedFor(nameof(DvdPitchSummary))] private string _dvdInnerRadius = "24.0";
@@ -150,6 +152,7 @@ public partial class DiscParametersState : ObservableObject
     [ObservableProperty] private string _bdActualPitchQuadratic = "0";
     [ObservableProperty] private string _bdActualPitchCubic = "0";
     [ObservableProperty] private bool _bdInvertMapping;
+    [ObservableProperty] private bool _bdUseDiffraction;
     // Preview-only drawing range restored from a sidecar; "0"/"0" means the full data zone.
     [ObservableProperty] private string _bdDrawingStartSector = "0";
     [ObservableProperty] private string _bdDrawingEndSectorExclusive = "0";
@@ -383,7 +386,7 @@ public partial class DiscParametersState : ObservableObject
     /// flag with no folder, an inner-ring layout or pure artwork must keep the full capacity.</summary>
     private bool ShouldApplyOuterRingBleed(OpticalDiscFamily family) => family switch
     {
-        OpticalDiscFamily.Dvd => HasDvdFiles && DvdFilesAtOuterRing && DvdOuterRingBleed,
+        OpticalDiscFamily.Dvd => !DvdUseRgbk && HasDvdFiles && DvdFilesAtOuterRing && DvdOuterRingBleed,
         OpticalDiscFamily.BluRay => HasBluRayFiles && BdFilesAtOuterRing && BdOuterRingBleed,
         _ => HasCdFiles && CdFilesAtOuterRing && CdOuterRingBleed,
     };

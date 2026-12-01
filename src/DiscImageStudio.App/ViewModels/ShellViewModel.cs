@@ -11,8 +11,11 @@ using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using DiscImageStudio.BluRay;
 using DiscImageStudio.Burning;
+using DiscImageStudio.Cd;
 using DiscImageStudio.Core;
+using DiscImageStudio.Dvd;
 using DiscImageStudio.Services;
 
 namespace DiscImageStudio.ViewModels;
@@ -886,6 +889,7 @@ public partial class ShellViewModel : ObservableObject
         nameof(DiscParametersState.CdOutputPath),
         nameof(DiscParametersState.CdWriteCue),
         nameof(DiscParametersState.CdInterleave),
+        nameof(DiscParametersState.CdUseRgbk),
         nameof(DiscParametersState.CdDataDirectory),
         nameof(DiscParametersState.CdFilesAtOuterRing),
         nameof(DiscParametersState.CdOuterRingBleed),
@@ -904,6 +908,7 @@ public partial class ShellViewModel : ObservableObject
         nameof(DiscParametersState.DvdOuterRingBleed),
         nameof(DiscParametersState.DvdReadCompatibility),
         nameof(DiscParametersState.DvdReadCompatibilityMode),
+        nameof(DiscParametersState.DvdUseRgbk),
         nameof(DiscParametersState.DvdVolumeLabel),
         nameof(DiscParametersState.BdInnerRadius),
         nameof(DiscParametersState.BdOuterRadius),
@@ -919,6 +924,7 @@ public partial class ShellViewModel : ObservableObject
         nameof(DiscParametersState.BdOuterRingBleed),
         nameof(DiscParametersState.BdVolumeLabel),
         nameof(DiscParametersState.BdInvertMapping),
+        nameof(DiscParametersState.BdUseDiffraction),
         nameof(DiscParametersState.ToneDitherStrength),
         nameof(DiscParametersState.ToneLevels),
         nameof(DiscParametersState.ToneBrightness),
@@ -977,7 +983,7 @@ public partial class ShellViewModel : ObservableObject
             or nameof(DiscParametersState.DvdTotalSectors) or nameof(DiscParametersState.DvdUsableSectors)
             or nameof(DiscParametersState.BdTotalSectors) or nameof(DiscParametersState.BdUsableSectors)
             or nameof(DiscParametersState.CdOuterRingBleed)
-            or nameof(DiscParametersState.DvdOuterRingBleed)
+            or nameof(DiscParametersState.DvdOuterRingBleed) or nameof(DiscParametersState.DvdUseRgbk)
             or nameof(DiscParametersState.BdOuterRingBleed)
             or nameof(DiscParametersState.CdPitchLinear) or nameof(DiscParametersState.CdPitchQuadratic) or nameof(DiscParametersState.CdPitchCubic)
             or nameof(DiscParametersState.DvdPitchLinear) or nameof(DiscParametersState.DvdPitchQuadratic) or nameof(DiscParametersState.DvdPitchCubic)
@@ -1391,8 +1397,13 @@ public partial class ShellViewModel : ObservableObject
         => string.Equals(Path.GetExtension(path), ".png", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>Disc artifacts the read-back preview can open as its input.</summary>
-    internal static bool IsDiscArtifact(string path) =>
-        Path.GetExtension(path).ToLowerInvariant() is ".wav" or ".raw" or ".iso";
+    internal static bool IsDiscArtifact(string path) => Path.GetExtension(path).ToLowerInvariant() switch
+    {
+        ".wav" or ".raw" => CdTrackMetadata.TryLoad(path) is not { IsRgbk: true },
+        ".iso" => DvdImageMetadata.TryLoad(path) is not { IsRgbk: true }
+            && BluRayIsoMetadata.TryLoad(path) is not { IsDiffraction: true },
+        _ => false,
+    };
 
     /// <summary>Opens the last generated artifact in the read-back preview workspace.</summary>
     private void PreviewLastOutput()

@@ -363,6 +363,11 @@
         <Setter Property="MinWidth" Value="0" />
     </Style>
 
+    <Style TargetType="controls:ColorArtworkGuideButton" BasedOn="{StaticResource CompactButton}">
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="Margin" Value="0,8,0,0" />
+    </Style>
+
     <Style x:Key="CompactPrimaryButton" TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
         <Setter Property="Height" Value="{StaticResource CompactHeight}" />
         <Setter Property="Padding" Value="12,0" />

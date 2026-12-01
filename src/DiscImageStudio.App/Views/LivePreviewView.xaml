@@ -73,6 +73,28 @@
                                         <!-- Expert rows: the projection works without them (the
                                              measured set falls back to the generated geometry), so
                                              they stay folded until someone is comparing. -->
+                                        <controls:VisibilityGate IsOpen="{Binding IsColorArtworkDesignPreview}">
+                                            <StackPanel>
+                                                <TextBlock Style="{StaticResource HintText}" TextWrapping="Wrap"
+                                                    Text="{Binding ColorArtworkDesignHint}" Margin="0,0,0,8" />
+                                                <controls:VisibilityGate IsOpen="{Binding IsCdRgbkDesignPreview}">
+                                                    <controls:ColorArtworkGuideButton Family="CompactDisc" Margin="0,0,0,10"
+                                                                                      Content="{loc:Text ColorArtwork.Guide.Open}" />
+                                                </controls:VisibilityGate>
+                                                <controls:VisibilityGate IsOpen="{Binding IsDvdRgbkDesignPreview}">
+                                                    <controls:ColorArtworkGuideButton Family="Dvd" Margin="0,0,0,10"
+                                                                                      Content="{loc:Text ColorArtwork.Guide.Open}" />
+                                                </controls:VisibilityGate>
+                                                <controls:VisibilityGate IsOpen="{Binding IsBluRayDiffractionDesignPreview}">
+                                                    <controls:ColorArtworkGuideButton Family="BluRay" Margin="0,0,0,10"
+                                                                                      Content="{loc:Text ColorArtwork.Guide.Open}" />
+                                                </controls:VisibilityGate>
+                                                <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Text Xaml.OutputSizePx}" />
+                                                <TextBox Style="{StaticResource CompactTextBox}"
+                                                    Text="{Binding Inspector.PreviewSize, UpdateSourceTrigger=PropertyChanged}" />
+                                            </StackPanel>
+                                        </controls:VisibilityGate>
+                                        <controls:VisibilityGate IsOpen="{Binding ShowProjectionAdvancedOptions}">
                                         <Expander Header="{loc:Text Xaml.MeasurementsAndQualityAdvanced}" IsExpanded="False">
                                             <StackPanel Margin="0,4,0,0">
                                                 <Grid Margin="0,0,0,12">
@@ -149,6 +171,7 @@
                                                            Text="{loc:Text Xaml.LargerSizesShowMoreDetailButTakeLongerTo}" />
                                             </StackPanel>
                                         </Expander>
+                                        </controls:VisibilityGate>
                                     </StackPanel>
                                 </controls:VisibilityGate>
 

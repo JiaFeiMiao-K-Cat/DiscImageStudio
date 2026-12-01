@@ -339,7 +339,7 @@ public sealed class ImapiOpticalDriveProbe : IOpticalDriveProbe
         return WindowsImapiBurner.IsBluRaySequentialWritable(layout, out _) ? layout.FreeBlocks : 0;
     }
 
-    private static int ReadCurrentProfile(IMmcCommandTransport transport)
+    internal static int ReadCurrentProfile(IMmcCommandTransport transport)
     {
         byte[] configuration = Read(transport, 0x46, 8);
         if (configuration.Length < 8)
@@ -347,7 +347,7 @@ public sealed class ImapiOpticalDriveProbe : IOpticalDriveProbe
         return BinaryPrimitives.ReadUInt16BigEndian(configuration.AsSpan(6, 2));
     }
 
-    private static byte[] ReadAtip(IMmcCommandTransport transport)
+    internal static byte[] ReadAtip(IMmcCommandTransport transport)
     {
         const byte allocation = 64;
         byte[] cdb = [0x43, 0x02, 0x04, 0, 0, 0, 0, 0, allocation, 0];
@@ -357,7 +357,7 @@ public sealed class ImapiOpticalDriveProbe : IOpticalDriveProbe
         return result.Data;
     }
 
-    private static string? ReadDvdMediaId(IMmcCommandTransport transport, int profile)
+    internal static string? ReadDvdMediaId(IMmcCommandTransport transport, int profile)
     {
         if (profile is 0x1a or 0x1b or 0x2a or 0x2b)
             return OpticalDriveMediaParsers.ParseDvdPlusMediaId(ReadDiscStructure(transport, 0, 0x11, 34));

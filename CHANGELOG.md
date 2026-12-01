@@ -5,10 +5,18 @@
 ### 中文
 
 - 修复通用 CD 类型（0x01）搭配 CD-R／CD-RW 当前配置档时的误判，并保留后续空白检查与擦除确认。BD-R 通过直接查询确认配置档后，可兼容 IMAPI 配置档列表缺项的设备。
+- CD、DVD 和蓝光统一使用「彩色绘图（实验）」选项，工程会保存该选项。设计投影提供可点击的图解，说明灯位和观察角度。
+- CD-R 和 CD-RW 支持 RGBK 设计投影、WAV/CUE 导出和 RAW DAO 流式刻录。20° 配方按工程的盘片几何定位，WAV 元数据记录配方和起点补偿。威宝 43438 与 43480 沿用原有补偿值。
+- 支持的 DVD-R 和 DVD-RW 实测预设可用于 RGBK 设计投影、ISO 导出和流式刻录。添加随盘文件时，绘图与文件系统分占不同扇区。DVD-R 光谱验证使用对应的扇区头重算纠错和校验。
+- BD-R 和兼容的无备用区 BD-RE 支持彩色设计投影、ISO 导出和流式刻录。编码以黄纹辅助混白，调整暗纹帧边界和跨 DC 块相位以改善对比度和红纹纯度。
 
 ### English
 
 - Fixed generic CD media (0x01) being rejected with a current CD-R or CD-RW profile, preserving blank-disc checks and erase confirmation. BD-R identification now accepts a directly confirmed current profile when the IMAPI profile list omits it.
+- CD, DVD, and Blu-ray share the “Color artwork (experimental)” project setting. Design Projection includes illustrated guidance for lighting and viewing angles.
+- CD-R and CD-RW support RGBK Design Projection, WAV/CUE export, and streaming RAW DAO burns. The 20° palette uses the project's disc geometry, and WAV metadata records the palette version and start compensation. The Verbatim 43438 and 43480 retain their existing compensation.
+- Supported measured DVD-R and DVD-RW presets can use RGBK Design Projection, ISO export, and streaming burns. Data files occupy separate sectors from the artwork. DVD-R spectral validation recomputes error correction and checksums using the corresponding sector headers.
+- BD-R and compatible BD-RE media without spare areas support color Design Projection, ISO export, and streaming burns. Yellow gratings contribute to white, and revised dark-frame boundaries and cross-block DC phase improve contrast and red purity.
 
 ## [1.7.0] - 2026-11-27
 

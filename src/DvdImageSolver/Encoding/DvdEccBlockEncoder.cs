@@ -22,6 +22,19 @@ public sealed class DvdEccBlockEncoder
         uint initialLba,
         uint psnOffset,
         ModulationBoundary initialBoundary)
+        => Encode(payloads, initialLba, psnOffset, initialBoundary, DvdReplayMedia.DvdR);
+
+    /// <summary>Replays one Data Zone ECC block using the selected medium's sector header.</summary>
+    /// <remarks>
+    /// Both media use the existing ECMA-267 sync words. ECMA-359 Table 5 prints duplicate
+    /// state 3/4 codes for SY0/SY2 and for the secondary SY6/SY7 pair, unlike ECMA-338.
+    /// </remarks>
+    public EncodedEccBlock Encode(
+        ReadOnlySpan<byte> payloads,
+        uint initialLba,
+        uint psnOffset,
+        ModulationBoundary initialBoundary,
+        DvdReplayMedia media)
     {
         if (payloads.Length != PayloadBytesPerBlock)
         {
@@ -39,7 +52,7 @@ public sealed class DvdEccBlockEncoder
             throw new ArgumentOutOfRangeException(nameof(initialLba), "The ECC Block exceeds the 24-bit PSN range.");
         }
 
-        byte[] recordingFrames = BuildRecordingFrames(payloads, firstPsn);
+        byte[] recordingFrames = BuildRecordingFrames(payloads, firstPsn, media);
         return EncodeRecordingFrames(recordingFrames, firstPsn, initialBoundary);
     }
 
@@ -112,14 +125,16 @@ public sealed class DvdEccBlockEncoder
         return boundary;
     }
 
-    internal static byte[] BuildRecordingFrames(ReadOnlySpan<byte> payloads, uint firstPsn)
-        => InterleaveRecordingFrames(BuildEccBytes(payloads, firstPsn));
+    internal static byte[] BuildRecordingFrames(
+        ReadOnlySpan<byte> payloads, uint firstPsn, DvdReplayMedia media = DvdReplayMedia.DvdR)
+        => InterleaveRecordingFrames(BuildEccBytes(payloads, firstPsn, media));
 
     internal static byte[] UpdateRecordingFrames(
         ReadOnlySpan<byte> currentPayloads,
         ReadOnlySpan<byte> updatedPayloads,
         ReadOnlySpan<byte> currentRecordingFrames,
-        uint firstPsn)
+        uint firstPsn,
+        DvdReplayMedia media = DvdReplayMedia.DvdR)
     {
         if (currentPayloads.Length != PayloadBytesPerBlock
             || updatedPayloads.Length != PayloadBytesPerBlock)
@@ -151,8 +166,7 @@ public sealed class DvdEccBlockEncoder
             }
 
             byte[] dataFrame = DvdDataFrameBuilder.BuildScrambledFrame(
-                updatedSector,
-                firstPsn + (uint)sector);
+                updatedSector, firstPsn + (uint)sector, media);
             for (int row = 0; row < 12; row++)
             {
                 int eccRow = (sector * 12) + row;
@@ -220,14 +234,16 @@ public sealed class DvdEccBlockEncoder
         return frames;
     }
 
-    internal static byte[] BuildEccBytes(ReadOnlySpan<byte> payloads, uint firstPsn)
+    internal static byte[] BuildEccBytes(
+        ReadOnlySpan<byte> payloads, uint firstPsn, DvdReplayMedia media = DvdReplayMedia.DvdR)
     {
         byte[] ecc = new byte[EccRows * EccColumns];
         for (int sector = 0; sector < SectorCount; sector++)
         {
             byte[] frame = DvdDataFrameBuilder.BuildScrambledFrame(
                 payloads.Slice(sector * PayloadBytesPerSector, PayloadBytesPerSector),
-                firstPsn + (uint)sector);
+                firstPsn + (uint)sector,
+                media);
             for (int row = 0; row < 12; row++)
             {
                 frame.AsSpan(row * DataColumns, DataColumns)

@@ -9,6 +9,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\DiscImageStudio.Core\DiscImageStudio.Core.csproj" />
+    <ProjectReference Include="..\DiscImageStudio.ImageIO\DiscImageStudio.ImageIO.csproj" />
   </ItemGroup>
   <ItemGroup Condition="'$(TargetFramework)' == 'net10.0-windows'">
     <ProjectReference Include="..\DvdImageSolver\DvdImageSolver.csproj" />
@@ -20,6 +21,5 @@
              Exclude="../DvdImageSolver/bin/**;../DvdImageSolver/obj/**"
              LinkBase="Engine" />
     <ProjectReference Include="../DiscImageStudio.Iso/DiscImageStudio.Iso.csproj" />
-    <ProjectReference Include="../DiscImageStudio.ImageIO/DiscImageStudio.ImageIO.csproj" />
   </ItemGroup>
 </Project>

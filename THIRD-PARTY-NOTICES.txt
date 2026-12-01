@@ -15,6 +15,7 @@ Components
 ----------
 - CDImage (arduinocelentano): GPL-3.0-or-later; adapted CD-DA interleaver.
 - disc-probe (Ashley-QwQ and contributors): GPL-3.0; adapted experimental DVD bridge rule.
+- RayInk (RayInk Contributors): MIT; the DVD RGBK area mixer and frame selection adapt the pinned reference.
 - CommunityToolkit.Mvvm 8.4.0: MIT; upstream third-party notices retained.
 - MahApps.Metro.IconPacks.Core and .Lucide 6.2.1: MIT wrapper code.
 - Lucide 0.552.0 artwork: ISC; portions derived from Feather: MIT.
@@ -96,6 +97,30 @@ The Blu-ray writer cites libburn only as a reference for its 64 KiB transfer
 size and 200-second timeout. No libburn library is linked or bundled.
 
 Full upstream license texts and notices follow.
+
+RayInk - MIT License
+--------------------
+RayInk source: https://github.com/r-value/RayInk/tree/4b51e091e24f20321781233b7a92e7ffcdd2afaf
+
+Copyright (c) 2026 RayInk Contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 
 
 ===============================================================================

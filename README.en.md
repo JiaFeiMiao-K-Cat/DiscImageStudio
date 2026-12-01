@@ -176,8 +176,10 @@ docs/                        Architecture, engine, preset, release, and other do
 | [ARCHITECTURE.md](docs/ARCHITECTURE.md) | Module abstractions, boundaries between layers, and extension rules |
 | [LOCALIZATION.md](docs/LOCALIZATION.md) | Language settings and translation resource maintenance |
 | [DVD_ENGINE.md](docs/DVD_ENGINE.md) | DVD NRZI image constraint solver conventions, encoding chain, and self-test coverage |
+| [CD_RGBK.md](docs/CD_RGBK.md) | CD-R and CD-RW color artwork, WAV/CUE export, streaming burns, and disc measurements |
+| [DVD_RGBK.md](docs/DVD_RGBK.md) | DVD-R and DVD-RW color artwork, ISO export, streaming burns, and disc measurements |
 | [CD_AUDIO_COMPATIBILITY.md](docs/CD_AUDIO_COMPATIBILITY.md) | CD audio track formats, byte order, and ghosting troubleshooting |
-| [ADDING_BLURAY.md](docs/ADDING_BLURAY.md) | Blu-ray module physical model, generation/burning pipeline, and extension points |
+| [ADDING_BLURAY.md](docs/ADDING_BLURAY.md) | Blu-ray physical model, image export, and streaming burns for standard and color artwork |
 | [DISC_PRESETS.md](docs/DISC_PRESETS.md) | Layered JSON format and merging rules for editable disc presets |
 | [CALIBRATION.en.md](docs/CALIBRATION.en.md) | Photo rectification (marking the disc’s outermost physical edge and center-hole edge), curve calibration, and DVD cubic track-pitch fitting |
 | [CALIBRATION_TUTORIAL.en.md](docs/CALIBRATION_TUTORIAL.en.md) | Verbatim AZO DVD-R walkthrough with actual records, measurement points, and results after fine calibration |

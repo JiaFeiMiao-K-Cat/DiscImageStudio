@@ -129,6 +129,13 @@ internal static class SelfTests
         True(!scrambled.AsSpan(12, 2048).SequenceEqual(frame.AsSpan(12, 2048)), "scrambler must change zero payload");
         DvdDataFrameBuilder.ScrambleMainData(scrambled, 0x030000);
         SequenceEqual(frame, scrambled, "scrambler XOR round trip");
+
+        byte[] rewritableFrame = DvdDataFrameBuilder.BuildDataFrame(payload, 0x030000, DvdReplayMedia.DvdRw);
+        SequenceEqual(new byte[] { 0x20, 0x03, 0x00, 0x00 }, rewritableFrame.AsSpan(0, 4), "DVD-RW ID bytes");
+        True(ReedSolomon.HasZeroRemainder(rewritableFrame.AsSpan(0, 6), 2), "DVD-RW IED codeword remainder");
+        True(DvdDataFrameBuilder.HasValidEdc(rewritableFrame), "DVD-RW EDC");
+        True(!rewritableFrame.AsSpan(4, 2).SequenceEqual(frame.AsSpan(4, 2)), "sector reflectivity changes IED");
+        True(!rewritableFrame.AsSpan(^4).SequenceEqual(frame.AsSpan(^4)), "sector reflectivity changes EDC");
     }
 
     private static void TestEdc()
@@ -170,20 +177,25 @@ internal static class SelfTests
     {
         byte[] payloads = new byte[DvdEccBlockEncoder.PayloadBytesPerBlock];
         byte[] ecc = DvdEccBlockEncoder.BuildEccBytes(payloads, 0x030000);
+        byte[] rewritableEcc = DvdEccBlockEncoder.BuildEccBytes(payloads, 0x030000, DvdReplayMedia.DvdRw);
         for (int row = 0; row < 208; row++)
         {
             True(ReedSolomon.HasZeroRemainder(ecc.AsSpan(row * 182, 182), 10), $"PI row {row}");
+            True(ReedSolomon.HasZeroRemainder(rewritableEcc.AsSpan(row * 182, 182), 10), $"DVD-RW PI row {row}");
         }
 
         byte[] column = new byte[208];
+        byte[] rewritableColumn = new byte[208];
         for (int columnIndex = 0; columnIndex < 172; columnIndex++)
         {
             for (int row = 0; row < 208; row++)
             {
                 column[row] = ecc[row * 182 + columnIndex];
+                rewritableColumn[row] = rewritableEcc[row * 182 + columnIndex];
             }
 
             True(ReedSolomon.HasZeroRemainder(column, 16), $"PO column {columnIndex}");
+            True(ReedSolomon.HasZeroRemainder(rewritableColumn, 16), $"DVD-RW PO column {columnIndex}");
         }
 
         byte[] interleaved = DvdEccBlockEncoder.InterleaveRecordingFrames(ecc);
@@ -202,6 +214,14 @@ internal static class SelfTests
             updatedPayloads,
             0x030000);
         SequenceEqual(fullyRebuilt, incrementallyUpdated, "incremental ECC recording frames");
+
+        byte[] rewritableFrames = DvdEccBlockEncoder.InterleaveRecordingFrames(rewritableEcc);
+        for (int sector = 0; sector < DvdEccBlockEncoder.SectorCount; sector++)
+            Equal((byte)0x20, rewritableFrames[sector * 13 * 182], $"DVD-RW sector {sector} ID after interleave");
+        byte[] rewritableUpdated = DvdEccBlockEncoder.UpdateRecordingFrames(
+            payloads, updatedPayloads, rewritableFrames, 0x030000, DvdReplayMedia.DvdRw);
+        SequenceEqual(DvdEccBlockEncoder.BuildRecordingFrames(updatedPayloads, 0x030000, DvdReplayMedia.DvdRw),
+            rewritableUpdated, "DVD-RW incremental ECC recording frames");
 
         Random random = new(731);
         byte[] randomPayloads = new byte[DvdEccBlockEncoder.PayloadBytesPerBlock];
@@ -229,18 +249,21 @@ internal static class SelfTests
         DvdEccBlockEncoder encoder = new();
         ModulationBoundary initial = new(1, 0, IsLand: true);
         EncodedEccBlock first = encoder.Encode(payloads, 0, 0x30000, initial);
-        EncodedEccBlock second = encoder.Encode(payloads, 0, 0x30000, initial);
+        EncodedEccBlock second = encoder.Encode(payloads, 0, 0x30000, initial, DvdReplayMedia.DvdR);
+        EncodedEccBlock rewritable = encoder.Encode(payloads, 0, 0x30000, initial, DvdReplayMedia.DvdRw);
         Equal(DvdEccBlockEncoder.ChannelBitsPerBlock, first.ChannelLevels.Length, "channel bit count");
         Equal((uint)0x30000, first.FirstPhysicalSectorNumber, "first PSN");
         True(first.ChannelLevels.AsSpan().IndexOfAnyExcept((byte)0, (byte)1) < 0, "channel levels are binary");
-        SequenceEqual(first.ChannelLevels, second.ChannelLevels, "deterministic modulation");
-        Equal(first.FinalBoundary, second.FinalBoundary, "deterministic final boundary");
+        SequenceEqual(first.ChannelLevels, second.ChannelLevels, "explicit DVD-R uses legacy modulation");
+        Equal(first.FinalBoundary, second.FinalBoundary, "explicit DVD-R uses legacy final boundary");
+        True(!rewritable.ChannelLevels.AsSpan().SequenceEqual(first.ChannelLevels), "DVD-RW header changes channel levels");
         byte[] recordingFrames = DvdEccBlockEncoder.BuildRecordingFrames(payloads, 0x30000);
         Equal(
             first.FinalBoundary,
             DvdEccBlockEncoder.ReplayRecordingFrameBoundary(recordingFrames, initial),
             "word replay final boundary");
         ValidateDataRll(first.ChannelLevels, initial.IsLand);
+        ValidateDataRll(rewritable.ChannelLevels, initial.IsLand);
     }
 
     private static void TestDispersionPool()

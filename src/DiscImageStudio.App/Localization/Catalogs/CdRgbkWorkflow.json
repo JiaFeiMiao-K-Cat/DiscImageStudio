@@ -1,0 +1,44 @@
+{
+  "CdRgbk.ProjectRequired": {
+    "zh-CN": "请使用有效的 CD 工程，并检查半径、轨距和扇区范围。",
+    "en": "Use a valid CD project and check its radii, track pitch, and sector range.",
+    "zh-TW": "請使用有效的 CD 專案，並檢查半徑、軌距和扇區範圍。",
+    "ja": "有効な CD プロジェクトを使用し、半径、トラックピッチ、セクター範囲を確認してください。",
+    "tr": "Geçerli bir CD projesi kullanın ve yarıçapları, iz aralığını ve sektör aralığını kontrol edin.",
+    "es": "Usa un proyecto de CD válido y comprueba sus radios, el paso de pista y el intervalo de sectores.",
+    "cs": "Použijte platný projekt CD a zkontrolujte jeho poloměry, rozteč stop a rozsah sektorů."
+  },
+  "CdRgbk.RequiresAudioTrack": {
+    "zh-CN": "CD 彩色绘图使用 CD-DA 音轨。请在工程设置中留空随盘文件目录。",
+    "en": "CD color artwork uses a CD-DA track. Leave the disc's data folder empty in project settings.",
+    "zh-TW": "CD 彩色繪圖使用 CD-DA 音軌。請在專案設定中將隨碟檔案資料夾留空。",
+    "ja": "CD のカラー描画は CD-DA トラックを使用します。プロジェクト設定のデータフォルダー欄を空にしてください。",
+    "tr": "CD renkli çizimi bir CD-DA parçası kullanır. Proje ayarlarında diskin veri klasörünü boş bırakın.",
+    "es": "El dibujo en CD usa una pista CD-DA. Deja vacía la carpeta de datos del disco en los ajustes del proyecto.",
+    "cs": "Barevná kresba na CD používá zvukovou stopu CD-DA. V nastavení projektu ponechte datovou složku disku prázdnou."
+  },
+  "CdRgbk.MediaRequired": {
+    "zh-CN": "请装入与实测预设匹配的 CD-R 或 CD-RW。开始刻录前会核对 ATIP 和盘片容量。",
+    "en": "Insert the CD-R or CD-RW that matches the measured preset. ATIP and media capacity are checked before burning."
+  },
+  "CdRgbk.WaveLabel": {
+    "zh-CN": "输出 CD-DA 音轨（.wav）",
+    "en": "Output CD-DA track (.wav)"
+  },
+  "CdRgbk.WaveFilter": {
+    "zh-CN": "CD-DA 音轨|*.wav",
+    "en": "CD-DA track|*.wav"
+  },
+  "CdRgbk.WaveRequired": {
+    "zh-CN": "请选择 .wav 音轨的输出位置。",
+    "en": "Choose a .wav output path for the CD-DA track."
+  },
+  "CdRgbk.ExportAction": {
+    "zh-CN": "生成彩色音轨",
+    "en": "Generate color track"
+  },
+  "CdRgbk.Generating": {
+    "zh-CN": "正在生成彩色音轨…",
+    "en": "Generating the color track…"
+  }
+}

@@ -32,13 +32,54 @@
                                        Margin="0,6,0,0" />
                         </StackPanel>
                     </Border>
+                    <controls:VisibilityGate IsOpen="{Binding ShowCdRgbkMode}" Margin="0,14,0,0">
+                        <StackPanel>
+                            <CheckBox Content="{loc:Text ColorArtwork.Mode}" IsChecked="{Binding State.CdUseRgbk}"
+                                      IsEnabled="{Binding CanEditCdRgbkMode}" Style="{StaticResource CompactCheckBox}" />
+                            <controls:VisibilityGate IsOpen="{Binding ShowCdRgbkHint}">
+                                <TextBlock Text="{Binding CdRgbkHint}" Style="{StaticResource HintText}" Margin="0,4,0,0" />
+                            </controls:VisibilityGate>
+                            <controls:VisibilityGate IsOpen="{Binding IsCdRgbk}">
+                                <controls:ColorArtworkGuideButton Family="CompactDisc" Content="{loc:Text ColorArtwork.Guide.Open}" />
+                            </controls:VisibilityGate>
+                        </StackPanel>
+                    </controls:VisibilityGate>
+                    <controls:VisibilityGate IsOpen="{Binding ShowBluRayDiffraction}" Margin="0,14,0,0">
+                        <StackPanel>
+                            <CheckBox Content="{loc:Text ColorArtwork.Mode}" IsChecked="{Binding UseBluRayDiffraction}"
+                                      IsEnabled="{Binding IsSetupEnabled}" Style="{StaticResource CompactCheckBox}" />
+                            <controls:VisibilityGate IsOpen="{Binding UseBluRayDiffraction}">
+                                <StackPanel>
+                                    <TextBlock Text="{loc:Text ColorArtwork.BdViewingHint}" Style="{StaticResource HintText}"
+                                               Margin="0,4,0,0" />
+                                    <controls:ColorArtworkGuideButton Family="BluRay" Content="{loc:Text ColorArtwork.Guide.Open}" />
+                                </StackPanel>
+                            </controls:VisibilityGate>
+                        </StackPanel>
+                    </controls:VisibilityGate>
                     <controls:VisibilityGate IsOpen="{Binding IsDvdBurn}" Margin="0,14,0,0">
                         <StackPanel>
-                            <controls:DvdReadCompatibilityToggle IsChecked="{Binding DvdReadCompatibility}"
-                                                                Mode="{Binding DvdReadCompatibilityMode}"
-                                                                IsEditable="{Binding CanEditDvdReadCompatibility}" />
-                            <controls:VisibilityGate IsOpen="{Binding UseCalibrationPattern}">
-                                <TextBlock Text="{loc:Text DvdReadCompatibility.FrozenHint}" Style="{StaticResource HintText}" Margin="0,6,0,0" />
+                            <controls:VisibilityGate IsOpen="{Binding ShowDvdRgbkMode}" Margin="0,0,0,10">
+                                <StackPanel>
+                                    <CheckBox Content="{loc:Text ColorArtwork.Mode}" IsChecked="{Binding State.DvdUseRgbk}"
+                                              IsEnabled="{Binding CanEditDvdRgbkMode}" Style="{StaticResource CompactCheckBox}" />
+                                    <controls:VisibilityGate IsOpen="{Binding ShowDvdRgbkHint}">
+                                        <TextBlock Text="{Binding DvdRgbkHint}" Style="{StaticResource HintText}" Margin="0,4,0,0" />
+                                    </controls:VisibilityGate>
+                                    <controls:VisibilityGate IsOpen="{Binding IsDvdRgbk}">
+                                        <controls:ColorArtworkGuideButton Family="Dvd" Content="{loc:Text ColorArtwork.Guide.Open}" />
+                                    </controls:VisibilityGate>
+                                </StackPanel>
+                            </controls:VisibilityGate>
+                            <controls:VisibilityGate IsOpen="{Binding IsDvdRgbk}" Inverted="True">
+                                <StackPanel>
+                                    <controls:DvdReadCompatibilityToggle IsChecked="{Binding DvdReadCompatibility}"
+                                                                        Mode="{Binding DvdReadCompatibilityMode}"
+                                                                        IsEditable="{Binding CanEditDvdReadCompatibility}" />
+                                    <controls:VisibilityGate IsOpen="{Binding UseCalibrationPattern}">
+                                        <TextBlock Text="{loc:Text DvdReadCompatibility.FrozenHint}" Style="{StaticResource HintText}" Margin="0,6,0,0" />
+                                    </controls:VisibilityGate>
+                                </StackPanel>
                             </controls:VisibilityGate>
                             <!-- A DVD+RW never returns to IMAPI's blank state, so a used disc
                                  can only be written when the user accepts a full overwrite. -->

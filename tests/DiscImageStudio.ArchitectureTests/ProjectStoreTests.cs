@@ -6,6 +6,8 @@ internal static class ProjectStoreTests
     public static void Run()
     {
         TestRoundtrip();
+        TestCdRgbkRoundtrip();
+        TestDvdRgbkRoundtrip();
         TestBluRayRoundtrip();
         TestLegacySchemaUpgrade();
         TestOverwritePreservesSingleFile();
@@ -79,7 +81,59 @@ internal static class ProjectStoreTests
         Require(!ProjectJsonStore.Load(cdPath).IsDvd, "cd family");
     }
 
-    private static void TestBluRayRoundtrip()
+    internal static void TestCdRgbkRoundtrip()
+    {
+        CdDiscPresetDefinition preset = DiscPresetJsonStore.LoadBuiltIn().CdPresets.Single(preset =>
+            preset.Id == "verbatim-cd-rw-43480");
+        ProjectDocument fixture = CreateDocument("CD RGBK") with
+        {
+            DiscFamily = ProjectDocument.CdFamily,
+            Geometry = new ProjectGeometry(preset.InnerRadiusMm, preset.OuterRadiusMm, preset.Sectors,
+                preset.PitchLinear, preset.PitchQuadratic, preset.PitchCubic, preset.UsableSectors),
+            Outputs = new ProjectOutputs(@"C:\out\rgbk.wav", true, string.Empty, "CD_IMAGE", true),
+        };
+
+        string directory = CreateTempDirectory();
+        string originalPath = Path.Combine(directory, "old-cd.discproj");
+        string colorPath = Path.Combine(directory, "rgbk-cd.discproj");
+        ProjectJsonStore.Save(originalPath, fixture);
+        Require(!File.ReadAllText(originalPath).Contains("\"cdUseRgbk\"", StringComparison.Ordinal),
+            "default CD output omits the RGBK property");
+        ProjectDocument loaded = ProjectJsonStore.Load(originalPath);
+        Require(!loaded.Outputs.CdUseRgbk, "earlier CD project loads RGBK off");
+        ProjectJsonStore.Save(colorPath, loaded with { Outputs = loaded.Outputs with { CdUseRgbk = true } });
+        ProjectDocument color = ProjectJsonStore.Load(colorPath);
+        Require(color.Outputs.CdUseRgbk && color.Outputs.WriteCue && color.Geometry == loaded.Geometry,
+            "CD RGBK project roundtrip preserves the CUE setting and measured geometry");
+    }
+
+    internal static void TestDvdRgbkRoundtrip()
+    {
+        DvdDiscPresetDefinition preset = DiscPresetJsonStore.LoadBuiltIn().DvdPresets.Single(preset =>
+            preset.Id == "verbatim-dvd-rw-43284-43285");
+        ProjectDocument fixture = CreateDocument("DVD RGBK") with
+        {
+            Geometry = new ProjectGeometry(preset.InnerRadiusMm, preset.OuterRadiusMm, preset.TotalSectors,
+                preset.PitchLinear, preset.PitchQuadratic, preset.PitchCubic, preset.UsableSectors),
+            Outputs = new ProjectOutputs(@"C:\out\rgbk.iso", false, string.Empty, "DISC_IMAGE", false),
+        };
+
+        string directory = CreateTempDirectory();
+        string originalPath = Path.Combine(directory, "old-dvd.discproj");
+        ProjectJsonStore.Save(originalPath, fixture);
+        string savedOriginal = File.ReadAllText(originalPath);
+        Require(!savedOriginal.Contains("\"dvdUseRgbk\"", StringComparison.Ordinal), "legacy RGBK property absent");
+        ProjectDocument loaded = ProjectJsonStore.Load(originalPath);
+        Require(!loaded.Outputs.DvdUseRgbk, "legacy DVD project loads RGBK off");
+
+        string colorPath = Path.Combine(directory, "rgbk-dvd.discproj");
+        ProjectJsonStore.Save(colorPath, loaded with { Outputs = loaded.Outputs with { DvdUseRgbk = true } });
+        ProjectDocument color = ProjectJsonStore.Load(colorPath);
+        Require(color.Outputs.DvdUseRgbk && color.Geometry == loaded.Geometry, "RGBK option roundtrip keeps geometry");
+        Require(File.ReadAllText(originalPath) == savedOriginal, "saving an RGBK copy preserves the original project");
+    }
+
+    internal static void TestBluRayRoundtrip()
     {
         ProjectDocument bluRay = CreateDocument("蓝光工程") with
         {
@@ -94,6 +148,11 @@ internal static class ProjectStoreTests
         Require(loaded.IsBluRay && loaded.Family == OpticalDiscFamily.BluRay, "bd family");
         Require(loaded.SchemaVersion == ProjectJsonStore.CurrentSchemaVersion, "bd schema");
         Require(loaded.BluRay?.InvertMapping == true, "bd polarity");
+        Require(loaded.BluRay?.UseDiffraction == false
+            && !File.ReadAllText(path).Contains("\"useDiffraction\"", StringComparison.Ordinal), "legacy BD mode defaults off");
+        var color = bluRay with { BluRay = new ProjectBluRaySettings(InvertMapping: true, UseDiffraction: true) };
+        ProjectJsonStore.Save(path, color);
+        Require(ProjectJsonStore.Load(path).BluRay == color.BluRay, "BD color mode and ordinary polarity roundtrip");
         Require(loaded.Geometry.Sectors == ProjectDocument.BluRaySectorsPerLayer, "bd sectors");
         Require(loaded.Geometry.PitchLinear == 0 && loaded.Geometry.PitchCubic == 0, "bd constant pitch");
 

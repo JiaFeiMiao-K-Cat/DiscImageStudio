@@ -40,13 +40,14 @@ public sealed record ProjectOutputs(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool FilesAtOuterRing = false,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool DvdReadCompatibility = false,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool OuterRingBleed = false,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? DvdReadCompatibilityMode = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? DvdReadCompatibilityMode = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool DvdUseRgbk = false,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool CdUseRgbk = false);
 
-/// <summary>Generation settings that exist only for BD-R: the 3T/6T mapping polarity.
-/// This is deliberately separate from <see cref="ToneProfile"/>: polarity selects which
-/// run-length class a payload bit drives, while tone decides how a source grey becomes
-/// that bit.</summary>
-public sealed record ProjectBluRaySettings(bool InvertMapping = false);
+/// <summary>The Blu-ray artwork mode and the polarity used for ordinary 3T/6T artwork.</summary>
+public sealed record ProjectBluRaySettings(
+    bool InvertMapping = false,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool UseDiffraction = false);
 
 /// <summary>The on-disk project (.discproj): everything needed to reopen a disc design and
 /// regenerate its outputs. Images stay referenced by absolute path.
@@ -393,6 +394,14 @@ public static class ProjectJsonStore
             && (!document.IsDvd || !DvdReadCompatibilityModes.IsWriteSafe(mode)))
         {
             throw DiagnosticMessage.InvalidData($"outputs.dvdReadCompatibilityMode 必须是 DVD 支持的刻录兼容性模式。");
+        }
+        if (outputs.DvdUseRgbk && !document.IsDvd)
+        {
+            throw DiagnosticMessage.InvalidData($"outputs.dvdUseRgbk 仅适用于 DVD 工程。");
+        }
+        if (outputs.CdUseRgbk && !document.IsCd)
+        {
+            throw DiagnosticMessage.InvalidData($"outputs.cdUseRgbk 仅适用于 CD 工程。");
         }
     }
 

@@ -30,10 +30,23 @@ public sealed record CdTrackMetadata(
     double? SourceImageOuterRadiusMm = null)
 {
     internal const string FormatName = "cd-da-track-v1";
+    internal const string RgbkFormatName = "cd-rgbk-track-v1";
 
-    /// <summary>Serialised file marker; the reader rejects anything else at that path.</summary>
+    /// <summary>Serialised marker for the track's encoding.</summary>
     [JsonPropertyName("format")]
     public string Format { get; init; } = FormatName;
+
+    [JsonIgnore]
+    public bool IsRgbk => Format == RgbkFormatName;
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? PaletteId { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? GeometryPresetId { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? PlacementDelayFrames { get; init; }
 
     public CdDiscParameters CreateParameters() => new(
         InnerRadiusMm, OuterRadiusMm, Sectors, LinearVelocityMmPerSecond,
@@ -54,9 +67,9 @@ public sealed record CdTrackMetadata(
             CdTrackMetadata? metadata = JsonSerializer.Deserialize<CdTrackMetadata>(
                 File.ReadAllText(path),
                 JsonOptions);
-            return metadata is { Format: FormatName, Sectors: > 0 } ? metadata : null;
+            return metadata is { Format: FormatName or RgbkFormatName, Sectors: > 0 } ? metadata : null;
         }
-        catch (Exception exception) when (exception is JsonException or IOException or NotSupportedException)
+        catch (Exception exception) when (exception is JsonException or IOException or UnauthorizedAccessException or NotSupportedException)
         {
             return null;
         }

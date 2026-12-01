@@ -497,7 +497,7 @@ public partial class DesignViewModel : ObservableObject
             or nameof(DiscParametersState.CdPitchCubic)
             or nameof(DiscParametersState.DvdDataDirectory) or nameof(DiscParametersState.DvdVolumeLabel)
             or nameof(DiscParametersState.DvdFilesAtOuterRing)
-            or nameof(DiscParametersState.DvdOuterRingBleed)
+            or nameof(DiscParametersState.DvdOuterRingBleed) or nameof(DiscParametersState.DvdUseRgbk)
             or nameof(DiscParametersState.DvdTotalSectors) or nameof(DiscParametersState.DvdUsableSectors)
             or nameof(DiscParametersState.DvdInnerRadius) or nameof(DiscParametersState.DvdOuterRadius)
             or nameof(DiscParametersState.DvdPitchLinear) or nameof(DiscParametersState.DvdPitchQuadratic)

@@ -578,6 +578,9 @@ public static class CdTrackGenerator
             throw new ArgumentOutOfRangeException(nameof(byteStep), "Byte step must be positive.");
         }
 
+        if (CdTrackMetadata.TryLoad(trackPath) is { IsRgbk: true })
+            throw new ArgumentException("CD RGBK tracks require the color design projection.", nameof(trackPath));
+
         GrayPreview preview = new(outputSize, actual);
         using FileStream input = new(
             Path.GetFullPath(trackPath),

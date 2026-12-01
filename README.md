@@ -176,8 +176,10 @@ docs/                        架构、引擎、预设、发布等文档
 | [ARCHITECTURE.md](docs/ARCHITECTURE.md) | 模块抽象、层间边界与扩展规则 |
 | [LOCALIZATION.md](docs/LOCALIZATION.md) | 界面语言配置、系统语言回退与翻译资源维护 |
 | [DVD_ENGINE.md](docs/DVD_ENGINE.md) | DVD NRZI 图像约束求解器的约定、编码链与自检覆盖 |
+| [CD_RGBK.md](docs/CD_RGBK.md) | CD-R / CD-RW 彩色绘图、WAV/CUE 导出、流式刻录与盘面测量 |
+| [DVD_RGBK.md](docs/DVD_RGBK.md) | DVD-R / DVD-RW 彩色绘图、ISO 导出、流式刻录与盘面测量 |
 | [CD_AUDIO_COMPATIBILITY.md](docs/CD_AUDIO_COMPATIBILITY.md) | CD 音轨格式、字节序与重影排查 |
-| [ADDING_BLURAY.md](docs/ADDING_BLURAY.md) | 蓝光模块的物理模型、生成/刻录链路与扩展点 |
+| [ADDING_BLURAY.md](docs/ADDING_BLURAY.md) | 蓝光物理模型、镜像导出、常规和彩色绘图的流式刻录 |
 | [DISC_PRESETS.md](docs/DISC_PRESETS.md) | 可编辑盘片预设的分层 JSON 格式与合并规则 |
 | [CALIBRATION.md](docs/CALIBRATION.md) | 照片矫正、三阶段取点示例、三次轨距拟合与再次精标 |
 | [CALIBRATION_TUTORIAL.md](docs/CALIBRATION_TUTORIAL.md) | Verbatim AZO DVD-R 实操教程：三个阶段的真实记录、取点图与精标后效果 |

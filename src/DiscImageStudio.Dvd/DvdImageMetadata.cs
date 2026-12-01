@@ -26,7 +26,10 @@ public sealed record DvdImageMetadata(
     double? SourceImageOuterRadiusMm = null,
     string? ReadCompatibilityMode = null)
 {
+    public const string RgbkPayloadFormat = "dvd-rgbk-payload-v1";
+
     public uint OutputSectors => UsableSectors ?? TotalSectors;
+    public bool IsRgbk { get; private init; }
 
     /// <summary>Reads the sidecar of an ISO, or null when it is absent or unreadable.</summary>
     public static DvdImageMetadata? TryLoad(string isoPath)
@@ -85,14 +88,16 @@ public sealed record DvdImageMetadata(
                 && mode.ValueKind == JsonValueKind.String && DvdReadCompatibilityModes.IsSupported(mode.GetString())
                 ? mode.GetString() : null;
             bool readCompatibility = readCompatibilityMode is not null;
+            bool rgbk = document.RootElement.TryGetProperty("format", out JsonElement format)
+                && format.ValueKind == JsonValueKind.String && format.GetString() == RgbkPayloadFormat;
             return totalSectors > 0 && double.IsFinite(innerRadius) && double.IsFinite(outerRadius)
                 && innerRadius > 0 && outerRadius > innerRadius
                 ? new DvdImageMetadata(totalSectors, innerRadius, outerRadius, linear, quadratic, cubic,
                     filesAtOuterRing, drawingStart, drawingStart + drawingSectors, hasFileSystem, readCompatibility,
-                    usableSectors, sourceImageOuterRadiusMm, readCompatibilityMode)
+                    usableSectors, sourceImageOuterRadiusMm, readCompatibilityMode) { IsRgbk = rgbk }
                 : null;
         }
-        catch (Exception exception) when (exception is JsonException or IOException or ArgumentException)
+        catch (Exception exception) when (exception is JsonException or IOException or UnauthorizedAccessException or ArgumentException)
         {
             return null;
         }

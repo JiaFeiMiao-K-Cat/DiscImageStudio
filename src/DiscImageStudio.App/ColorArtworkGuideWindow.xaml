@@ -1,0 +1,99 @@
+<Window x:Class="DiscImageStudio.ColorArtworkGuideWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:DiscImageStudio.Localization"
+        xmlns:controls="clr-namespace:DiscImageStudio.Controls"
+        Title="{loc:Text ColorArtwork.Guide.Title}"
+        Width="720" SizeToContent="Height"
+        WindowStyle="None" ResizeMode="NoResize" ShowInTaskbar="False"
+        Background="{DynamicResource BackgroundBrush}" FontFamily="{StaticResource AppFontFamily}"
+        UseLayoutRounding="True" SnapsToDevicePixels="True">
+    <WindowChrome.WindowChrome>
+        <WindowChrome GlassFrameThickness="0" CaptionHeight="32" CornerRadius="0"
+                      ResizeBorderThickness="0" UseAeroCaptionButtons="False" />
+    </WindowChrome.WindowChrome>
+    <Window.Resources>
+        <Geometry x:Key="GuideLamp">M14,9 A5,5 0 1 1 13.99,9 M14,2 L14,6 M14,22 L14,26
+                                    M2,14 L6,14 M22,14 L26,14 M5.5,5.5 L8.4,8.4
+                                    M19.6,19.6 L22.5,22.5 M5.5,22.5 L8.4,19.6 M19.6,8.4 L22.5,5.5</Geometry>
+    </Window.Resources>
+    <DockPanel>
+        <controls:TitleBar DockPanel.Dock="Top" ProjectTitle="{loc:Text ColorArtwork.Guide.Title}"
+                           ShowMinimizeButton="False" ShowMaximizeButton="False" />
+        <StackPanel Margin="24,16,24,22">
+            <TextBlock x:Name="MediaTitle" Style="{StaticResource PanelTitle}" FontSize="20" Margin="0,0,0,12" />
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="12" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Border Style="{StaticResource CardStyle}" Padding="14">
+                    <StackPanel>
+                        <TextBlock Text="{loc:Text ColorArtwork.Guide.Side}" Style="{StaticResource PanelTitle}" />
+                        <Viewbox Stretch="Uniform" StretchDirection="DownOnly" Margin="0,2,0,4"
+                                 AutomationProperties.Name="{loc:Text ColorArtwork.Guide.SideHint}">
+                            <Canvas Width="300" Height="187" IsHitTestVisible="False">
+                                <Rectangle Canvas.Left="20" Canvas.Top="165" Width="260" Height="9" RadiusX="3" RadiusY="3"
+                                           Fill="{DynamicResource DiscGuideBrush}" />
+                                <Line X1="20" X2="280" Y1="165" Y2="165" Stroke="{DynamicResource PrimaryHoverBrush}"
+                                      StrokeThickness="2" />
+                                <Line X1="129" X2="129" Y1="41" Y2="165" Stroke="{DynamicResource PrimaryHoverBrush}"
+                                      StrokeThickness="1.5" StrokeDashArray="3,3" />
+                                <Line x:Name="LampRay" X2="129" Y2="165" Stroke="{DynamicResource WarningBrush}"
+                                      StrokeThickness="2" />
+                                <Path x:Name="AngleArc" Stroke="{DynamicResource WarningBrush}" StrokeThickness="2" />
+                                <TextBlock x:Name="AngleText" Canvas.Left="164" Canvas.Top="105" FontSize="15" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource WarningTextBrush}" />
+                                <Ellipse Canvas.Left="125" Canvas.Top="161" Width="8" Height="8"
+                                         Fill="{DynamicResource TextPrimaryBrush}" />
+                                <Path Canvas.Left="114" Canvas.Top="13" Stroke="{DynamicResource PrimaryHoverBrush}"
+                                      StrokeThickness="1.7" StrokeLineJoin="Round"
+                                      Data="M1,7 H8 L11,3 H19 L22,7 H29 V24 H1 Z M20,15 A5,5 0 1 1 19.99,15" />
+                                <Path x:Name="SideLamp" Width="28" Height="28" Data="{StaticResource GuideLamp}"
+                                      Stroke="{DynamicResource WarningBrush}" StrokeThickness="1.7"
+                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                            </Canvas>
+                        </Viewbox>
+                        <TextBlock Text="{loc:Text ColorArtwork.Guide.SideHint}" Style="{StaticResource HintText}" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="2" Style="{StaticResource CardStyle}" Padding="14">
+                    <StackPanel>
+                        <TextBlock Text="{loc:Text ColorArtwork.Guide.Top}" Style="{StaticResource PanelTitle}" />
+                        <Viewbox Stretch="Uniform" StretchDirection="DownOnly" Margin="0,2,0,4"
+                                 AutomationProperties.Name="{loc:Text ColorArtwork.Guide.TopHint}">
+                            <Canvas Width="300" Height="187" IsHitTestVisible="False">
+                                <Ellipse Canvas.Left="55" Canvas.Top="30" Width="148" Height="148"
+                                         Fill="{DynamicResource Surface2Brush}" Stroke="{DynamicResource DiscGuideBrush}"
+                                         StrokeThickness="1.5" />
+                                <Ellipse Canvas.Left="73" Canvas.Top="48" Width="112" Height="112"
+                                         Stroke="{DynamicResource PrimaryHoverBrush}" StrokeThickness="1.3" Opacity="0.7" />
+                                <Ellipse Canvas.Left="88" Canvas.Top="63" Width="82" Height="82"
+                                         Stroke="{DynamicResource DiscGuideBrush}" />
+                                <Ellipse Canvas.Left="117" Canvas.Top="92" Width="24" Height="24"
+                                         Fill="{DynamicResource BackgroundBrush}" Stroke="{DynamicResource DiscGuideBrush}" />
+                                <Path Data="M82,150 A65,65 0 0 1 70,78 M67,89 L70,78 L77,87"
+                                      Stroke="{DynamicResource PrimaryHoverBrush}" StrokeThickness="1.8"
+                                      StrokeLineJoin="Round" />
+                                <Line X1="185" X2="185" Y1="33" Y2="165" Stroke="{DynamicResource WarningBrush}"
+                                      StrokeDashArray="4,3" StrokeThickness="1.6" />
+                                <Path Canvas.Left="171" Canvas.Top="6" Data="{StaticResource GuideLamp}"
+                                      Stroke="{DynamicResource WarningBrush}" StrokeThickness="1.7"
+                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                <Ellipse Canvas.Left="181" Canvas.Top="100" Width="8" Height="8"
+                                         Fill="{DynamicResource TextPrimaryBrush}" />
+                            </Canvas>
+                        </Viewbox>
+                        <TextBlock Text="{loc:Text ColorArtwork.Guide.TopHint}" Style="{StaticResource HintText}" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+            <Border Style="{StaticResource CardStyle}" Padding="14,10" Margin="0,12,0,0">
+                <TextBlock x:Name="ExampleText" Style="{StaticResource HintText}" />
+            </Border>
+            <Button HorizontalAlignment="Right" Style="{StaticResource CompactButton}" Margin="0,14,0,0"
+                    IsCancel="True" Content="{loc:Text Xaml.Close}" />
+        </StackPanel>
+    </DockPanel>
+</Window>
