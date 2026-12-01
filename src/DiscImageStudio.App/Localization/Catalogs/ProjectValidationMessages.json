@@ -37,23 +37,48 @@
   },
   "cdExtra 设置只用于 CD 工程。": {
     "zh-CN": "cdExtra 设置只用于 CD 工程。",
-    "en": "cdExtra settings are only valid for CD projects."
+    "en": "cdExtra settings are only valid for CD projects.",
+    "zh-TW": "cdExtra 設定只用於 CD 專案。",
+    "ja": "cdExtra の設定は CD プロジェクトでのみ使用できます。",
+    "tr": "cdExtra ayarları yalnızca CD projeleri için geçerlidir.",
+    "es": "La configuración cdExtra solo se usa en proyectos de CD.",
+    "cs": "Nastavení cdExtra platí jen pro projekty CD."
   },
   "cdExtra 设置需要 schemaVersion 3。": {
     "zh-CN": "cdExtra 设置需要 schemaVersion 3。",
-    "en": "cdExtra settings require schemaVersion 3."
+    "en": "cdExtra settings require schemaVersion 3.",
+    "zh-TW": "cdExtra 設定需要 schemaVersion 3。",
+    "ja": "cdExtra の設定には schemaVersion 3 が必要です。",
+    "tr": "cdExtra ayarları schemaVersion 3 gerektirir.",
+    "es": "La configuración cdExtra requiere schemaVersion 3.",
+    "cs": "Nastavení cdExtra vyžaduje schemaVersion 3."
   },
   "cdExtra.tracks 不能为空。": {
     "zh-CN": "cdExtra.tracks 不能为空。",
-    "en": "cdExtra.tracks cannot be null."
+    "en": "cdExtra.tracks cannot be null.",
+    "zh-TW": "cdExtra.tracks 不能為空。",
+    "ja": "cdExtra.tracks は空にできません。",
+    "tr": "cdExtra.tracks boş olamaz.",
+    "es": "cdExtra.tracks no puede estar vacío.",
+    "cs": "Položka cdExtra.tracks (seznam stop) nesmí být prázdná."
   },
   "cdExtra 最多包含 {0} 首音乐。": {
     "zh-CN": "cdExtra 最多包含 {0} 首音乐。",
-    "en": "cdExtra can contain at most {0} music tracks."
+    "en": "cdExtra can contain at most {0} music tracks.",
+    "zh-TW": "cdExtra 最多包含 {0} 首音樂。",
+    "ja": "cdExtra に含められる音楽は最大 {0} 曲です。",
+    "tr": "cdExtra en fazla {0} müzik parçası içerebilir.",
+    "es": "cdExtra puede contener como máximo {0} pistas de música.",
+    "cs": "cdExtra může obsahovat nejvýše {0} hudebních stop."
   },
   "cdExtra 的音乐路径不能为空。": {
     "zh-CN": "cdExtra 的音乐路径不能为空。",
-    "en": "cdExtra music paths cannot be empty."
+    "en": "cdExtra music paths cannot be empty.",
+    "zh-TW": "cdExtra 的音樂路徑不能為空。",
+    "ja": "cdExtra の音楽のパスは空にできません。",
+    "tr": "cdExtra müzik yolları boş olamaz.",
+    "es": "Las rutas de música de cdExtra no pueden estar vacías.",
+    "cs": "Cesty k hudbě v cdExtra nesmí být prázdné."
   },
   "工程名不能为空。": {
     "zh-CN": "工程名不能为空。",

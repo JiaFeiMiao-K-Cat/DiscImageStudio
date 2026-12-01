@@ -2,171 +2,307 @@
   "清理": {
     "zh-CN": "清理",
     "en": "Clean up",
-    "zh-TW": "清理"
+    "zh-TW": "清理",
+    "ja": "クリーンアップ",
+    "tr": "Temizle",
+    "es": "Limpieza",
+    "cs": "Vyčištění"
   },
   "删除缓存、日志和不再需要的刻录包，释放磁盘空间。": {
     "zh-CN": "删除缓存、日志和不再需要的刻录包，释放磁盘空间。",
     "en": "Free disk space by removing caches, logs and burn packages you no longer need.",
-    "zh-TW": "刪除快取、記錄檔和不再需要的燒錄包，釋放磁碟空間。"
+    "zh-TW": "刪除快取、記錄檔和不再需要的燒錄包，釋放磁碟空間。",
+    "ja": "キャッシュ、ログ、不要になった書き込みパッケージを削除して、ディスクの空き領域を増やします。",
+    "tr": "Artık gerekmeyen önbellekleri, günlükleri ve yazma paketlerini kaldırarak disk alanı açın.",
+    "es": "Elimina cachés, registros y paquetes de grabación que ya no necesites para liberar espacio en disco.",
+    "cs": "Uvolněte místo na disku odstraněním mezipamětí, protokolů a balíčků k vypálení, které už nepotřebujete."
   },
   "缓存与记录": {
     "zh-CN": "缓存与记录",
     "en": "Caches and records",
-    "zh-TW": "快取與記錄"
+    "zh-TW": "快取與記錄",
+    "ja": "キャッシュと記録",
+    "tr": "Önbellekler ve kayıtlar",
+    "es": "Cachés y registros",
+    "cs": "Mezipaměti a záznamy"
   },
   "CD Extra 刻录包": {
     "zh-CN": "CD Extra 刻录包",
     "en": "CD Extra burn packages",
-    "zh-TW": "CD Extra 燒錄包"
+    "zh-TW": "CD Extra 燒錄包",
+    "ja": "CD Extra 書き込みパッケージ",
+    "tr": "CD Extra yazma paketleri",
+    "es": "Paquetes de grabación CD Extra",
+    "cs": "Balíčky CD Extra k vypálení"
   },
   "这里列出 11.1.4 起准备或打开过的刻录包。更早的刻录包可以用“查找刻录包…”添加。": {
     "zh-CN": "这里列出 11.1.4 起准备或打开过的刻录包。更早的刻录包可以用“查找刻录包…”添加。",
     "en": "Lists the packages prepared or opened since 11.1.4. Add older packages with “Find packages…”.",
-    "zh-TW": "這裡列出 11.1.4 起準備或開啟過的燒錄包。更早的燒錄包可以用「尋找燒錄包…」加入。"
+    "zh-TW": "這裡列出 11.1.4 起準備或開啟過的燒錄包。更早的燒錄包可以用「尋找燒錄包…」加入。",
+    "ja": "11.1.4 以降に準備または開いた書き込みパッケージがここに表示されます。それより前の書き込みパッケージは「書き込みパッケージを検索…」で追加できます。",
+    "tr": "11.1.4 sürümünden beri hazırlanan veya açılan paketleri listeler. Daha eski paketleri “Paket bul…” ile ekleyin.",
+    "es": "Aquí se muestran los paquetes de grabación preparados o abiertos desde la versión 11.1.4. Los más antiguos se pueden añadir con «Buscar paquetes…».",
+    "cs": "Zobrazuje balíčky připravené nebo otevřené od verze 11.1.4. Starší balíčky přidejte pomocí „Najít balíčky…“."
   },
   "打开所在文件夹": {
     "zh-CN": "打开所在文件夹",
     "en": "Open folder",
-    "zh-TW": "開啟所在資料夾"
+    "zh-TW": "開啟所在資料夾",
+    "ja": "保存先のフォルダーを開く",
+    "tr": "Klasörü aç",
+    "es": "Abrir la carpeta contenedora",
+    "cs": "Otevřít složku"
   },
   "还没有记录的刻录包。": {
     "zh-CN": "还没有记录的刻录包。",
     "en": "No packages recorded yet.",
-    "zh-TW": "還沒有記錄的燒錄包。"
+    "zh-TW": "還沒有記錄的燒錄包。",
+    "ja": "記録されている書き込みパッケージはまだありません。",
+    "tr": "Henüz kayıtlı paket yok.",
+    "es": "Aún no hay paquetes de grabación registrados.",
+    "cs": "Zatím nejsou zaznamenány žádné balíčky."
   },
   "全选": {
     "zh-CN": "全选",
     "en": "Select all",
-    "zh-TW": "全選"
+    "zh-TW": "全選",
+    "ja": "すべて選択",
+    "tr": "Tümünü seç",
+    "es": "Seleccionar todo",
+    "cs": "Vybrat vše"
   },
   "查找刻录包…": {
     "zh-CN": "查找刻录包…",
     "en": "Find packages…",
-    "zh-TW": "尋找燒錄包…"
+    "zh-TW": "尋找燒錄包…",
+    "ja": "書き込みパッケージを検索…",
+    "tr": "Paket bul…",
+    "es": "Buscar paquetes…",
+    "cs": "Najít balíčky…"
   },
   "重新计算": {
     "zh-CN": "重新计算",
     "en": "Recalculate",
-    "zh-TW": "重新計算"
+    "zh-TW": "重新計算",
+    "ja": "再計算",
+    "tr": "Yeniden hesapla",
+    "es": "Recalcular",
+    "cs": "Přepočítat"
   },
   "清理所选": {
     "zh-CN": "清理所选",
     "en": "Clean up selected",
-    "zh-TW": "清理所選"
+    "zh-TW": "清理所選",
+    "ja": "選択した項目をクリーンアップ",
+    "tr": "Seçilenleri temizle",
+    "es": "Limpiar lo seleccionado",
+    "cs": "Vyčistit vybrané"
   },
   "预览缓存": {
     "zh-CN": "预览缓存",
     "en": "Preview cache",
-    "zh-TW": "預覽快取"
+    "zh-TW": "預覽快取",
+    "ja": "プレビュー キャッシュ",
+    "tr": "Önizleme önbelleği",
+    "es": "Caché de vistas previas",
+    "cs": "Mezipaměť náhledů"
   },
   "缩略图、合成图和预览图片。需要时会重新生成。": {
     "zh-CN": "缩略图、合成图和预览图片。需要时会重新生成。",
     "en": "Thumbnails, composites and preview images. They are made again when needed.",
-    "zh-TW": "縮圖、合成圖和預覽圖片。需要時會重新產生。"
+    "zh-TW": "縮圖、合成圖和預覽圖片。需要時會重新產生。",
+    "ja": "サムネイル、合成画像、プレビュー画像。必要になると再生成されます。",
+    "tr": "Küçük resimler, birleşik görseller ve önizleme görüntüleri. Gerektiğinde yeniden oluşturulur.",
+    "es": "Miniaturas, composiciones e imágenes de vista previa. Se vuelven a generar cuando hacen falta.",
+    "cs": "Miniatury, složené obrázky a náhledy. V případě potřeby se vytvoří znovu."
   },
   "音乐转换缓存": {
     "zh-CN": "音乐转换缓存",
     "en": "Music conversion cache",
-    "zh-TW": "音樂轉換快取"
+    "zh-TW": "音樂轉換快取",
+    "ja": "音楽変換キャッシュ",
+    "tr": "Müzik dönüştürme önbelleği",
+    "es": "Caché de conversión de música",
+    "cs": "Mezipaměť převodu hudby"
   },
   "MP3、FLAC 等音乐转换出的 CD 音频。需要时会重新转换。": {
     "zh-CN": "MP3、FLAC 等音乐转换出的 CD 音频。需要时会重新转换。",
     "en": "CD audio converted from MP3, FLAC and other music. It is converted again when needed.",
-    "zh-TW": "MP3、FLAC 等音樂轉換出的 CD 音訊。需要時會重新轉換。"
+    "zh-TW": "MP3、FLAC 等音樂轉換出的 CD 音訊。需要時會重新轉換。",
+    "ja": "MP3、FLAC などの音楽から変換した CD オーディオ。必要になると再変換されます。",
+    "tr": "MP3, FLAC ve diğer müziklerden dönüştürülen CD sesi. Gerektiğinde yeniden dönüştürülür.",
+    "es": "Audio de CD convertido a partir de MP3, FLAC y otros archivos de música. Se vuelve a convertir cuando hace falta.",
+    "cs": "Zvuk CD převedený z MP3, FLAC a další hudby. V případě potřeby se převede znovu."
   },
   "CD Extra 日志": {
     "zh-CN": "CD Extra 日志",
     "en": "CD Extra logs",
-    "zh-TW": "CD Extra 記錄檔"
+    "zh-TW": "CD Extra 記錄檔",
+    "ja": "CD Extra ログ",
+    "tr": "CD Extra günlükleri",
+    "es": "Registros de CD Extra",
+    "cs": "Protokoly CD Extra"
   },
   "CD Extra 窗口每次任务的历史日志。": {
     "zh-CN": "CD Extra 窗口每次任务的历史日志。",
     "en": "History logs of each task in the CD Extra window.",
-    "zh-TW": "CD Extra 視窗每次工作的歷史記錄檔。"
+    "zh-TW": "CD Extra 視窗每次工作的歷史記錄檔。",
+    "ja": "CD Extra ウィンドウの各タスクの履歴ログ。",
+    "tr": "CD Extra penceresindeki her görevin geçmiş günlükleri.",
+    "es": "Registros históricos de cada tarea de la ventana CD Extra.",
+    "cs": "Protokoly historie jednotlivých úloh v okně CD Extra."
   },
   "刻录断点": {
     "zh-CN": "刻录断点",
     "en": "Interrupted burns",
-    "zh-TW": "燒錄中斷點"
+    "zh-TW": "燒錄中斷點",
+    "ja": "書き込みチェックポイント",
+    "tr": "Yarıda kalan yazımlar",
+    "es": "Grabaciones interrumpidas",
+    "cs": "Přerušená vypalování"
   },
   "刻到一半中断时留下的图案数据。删除后这些盘无法再接着刻。": {
     "zh-CN": "刻到一半中断时留下的图案数据。删除后这些盘无法再接着刻。",
     "en": "Picture data kept when a burn stopped halfway. Without it those discs cannot be resumed.",
-    "zh-TW": "燒到一半中斷時留下的圖案資料。刪除後這些光碟無法再接著燒。"
+    "zh-TW": "燒到一半中斷時留下的圖案資料。刪除後這些光碟無法再接著燒。",
+    "ja": "書き込みが途中で中断したときに残った画像データ。削除すると、それらのディスクの書き込みは再開できなくなります。",
+    "tr": "Bir yazım yarıda kaldığında saklanan resim verileri. Bunlar olmadan o diskler sürdürülemez.",
+    "es": "Datos de imagen conservados cuando una grabación se interrumpió a medias. Si se eliminan, esos discos ya no se pueden reanudar.",
+    "cs": "Data obrázku uchovaná po přerušení vypalování v polovině. Bez nich nelze v zápisu těchto disků pokračovat."
   },
   "{0} 首": {
     "zh-CN": "{0} 首",
     "en": "{0} tracks",
-    "zh-TW": "{0} 首"
+    "zh-TW": "{0} 首",
+    "ja": "{0} 曲",
+    "tr": "{0} parça",
+    "es": "{0} pistas",
+    "cs": "Počet stop: {0}"
   },
   "没有内容": {
     "zh-CN": "没有内容",
     "en": "Empty",
-    "zh-TW": "沒有內容"
+    "zh-TW": "沒有內容",
+    "ja": "内容なし",
+    "tr": "Boş",
+    "es": "Sin contenido",
+    "cs": "Prázdné"
   },
   "已选 {0}": {
     "zh-CN": "已选 {0}",
     "en": "{0} selected",
-    "zh-TW": "已選 {0}"
+    "zh-TW": "已選 {0}",
+    "ja": "{0} を選択中",
+    "tr": "{0} öğe seçildi",
+    "es": "{0} seleccionados",
+    "cs": "Vybráno: {0}"
   },
   "未选择要清理的内容": {
     "zh-CN": "未选择要清理的内容",
     "en": "Nothing selected",
-    "zh-TW": "未選擇要清理的內容"
+    "zh-TW": "未選擇要清理的內容",
+    "ja": "クリーンアップする内容が選択されていません",
+    "tr": "Hiçbir şey seçilmedi",
+    "es": "No se ha seleccionado nada para limpiar",
+    "cs": "Není nic vybráno"
   },
   "{0} 个 CD Extra 刻录包（{1}）": {
     "zh-CN": "{0} 个 CD Extra 刻录包（{1}）",
     "en": "{0} CD Extra burn packages ({1})",
-    "zh-TW": "{0} 個 CD Extra 燒錄包（{1}）"
+    "zh-TW": "{0} 個 CD Extra 燒錄包（{1}）",
+    "ja": "CD Extra 書き込みパッケージ {0} 個（{1}）",
+    "tr": "{0} CD Extra yazma paketi ({1})",
+    "es": "{0} paquetes de grabación CD Extra ({1})",
+    "cs": "Balíčky CD Extra k vypálení: {0} ({1})"
   },
   "将永久删除：": {
     "zh-CN": "将永久删除：",
     "en": "This permanently deletes:",
-    "zh-TW": "將永久刪除："
+    "zh-TW": "將永久刪除：",
+    "ja": "完全に削除されます：",
+    "tr": "Şunlar kalıcı olarak silinir:",
+    "es": "Se eliminará permanentemente:",
+    "cs": "Trvale se smaže:"
   },
   "删除刻录包或刻录断点后，无法再用它们刻录或接着刻录。": {
     "zh-CN": "删除刻录包或刻录断点后，无法再用它们刻录或接着刻录。",
     "en": "Deleted packages and interrupted burns can no longer be burned or resumed.",
-    "zh-TW": "刪除燒錄包或燒錄中斷點後，無法再用它們燒錄或接著燒錄。"
+    "zh-TW": "刪除燒錄包或燒錄中斷點後，無法再用它們燒錄或接著燒錄。",
+    "ja": "書き込みパッケージまたは書き込みチェックポイントを削除すると、それらを使った書き込みや書き込みの再開はできなくなります。",
+    "tr": "Silinen paketler ve yarıda kalan yazımlar artık yazılamaz veya sürdürülemez.",
+    "es": "Una vez eliminados, los paquetes de grabación y las grabaciones interrumpidas ya no se pueden grabar ni reanudar.",
+    "cs": "Smazané balíčky už nelze vypálit a v přerušených vypalováních nelze pokračovat."
   },
   "清理所选内容": {
     "zh-CN": "清理所选内容",
     "en": "Clean up selected items",
-    "zh-TW": "清理所選內容"
+    "zh-TW": "清理所選內容",
+    "ja": "選択した内容をクリーンアップ",
+    "tr": "Seçilen öğeleri temizle",
+    "es": "Limpiar los elementos seleccionados",
+    "cs": "Vyčistit vybrané položky"
   },
   "正在清理…": {
     "zh-CN": "正在清理…",
     "en": "Cleaning up…",
-    "zh-TW": "正在清理…"
+    "zh-TW": "正在清理…",
+    "ja": "クリーンアップしています…",
+    "tr": "Temizleniyor…",
+    "es": "Limpiando…",
+    "cs": "Čištění…"
   },
   "已释放 {0}。": {
     "zh-CN": "已释放 {0}。",
     "en": "Freed {0}.",
-    "zh-TW": "已釋放 {0}。"
+    "zh-TW": "已釋放 {0}。",
+    "ja": "{0} を解放しました。",
+    "tr": "{0} boşaltıldı.",
+    "es": "Se han liberado {0}.",
+    "cs": "Uvolněno {0}."
   },
   "已释放 {0}。有 {1} 项正在使用或无法删除，已跳过。": {
     "zh-CN": "已释放 {0}。有 {1} 项正在使用或无法删除，已跳过。",
     "en": "Freed {0}. Skipped {1} items that are in use or could not be deleted.",
-    "zh-TW": "已釋放 {0}。有 {1} 項正在使用或無法刪除，已略過。"
+    "zh-TW": "已釋放 {0}。有 {1} 項正在使用或無法刪除，已略過。",
+    "ja": "{0} を解放しました。使用中または削除できない {1} 項目はスキップしました。",
+    "tr": "{0} boşaltıldı. Kullanımda olan veya silinemeyen {1} öğe atlandı.",
+    "es": "Se han liberado {0}. Se omitieron {1} elementos que están en uso o no se pudieron eliminar.",
+    "cs": "Uvolněno {0}. Přeskočené položky, které se používají nebo je nelze smazat: {1}."
   },
   "选择刻录包所在的文件夹": {
     "zh-CN": "选择刻录包所在的文件夹",
     "en": "Choose the folder with the burn packages",
-    "zh-TW": "選擇燒錄包所在的資料夾"
+    "zh-TW": "選擇燒錄包所在的資料夾",
+    "ja": "書き込みパッケージのあるフォルダーを選択",
+    "tr": "Yazma paketlerinin bulunduğu klasörü seçin",
+    "es": "Elige la carpeta que contiene los paquetes de grabación",
+    "cs": "Vyberte složku s balíčky k vypálení"
   },
   "这个文件夹里没有找到刻录包。": {
     "zh-CN": "这个文件夹里没有找到刻录包。",
     "en": "No burn packages found in this folder.",
-    "zh-TW": "這個資料夾裡沒有找到燒錄包。"
+    "zh-TW": "這個資料夾裡沒有找到燒錄包。",
+    "ja": "このフォルダーに書き込みパッケージは見つかりませんでした。",
+    "tr": "Bu klasörde yazma paketi bulunamadı.",
+    "es": "No se encontraron paquetes de grabación en esta carpeta.",
+    "cs": "V této složce nebyly nalezeny žádné balíčky k vypálení."
   },
   "找到 {0} 个刻录包。": {
     "zh-CN": "找到 {0} 个刻录包。",
     "en": "Found {0} burn packages.",
-    "zh-TW": "找到 {0} 個燒錄包。"
+    "zh-TW": "找到 {0} 個燒錄包。",
+    "ja": "{0} 個の書き込みパッケージが見つかりました。",
+    "tr": "{0} yazma paketi bulundu.",
+    "es": "Se encontraron {0} paquetes de grabación.",
+    "cs": "Nalezené balíčky k vypálení: {0}."
   },
   "无法打开文件夹：": {
     "zh-CN": "无法打开文件夹：",
     "en": "Cannot open the folder: ",
-    "zh-TW": "無法開啟資料夾："
+    "zh-TW": "無法開啟資料夾：",
+    "ja": "フォルダーを開けません：",
+    "tr": "Klasör açılamıyor: ",
+    "es": "No se puede abrir la carpeta: ",
+    "cs": "Složku nelze otevřít: "
   }
 }

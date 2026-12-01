@@ -1,51 +1,111 @@
 {
   "Xaml.CdExtraMusicTitle": {
     "zh-CN": "音乐（CD-Extra）",
-    "en": "Music (CD-Extra)"
+    "en": "Music (CD-Extra)",
+    "zh-TW": "音樂（CD-Extra）",
+    "ja": "音楽（CD-Extra）",
+    "tr": "Müzik (CD-Extra)",
+    "es": "Música (CD-Extra)",
+    "cs": "Hudba (CD-Extra)"
   },
   "Xaml.CdLayoutPictureOnly": {
     "zh-CN": "整盘图片",
-    "en": "Picture only"
+    "en": "Picture only",
+    "zh-TW": "整張光碟圖片",
+    "ja": "ディスク全体を画像に",
+    "tr": "Yalnızca resim",
+    "es": "Solo imagen",
+    "cs": "Jen obrázek"
   },
   "Xaml.CdLayoutExtra": {
     "zh-CN": "音乐 + 图片",
-    "en": "Music + picture"
+    "en": "Music + picture",
+    "zh-TW": "音樂 + 圖片",
+    "ja": "音楽 + 画像",
+    "tr": "Müzik + resim",
+    "es": "Música + imagen",
+    "cs": "Hudba + obrázek"
   },
   "Xaml.CdExtraOffHint": {
     "zh-CN": "整张盘只放图片。选择“音乐 + 图片”后，音乐写在内圈的第 1 区段，CD 机只播放音乐；图片写在外圈的第 2 区段数据轨。",
-    "en": "The whole disc holds the picture. With “Music + picture”, the music goes into session 1 on the inner rings and CD players play only the music; the picture becomes the data track of session 2 on the outer rings."
+    "en": "The whole disc holds the picture. With “Music + picture”, the music goes into session 1 on the inner rings and CD players play only the music; the picture becomes the data track of session 2 on the outer rings.",
+    "zh-TW": "整張光碟只放圖片。選擇「音樂 + 圖片」後，音樂寫在內圈的第 1 區段，CD 播放機只播放音樂；圖片寫在外圈的第 2 區段資料軌。",
+    "ja": "ディスク全体に画像だけを配置します。「音楽 + 画像」を選ぶと、音楽は内周のセッション 1 に書き込まれ、CD プレーヤーは音楽だけを再生します。画像は外周のセッション 2 のデータ トラックに書き込まれます。",
+    "tr": "Diskin tamamı resme ayrılır. “Müzik + resim” seçildiğinde müzik iç halkalardaki 1. oturuma yazılır ve CD çalarlar yalnızca müziği çalar; resim, dış halkalardaki 2. oturumun veri izi olur.",
+    "es": "Todo el disco se dedica a la imagen. Con «Música + imagen», la música se graba en la sesión 1, en los anillos interiores, y los reproductores de CD solo reproducen la música; la imagen pasa a ser la pista de datos de la sesión 2, en los anillos exteriores.",
+    "cs": "Celý disk zabírá obrázek. Při volbě „Hudba + obrázek“ se hudba zapíše do relace 1 u středu disku a CD přehrávače přehrají jen hudbu; obrázek tvoří datovou stopu relace 2 na vnější části disku."
   },
   "Xaml.AddMusic": {
     "zh-CN": "添加音乐…",
-    "en": "Add music…"
+    "en": "Add music…",
+    "zh-TW": "新增音樂…",
+    "ja": "音楽を追加…",
+    "tr": "Müzik ekle…",
+    "es": "Añadir música…",
+    "cs": "Přidat hudbu…"
   },
   "Xaml.MoveTrackUp": {
     "zh-CN": "上移音乐",
-    "en": "Move track up"
+    "en": "Move track up",
+    "zh-TW": "上移音樂",
+    "ja": "音楽を上へ移動",
+    "tr": "Parçayı yukarı taşı",
+    "es": "Subir pista",
+    "cs": "Posunout stopu nahoru"
   },
   "Xaml.MoveTrackDown": {
     "zh-CN": "下移音乐",
-    "en": "Move track down"
+    "en": "Move track down",
+    "zh-TW": "下移音樂",
+    "ja": "音楽を下へ移動",
+    "tr": "Parçayı aşağı taşı",
+    "es": "Bajar pista",
+    "cs": "Posunout stopu dolů"
   },
   "Xaml.RemoveTrack": {
     "zh-CN": "移除音乐",
-    "en": "Remove track"
+    "en": "Remove track",
+    "zh-TW": "移除音樂",
+    "ja": "音楽を削除",
+    "tr": "Parçayı kaldır",
+    "es": "Quitar pista",
+    "cs": "Odebrat stopu"
   },
   "Xaml.DiscShare": {
     "zh-CN": "盘面占比",
-    "en": "Disc area"
+    "en": "Disc area",
+    "zh-TW": "碟面占比",
+    "ja": "盤面の割合",
+    "tr": "Disk alanı",
+    "es": "Superficie del disco",
+    "cs": "Podíl plochy disku"
   },
   "Xaml.MusicSessionLegend": {
     "zh-CN": "音乐区段（第 1 区段）",
-    "en": "Music session (session 1)"
+    "en": "Music session (session 1)",
+    "zh-TW": "音樂區段（第 1 區段）",
+    "ja": "音楽セッション（セッション 1）",
+    "tr": "Müzik oturumu (1. oturum)",
+    "es": "Sesión de música (sesión 1)",
+    "cs": "Hudební relace (relace 1)"
   },
   "Xaml.SessionGapLegend": {
     "zh-CN": "区段间隔（导出区与导入区）",
-    "en": "Session gap (lead-out and lead-in)"
+    "en": "Session gap (lead-out and lead-in)",
+    "zh-TW": "區段間隔（導出區與導入區）",
+    "ja": "セッション間ギャップ（リードアウトとリードイン）",
+    "tr": "Oturum boşluğu (lead-out ve lead-in)",
+    "es": "Separación entre sesiones (lead-out y lead-in)",
+    "cs": "Mezera mezi relacemi (lead-out a lead-in)"
   },
   "Xaml.CdExtraHint": {
     "zh-CN": "可添加 WAV、MP3、FLAC、M4A、AAC、WMA。44.1 kHz、16 位、立体声的 WAV 样本原样写入；其他文件在这里只读取长度，刻录或导出时才用 Windows 解码器转换为 CD 音频（转换结果缓存在本机，工程只记录原文件）。按 Track-at-Once 写入：曲目之间有 2 秒间隔，不足 4 秒的曲目补静音。音频 CD 机只读取第 1 区段，图片区段不会被当作音轨播放。",
-    "en": "WAV, MP3, FLAC, M4A, AAC and WMA can be added. A 44.1 kHz 16-bit stereo WAV is written with its samples unchanged; for other files only the length is read here; they are converted to CD audio with the Windows decoders when the disc is burned or exported (the conversion is cached on this computer; the project stores the original file). Recording uses Track-at-Once: tracks are separated by 2-second gaps and tracks shorter than 4 seconds are padded with silence. Audio CD players read only session 1, so the picture session is never played as audio."
+    "en": "WAV, MP3, FLAC, M4A, AAC and WMA can be added. A 44.1 kHz 16-bit stereo WAV is written with its samples unchanged; for other files only the length is read here; they are converted to CD audio with the Windows decoders when the disc is burned or exported (the conversion is cached on this computer; the project stores the original file). Recording uses Track-at-Once: tracks are separated by 2-second gaps and tracks shorter than 4 seconds are padded with silence. Audio CD players read only session 1, so the picture session is never played as audio.",
+    "zh-TW": "可新增 WAV、MP3、FLAC、M4A、AAC、WMA。44.1 kHz、16 位元、立體聲的 WAV 樣本原樣寫入；其他檔案在這裡只讀取長度，燒錄或匯出時才用 Windows 解碼器轉換為 CD 音訊（轉換結果快取在本機，專案只記錄原始檔案）。按 Track-at-Once 寫入：曲目之間有 2 秒間隔，不足 4 秒的曲目補靜音。音訊 CD 播放機只讀取第 1 區段，圖片區段不會被當作音軌播放。",
+    "ja": "WAV、MP3、FLAC、M4A、AAC、WMA を追加できます。44.1 kHz・16 ビット・ステレオの WAV はサンプルをそのまま書き込みます。その他のファイルはここでは長さだけを読み取り、書き込みまたはエクスポートの際に Windows のデコーダーで CD オーディオに変換します（変換結果はこのコンピューターにキャッシュされ、プロジェクトには元のファイルだけが記録されます）。Track-at-Once で書き込みます：曲間には 2 秒のギャップが入り、4 秒未満の曲には無音を追加します。オーディオ CD プレーヤーはセッション 1 だけを読み取るため、画像セッションがオーディオ トラックとして再生されることはありません。",
+    "tr": "WAV, MP3, FLAC, M4A, AAC ve WMA eklenebilir. 44,1 kHz 16 bit stereo WAV dosyaları, örnekleri değiştirilmeden yazılır; diğer dosyaların burada yalnızca süresi okunur, bunlar disk yazılırken veya dışa aktarılırken Windows kod çözücüleriyle CD sesine dönüştürülür (dönüştürme sonucu bu bilgisayarda önbelleğe alınır; projede özgün dosya saklanır). Kayıt Track-at-Once ile yapılır: parçalar 2 saniyelik boşluklarla ayrılır ve 4 saniyeden kısa parçalar sessizlikle doldurulur. Ses CD çalarları yalnızca 1. oturumu okur, bu nedenle resim oturumu hiçbir zaman ses olarak çalınmaz.",
+    "es": "Se pueden añadir archivos WAV, MP3, FLAC, M4A, AAC y WMA. Las muestras de un WAV de 44,1 kHz, 16 bits y estéreo se graban sin cambios; de los demás archivos aquí solo se lee la duración, y se convierten a audio de CD con los descodificadores de Windows al grabar o exportar (la conversión se guarda en la caché de este equipo; el proyecto solo registra el archivo original). Se graba en Track-at-Once: las pistas quedan separadas por pausas de 2 segundos y las de menos de 4 segundos se completan con silencio. Los reproductores de CD de audio solo leen la sesión 1, así que la sesión de imagen nunca se reproduce como audio.",
+    "cs": "Přidat lze soubory WAV, MP3, FLAC, M4A, AAC a WMA. Stereofonní WAV 44,1 kHz / 16 bitů se zapíše beze změny vzorků; u ostatních souborů se zde načte jen délka a na zvuk CD je převedou dekodéry Windows až při vypalování nebo exportu disku (výsledek převodu se uloží do mezipaměti v tomto počítači; projekt uchovává jen původní soubor). Zapisuje se v režimu Track-at-Once: mezi stopami jsou 2sekundové mezery a stopy kratší než 4 sekundy se doplní tichem. Zvukové CD přehrávače čtou jen relaci 1, takže relace s obrázkem se nikdy nepřehraje jako zvuk."
   },
   "Xaml.CdExtraVerifyPicture": {
     "zh-CN": "刻录后读回校验图案（较慢）",
@@ -58,256 +118,560 @@
   },
   "Xaml.CdExtraTestWrite": {
     "zh-CN": "模拟写入（不改变盘片）",
-    "en": "Test write (the disc is not changed)"
+    "en": "Test write (the disc is not changed)",
+    "zh-TW": "模擬寫入（不改變光碟）",
+    "ja": "テスト書き込み（ディスクは変更されません）",
+    "tr": "Deneme yazımı (disk değişmez)",
+    "es": "Escritura de prueba (el disco no cambia)",
+    "cs": "Zkušební zápis (disk se nezmění)"
   },
   "Xaml.CdExtraResumePicture": {
     "zh-CN": "图案断点续写 / 校验…",
-    "en": "Resume or verify picture…"
+    "en": "Resume or verify picture…",
+    "zh-TW": "圖案中斷點續寫 / 校驗…",
+    "ja": "画像の書き込み再開 / 検証…",
+    "tr": "Resmi sürdür veya doğrula…",
+    "es": "Reanudar o verificar la imagen…",
+    "cs": "Pokračovat v zápisu obrázku / ověřit…"
   },
   "选择图案断点": {
     "zh-CN": "选择图案断点",
-    "en": "Open picture checkpoint"
+    "en": "Open picture checkpoint",
+    "zh-TW": "選擇圖案中斷點",
+    "ja": "画像チェックポイントを選択",
+    "tr": "Resim denetim noktasını aç",
+    "es": "Abrir punto de reanudación de la imagen",
+    "cs": "Otevřít kontrolní bod obrázku"
   },
   "CD Extra 图案断点": {
     "zh-CN": "CD Extra 图案断点",
-    "en": "CD Extra picture checkpoint"
+    "en": "CD Extra picture checkpoint",
+    "zh-TW": "CD Extra 圖案中斷點",
+    "ja": "CD Extra 画像チェックポイント",
+    "tr": "CD Extra resim denetim noktası",
+    "es": "Punto de reanudación de imagen CD Extra",
+    "cs": "Kontrolní bod obrázku CD Extra"
   },
   "图案断点续写与校验": {
     "zh-CN": "图案断点续写与校验",
-    "en": "Resume or verify picture"
+    "en": "Resume or verify picture",
+    "zh-TW": "圖案中斷點續寫與校驗",
+    "ja": "画像の書き込み再開と検証",
+    "tr": "Resmi sürdür veya doğrula",
+    "es": "Reanudar o verificar la imagen",
+    "cs": "Pokračování v zápisu obrázku a ověření"
   },
   "图案读回校验通过": {
     "zh-CN": "图案读回校验通过",
-    "en": "Picture readback verified"
+    "en": "Picture readback verified",
+    "zh-TW": "圖案讀回校驗通過",
+    "ja": "画像の読み戻し検証合格",
+    "tr": "Resim geri okunarak doğrulandı",
+    "es": "Imagen verificada por relectura",
+    "cs": "Obrázek ověřen zpětným čtením"
   },
   "确认原盘与已写数据后续写缺失部分。已封盘时只读校验。": {
     "zh-CN": "确认原盘与已写数据后续写缺失部分。已封盘时只读校验。",
-    "en": "The recorded prefix is compared before the missing sectors are written. A finalized disc is verified read-only."
+    "en": "The recorded prefix is compared before the missing sectors are written. A finalized disc is verified read-only.",
+    "zh-TW": "確認原盤與已寫資料後，續寫缺少的部分。已封盤時只讀取校驗。",
+    "ja": "元のディスクと書き込み済みデータを確認してから、不足分の書き込みを再開します。ファイナライズ済みの場合は読み取り検証のみ行います。",
+    "tr": "Eksik sektörler yazılmadan önce, yazılmış kısım karşılaştırılır. Sonlandırılmış bir disk yalnızca okunarak doğrulanır.",
+    "es": "Se comprueban el disco original y los datos ya grabados antes de escribir la parte que falta. Un disco finalizado solo se verifica, sin escribir.",
+    "cs": "Před dopsáním chybějících sektorů se porovná už zapsaná část. Uzavřený disk se jen ověří čtením."
   },
   "Xaml.CdExtraPackages": {
     "zh-CN": "CD Extra 刻录包",
     "en": "CD Extra burn packages",
     "zh-TW": "CD Extra 燒錄包",
-    "ja": "CD Extra 書き込みパッケージ"
+    "ja": "CD Extra 書き込みパッケージ",
+    "tr": "CD Extra yazma paketleri",
+    "es": "Paquetes de grabación CD Extra",
+    "cs": "Balíčky CD Extra k vypálení"
   },
   "Xaml.CdExtraPackagesHint": {
     "zh-CN": "将音乐和当前图案保存为刻录包，或打开已有的刻录包。",
     "en": "Save the music and the current picture as a burn package, or open an existing package.",
     "zh-TW": "將音樂和目前圖案儲存為燒錄包，或開啟既有的燒錄包。",
-    "ja": "音楽と現在の画像を書き込みパッケージとして保存するか、既存のパッケージを開きます。"
+    "ja": "音楽と現在の画像を書き込みパッケージとして保存するか、既存のパッケージを開きます。",
+    "tr": "Müziği ve geçerli resmi bir yazma paketi olarak kaydedin veya mevcut bir paketi açın.",
+    "es": "Guarda la música y la imagen actual como paquete de grabación, o abre un paquete existente.",
+    "cs": "Uložte hudbu a aktuální obrázek jako balíček k vypálení, nebo otevřete existující balíček."
   },
   "Xaml.OpenCdExtraPackageTool": {
     "zh-CN": "打开刻录包工具…",
     "en": "Open the package tool…",
     "zh-TW": "開啟燒錄包工具…",
-    "ja": "パッケージツールを開く…"
+    "ja": "パッケージツールを開く…",
+    "tr": "Paket aracını aç…",
+    "es": "Abrir la herramienta de paquetes…",
+    "cs": "Otevřít nástroj pro balíčky…"
   },
   "Xaml.CdExtraBurnHint": {
     "zh-CN": "CD-Extra 用 Track-at-Once 命令依次写入并关闭音乐区段，再按光驱报告的第 2 区段地址生成图片并封盘。勾选“刻录后读回校验图案”时，封盘后会逐扇区读回校验。图案写入超时、光驱断连或命令返回 0xC0AA0301 时，会尝试重连原光驱。确认盘片仍可写且已写内容与镜像一致后，从光驱报告的位置续写。模拟写入只检查光驱是否接受命令。",
-    "en": "CD-Extra writes and closes the music session with Track-at-Once commands, then generates the picture for the session 2 address the recorder reports and closes the disc. With \"Read the picture back and verify it\" ticked, the picture is read back and verified after finalization. After a timeout, disconnection, or ambiguous 0xC0AA0301 response, the job attempts to reconnect to the original recorder. It resumes at the reported address after confirming the disc is writable and the recorded prefix matches the image. Test writes only check command acceptance."
+    "en": "CD-Extra writes and closes the music session with Track-at-Once commands, then generates the picture for the session 2 address the recorder reports and closes the disc. With \"Read the picture back and verify it\" ticked, the picture is read back and verified after finalization. After a timeout, disconnection, or ambiguous 0xC0AA0301 response, the job attempts to reconnect to the original recorder. It resumes at the reported address after confirming the disc is writable and the recorded prefix matches the image. Test writes only check command acceptance.",
+    "zh-TW": "CD-Extra 用 Track-at-Once 命令依序寫入並關閉音樂區段，再按光碟機回報的第 2 區段位址產生圖片並封盤。勾選「燒錄後讀回並驗證圖案」時，封盤後會逐磁區讀回校驗。圖案寫入逾時、光碟機斷線或命令傳回 0xC0AA0301 時，會嘗試重新連線原光碟機。確認光碟仍可寫入且已寫內容與映像一致後，從光碟機回報的位置續寫。模擬寫入只檢查光碟機是否接受命令。",
+    "ja": "CD-Extra では、Track-at-Once コマンドで音楽セッションを順に書き込んで閉じ、ドライブが報告するセッション 2 のアドレスに合わせて画像を生成し、ファイナライズします。「書き込み後に画像を読み戻して照合する」をオンにすると、ファイナライズ後にセクターごとに読み戻して検証します。画像の書き込みがタイムアウトした場合、ドライブの接続が切れた場合、またはコマンドが 0xC0AA0301 を返した場合は、元のドライブへの再接続を試みます。ディスクがまだ書き込み可能で、書き込み済みの内容がイメージと一致することを確認してから、ドライブが報告する位置から書き込みを再開します。テスト書き込みでは、ドライブがコマンドを受け付けるかどうかだけを確認します。",
+    "tr": "CD-Extra, müzik oturumunu Track-at-Once komutlarıyla yazıp kapatır, ardından resmi kaydedicinin bildirdiği 2. oturum adresine göre oluşturur ve diski sonlandırır. \"Resmi geri okuyup doğrula\" işaretliyse resim, sonlandırmadan sonra geri okunup doğrulanır. Zaman aşımı, bağlantı kopması veya belirsiz bir 0xC0AA0301 yanıtından sonra görev özgün kaydediciye yeniden bağlanmayı dener. Diskin yazılabilir olduğunu ve yazılmış kısmın imajla eşleştiğini doğruladıktan sonra bildirilen adresten sürdürür. Deneme yazımları yalnızca komutların kabul edildiğini denetler.",
+    "es": "CD-Extra graba y cierra la sesión de música con comandos Track-at-Once; después genera la imagen para la dirección de la sesión 2 que indica la grabadora y finaliza el disco. Si está marcada «Leer y verificar la imagen tras la grabación», la imagen se relee y se verifica sector a sector después de finalizar. Si la escritura de la imagen agota el tiempo de espera, la unidad se desconecta o un comando devuelve 0xC0AA0301, se intenta reconectar con la grabadora original. Tras confirmar que el disco sigue siendo grabable y que lo ya grabado coincide con la imagen de disco, se reanuda en la dirección que indica la unidad. La escritura de prueba solo comprueba que la unidad acepta los comandos.",
+    "cs": "CD-Extra zapíše a uzavře hudební relaci příkazy Track-at-Once (po stopách), potom vytvoří obrázek pro adresu relace 2, kterou nahlásí vypalovačka, a uzavře disk. Při zaškrtnuté volbě „Po vypálení obrázek načíst zpět a ověřit“ se obrázek po uzavření disku načte zpět a ověří. Po vypršení časového limitu, odpojení nebo nejednoznačné odpovědi 0xC0AA0301 se úloha pokusí znovu připojit k původní vypalovačce. Jakmile potvrdí, že na disk lze dál zapisovat a že zapsaná část odpovídá obrazu, pokračuje od nahlášené adresy. Zkušební zápis jen ověří, že vypalovačka příkazy přijímá."
   },
   " · 模拟写入": {
     "zh-CN": " · 模拟写入",
-    "en": " · test write"
+    "en": " · test write",
+    "zh-TW": " · 模擬寫入",
+    "ja": " · テスト書き込み",
+    "tr": " · deneme yazımı",
+    "es": " · escritura de prueba",
+    "cs": " · zkušební zápis"
   },
   " · 模拟写入（不改变盘片）": {
     "zh-CN": " · 模拟写入（不改变盘片）",
-    "en": " · test write (disc unchanged)"
+    "en": " · test write (disc unchanged)",
+    "zh-TW": " · 模擬寫入（不改變光碟）",
+    "ja": " · テスト書き込み（ディスクは変更されません）",
+    "tr": " · deneme yazımı (disk değişmez)",
+    "es": " · escritura de prueba (el disco no cambia)",
+    "cs": " · zkušební zápis (disk se nezmění)"
   },
   " · 第 2 区段图片预计从 LBA {0:N0} 开始，约占盘面 {1:P0}": {
     "zh-CN": " · 第 2 区段图片预计从 LBA {0:N0} 开始，约占盘面 {1:P0}",
-    "en": " · session 2 picture expected at LBA {0:N0}, about {1:P0} of the disc"
+    "en": " · session 2 picture expected at LBA {0:N0}, about {1:P0} of the disc",
+    "zh-TW": " · 第 2 區段圖片預計從 LBA {0:N0} 開始，約占碟面 {1:P0}",
+    "ja": " · セッション 2 の画像は LBA {0:N0} から始まる見込み、盤面の約 {1:P0}",
+    "tr": " · 2. oturum resminin LBA {0:N0} adresinde başlaması bekleniyor, diskin yaklaşık {1:P0} kadarı",
+    "es": " · imagen de la sesión 2 prevista en LBA {0:N0}, aprox. {1:P0} del disco",
+    "cs": " · obrázek relace 2 má začínat na LBA {0:N0}, asi {1:P0} disku"
   },
   "CD-Extra · 第 1 区段 {0} 首音乐 · 第 2 区段图片数据轨": {
     "zh-CN": "CD-Extra · 第 1 区段 {0} 首音乐 · 第 2 区段图片数据轨",
-    "en": "CD-Extra · session 1: {0} music tracks · session 2: picture data track"
+    "en": "CD-Extra · session 1: {0} music tracks · session 2: picture data track",
+    "zh-TW": "CD-Extra · 第 1 區段 {0} 首音樂 · 第 2 區段圖片資料軌",
+    "ja": "CD-Extra · セッション 1：音楽 {0} 曲 · セッション 2：画像データ トラック",
+    "tr": "CD-Extra · 1. oturum: {0} müzik parçası · 2. oturum: resim veri izi",
+    "es": "CD-Extra · sesión 1: {0} pistas de música · sesión 2: pista de datos de imagen",
+    "cs": "CD-Extra · relace 1: počet hudebních stop {0} · relace 2: datová stopa s obrázkem"
   },
   "CD-Extra · 第 1 区段 {0} 首音乐（{1}）": {
     "zh-CN": "CD-Extra · 第 1 区段 {0} 首音乐（{1}）",
-    "en": "CD-Extra · session 1: {0} music tracks ({1})"
+    "en": "CD-Extra · session 1: {0} music tracks ({1})",
+    "zh-TW": "CD-Extra · 第 1 區段 {0} 首音樂（{1}）",
+    "ja": "CD-Extra · セッション 1：音楽 {0} 曲（{1}）",
+    "tr": "CD-Extra · 1. oturum: {0} müzik parçası ({1})",
+    "es": "CD-Extra · sesión 1: {0} pistas de música ({1})",
+    "cs": "CD-Extra · relace 1: počet hudebních stop {0} ({1})"
   },
   "CD-Extra 图片区段": {
     "zh-CN": "CD-Extra 图片区段",
-    "en": "CD-Extra picture session"
+    "en": "CD-Extra picture session",
+    "zh-TW": "CD-Extra 圖片區段",
+    "ja": "CD-Extra 画像セッション",
+    "tr": "CD-Extra resim oturumu",
+    "es": "Sesión de imagen CD-Extra",
+    "cs": "Relace CD-Extra s obrázkem"
   },
   "CD-Extra 图片区段输出位置": {
     "zh-CN": "CD-Extra 图片区段输出位置",
-    "en": "CD-Extra picture session output location"
+    "en": "CD-Extra picture session output location",
+    "zh-TW": "CD-Extra 圖片區段輸出位置",
+    "ja": "CD-Extra 画像セッションの出力先",
+    "tr": "CD-Extra resim oturumu çıktı konumu",
+    "es": "Ubicación de salida de la sesión de imagen CD-Extra",
+    "cs": "Výstupní umístění relace CD-Extra s obrázkem"
   },
   "[{0:HH:mm:ss}] CD-Extra：音轨起点 LBA {1}；": {
     "zh-CN": "[{0:HH:mm:ss}] CD-Extra：音轨起点 LBA {1}；",
-    "en": "[{0:HH:mm:ss}] CD-Extra: track starts at LBA {1}; "
+    "en": "[{0:HH:mm:ss}] CD-Extra: track starts at LBA {1}; ",
+    "zh-TW": "[{0:HH:mm:ss}] CD-Extra：音軌起點 LBA {1}；",
+    "ja": "[{0:HH:mm:ss}] CD-Extra：トラック開始 LBA {1}、",
+    "tr": "[{0:HH:mm:ss}] CD-Extra: parça başlangıcı LBA {1}; ",
+    "es": "[{0:HH:mm:ss}] CD-Extra: inicio de las pistas en LBA {1}; ",
+    "cs": "[{0:HH:mm:ss}] CD-Extra: začátek stopy na LBA {1}; "
   },
   "{0} 首 · 共 {1}": {
     "zh-CN": "{0} 首 · 共 {1}",
-    "en": "{0} tracks · {1} in total"
+    "en": "{0} tracks · {1} in total",
+    "zh-TW": "{0} 首 · 共 {1}",
+    "ja": "{0} 曲 · 合計 {1}",
+    "tr": "{0} parça · toplam {1}",
+    "es": "{0} pistas · {1} en total",
+    "cs": "Počet stop: {0} · celkem {1}"
   },
   "{0}（不足 4 秒，补静音）": {
     "zh-CN": "{0}（不足 4 秒，补静音）",
-    "en": "{0} (shorter than 4 s, padded with silence)"
+    "en": "{0} (shorter than 4 s, padded with silence)",
+    "zh-TW": "{0}（不足 4 秒，補靜音）",
+    "ja": "{0}（4 秒未満、無音を追加）",
+    "tr": "{0} (4 sn'den kısa, sessizlikle dolduruldu)",
+    "es": "{0} (menos de 4 s, se completa con silencio)",
+    "cs": "{0} (kratší než 4 s, doplněno tichem)"
   },
   "仅允许空白 CD-R 或已擦除的 CD-RW。先写入并关闭音乐区段，再按光驱报告的地址生成并写入图片区段，最后封盘。中途取消或断电可能使盘片报废；若音乐区段已关闭，音乐仍可在 CD 机播放。是否继续？": {
     "zh-CN": "仅允许空白 CD-R 或已擦除的 CD-RW。先写入并关闭音乐区段，再按光驱报告的地址生成并写入图片区段，最后封盘。中途取消或断电可能使盘片报废；若音乐区段已关闭，音乐仍可在 CD 机播放。是否继续？",
-    "en": "Only a blank CD-R or an erased CD-RW is allowed. The music session is written and closed first; then the picture session is generated for the address the recorder reports, written, and the disc is closed. Cancelling or a power loss may ruin the disc; once the music session is closed, its music still plays in CD players. Continue?"
+    "en": "Only a blank CD-R or an erased CD-RW is allowed. The music session is written and closed first; then the picture session is generated for the address the recorder reports, written, and the disc is closed. Cancelling or a power loss may ruin the disc; once the music session is closed, its music still plays in CD players. Continue?",
+    "zh-TW": "僅允許空白 CD-R 或已抹除的 CD-RW。先寫入並關閉音樂區段，再按光碟機回報的位址產生並寫入圖片區段，最後封盤。中途取消或斷電可能使光碟報廢；若音樂區段已關閉，音樂仍可在 CD 播放機播放。是否繼續？",
+    "ja": "空の CD-R または消去済みの CD-RW のみ使用できます。まず音楽セッションを書き込んで閉じ、次にドライブが報告するアドレスに合わせて画像セッションを生成して書き込み、最後にファイナライズします。途中でキャンセルしたり電源が切れたりすると、ディスクが使用できなくなる可能性があります。音楽セッションが閉じられていれば、音楽は CD プレーヤーで再生できます。続行しますか？",
+    "tr": "Yalnızca boş bir CD-R veya silinmiş bir CD-RW kullanılabilir. Önce müzik oturumu yazılıp kapatılır; ardından resim oturumu kaydedicinin bildirdiği adrese göre oluşturulup yazılır ve disk sonlandırılır. İptal etmek veya elektrik kesintisi diski kullanılamaz hâle getirebilir; müzik oturumu kapatıldıktan sonra müzik CD çalarlarda yine de çalınır. Devam edilsin mi?",
+    "es": "Solo se permite un CD-R virgen o un CD-RW borrado. Primero se graba y se cierra la sesión de música; después se genera la sesión de imagen para la dirección que indica la grabadora, se graba y se finaliza el disco. Cancelar o perder la alimentación a mitad del proceso puede inutilizar el disco; si la sesión de música ya está cerrada, la música se podrá reproducir en reproductores de CD. ¿Continuar?",
+    "cs": "Použít lze jen prázdné CD-R nebo smazané CD-RW. Nejprve se zapíše a uzavře hudební relace; potom se pro adresu nahlášenou vypalovačkou vytvoří a zapíše relace s obrázkem a disk se uzavře. Zrušení nebo výpadek napájení může disk znehodnotit; je-li hudební relace už uzavřená, hudbu půjde v CD přehrávačích přehrát i tak. Pokračovat?"
   },
   "区段间隔 {0:F1}–{1:F1} mm · 约占 {2:P1}（导出区与导入区，不能绘图）": {
     "zh-CN": "区段间隔 {0:F1}–{1:F1} mm · 约占 {2:P1}（导出区与导入区，不能绘图）",
-    "en": "Session gap {0:F1}–{1:F1} mm · about {2:P1} (lead-out and lead-in, cannot be drawn)"
+    "en": "Session gap {0:F1}–{1:F1} mm · about {2:P1} (lead-out and lead-in, cannot be drawn)",
+    "zh-TW": "區段間隔 {0:F1}–{1:F1} mm · 約占 {2:P1}（導出區與導入區，不能繪圖）",
+    "ja": "セッション間ギャップ {0:F1}–{1:F1} mm · 約 {2:P1}（リードアウトとリードイン、描画不可）",
+    "tr": "Oturum boşluğu {0:F1}–{1:F1} mm · yaklaşık {2:P1} (lead-out ve lead-in, çizim yapılamaz)",
+    "es": "Separación entre sesiones {0:F1}–{1:F1} mm · aprox. {2:P1} (lead-out y lead-in, no se puede dibujar)",
+    "cs": "Mezera mezi relacemi {0:F1}–{1:F1} mm · asi {2:P1} (lead-out a lead-in, nelze kreslit)"
   },
   "图片区 {0:F1}–{1:F1} mm · 约占 {2:P0}": {
     "zh-CN": "图片区 {0:F1}–{1:F1} mm · 约占 {2:P0}",
-    "en": "Picture {0:F1}–{1:F1} mm · about {2:P0}"
+    "en": "Picture {0:F1}–{1:F1} mm · about {2:P0}",
+    "zh-TW": "圖片區 {0:F1}–{1:F1} mm · 約占 {2:P0}",
+    "ja": "画像領域 {0:F1}–{1:F1} mm · 約 {2:P0}",
+    "tr": "Resim {0:F1}–{1:F1} mm · yaklaşık {2:P0}",
+    "es": "Imagen {0:F1}–{1:F1} mm · aprox. {2:P0}",
+    "cs": "Obrázek {0:F1}–{1:F1} mm · asi {2:P0}"
   },
   "尚未添加音乐": {
     "zh-CN": "尚未添加音乐",
-    "en": "No music added yet"
+    "en": "No music added yet",
+    "zh-TW": "尚未新增音樂",
+    "ja": "音楽はまだ追加されていません",
+    "tr": "Henüz müzik eklenmedi",
+    "es": "Aún no se ha añadido música",
+    "cs": "Zatím nebyla přidána žádná hudba"
   },
   "文件不存在": {
     "zh-CN": "文件不存在",
-    "en": "File not found"
+    "en": "File not found",
+    "zh-TW": "檔案不存在",
+    "ja": "ファイルが存在しません",
+    "tr": "Dosya bulunamadı",
+    "es": "El archivo no existe",
+    "cs": "Soubor nenalezen"
   },
   "无法读取": {
     "zh-CN": "无法读取",
-    "en": "Cannot be read"
+    "en": "Cannot be read",
+    "zh-TW": "無法讀取",
+    "ja": "読み取れません",
+    "tr": "Okunamıyor",
+    "es": "No se puede leer",
+    "cs": "Nelze načíst"
   },
   "有音乐文件无法使用，请删除或替换标红的音轨。": {
     "zh-CN": "有音乐文件无法使用，请删除或替换标红的音轨。",
-    "en": "Some music files cannot be used; remove or replace the tracks marked in red."
+    "en": "Some music files cannot be used; remove or replace the tracks marked in red.",
+    "zh-TW": "有音樂檔案無法使用，請刪除或更換標紅的音軌。",
+    "ja": "使用できない音楽ファイルがあります。赤で示されたトラックを削除するか置き換えてください。",
+    "tr": "Bazı müzik dosyaları kullanılamıyor; kırmızıyla işaretlenen parçaları kaldırın veya değiştirin.",
+    "es": "Algunos archivos de música no se pueden usar; quita o sustituye las pistas marcadas en rojo.",
+    "cs": "Některé hudební soubory nelze použít; červeně označené stopy odeberte nebo nahraďte."
   },
   "模拟写入：光驱按 Track-at-Once 走完全部写入命令，但不会改变盘片，也不会关闭区段。需要放入空白 CD-R。是否继续？": {
     "zh-CN": "模拟写入：光驱按 Track-at-Once 走完全部写入命令，但不会改变盘片，也不会关闭区段。需要放入空白 CD-R。是否继续？",
-    "en": "Test write: the recorder runs every Track-at-Once write command without changing the disc, and no session is closed. A blank CD-R must be loaded. Continue?"
+    "en": "Test write: the recorder runs every Track-at-Once write command without changing the disc, and no session is closed. A blank CD-R must be loaded. Continue?",
+    "zh-TW": "模擬寫入：光碟機按 Track-at-Once 執行完全部寫入命令，但不會改變光碟，也不會關閉區段。需要放入空白 CD-R。是否繼續？",
+    "ja": "テスト書き込み：ドライブは Track-at-Once ですべての書き込みコマンドを実行しますが、ディスクは変更されず、セッションも閉じられません。空の CD-R を挿入する必要があります。続行しますか？",
+    "tr": "Deneme yazımı: kaydedici tüm Track-at-Once yazma komutlarını diski değiştirmeden çalıştırır ve hiçbir oturum kapatılmaz. Boş bir CD-R takılı olmalıdır. Devam edilsin mi?",
+    "es": "Escritura de prueba: la grabadora ejecuta todos los comandos de escritura Track-at-Once sin cambiar el disco y sin cerrar ninguna sesión. Hay que insertar un CD-R virgen. ¿Continuar?",
+    "cs": "Zkušební zápis: vypalovačka provede všechny příkazy zápisu Track-at-Once (po stopách), aniž by disk změnila, a žádná relace se neuzavře. Je nutné vložit prázdné CD-R. Pokračovat?"
   },
   "正在生成 CD-Extra 图片区段 ISO…": {
     "zh-CN": "正在生成 CD-Extra 图片区段 ISO…",
-    "en": "Generating the CD-Extra picture session ISO…"
+    "en": "Generating the CD-Extra picture session ISO…",
+    "zh-TW": "正在產生 CD-Extra 圖片區段 ISO…",
+    "ja": "CD-Extra 画像セッションの ISO を生成しています…",
+    "tr": "CD-Extra resim oturumu ISO'su oluşturuluyor…",
+    "es": "Generando la ISO de la sesión de imagen CD-Extra…",
+    "cs": "Vytváří se ISO relace CD-Extra s obrázkem…"
   },
   "正在读取…": {
     "zh-CN": "正在读取…",
-    "en": "Reading…"
+    "en": "Reading…",
+    "zh-TW": "正在讀取…",
+    "ja": "読み取っています…",
+    "tr": "Okunuyor…",
+    "es": "Leyendo…",
+    "cs": "Načítání…"
   },
   "没有读取权限": {
     "zh-CN": "没有读取权限",
-    "en": "No permission to read"
+    "en": "No permission to read",
+    "zh-TW": "沒有讀取權限",
+    "ja": "読み取りアクセス許可がありません",
+    "tr": "Okuma izni yok",
+    "es": "Sin permiso de lectura",
+    "cs": "Chybí oprávnění ke čtení"
   },
   "添加音乐": {
     "zh-CN": "添加音乐",
-    "en": "Add music"
+    "en": "Add music",
+    "zh-TW": "新增音樂",
+    "ja": "音楽を追加",
+    "tr": "Müzik ekle",
+    "es": "Añadir música",
+    "cs": "Přidat hudbu"
   },
   "第 2 区段起点 LBA {0}{1}。\n": {
     "zh-CN": "第 2 区段起点 LBA {0}{1}。\n",
-    "en": "session 2 starts at LBA {0}{1}.\n"
+    "en": "session 2 starts at LBA {0}{1}.\n",
+    "zh-TW": "第 2 區段起點 LBA {0}{1}。\n",
+    "ja": "セッション 2 開始 LBA {0}{1}。\n",
+    "tr": "2. oturum başlangıcı: LBA {0}{1}.\n",
+    "es": "inicio de la sesión 2 en LBA {0}{1}.\n",
+    "cs": "relace 2 začíná na LBA {0}{1}.\n"
   },
   "第 2 区段预计从 LBA {0:N0} 开始；刻录时按光驱报告的实际地址生成图片。": {
     "zh-CN": "第 2 区段预计从 LBA {0:N0} 开始；刻录时按光驱报告的实际地址生成图片。",
-    "en": "Session 2 is expected at LBA {0:N0}; burning generates the picture for the address the recorder reports."
+    "en": "Session 2 is expected at LBA {0:N0}; burning generates the picture for the address the recorder reports.",
+    "zh-TW": "第 2 區段預計從 LBA {0:N0} 開始；燒錄時按光碟機回報的實際位址產生圖片。",
+    "ja": "セッション 2 は LBA {0:N0} から始まる見込みです。書き込み時には、ドライブが報告する実際のアドレスに合わせて画像を生成します。",
+    "tr": "2. oturumun LBA {0:N0} adresinde başlaması bekleniyor; yazma sırasında resim, kaydedicinin bildirdiği adrese göre oluşturulur.",
+    "es": "La sesión 2 está prevista en LBA {0:N0}; al grabar, la imagen se genera para la dirección real que indica la grabadora.",
+    "cs": "Relace 2 má začínat na LBA {0:N0}; při vypalování se obrázek vytvoří pro adresu, kterou nahlásí vypalovačka."
   },
   "输出图片区段 (.iso)": {
     "zh-CN": "输出图片区段 (.iso)",
-    "en": "Picture session output (.iso)"
+    "en": "Picture session output (.iso)",
+    "zh-TW": "輸出圖片區段 (.iso)",
+    "ja": "画像セッションを出力 (.iso)",
+    "tr": "Resim oturumu çıktısı (.iso)",
+    "es": "Salida de la sesión de imagen (.iso)",
+    "cs": "Výstup relace s obrázkem (.iso)"
   },
   "需要 44.1 kHz、16 位、立体声 PCM 的 WAV 文件": {
     "zh-CN": "需要 44.1 kHz、16 位、立体声 PCM 的 WAV 文件",
-    "en": "Needs a 44.1 kHz, 16-bit stereo PCM WAV file"
+    "en": "Needs a 44.1 kHz, 16-bit stereo PCM WAV file",
+    "zh-TW": "需要 44.1 kHz、16 位元、立體聲 PCM 的 WAV 檔案",
+    "ja": "44.1 kHz・16 ビット・ステレオ PCM の WAV ファイルが必要です",
+    "tr": "44,1 kHz, 16 bit, stereo PCM WAV dosyası gerekir",
+    "es": "Se necesita un archivo WAV PCM de 44,1 kHz, 16 bits y estéreo",
+    "cs": "Vyžaduje soubor WAV se stereofonním PCM 44,1 kHz / 16 bitů"
   },
   "音乐 {0:P0} · 区段间隔 {1:P1} · 图片 {2:P0}": {
     "zh-CN": "音乐 {0:P0} · 区段间隔 {1:P1} · 图片 {2:P0}",
-    "en": "Music {0:P0} · gap {1:P1} · picture {2:P0}"
+    "en": "Music {0:P0} · gap {1:P1} · picture {2:P0}",
+    "zh-TW": "音樂 {0:P0} · 區段間隔 {1:P1} · 圖片 {2:P0}",
+    "ja": "音楽 {0:P0} · セッション間ギャップ {1:P1} · 画像 {2:P0}",
+    "tr": "Müzik {0:P0} · boşluk {1:P1} · resim {2:P0}",
+    "es": "Música {0:P0} · separación {1:P1} · imagen {2:P0}",
+    "cs": "Hudba {0:P0} · mezera {1:P1} · obrázek {2:P0}"
   },
   "音乐区 {0:F1}–{1:F1} mm · 约占 {2:P0}": {
     "zh-CN": "音乐区 {0:F1}–{1:F1} mm · 约占 {2:P0}",
-    "en": "Music {0:F1}–{1:F1} mm · about {2:P0}"
+    "en": "Music {0:F1}–{1:F1} mm · about {2:P0}",
+    "zh-TW": "音樂區 {0:F1}–{1:F1} mm · 約占 {2:P0}",
+    "ja": "音楽領域 {0:F1}–{1:F1} mm · 約 {2:P0}",
+    "tr": "Müzik {0:F1}–{1:F1} mm · yaklaşık {2:P0}",
+    "es": "Música {0:F1}–{1:F1} mm · aprox. {2:P0}",
+    "cs": "Hudba {0:F1}–{1:F1} mm · asi {2:P0}"
   },
   "音乐太长：音乐区之后没有足够空间写入图片区段。": {
     "zh-CN": "音乐太长：音乐区之后没有足够空间写入图片区段。",
-    "en": "The music is too long: no room is left for the picture session."
+    "en": "The music is too long: no room is left for the picture session.",
+    "zh-TW": "音樂太長：音樂區之後沒有足夠空間寫入圖片區段。",
+    "ja": "音楽が長すぎます：音楽領域の後に画像セッションを書き込む十分な空きがありません。",
+    "tr": "Müzik çok uzun: resim oturumu için yer kalmıyor.",
+    "es": "La música es demasiado larga: no queda espacio suficiente para la sesión de imagen.",
+    "cs": "Hudba je příliš dlouhá: na relaci s obrázkem nezbývá místo."
   },
   "（模拟写入，未改变盘片）": {
     "zh-CN": "（模拟写入，未改变盘片）",
-    "en": " (test write, disc unchanged)"
+    "en": " (test write, disc unchanged)",
+    "zh-TW": "（模擬寫入，未改變光碟）",
+    "ja": "（テスト書き込み、ディスクは変更されていません）",
+    "tr": " (deneme yazımı, disk değişmedi)",
+    "es": " (escritura de prueba, el disco no cambió)",
+    "cs": " (zkušební zápis, disk se nezměnil)"
   },
   "CD-Extra：导出第 2 区段（图片数据轨）的 ISO，只适用于从下方起点开始的第 2 区段；程序内刻录会自动写入音乐和图片两个区段。": {
     "zh-CN": "CD-Extra：导出第 2 区段（图片数据轨）的 ISO，只适用于从下方起点开始的第 2 区段；程序内刻录会自动写入音乐和图片两个区段。",
-    "en": "CD-Extra: exports the ISO of session 2 (the picture data track), valid only for a session 2 that starts at the address below; burning in the app writes both the music and the picture session."
+    "en": "CD-Extra: exports the ISO of session 2 (the picture data track), valid only for a session 2 that starts at the address below; burning in the app writes both the music and the picture session.",
+    "zh-TW": "CD-Extra：匯出第 2 區段（圖片資料軌）的 ISO，只適用於從下方起點開始的第 2 區段；程式內燒錄會自動寫入音樂和圖片兩個區段。",
+    "ja": "CD-Extra：セッション 2（画像データ トラック）の ISO をエクスポートします。下記の開始位置から始まるセッション 2 にのみ使用できます。アプリ内で書き込む場合は、音楽と画像の 2 つのセッションが自動的に書き込まれます。",
+    "tr": "CD-Extra: 2. oturumun (resim veri izi) ISO'sunu dışa aktarır; yalnızca aşağıdaki adreste başlayan bir 2. oturum için geçerlidir. Uygulama içinden yazma, hem müzik hem de resim oturumunu yazar.",
+    "es": "CD-Extra: exporta la ISO de la sesión 2 (la pista de datos de imagen), válida solo para una sesión 2 que empiece en la dirección indicada abajo; la grabación desde la aplicación graba automáticamente las dos sesiones, la de música y la de imagen.",
+    "cs": "CD-Extra: exportuje ISO relace 2 (datové stopy s obrázkem), platné jen pro relaci 2 začínající na níže uvedené adrese; vypalování v aplikaci zapíše hudební relaci i relaci s obrázkem."
   },
   "随盘文件太大：图片区段放不下这些文件。": {
     "zh-CN": "随盘文件太大：图片区段放不下这些文件。",
-    "en": "The disc files are too large for the picture session."
+    "en": "The disc files are too large for the picture session.",
+    "zh-TW": "隨碟檔案太大：圖片區段放不下這些檔案。",
+    "ja": "ディスクに収録するファイルが大きすぎます：画像セッションに収まりません。",
+    "tr": "Diske eklenen dosyalar resim oturumu için çok büyük.",
+    "es": "Los archivos incluidos en el disco son demasiado grandes: no caben en la sesión de imagen.",
+    "cs": "Soubory na disku jsou pro relaci s obrázkem příliš velké."
   },
   "图片区段无法规划：{0}": {
     "zh-CN": "图片区段无法规划：{0}",
-    "en": "The picture session cannot be planned: {0}"
+    "en": "The picture session cannot be planned: {0}",
+    "zh-TW": "圖片區段無法規劃：{0}",
+    "ja": "画像セッションを計画できません：{0}",
+    "tr": "Resim oturumu planlanamıyor: {0}",
+    "es": "No se puede planificar la sesión de imagen: {0}",
+    "cs": "Relaci s obrázkem nelze naplánovat: {0}"
   },
   "[{0:HH:mm:ss}] 已载入 {1} 的 CD-Extra 图片区段几何与起点（LBA {2:N0}）。\n": {
     "zh-CN": "[{0:HH:mm:ss}] 已载入 {1} 的 CD-Extra 图片区段几何与起点（LBA {2:N0}）。\n",
-    "en": "[{0:HH:mm:ss}] Loaded the CD-Extra picture-session geometry and start (LBA {2:N0}) from {1}.\n"
+    "en": "[{0:HH:mm:ss}] Loaded the CD-Extra picture-session geometry and start (LBA {2:N0}) from {1}.\n",
+    "zh-TW": "[{0:HH:mm:ss}] 已載入 {1} 的 CD-Extra 圖片區段幾何與起點（LBA {2:N0}）。\n",
+    "ja": "[{0:HH:mm:ss}] {1} の CD-Extra 画像セッションのジオメトリと開始位置（LBA {2:N0}）を読み込みました。\n",
+    "tr": "[{0:HH:mm:ss}] CD-Extra resim oturumu geometrisi ve başlangıcı (LBA {2:N0}) {1} dosyasından yüklendi.\n",
+    "es": "[{0:HH:mm:ss}] Geometría e inicio (LBA {2:N0}) de la sesión de imagen CD-Extra cargados desde {1}.\n",
+    "cs": "[{0:HH:mm:ss}] Pro {1} načtena geometrie a začátek relace CD-Extra s obrázkem (LBA {2:N0}).\n"
   },
   "模拟写入完成": {
     "zh-CN": "模拟写入完成",
-    "en": "Test write complete"
+    "en": "Test write complete",
+    "zh-TW": "模擬寫入完成",
+    "ja": "テスト書き込み完了",
+    "tr": "Deneme yazımı tamamlandı",
+    "es": "Escritura de prueba terminada",
+    "cs": "Zkušební zápis dokončen"
   },
   "光驱接受了全部写入命令，盘片没有被改变。": {
     "zh-CN": "光驱接受了全部写入命令，盘片没有被改变。",
-    "en": "The recorder accepted every write command; the disc was not changed."
+    "en": "The recorder accepted every write command; the disc was not changed.",
+    "zh-TW": "光碟機接受了全部寫入命令，光碟沒有被改變。",
+    "ja": "ドライブはすべての書き込みコマンドを受け付けました。ディスクは変更されていません。",
+    "tr": "Kaydedici tüm yazma komutlarını kabul etti; disk değişmedi.",
+    "es": "La grabadora aceptó todos los comandos de escritura; el disco no cambió.",
+    "cs": "Vypalovačka přijala všechny příkazy zápisu; disk se nezměnil."
   },
   "Xaml.CdExtraMeasuredStart": {
     "zh-CN": "实测第 2 区段起点 LBA（可选）",
-    "en": "Measured session 2 start LBA (optional)"
+    "en": "Measured session 2 start LBA (optional)",
+    "zh-TW": "實測第 2 區段起點 LBA（選填）",
+    "ja": "実測したセッション 2 の開始 LBA（省略可）",
+    "tr": "Ölçülen 2. oturum başlangıç LBA'sı (isteğe bağlı)",
+    "es": "LBA de inicio medido de la sesión 2 (opcional)",
+    "cs": "Naměřený začátek relace 2 (LBA, volitelné)"
   },
   "留空则按预计起点 LBA {0:N0} 生成（假设第 1 区段按 Track-at-Once 刻录）。用其他软件刻录时，先刻录音乐区段并保持可追加，再填入 cdrecord -msinfo 输出的第二个数后重新生成。": {
     "zh-CN": "留空则按预计起点 LBA {0:N0} 生成（假设第 1 区段按 Track-at-Once 刻录）。用其他软件刻录时，先刻录音乐区段并保持可追加，再填入 cdrecord -msinfo 输出的第二个数后重新生成。",
-    "en": "Leave empty to use the predicted start, LBA {0:N0} (session 1 written Track-at-Once). When burning with other software, write the music session first and keep the disc appendable, then enter the second number printed by cdrecord -msinfo and generate again."
+    "en": "Leave empty to use the predicted start, LBA {0:N0} (session 1 written Track-at-Once). When burning with other software, write the music session first and keep the disc appendable, then enter the second number printed by cdrecord -msinfo and generate again.",
+    "zh-TW": "留空則按預計起點 LBA {0:N0} 產生（假設第 1 區段按 Track-at-Once 燒錄）。用其他軟體燒錄時，先燒錄音樂區段並保持可追加，再填入 cdrecord -msinfo 輸出的第二個數字後重新產生。",
+    "ja": "空欄の場合は、予測した開始位置 LBA {0:N0} で生成します（セッション 1 を Track-at-Once で書き込む前提）。他のソフトウェアで書き込む場合は、先に音楽セッションを書き込んで追記可能な状態にしておき、cdrecord -msinfo が出力する 2 番目の数値を入力してから再生成してください。",
+    "tr": "Öngörülen başlangıcı, LBA {0:N0}, kullanmak için boş bırakın (1. oturumun Track-at-Once ile yazıldığı varsayılır). Başka bir yazılımla yazarken önce müzik oturumunu yazıp diski eklenebilir bırakın, ardından cdrecord -msinfo çıktısındaki ikinci sayıyı girip yeniden oluşturun.",
+    "es": "Déjalo vacío para generar con el inicio previsto, LBA {0:N0} (se supone la sesión 1 grabada en Track-at-Once). Si grabas con otro programa, graba primero la sesión de música dejando el disco abierto para añadir sesiones; luego introduce el segundo número que muestra cdrecord -msinfo y vuelve a generar.",
+    "cs": "Když pole necháte prázdné, použije se předpokládaný začátek LBA {0:N0} (relace 1 zapsaná po stopách, Track-at-Once). Při vypalování v jiném programu nejprve zapište hudební relaci a nechte disk otevřený pro další zápis, potom zadejte druhé číslo z výstupu cdrecord -msinfo a obrázek vytvořte znovu."
   },
   "留空则按预计起点生成（假设第 1 区段按 Track-at-Once 刻录）。用其他软件刻录时，先刻录音乐区段并保持可追加，再填入 cdrecord -msinfo 输出的第二个数后重新生成。": {
     "zh-CN": "留空则按预计起点生成（假设第 1 区段按 Track-at-Once 刻录）。用其他软件刻录时，先刻录音乐区段并保持可追加，再填入 cdrecord -msinfo 输出的第二个数后重新生成。",
-    "en": "Leave empty to use the predicted start (session 1 written Track-at-Once). When burning with other software, write the music session first and keep the disc appendable, then enter the second number printed by cdrecord -msinfo and generate again."
+    "en": "Leave empty to use the predicted start (session 1 written Track-at-Once). When burning with other software, write the music session first and keep the disc appendable, then enter the second number printed by cdrecord -msinfo and generate again.",
+    "zh-TW": "留空則按預計起點產生（假設第 1 區段按 Track-at-Once 燒錄）。用其他軟體燒錄時，先燒錄音樂區段並保持可追加，再填入 cdrecord -msinfo 輸出的第二個數字後重新產生。",
+    "ja": "空欄の場合は、予測した開始位置で生成します（セッション 1 を Track-at-Once で書き込む前提）。他のソフトウェアで書き込む場合は、先に音楽セッションを書き込んで追記可能な状態にしておき、cdrecord -msinfo が出力する 2 番目の数値を入力してから再生成してください。",
+    "tr": "Öngörülen başlangıcı kullanmak için boş bırakın (1. oturumun Track-at-Once ile yazıldığı varsayılır). Başka bir yazılımla yazarken önce müzik oturumunu yazıp diski eklenebilir bırakın, ardından cdrecord -msinfo çıktısındaki ikinci sayıyı girip yeniden oluşturun.",
+    "es": "Déjalo vacío para generar con el inicio previsto (se supone la sesión 1 grabada en Track-at-Once). Si grabas con otro programa, graba primero la sesión de música dejando el disco abierto para añadir sesiones; luego introduce el segundo número que muestra cdrecord -msinfo y vuelve a generar.",
+    "cs": "Když pole necháte prázdné, použije se předpokládaný začátek (relace 1 zapsaná po stopách, Track-at-Once). Při vypalování v jiném programu nejprve zapište hudební relaci a nechte disk otevřený pro další zápis, potom zadejte druhé číslo z výstupu cdrecord -msinfo a obrázek vytvořte znovu."
   },
   "实测第 2 区段起点需要填写 LBA，即 cdrecord -msinfo 输出的第二个数。": {
     "zh-CN": "实测第 2 区段起点需要填写 LBA，即 cdrecord -msinfo 输出的第二个数。",
-    "en": "The measured session 2 start must be an LBA: the second number printed by cdrecord -msinfo."
+    "en": "The measured session 2 start must be an LBA: the second number printed by cdrecord -msinfo.",
+    "zh-TW": "實測第 2 區段起點需要填寫 LBA，即 cdrecord -msinfo 輸出的第二個數字。",
+    "ja": "実測したセッション 2 の開始位置には LBA、つまり cdrecord -msinfo が出力する 2 番目の数値を入力してください。",
+    "tr": "Ölçülen 2. oturum başlangıcı bir LBA olmalıdır: cdrecord -msinfo çıktısındaki ikinci sayı.",
+    "es": "El inicio medido de la sesión 2 debe ser un LBA: el segundo número que muestra cdrecord -msinfo.",
+    "cs": "Naměřený začátek relace 2 musí být LBA: druhé číslo z výstupu cdrecord -msinfo."
   },
   "当前的刻录后端不支持 CD-Extra 刻录；可以在导出页生成图片区段 ISO 后用其他软件刻录。": {
     "zh-CN": "当前的刻录后端不支持 CD-Extra 刻录；可以在导出页生成图片区段 ISO 后用其他软件刻录。",
-    "en": "This recorder back end cannot burn CD-Extra discs; export the picture session ISO and burn it with other software."
+    "en": "This recorder back end cannot burn CD-Extra discs; export the picture session ISO and burn it with other software.",
+    "zh-TW": "目前的燒錄後端不支援 CD-Extra 燒錄；可以在匯出頁產生圖片區段 ISO 後用其他軟體燒錄。",
+    "ja": "現在の書き込みバックエンドは CD-Extra の書き込みに対応していません。エクスポート ページで画像セッションの ISO を生成し、他のソフトウェアで書き込むことができます。",
+    "tr": "Bu kaydedici arka ucu CD-Extra diskleri yazamıyor; resim oturumu ISO'sunu dışa aktarıp başka bir yazılımla yazın.",
+    "es": "El motor de grabación actual no admite la grabación CD-Extra; puedes generar la ISO de la sesión de imagen en la página Exportar y grabarla con otro programa.",
+    "cs": "Toto rozhraní vypalovačky neumí vypalovat disky CD-Extra; exportujte ISO relace s obrázkem a vypalte ho v jiném programu."
   },
   "CD-Extra 需要至少一首音乐：请在设计页添加音乐，或切换回“整盘图片”。": {
     "zh-CN": "CD-Extra 需要至少一首音乐：请在设计页添加音乐，或切换回“整盘图片”。",
-    "en": "CD-Extra needs at least one music track: add music on the Design page, or switch back to “Picture only”."
+    "en": "CD-Extra needs at least one music track: add music on the Design page, or switch back to “Picture only”.",
+    "zh-TW": "CD-Extra 需要至少一首音樂：請在設計頁新增音樂，或切換回「整張光碟圖片」。",
+    "ja": "CD-Extra には音楽が 1 曲以上必要です：デザイン ページで音楽を追加するか、「ディスク全体を画像に」に戻してください。",
+    "tr": "CD-Extra için en az bir müzik parçası gerekir: Tasarım sayfasında müzik ekleyin veya “Yalnızca resim” seçeneğine dönün.",
+    "es": "CD-Extra necesita al menos una pista de música: añade música en la página Diseño o vuelve a «Solo imagen».",
+    "cs": "CD-Extra vyžaduje aspoň jednu hudební stopu: přidejte hudbu na stránce Návrh, nebo přepněte zpět na „Jen obrázek“."
   },
   "音乐文件（WAV、MP3、FLAC、M4A、AAC、WMA）|*.wav;*.mp3;*.flac;*.m4a;*.aac;*.wma|所有文件|*.*": {
     "zh-CN": "音乐文件（WAV、MP3、FLAC、M4A、AAC、WMA）|*.wav;*.mp3;*.flac;*.m4a;*.aac;*.wma|所有文件|*.*",
-    "en": "Music files (WAV, MP3, FLAC, M4A, AAC, WMA)|*.wav;*.mp3;*.flac;*.m4a;*.aac;*.wma|All files|*.*"
+    "en": "Music files (WAV, MP3, FLAC, M4A, AAC, WMA)|*.wav;*.mp3;*.flac;*.m4a;*.aac;*.wma|All files|*.*",
+    "zh-TW": "音樂檔案（WAV、MP3、FLAC、M4A、AAC、WMA）|*.wav;*.mp3;*.flac;*.m4a;*.aac;*.wma|所有檔案|*.*",
+    "ja": "音楽ファイル（WAV、MP3、FLAC、M4A、AAC、WMA）|*.wav;*.mp3;*.flac;*.m4a;*.aac;*.wma|すべてのファイル|*.*",
+    "tr": "Müzik dosyaları (WAV, MP3, FLAC, M4A, AAC, WMA)|*.wav;*.mp3;*.flac;*.m4a;*.aac;*.wma|Tüm dosyalar|*.*",
+    "es": "Archivos de música (WAV, MP3, FLAC, M4A, AAC, WMA)|*.wav;*.mp3;*.flac;*.m4a;*.aac;*.wma|Todos los archivos|*.*",
+    "cs": "Hudební soubory (WAV, MP3, FLAC, M4A, AAC, WMA)|*.wav;*.mp3;*.flac;*.m4a;*.aac;*.wma|Všechny soubory|*.*"
   },
   "添加音乐后，这里会显示音乐区与图片区各占多少盘面。": {
     "zh-CN": "添加音乐后，这里会显示音乐区与图片区各占多少盘面。",
-    "en": "Add music to see how much of the disc the music and the picture take."
+    "en": "Add music to see how much of the disc the music and the picture take.",
+    "zh-TW": "新增音樂後，這裡會顯示音樂區與圖片區各占多少碟面。",
+    "ja": "音楽を追加すると、音楽領域と画像領域が盤面に占める割合がここに表示されます。",
+    "tr": "Müzik ve resmin diskte ne kadar yer kapladığını görmek için müzik ekleyin.",
+    "es": "Al añadir música, aquí se muestra qué parte del disco ocupan la música y la imagen.",
+    "cs": "Po přidání hudby se zde zobrazí, jakou část disku zabírá hudba a jakou obrázek."
   },
   "正在读取长度…": {
     "zh-CN": "正在读取长度…",
-    "en": "Reading the length…"
+    "en": "Reading the length…",
+    "zh-TW": "正在讀取長度…",
+    "ja": "長さを読み取っています…",
+    "tr": "Süre okunuyor…",
+    "es": "Leyendo la duración…",
+    "cs": "Načítá se délka…"
   },
   "正在读取音乐长度，完成后显示布局。": {
     "zh-CN": "正在读取音乐长度，完成后显示布局。",
-    "en": "Reading the length of the music; the layout appears when it is done."
+    "en": "Reading the length of the music; the layout appears when it is done.",
+    "zh-TW": "正在讀取音樂長度，完成後顯示配置。",
+    "ja": "音楽の長さを読み取っています。完了するとレイアウトが表示されます。",
+    "tr": "Müziğin süresi okunuyor; tamamlandığında yerleşim görüntülenir.",
+    "es": "Leyendo la duración de la música; la distribución se mostrará al terminar.",
+    "cs": "Načítá se délka hudby; rozložení se zobrazí po dokončení."
   },
   "正在转换为 CD 音频…": {
     "zh-CN": "正在转换为 CD 音频…",
-    "en": "Converting to CD audio…"
+    "en": "Converting to CD audio…",
+    "zh-TW": "正在轉換為 CD 音訊…",
+    "ja": "CD オーディオに変換しています…",
+    "tr": "CD sesine dönüştürülüyor…",
+    "es": "Convirtiendo a audio de CD…",
+    "cs": "Převod na zvuk CD…"
   },
   "无法转换为 CD 音频：{0}": {
     "zh-CN": "无法转换为 CD 音频：{0}",
-    "en": "Cannot convert to CD audio: {0}"
+    "en": "Cannot convert to CD audio: {0}",
+    "zh-TW": "無法轉換為 CD 音訊：{0}",
+    "ja": "CD オーディオに変換できません：{0}",
+    "tr": "CD sesine dönüştürülemiyor: {0}",
+    "es": "No se puede convertir a audio de CD: {0}",
+    "cs": "Nelze převést na zvuk CD: {0}"
   },
   "音乐正在转换为 CD 音频，完成后显示布局。": {
     "zh-CN": "音乐正在转换为 CD 音频，完成后显示布局。",
-    "en": "The music is being converted to CD audio; the layout appears when it is done."
+    "en": "The music is being converted to CD audio; the layout appears when it is done.",
+    "zh-TW": "音樂正在轉換為 CD 音訊，完成後顯示配置。",
+    "ja": "音楽を CD オーディオに変換しています。完了するとレイアウトが表示されます。",
+    "tr": "Müzik CD sesine dönüştürülüyor; tamamlandığında yerleşim görüntülenir.",
+    "es": "La música se está convirtiendo a audio de CD; la distribución se mostrará al terminar.",
+    "cs": "Hudba se převádí na zvuk CD; rozložení se zobrazí po dokončení."
   },
   "音乐仍在转换为 CD 音频，请等转换完成后再试。": {
     "zh-CN": "音乐仍在转换为 CD 音频，请等转换完成后再试。",
-    "en": "The music is still being converted to CD audio; try again when it is done."
+    "en": "The music is still being converted to CD audio; try again when it is done.",
+    "zh-TW": "音樂仍在轉換為 CD 音訊，請等轉換完成後再試。",
+    "ja": "音楽を CD オーディオに変換中です。変換が終わってからもう一度お試しください。",
+    "tr": "Müzik hâlâ CD sesine dönüştürülüyor; tamamlandığında yeniden deneyin.",
+    "es": "La música aún se está convirtiendo a audio de CD; inténtalo de nuevo cuando termine.",
+    "cs": "Hudba se stále převádí na zvuk CD; zkuste to znovu po dokončení."
   },
   "Windows 无法解码此文件（{0}）：可能缺少解码器，或文件已损坏": {
     "zh-CN": "Windows 无法解码此文件（{0}）：可能缺少解码器，或文件已损坏",
-    "en": "Windows cannot decode this file ({0}): a decoder may be missing, or the file is damaged"
+    "en": "Windows cannot decode this file ({0}): a decoder may be missing, or the file is damaged",
+    "zh-TW": "Windows 無法解碼此檔案（{0}）：可能缺少解碼器，或檔案已損毀",
+    "ja": "Windows はこのファイルをデコードできません（{0}）：デコーダーがないか、ファイルが破損している可能性があります",
+    "tr": "Windows bu dosyanın kodunu çözemiyor ({0}): bir kod çözücü eksik olabilir veya dosya bozuk",
+    "es": "Windows no puede descodificar este archivo ({0}): puede que falte un descodificador o que el archivo esté dañado",
+    "cs": "Windows tento soubor nedokáže dekódovat ({0}): možná chybí dekodér, nebo je soubor poškozený"
   }
 }
