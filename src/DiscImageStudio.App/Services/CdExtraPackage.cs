@@ -53,14 +53,14 @@ internal sealed record CdExtraPackage(int Version, CdDiscParameters Geometry, To
     {
         if (cdText is not null)
         {
-            if (cdText.Tracks.Count != music.Count) throw new ArgumentException("CD-TEXT 曲目数与音乐数不一致。");
+            if (cdText.Tracks.Count != music.Count) throw new ArgumentException(Zh.T("CD-TEXT 曲目数与音乐数不一致。", "The number of CD-TEXT tracks does not match the music."));
             _ = CdTextPacks.Encode(cdText.ToAlbum());
         }
         geometry.Validate(); tone.Validate();
-        if (music.Count is < 1 or > 98) throw new ArgumentException("请选择 1–98 首音乐。");
+        if (music.Count is < 1 or > 98) throw new ArgumentException(Zh.T("请选择 1–98 首音乐。", "Choose 1 to 98 music tracks."));
         if (trackGaps is not null && (trackGaps.Count != music.Count - 1
             || trackGaps.Any(gap => gap is < 0 or > CdExtraLayout.MaximumTrackGapSectors)))
-            throw new ArgumentException("曲间停顿必须在 0–60 秒之间。");
+            throw new ArgumentException(Zh.T("曲间停顿必须在 0–60 秒之间。", "A track gap must be from 0 to 60 seconds."));
         token.ThrowIfCancellationRequested();
         string staging = directory + ".partial-" + Guid.NewGuid().ToString("N");
         Directory.CreateDirectory(staging);
@@ -86,7 +86,7 @@ internal sealed record CdExtraPackage(int Version, CdDiscParameters Geometry, To
         for (int i = 0; i < music.Count; i++)
         {
             token.ThrowIfCancellationRequested();
-            progress($"转换音乐 {i + 1}/{music.Count}：{Path.GetFileName(music[i])}");
+            progress(Zh.F($"转换音乐 {i + 1}/{music.Count}：{Path.GetFileName(music[i])}", $"Converting music {i + 1}/{music.Count}: {Path.GetFileName(music[i])}"));
             string name = $"track-{i + 1:D2}.wav";
             string path = Path.Combine(directory, name);
             long sectors = ConvertAudio(music[i], path, geometry.TotalBytes, token);
@@ -94,16 +94,16 @@ internal sealed record CdExtraPackage(int Version, CdDiscParameters Geometry, To
                 i > 0 && trackGaps is not null ? trackGaps[i - 1] : null));
             _ = CdExtraLayout.Plan(geometry, tracks.Select(t => t.Sectors).ToArray(),
                 trackGaps: trackGaps?.Take(tracks.Count - 1).ToArray());
-            status?.Report(new($"已转换音乐 {i + 1}/{music.Count}", (i + 1.0) / music.Count));
+            status?.Report(new(Zh.F($"已转换音乐 {i + 1}/{music.Count}", $"Converted music {i + 1}/{music.Count}"), (i + 1.0) / music.Count));
         }
         CdExtraPackage package = new(1, geometry, tone, Hash(Path.Combine(directory, "artwork.png")), tracks, cdText);
         File.WriteAllText(Path.Combine(directory, ManifestName), JsonSerializer.Serialize(package, Json));
         File.WriteAllText(Path.Combine(directory, "README.txt"),
-            "CD Extra 刻录包\r\n在 DiscImageStudio 刻录页打开 CD Extra，选择“打开刻录包”。\r\n"
-            + "第一会话是 track-XX.wav 音乐，第二会话是图案数据。不要把图案另刻为 AUDIO 轨。\r\n"
-            + "图案数据镜像在音乐刻完、读取实际第二会话起点后生成；不要手工拼接 WAV 与 ISO。\r\n"
-            + "音乐越长，外圈可绘图范围越小。每轨不足 4 秒时补静音至 4 秒。\r\n"
-            + "第二会话采用 Mode 1 数据轨，镜像按刻录机报告的实际起点生成。\r\n");
+            Zh.T("CD Extra 刻录包\r\n在 DiscImageStudio 刻录页打开 CD Extra，选择“打开刻录包”。\r\n", "CD Extra burn package\r\nOpen CD Extra from the burn page of DiscImageStudio and choose \"Open package\".\r\n")
+            + Zh.T("第一会话是 track-XX.wav 音乐，第二会话是图案数据。不要把图案另刻为 AUDIO 轨。\r\n", "Session 1 is the music (track-XX.wav); session 2 is the picture data. Do not burn the picture as an AUDIO track.\r\n")
+            + Zh.T("图案数据镜像在音乐刻完、读取实际第二会话起点后生成；不要手工拼接 WAV 与 ISO。\r\n", "The picture image is generated after the music is written and the real start of session 2 is read; do not join the WAVs and an ISO by hand.\r\n")
+            + Zh.T("音乐越长，外圈可绘图范围越小。每轨不足 4 秒时补静音至 4 秒。\r\n", "The longer the music, the smaller the drawable outer area. Tracks shorter than 4 seconds are padded with silence to 4 seconds.\r\n")
+            + Zh.T("第二会话采用 Mode 1 数据轨，镜像按刻录机报告的实际起点生成。\r\n", "Session 2 is a Mode 1 data track; its image is generated for the start address the recorder reports.\r\n"));
         return package;
     }
 
@@ -111,29 +111,29 @@ internal sealed record CdExtraPackage(int Version, CdDiscParameters Geometry, To
     {
         CdExtraPackage package = JsonSerializer.Deserialize<CdExtraPackage>(
             File.ReadAllText(Path.Combine(directory, ManifestName)), Json)
-            ?? throw new InvalidDataException("刻录包为空。");
+            ?? throw new InvalidDataException(Zh.T("刻录包为空。", "The package is empty."));
         if (package.Version != 1 || package.Geometry is null || package.Tracks is null || package.Tracks.Count is < 1 or > 98)
-            throw new InvalidDataException("刻录包格式不受支持。");
+            throw new InvalidDataException(Zh.T("刻录包格式不受支持。", "The package format is not supported."));
         package.Geometry.Validate(); package.Tone.Validate();
         if (Hash(Path.Combine(directory, "artwork.png")) != package.ArtworkSha256)
-            throw new InvalidDataException("图案文件已变化，请重新准备刻录包。");
+            throw new InvalidDataException(Zh.T("图案文件已变化，请重新准备刻录包。", "The picture file has changed; prepare the package again."));
         foreach (var track in package.Tracks)
         {
             if (track is null || string.IsNullOrWhiteSpace(track.File) || track.File != Path.GetFileName(track.File) || !track.File.EndsWith(".wav", StringComparison.OrdinalIgnoreCase))
-                throw new InvalidDataException("刻录包曲目路径无效。");
+                throw new InvalidDataException(Zh.T("刻录包曲目路径无效。", "A track path in the package is invalid."));
             string path = Path.Combine(directory, track.File);
             ValidateWave(path, track.Sectors);
-            if (Hash(path) != track.Sha256) throw new InvalidDataException("音乐文件已变化：" + track.File);
+            if (Hash(path) != track.Sha256) throw new InvalidDataException(Zh.T("音乐文件已变化：", "A music file has changed: ") + track.File);
             if (track.GapBefore is { } gap && (ReferenceEquals(track, package.Tracks[0])
                 || gap is < 0 or > CdExtraLayout.MaximumTrackGapSectors))
-                throw new InvalidDataException("刻录包的曲间停顿无效。");
+                throw new InvalidDataException(Zh.T("刻录包的曲间停顿无效。", "A track gap in the package is invalid."));
         }
         if (package.CdText is { } text)
         {
             if (text.Tracks is null || text.Tracks.Count != package.Tracks.Count)
-                throw new InvalidDataException("刻录包的 CD-TEXT 曲目数与音乐数不一致。");
+                throw new InvalidDataException(Zh.T("刻录包的 CD-TEXT 曲目数与音乐数不一致。", "The number of CD-TEXT tracks in the package does not match the music."));
             try { _ = CdTextPacks.Encode(text.ToAlbum()); }
-            catch (CdTextTooLongException) { throw new InvalidDataException("刻录包的 CD-TEXT 超出一张盘的容量。"); }
+            catch (CdTextTooLongException) { throw new InvalidDataException(Zh.T("刻录包的 CD-TEXT 超出一张盘的容量。", "The package's CD-TEXT exceeds what a disc can hold.")); }
         }
         _ = package.EstimatedStart;
         return package;
@@ -162,13 +162,13 @@ internal sealed record CdExtraPackage(int Version, CdDiscParameters Geometry, To
             token.ThrowIfCancellationRequested();
             string iso = Path.Combine(session, "artwork-data.iso");
             string partial = iso + ".partial";
-            log($"第二会话从 LBA {layout.Session2StartLba} 开始，生成 {data.Sectors} 扇区的图案镜像。");
+            log(Zh.F($"第二会话从 LBA {layout.Session2StartLba} 开始，生成 {data.Sectors} 扇区的图案镜像。", $"Session 2 starts at LBA {layout.Session2StartLba}; generating a picture image of {data.Sectors} sectors."));
             try
             {
                 using (FileStream output = new(partial, FileMode.CreateNew, FileAccess.Write, FileShare.None))
                 {
                     data.Produce(output, token);
-                    if (output.Length != data.ContentLength) throw new IOException("图案镜像长度与布局不符。");
+                    if (output.Length != data.ContentLength) throw new IOException(Zh.T("图案镜像长度与布局不符。", "The picture image length does not match the layout."));
                     output.Flush(true);
                 }
                 token.ThrowIfCancellationRequested();
@@ -183,7 +183,7 @@ internal sealed record CdExtraPackage(int Version, CdDiscParameters Geometry, To
                 format = metadata.Format, sessionStart = layout.Session2StartLba, drawingStart = dataPlan.DrawingStartLba,
                 endExclusive = layout.DataEndLbaExclusive, geometry = Geometry,
             }, Json));
-            log("已保存本次刻录的图案镜像：" + iso);
+            log(Zh.T("已保存本次刻录的图案镜像：", "Saved this burn's picture image: ") + iso);
             return new CdExtraDataContent(data.Sectors, (output, cancellation) =>
             {
                 using FileStream input = File.OpenRead(iso);
@@ -216,9 +216,9 @@ internal sealed record CdExtraPackage(int Version, CdDiscParameters Geometry, To
         {
             token.ThrowIfCancellationRequested();
             count = checked(count + read);
-            if (count > maximumBytes) throw new ArgumentException("音乐超出盘片容量。");
+            if (count > maximumBytes) throw new ArgumentException(Zh.T("音乐超出盘片容量。", "The music exceeds the disc capacity."));
         }
-        if (count == 0 || count % 4 != 0) throw new InvalidDataException("音乐解码后没有完整的立体声样本。");
+        if (count == 0 || count % 4 != 0) throw new InvalidDataException(Zh.T("音乐解码后没有完整的立体声样本。", "The decoded music has no complete stereo samples."));
         return count;
     }
 
@@ -241,12 +241,12 @@ internal sealed record CdExtraPackage(int Version, CdDiscParameters Geometry, To
         {
             token.ThrowIfCancellationRequested();
             count = checked(count + read);
-            if (count > maximumBytes) throw new ArgumentException("音乐超出盘片容量。");
+            if (count > maximumBytes) throw new ArgumentException(Zh.T("音乐超出盘片容量。", "The music exceeds the disc capacity."));
             target.Write(buffer, 0, read);
         }
-        if (count == 0 || count % 4 != 0) throw new InvalidDataException("音乐解码后没有完整的立体声样本。");
+        if (count == 0 || count % 4 != 0) throw new InvalidDataException(Zh.T("音乐解码后没有完整的立体声样本。", "The decoded music has no complete stereo samples."));
         long padded = Math.Max(300 * 2352L, checked((count + 2351) / 2352 * 2352));
-        if (padded > maximumBytes) throw new ArgumentException("音乐对齐后的长度超出盘片容量。");
+        if (padded > maximumBytes) throw new ArgumentException(Zh.T("音乐对齐后的长度超出盘片容量。", "The music exceeds the disc capacity after alignment."));
         target.SetLength(44 + padded);
         target.Position = 0;
         Span<byte> header = stackalloc byte[44];
@@ -263,7 +263,7 @@ internal sealed record CdExtraPackage(int Version, CdDiscParameters Geometry, To
 
     private static void ValidateWave(string path, long sectors)
     {
-        if (sectors < 300 || sectors > 450000) throw new InvalidDataException("曲目长度无效。");
+        if (sectors < 300 || sectors > 450000) throw new InvalidDataException(Zh.T("曲目长度无效。", "The track length is invalid."));
         using FileStream file = File.OpenRead(path);
         Span<byte> h = stackalloc byte[44]; file.ReadExactly(h);
         if (!h[..4].SequenceEqual("RIFF"u8) || !h.Slice(8, 8).SequenceEqual("WAVEfmt "u8)
@@ -275,7 +275,7 @@ internal sealed record CdExtraPackage(int Version, CdDiscParameters Geometry, To
             || !h.Slice(36, 4).SequenceEqual("data"u8)
             || BinaryPrimitives.ReadUInt32LittleEndian(h[40..]) != sectors * 2352
             || file.Length != 44 + sectors * 2352)
-            throw new InvalidDataException("曲目不是刻录包的标准 CD PCM：" + path);
+            throw new InvalidDataException(Zh.T("曲目不是刻录包的标准 CD PCM：", "The track is not the package's standard CD PCM: ") + path);
     }
 
     private static string Hash(string path)

@@ -1,3 +1,4 @@
+using DiscImageStudio.Core;
 using System.Net;
 using System.Text.Json;
 
@@ -21,16 +22,16 @@ public sealed class AppleMusicClient
 
     public static string StoreName(AppleStore store) => store switch
     {
-        AppleStore.HongKong => "香港区",
-        AppleStore.Japan => "日本区",
-        _ => "美国区",
+        AppleStore.HongKong => Zh.T("香港区", "Hong Kong store"),
+        AppleStore.Japan => Zh.T("日本区", "Japan store"),
+        _ => Zh.T("美国区", "US store"),
     };
 
     public async Task<IReadOnlyList<AlbumCandidate>> SearchAsync(string? album, string? artist, AppleStore store,
         CancellationToken cancellationToken = default)
     {
         string term = string.Join(" ", new[] { artist, album }.Where(part => !string.IsNullOrWhiteSpace(part)).Select(part => part!.Trim()));
-        if (term.Length == 0) throw new AlbumLookupException("请填写专辑名或艺术家。");
+        if (term.Length == 0) throw new AlbumLookupException(Zh.T("请填写专辑名或艺术家。", "Enter an album title or an artist."));
         using JsonDocument document = await GetAsync("search?" + OnlineHttp.Query(("term", term), ("country", StoreCode(store)),
             ("media", "music"), ("entity", "album"), ("limit", "15")), cancellationToken).ConfigureAwait(false);
         List<AlbumCandidate> candidates = [];
@@ -60,12 +61,12 @@ public sealed class AppleMusicClient
             .ThenBy(song => OnlineHttp.Number(song, "trackNumber") ?? 0)
             .ToArray();
         if (songs.Length == 0)
-            throw new AlbumLookupException($"Apple {StoreName(store)}没有返回这张专辑的曲目，可换个区域再试。");
+            throw new AlbumLookupException(Zh.F($"Apple {StoreName(store)}没有返回这张专辑的曲目，可换个区域再试。", $"The Apple {StoreName(store)} returned no tracks for this album; try another region."));
         string albumArtist = collection is { } c ? OnlineHttp.Text(c, "artistName") ?? candidate.Artist : candidate.Artist;
         List<AlbumTrackInfo> tracks = songs.Select((song, index) => new AlbumTrackInfo(index + 1,
             OnlineHttp.Text(song, "trackName") ?? $"Track {index + 1}", OnlineHttp.Text(song, "artistName") ?? albumArtist)).ToList();
         return new AlbumDetails(AlbumSource.Apple, collection is { } album ? OnlineHttp.Text(album, "collectionName") ?? candidate.Title : candidate.Title,
-            albumArtist, tracks, "Apple " + StoreName(store) + "（Apple 不翻译曲名）");
+            albumArtist, tracks, "Apple " + StoreName(store) + Zh.T("（Apple 不翻译曲名）", " (Apple does not translate titles)"));
     }
 
     private static async Task<JsonDocument> GetAsync(string relative, CancellationToken cancellationToken)
@@ -74,10 +75,10 @@ public sealed class AppleMusicClient
         if (reply.Status != HttpStatusCode.OK)
         {
             throw new AlbumLookupException((int)reply.Status is 403 or 429
-                ? "Apple 暂时限制了查询次数，请稍后再试。" : $"Apple 返回错误 {(int)reply.Status}。",
+                ? Zh.T("Apple 暂时限制了查询次数，请稍后再试。", "Apple is limiting requests for the moment; try again later.") : Zh.F($"Apple 返回错误 {(int)reply.Status}。", $"Apple returned error {(int)reply.Status}."),
                 retryable: (int)reply.Status is 403 or 429 or 503);
         }
         try { return JsonDocument.Parse(reply.Body); }
-        catch (JsonException exception) { throw new AlbumLookupException("Apple 返回的数据无法识别。", false, exception); }
+        catch (JsonException exception) { throw new AlbumLookupException(Zh.T("Apple 返回的数据无法识别。", "The data returned by Apple could not be understood."), false, exception); }
     }
 }

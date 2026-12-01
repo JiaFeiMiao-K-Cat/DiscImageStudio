@@ -1,3 +1,4 @@
+using DiscImageStudio.Core;
 using System.Globalization;
 using System.Net;
 using System.Net.Http;
@@ -90,11 +91,11 @@ public static class OnlineHttp
         }
         catch (HttpRequestException exception)
         {
-            throw new AlbumLookupException("无法连接网络：" + exception.Message, retryable: true, exception);
+            throw new AlbumLookupException(Zh.T("无法连接网络：", "Could not connect to the network: ") + exception.Message, retryable: true, exception);
         }
         catch (TaskCanceledException exception) when (!cancellationToken.IsCancellationRequested)
         {
-            throw new AlbumLookupException("网络请求超时。", retryable: true, exception);
+            throw new AlbumLookupException(Zh.T("网络请求超时。", "The network request timed out."), retryable: true, exception);
         }
     }
 

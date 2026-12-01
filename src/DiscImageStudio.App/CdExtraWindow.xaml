@@ -1,6 +1,7 @@
 <app:TransitionWindow x:Class="DiscImageStudio.CdExtraWindow"
         xmlns:app="clr-namespace:DiscImageStudio"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:loc="clr-namespace:DiscImageStudio.Localization"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="clr-namespace:DiscImageStudio.Controls"
         xmlns:icons="http://metro.mahapps.com/winfx/xaml/iconpacks"
@@ -52,7 +53,7 @@
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
             <StackPanel Margin="24,18,24,16" MaxWidth="1120">
                 <TextBlock Text="CD Extra" Style="{StaticResource H1Title}" />
-                <TextBlock Text="内圈播放音乐，外圈刻录图案。使用空白 CD-R。"
+                <TextBlock Text="{loc:Zh '内圈播放音乐，外圈刻录图案。使用空白 CD-R。'}"
                            Style="{StaticResource PageSubtitle}" Margin="0,4,0,16" />
 
                 <Grid x:Name="_editing">
@@ -66,7 +67,7 @@
                         <GroupBox.Header>
                             <StackPanel Orientation="Horizontal">
                                 <icons:PackIconLucide Kind="Music" Style="{StaticResource CdExtraCardIcon}" />
-                                <TextBlock Text="音乐曲目" Style="{StaticResource CardTitle}" VerticalAlignment="Center" />
+                                <TextBlock Text="{loc:Zh '音乐曲目'}" Style="{StaticResource CardTitle}" VerticalAlignment="Center" />
                             </StackPanel>
                         </GroupBox.Header>
                         <StackPanel>
@@ -75,7 +76,7 @@
                                 <StackPanel Orientation="Horizontal">
                                     <icons:PackIconLucide Kind="Plus" Width="14" Height="14"
                                                          VerticalAlignment="Center" Margin="0,0,6,0" />
-                                    <TextBlock Text="添加音乐…" />
+                                    <TextBlock Text="{loc:Zh '添加音乐…'}" />
                                 </StackPanel>
                             </Button>
                             <Border Background="{DynamicResource BackgroundBrush}"
@@ -85,7 +86,7 @@
                                     <ListBox x:Name="_list" Background="Transparent" BorderThickness="0"
                                              ItemContainerStyle="{StaticResource RowListBoxItem}"
                                              ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                                             AutomationProperties.Name="音乐曲目">
+                                             AutomationProperties.Name="{loc:Zh '音乐曲目'}">
                                         <ListBox.ItemTemplate>
                                             <DataTemplate>
                                                 <Grid Margin="6,0,2,0">
@@ -101,13 +102,13 @@
                                                                VerticalAlignment="Center" />
                                                     <!-- Silence in front of this track; the first track has the fixed pre-gap. -->
                                                     <StackPanel x:Name="Gap" Grid.Column="2" Orientation="Horizontal" Margin="10,2,0,2"
-                                                                ToolTip="这首歌前的停顿，0 为紧接上一首播放">
-                                                        <TextBlock Text="前停顿" Style="{StaticResource CompactHint}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                                                ToolTip="{loc:Zh '这首歌前的停顿，0 为紧接上一首播放'}">
+                                                        <TextBlock Text="{loc:Zh '前停顿'}" Style="{StaticResource CompactHint}" VerticalAlignment="Center" Margin="0,0,6,0" />
                                                         <TextBox x:Name="GapBox" Text="{Binding GapText, UpdateSourceTrigger=PropertyChanged}"
                                                                  Style="{StaticResource CompactTextBox}" Width="46" Height="26" Padding="4,0"
                                                                  HorizontalContentAlignment="Right" VerticalContentAlignment="Center"
-                                                                 AutomationProperties.Name="前停顿（秒）" />
-                                                        <TextBlock Text="秒" Style="{StaticResource CompactHint}" VerticalAlignment="Center" Margin="4,0,0,0" />
+                                                                 AutomationProperties.Name="{loc:Zh '前停顿（秒）'}" />
+                                                        <TextBlock Text="{loc:Zh '秒'}" Style="{StaticResource CompactHint}" VerticalAlignment="Center" Margin="4,0,0,0" />
                                                     </StackPanel>
                                                 </Grid>
                                                 <DataTemplate.Triggers>
@@ -116,13 +117,13 @@
                                                     </DataTrigger>
                                                     <DataTrigger Binding="{Binding GapInvalid}" Value="True">
                                                         <Setter TargetName="GapBox" Property="BorderBrush" Value="{DynamicResource DangerBrush}" />
-                                                        <Setter TargetName="GapBox" Property="ToolTip" Value="请填 0 到 60 秒之间的数字" />
+                                                        <Setter TargetName="GapBox" Property="ToolTip" Value="{loc:Zh '请填 0 到 60 秒之间的数字'}" />
                                                     </DataTrigger>
                                                 </DataTemplate.Triggers>
                                             </DataTemplate>
                                         </ListBox.ItemTemplate>
                                     </ListBox>
-                                    <TextBlock Text="尚未添加曲目" HorizontalAlignment="Center"
+                                    <TextBlock Text="{loc:Zh '尚未添加曲目'}" HorizontalAlignment="Center"
                                                VerticalAlignment="Center" IsHitTestVisible="False">
                                         <TextBlock.Style>
                                             <Style TargetType="TextBlock" BasedOn="{StaticResource HintText}">
@@ -138,33 +139,33 @@
                                 </Grid>
                             </Border>
                             <WrapPanel Margin="0,10,0,0">
-                                <Button x:Name="SortMusicButton" Content="按文件名排序" Style="{StaticResource CompactButton}"
-                                        ToolTip="按文件名升序排列，数字按数值排序" IsEnabled="False" Margin="0,0,6,0" />
-                                <Button x:Name="MoveUpButton" Content="上移" Style="{StaticResource CompactButton}" Margin="0,0,6,0" />
-                                <Button x:Name="MoveDownButton" Content="下移" Style="{StaticResource CompactButton}" Margin="0,0,6,0" />
-                                <Button x:Name="RemoveMusicButton" Content="移除" Style="{StaticResource QuietButton}" Height="32" />
+                                <Button x:Name="SortMusicButton" Content="{loc:Zh '按文件名排序'}" Style="{StaticResource CompactButton}"
+                                        ToolTip="{loc:Zh '按文件名升序排列，数字按数值排序'}" IsEnabled="False" Margin="0,0,6,0" />
+                                <Button x:Name="MoveUpButton" Content="{loc:Zh '上移'}" Style="{StaticResource CompactButton}" Margin="0,0,6,0" />
+                                <Button x:Name="MoveDownButton" Content="{loc:Zh '下移'}" Style="{StaticResource CompactButton}" Margin="0,0,6,0" />
+                                <Button x:Name="RemoveMusicButton" Content="{loc:Zh '移除'}" Style="{StaticResource QuietButton}" Height="32" />
                             </WrapPanel>
                             <WrapPanel Margin="0,8,0,0">
-                                <TextBlock Text="曲间停顿" Style="{StaticResource InlineText}" VerticalAlignment="Center" Margin="0,0,10,0" />
-                                <Button x:Name="NoGapsButton" Content="全部不停顿" Style="{StaticResource CompactButton}"
-                                        ToolTip="每首紧接上一首播放（需要光驱支持 SAO 写入）" IsEnabled="False" Margin="0,0,6,0" />
-                                <Button x:Name="DefaultGapsButton" Content="全部 2 秒" Style="{StaticResource CompactButton}"
-                                        ToolTip="恢复默认的约 2 秒停顿" IsEnabled="False" />
+                                <TextBlock Text="{loc:Zh '曲间停顿'}" Style="{StaticResource InlineText}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                <Button x:Name="NoGapsButton" Content="{loc:Zh '全部不停顿'}" Style="{StaticResource CompactButton}"
+                                        ToolTip="{loc:Zh '每首紧接上一首播放（需要光驱支持 SAO 写入）'}" IsEnabled="False" Margin="0,0,6,0" />
+                                <Button x:Name="DefaultGapsButton" Content="{loc:Zh '全部 2 秒'}" Style="{StaticResource CompactButton}"
+                                        ToolTip="{loc:Zh '恢复默认的约 2 秒停顿'}" IsEnabled="False" />
                             </WrapPanel>
-                            <TextBlock Text="按列表顺序播放。支持 WAV、MP3、FLAC、M4A、AAC、WMA，取决于 Windows 解码器。每首前的停顿可在列表右侧单独修改（0–60 秒）；不是 2 秒时需要光驱支持 SAO 写入。"
+                            <TextBlock Text="{loc:Zh '按列表顺序播放。支持 WAV、MP3、FLAC、M4A、AAC、WMA，取决于 Windows 解码器。每首前的停顿可在列表右侧单独修改（0–60 秒）；不是 2 秒时需要光驱支持 SAO 写入。'}"
                                        Style="{StaticResource CompactHint}" Margin="0,12,0,0" />
                             <Border Height="1" Background="{DynamicResource DividerBrush}" Margin="0,14,0,12" />
-                            <CheckBox x:Name="CdTextCheck" Content="写入 CD-TEXT（专辑、曲名、艺术家）"
+                            <CheckBox x:Name="CdTextCheck" Content="{loc:Zh '写入 CD-TEXT（专辑、曲名、艺术家）'}"
                                       Style="{StaticResource CompactCheckBox}" />
                             <StackPanel x:Name="CdTextFields" Margin="0,10,0,0" IsEnabled="{Binding IsChecked, ElementName=CdTextCheck}">
                                 <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="信息来源" Style="{StaticResource InlineText}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                    <TextBlock Text="{loc:Zh '信息来源'}" Style="{StaticResource InlineText}" VerticalAlignment="Center" Margin="0,0,10,0" />
                                     <RadioButton x:Name="SourceWindowChoice" GroupName="CdTextSource" IsChecked="True" FontSize="13"
-                                                 Content="本窗口导入的音源" VerticalAlignment="Center" Margin="0,0,14,0"
-                                                 ToolTip="取自上面音乐文件的标签，缺省时用文件名" />
+                                                 Content="{loc:Zh '本窗口导入的音源'}" VerticalAlignment="Center" Margin="0,0,14,0"
+                                                 ToolTip="{loc:Zh '取自上面音乐文件的标签，缺省时用文件名'}" />
                                     <RadioButton x:Name="SourceDesignChoice" GroupName="CdTextSource" FontSize="13"
-                                                 Content="“设计”页的信息" VerticalAlignment="Center"
-                                                 ToolTip="取自设计页 CD-TEXT 中同一文件的文字；设计页没有的曲目仍用文件标签" />
+                                                 Content="{loc:Zh '“设计”页的信息'}" VerticalAlignment="Center"
+                                                 ToolTip="{loc:Zh '取自设计页 CD-TEXT 中同一文件的文字；设计页没有的曲目仍用文件标签'}" />
                                 </StackPanel>
                                 <Grid Margin="0,10,0,0">
                                     <Grid.ColumnDefinitions>
@@ -173,10 +174,10 @@
                                         <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
                                     <StackPanel>
-                                        <TextBlock Text="专辑名" Style="{StaticResource FieldLabel}" Margin="0,0,0,4" />
+                                        <TextBlock Text="{loc:Zh '专辑名'}" Style="{StaticResource FieldLabel}" Margin="0,0,0,4" />
                                         <TextBox x:Name="CdTextAlbumBox" MaxLength="160"
                                                  Text="{Binding AlbumTitle, UpdateSourceTrigger=PropertyChanged}"
-                                                 AutomationProperties.Name="专辑名">
+                                                 AutomationProperties.Name="{loc:Zh '专辑名'}">
                                             <TextBox.Style>
                                                 <Style TargetType="TextBox" BasedOn="{StaticResource CompactTextBox}">
                                                     <Style.Triggers>
@@ -190,10 +191,10 @@
                                         </TextBox>
                                     </StackPanel>
                                     <StackPanel Grid.Column="2">
-                                        <TextBlock Text="专辑艺术家" Style="{StaticResource FieldLabel}" Margin="0,0,0,4" />
+                                        <TextBlock Text="{loc:Zh '专辑艺术家'}" Style="{StaticResource FieldLabel}" Margin="0,0,0,4" />
                                         <TextBox x:Name="CdTextPerformerBox" MaxLength="160"
                                                  Text="{Binding AlbumPerformer, UpdateSourceTrigger=PropertyChanged}"
-                                                 AutomationProperties.Name="专辑艺术家">
+                                                 AutomationProperties.Name="{loc:Zh '专辑艺术家'}">
                                             <TextBox.Style>
                                                 <Style TargetType="TextBox" BasedOn="{StaticResource CompactTextBox}">
                                                     <Style.Triggers>
@@ -216,16 +217,16 @@
                                         <ColumnDefinition Width="80" />
                                     </Grid.ColumnDefinitions>
                                     <TextBlock Text="#" Style="{StaticResource MicroText}" />
-                                    <TextBlock Grid.Column="1" Text="曲名" Style="{StaticResource MicroText}" />
-                                    <TextBlock Grid.Column="3" Text="艺术家" Style="{StaticResource MicroText}" />
-                                    <TextBlock Grid.Column="4" Text="来源" Style="{StaticResource MicroText}" Margin="8,0,0,0" />
+                                    <TextBlock Grid.Column="1" Text="{loc:Zh '曲名'}" Style="{StaticResource MicroText}" />
+                                    <TextBlock Grid.Column="3" Text="{loc:Zh '艺术家'}" Style="{StaticResource MicroText}" />
+                                    <TextBlock Grid.Column="4" Text="{loc:Zh '来源'}" Style="{StaticResource MicroText}" Margin="8,0,0,0" />
                                 </Grid>
                                 <Border BorderBrush="{DynamicResource DividerBrush}" BorderThickness="1"
                                         CornerRadius="{StaticResource RadiusChip}" Padding="6,6,6,0">
                                     <Grid>
                                         <ScrollViewer MaxHeight="232" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                                             <ItemsControl x:Name="CdTextTrackList" ItemsSource="{Binding Rows}"
-                                                          AutomationProperties.Name="逐曲 CD-TEXT">
+                                                          AutomationProperties.Name="{loc:Zh '逐曲 CD-TEXT'}">
                                                 <ItemsControl.ItemTemplate>
                                                     <DataTemplate>
                                                         <Grid Margin="0,0,0,6">
@@ -240,7 +241,7 @@
                                                                        VerticalAlignment="Center" ToolTip="{Binding FileName}" />
                                                             <TextBox Grid.Column="1" MaxLength="160"
                                                                      Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}"
-                                                                     ToolTip="{Binding TitleToolTip}" AutomationProperties.Name="曲名">
+                                                                     ToolTip="{Binding TitleToolTip}" AutomationProperties.Name="{loc:Zh '曲名'}">
                                                                 <TextBox.Style>
                                                                     <Style TargetType="TextBox" BasedOn="{StaticResource CompactTextBox}">
                                                                         <Style.Triggers>
@@ -253,7 +254,7 @@
                                                             </TextBox>
                                                             <TextBox Grid.Column="3" MaxLength="160"
                                                                      Text="{Binding Performer, UpdateSourceTrigger=PropertyChanged}"
-                                                                     AutomationProperties.Name="艺术家">
+                                                                     AutomationProperties.Name="{loc:Zh '艺术家'}">
                                                                 <TextBox.Style>
                                                                     <Style TargetType="TextBox" BasedOn="{StaticResource CompactTextBox}">
                                                                         <Style.Triggers>
@@ -273,7 +274,7 @@
                                                 </ItemsControl.ItemTemplate>
                                             </ItemsControl>
                                         </ScrollViewer>
-                                        <TextBlock Text="添加音乐后逐曲列出" HorizontalAlignment="Center"
+                                        <TextBlock Text="{loc:Zh '添加音乐后逐曲列出'}" HorizontalAlignment="Center"
                                                    Margin="0,4,0,10" IsHitTestVisible="False">
                                             <TextBlock.Style>
                                                 <Style TargetType="TextBlock" BasedOn="{StaticResource HintText}">
@@ -290,10 +291,10 @@
                                 </Border>
                                 <WrapPanel Margin="0,10,0,0">
                                     <Button x:Name="LookupButton" Style="{StaticResource CompactButton}" Margin="0,0,6,4"
-                                            ToolTip="用 MusicBrainz（或 Apple Music）查找官方的英文或罗马字专辑与曲目名称；每次搜索前都会询问">
+                                            ToolTip="{loc:Zh '用 MusicBrainz（或 Apple Music）查找官方的英文或罗马字专辑与曲目名称；每次搜索前都会询问'}">
                                         <StackPanel Orientation="Horizontal">
                                             <icons:PackIconLucide Kind="Globe" Width="14" Height="14" VerticalAlignment="Center" Margin="0,0,6,0" />
-                                            <TextBlock Text="在线查找专辑信息…" />
+                                            <TextBlock Text="{loc:Zh '在线查找专辑信息…'}" />
                                         </StackPanel>
                                     </Button>
                                 </WrapPanel>
@@ -313,7 +314,7 @@
                                 <TextBlock x:Name="CdTextWarning" Text="{Binding WarningText}" Style="{StaticResource CompactHint}"
                                            Foreground="{DynamicResource WarningTextBrush}" TextWrapping="Wrap" Margin="0,4,0,0" />
                                 <TextBlock Style="{StaticResource CompactHint}" TextWrapping="Wrap" Margin="0,4,0,0"
-                                           Text="这里的文字只用于本窗口的刻录包，不改动设计页。准备刻录包时写入 package.cdextra.json。" />
+                                           Text="{loc:Zh '这里的文字只用于本窗口的刻录包，不改动设计页。准备刻录包时写入 package.cdextra.json。'}" />
                             </StackPanel>
                         </StackPanel>
                     </GroupBox>
@@ -323,7 +324,7 @@
                             <GroupBox.Header>
                                 <StackPanel Orientation="Horizontal">
                                     <icons:PackIconLucide Kind="FolderOpen" Style="{StaticResource CdExtraCardIcon}" />
-                                    <TextBlock Text="刻录包" Style="{StaticResource CardTitle}" VerticalAlignment="Center" />
+                                    <TextBlock Text="{loc:Zh '刻录包'}" Style="{StaticResource CardTitle}" VerticalAlignment="Center" />
                                 </StackPanel>
                             </GroupBox.Header>
                             <StackPanel>
@@ -331,11 +332,11 @@
                                            Margin="0,0,0,10" />
                                 <controls:CdTrackRangeDisc x:Name="PackageRangeDisc" Width="170" HorizontalAlignment="Center"
                                                            Margin="0,0,0,10" Visibility="Collapsed"
-                                                           AutomationProperties.Name="音轨刻录范围" />
+                                                           AutomationProperties.Name="{loc:Zh '音轨刻录范围'}" />
                                 <WrapPanel>
-                                    <Button x:Name="PreparePackageButton" Content="准备刻录包…"
+                                    <Button x:Name="PreparePackageButton" Content="{loc:Zh '准备刻录包…'}"
                                             Style="{StaticResource CompactButton}" Margin="0,0,6,4" />
-                                    <Button x:Name="OpenPackageButton" Content="打开刻录包…"
+                                    <Button x:Name="OpenPackageButton" Content="{loc:Zh '打开刻录包…'}"
                                             Style="{StaticResource CompactButton}" Margin="0,0,0,4" />
                                 </WrapPanel>
                             </StackPanel>
@@ -344,32 +345,32 @@
                             <GroupBox.Header>
                                 <StackPanel Orientation="Horizontal">
                                     <icons:PackIconLucide Kind="Flame" Style="{StaticResource CdExtraCardIcon}" />
-                                    <TextBlock Text="刻录机和介质" Style="{StaticResource CardTitle}" VerticalAlignment="Center" />
+                                    <TextBlock Text="{loc:Zh '刻录机和介质'}" Style="{StaticResource CardTitle}" VerticalAlignment="Center" />
                                 </StackPanel>
                             </GroupBox.Header>
                             <StackPanel>
                                 <DockPanel>
                                     <Button DockPanel.Dock="Right" x:Name="RefreshDevicesButton"
-                                            Content="刷新" Style="{StaticResource CompactButton}" Margin="6,0,0,0" />
+                                            Content="{loc:Zh '刷新'}" Style="{StaticResource CompactButton}" Margin="6,0,0,0" />
                                     <ComboBox x:Name="_devices" DisplayMemberPath="DisplayName"
-                                              Style="{StaticResource CompactComboBox}" AutomationProperties.Name="刻录机" />
+                                              Style="{StaticResource CompactComboBox}" AutomationProperties.Name="{loc:Zh '刻录机'}" />
                                 </DockPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
-                                    <TextBlock Text="请求倍速" Style="{StaticResource InlineText}"
+                                    <TextBlock Text="{loc:Zh '请求倍速'}" Style="{StaticResource InlineText}"
                                                VerticalAlignment="Center" Margin="0,0,6,0" />
                                     <ComboBox x:Name="_speed" DisplayMemberPath="DisplayName"
                                               Style="{StaticResource CompactComboBox}" IsEnabled="False"
-                                              MinWidth="104" AutomationProperties.Name="请求倍速" />
+                                              MinWidth="104" AutomationProperties.Name="{loc:Zh '请求倍速'}" />
                                 </StackPanel>
                                 <TextBlock x:Name="_speedHint" Style="{StaticResource CompactHint}" Margin="0,8,0,0" />
-                                <CheckBox x:Name="EjectCheck" Content="刻录完成后弹出光盘"
+                                <CheckBox x:Name="EjectCheck" Content="{loc:Zh '刻录完成后弹出光盘'}"
                                           Style="{StaticResource CompactCheckBox}" Margin="0,8,0,0" />
-                                <CheckBox x:Name="VerifyPictureCheck" Content="刻录后读回校验图案（较慢）"
+                                <CheckBox x:Name="VerifyPictureCheck" Content="{loc:Zh '刻录后读回校验图案（较慢）'}"
                                           Style="{StaticResource CompactCheckBox}" Margin="0,8,0,0"
-                                          ToolTip="封盘后把整条图案轨再读一遍，和源图逐字节比较。不勾选可以省下这段时间，也少磨损光驱。" />
-                                <Button x:Name="ResumePictureButton" Content="图案断点续写 / 校验…"
+                                          ToolTip="{loc:Zh '封盘后把整条图案轨再读一遍，和源图逐字节比较。不勾选可以省下这段时间，也少磨损光驱。'}" />
+                                <Button x:Name="ResumePictureButton" Content="{loc:Zh '图案断点续写 / 校验…'}"
                                         Style="{StaticResource CompactButton}" HorizontalAlignment="Left" Margin="0,8,0,0" />
-                                <Button x:Name="CheckMediaButton" Content="检查空白盘（不刻录）"
+                                <Button x:Name="CheckMediaButton" Content="{loc:Zh '检查空白盘（不刻录）'}"
                                         Style="{StaticResource CompactButton}" Margin="0,8,0,0"
                                         HorizontalAlignment="Left" IsEnabled="False" />
                             </StackPanel>
@@ -391,21 +392,21 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
-                        <TextBlock x:Name="_status" Text="就绪" Style="{StaticResource CompactText}" />
+                        <TextBlock x:Name="_status" Text="{loc:Zh '就绪'}" Style="{StaticResource CompactText}" />
                         <ProgressBar x:Name="_progress" Maximum="100" Style="{StaticResource CompactProgressBar}"
-                                     Margin="0,6,0,0" AutomationProperties.Name="任务进度" />
+                                     Margin="0,6,0,0" AutomationProperties.Name="{loc:Zh '任务进度'}" />
                     </StackPanel>
                     <StackPanel Grid.Column="1" Orientation="Horizontal">
-                        <Button x:Name="HistoryButton" Content="历史日志…" Style="{StaticResource QuietButton}" />
-                        <Button x:Name="_cancel" Content="取消任务" Style="{StaticResource CompactButton}"
+                        <Button x:Name="HistoryButton" Content="{loc:Zh '历史日志…'}" Style="{StaticResource QuietButton}" />
+                        <Button x:Name="_cancel" Content="{loc:Zh '取消任务'}" Style="{StaticResource CompactButton}"
                                 IsEnabled="False" Margin="6,0" />
-                        <Button x:Name="_burn" Content="刻录此包…" Style="{StaticResource CompactPrimaryButton}"
+                        <Button x:Name="_burn" Content="{loc:Zh '刻录此包…'}" Style="{StaticResource CompactPrimaryButton}"
                                 IsEnabled="False" />
                     </StackPanel>
                 </Grid>
                 <TextBox x:Name="_log" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap"
                          VerticalScrollBarVisibility="Auto" Height="102" Margin="0,10,0,0"
-                         FontSize="12" FontFamily="{StaticResource MonoFontFamily}" AutomationProperties.Name="任务日志" />
+                         FontSize="12" FontFamily="{StaticResource MonoFontFamily}" AutomationProperties.Name="{loc:Zh '任务日志'}" />
             </StackPanel>
         </Border>
         <!-- Every confirmation in this window (CD-TEXT, burn, resume) uses the app's own card. -->

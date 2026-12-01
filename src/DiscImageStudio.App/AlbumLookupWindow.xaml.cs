@@ -1,3 +1,4 @@
+using DiscImageStudio.Core;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Interop;
@@ -49,7 +50,7 @@ public sealed partial class AlbumLookupWindow : TransitionWindow
             _request?.Cancel();
             NetworkConfirm.CancelPending();
         };
-        StatusText.Text = $"窗口中有 {model.Rows.Count} 首。查到的文字只填入 CD Extra 窗口，不改动设计页。";
+        StatusText.Text = Zh.F($"窗口中有 {model.Rows.Count} 首。查到的文字只填入 CD Extra 窗口，不改动设计页。", $"This window has {model.Rows.Count} tracks. What is found is filled into the CD Extra window only; the design page is not changed.");
     }
 
     protected override void OnSourceInitialized(EventArgs e)
@@ -65,8 +66,8 @@ public sealed partial class AlbumLookupWindow : TransitionWindow
 
     private void UpdateSourceHint()
         => SourceHint.Text = SelectedSource == AlbumSource.MusicBrainz
-            ? "MusicBrainz 是开放的音乐数据库：日文专辑常有罗马字或英文曲目表，华语艺术家常有英文名；中文曲名通常只有原文。"
-            : "Apple Music 公开目录：返回所选区域商店的原文，不翻译曲名。中国大陆区不提供专辑与曲目数据，因此未列出。";
+            ? Zh.T("MusicBrainz 是开放的音乐数据库：日文专辑常有罗马字或英文曲目表，华语艺术家常有英文名；中文曲名通常只有原文。", "MusicBrainz is an open music database: Japanese albums often have a romanized or English track list and Chinese artists often have an English name; Chinese titles are usually listed in the original only.")
+            : Zh.T("Apple Music 公开目录：返回所选区域商店的原文，不翻译曲名。中国大陆区不提供专辑与曲目数据，因此未列出。", "The public Apple Music catalogue returns the text of the chosen regional store and does not translate titles. The mainland China store offers no album or track data, so it is not listed.");
 
     /// <summary>Sends nothing unless the user agrees to this exact search.</summary>
     private async Task SearchAsync()
@@ -74,20 +75,22 @@ public sealed partial class AlbumLookupWindow : TransitionWindow
         string album = AlbumBox.Text.Trim(), artist = ArtistBox.Text.Trim();
         if (album.Length == 0 && artist.Length == 0)
         {
-            StatusText.Text = "请填写专辑名或艺术家。";
+            StatusText.Text = Zh.T("请填写专辑名或艺术家。", "Enter an album title or an artist.");
             return;
         }
         AlbumSource source = SelectedSource;
         AppleStore store = SelectedStore;
         string host = source == AlbumSource.MusicBrainz ? "MusicBrainz（musicbrainz.org）" : $"Apple（itunes.apple.com，{AppleMusicClient.StoreName(store)}）";
-        string question = $"将把以下文字发送到 {host}：\n\n专辑名：{(album.Length > 0 ? album : "（空）")}\n艺术家：{(artist.Length > 0 ? artist : "（空）")}\n\n不会发送文件、路径或其他信息。";
+        string empty = Zh.T("（空）", "(empty)");
+        string shownAlbum = album.Length > 0 ? album : empty, shownArtist = artist.Length > 0 ? artist : empty;
+        string question = Zh.F($"将把以下文字发送到 {host}：\n\n专辑名：{shownAlbum}\n艺术家：{shownArtist}\n\n不会发送文件、路径或其他信息。", $"The following text will be sent to {host}:\n\nAlbum: {shownAlbum}\nArtist: {shownArtist}\n\nNo files, paths or other information are sent.");
         SearchButton.IsEnabled = false;
         bool agreed;
         try
         {
             agreed = Confirm is not null
                 ? Confirm(question)
-                : await NetworkConfirm.ShowPrimaryAsync("联网搜索专辑", question, "搜索", PackIconLucideKind.Globe);
+                : await NetworkConfirm.ShowPrimaryAsync(Zh.T("联网搜索专辑", "Search for the album online"), question, Zh.T("搜索", "Search"), PackIconLucideKind.Globe);
         }
         finally
         {
@@ -95,7 +98,7 @@ public sealed partial class AlbumLookupWindow : TransitionWindow
         }
         if (!agreed) return;
 
-        CancellationToken token = Begin("正在搜索…");
+        CancellationToken token = Begin(Zh.T("正在搜索…", "Searching…"));
         ResultList.ItemsSource = null;
         ClearComparison();
         try
@@ -108,13 +111,13 @@ public sealed partial class AlbumLookupWindow : TransitionWindow
             ResultList.ItemsSource = results.Select(result => new ResultRow(result)).ToArray();
             ResultHint.Visibility = results.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
             ResultHint.Text = source == AlbumSource.MusicBrainz
-                ? "没有找到。可改写关键词，或换用 Apple Music。"
-                : "没有找到。可改写关键词，或换个区域。";
-            StatusText.Text = results.Count == 0 ? "没有找到匹配的专辑。" : $"找到 {results.Count} 个结果。点选一个查看曲目。";
+                ? Zh.T("没有找到。可改写关键词，或换用 Apple Music。", "Nothing found. Try other keywords, or switch to Apple Music.")
+                : Zh.T("没有找到。可改写关键词，或换个区域。", "Nothing found. Try other keywords, or another region.");
+            StatusText.Text = results.Count == 0 ? Zh.T("没有找到匹配的专辑。", "No matching album found.") : Zh.F($"找到 {results.Count} 个结果。点选一个查看曲目。", $"{results.Count} results. Select one to see its tracks.");
         }
         catch (AlbumLookupException exception)
         {
-            StatusText.Text = exception.Message + (source == AlbumSource.MusicBrainz && exception.Retryable ? " 也可换用 Apple Music。" : string.Empty);
+            StatusText.Text = exception.Message + (source == AlbumSource.MusicBrainz && exception.Retryable ? Zh.T(" 也可换用 Apple Music。", " You can also switch to Apple Music.") : string.Empty);
         }
         catch (OperationCanceledException) { }
         finally { End(token); }
@@ -123,7 +126,7 @@ public sealed partial class AlbumLookupWindow : TransitionWindow
     private async Task ReadSelectedAsync()
     {
         if (ResultList.SelectedItem is not ResultRow row) return;
-        CancellationToken token = Begin("正在读取曲目…");
+        CancellationToken token = Begin(Zh.T("正在读取曲目…", "Reading the tracks…"));
         ClearComparison();
         try
         {
@@ -143,15 +146,15 @@ public sealed partial class AlbumLookupWindow : TransitionWindow
         _details = details;
         List<CompareRow> rows =
         [
-            new(CompareKind.AlbumTitle, -1, "专辑名", _model.AlbumTitle, details.Title, null),
-            new(CompareKind.AlbumPerformer, -1, "专辑艺术家", _model.AlbumPerformer, details.Artist, null),
+            new(CompareKind.AlbumTitle, -1, Zh.T("专辑名", "Album title"), _model.AlbumTitle, details.Title, null),
+            new(CompareKind.AlbumPerformer, -1, Zh.T("专辑艺术家", "Album artist"), _model.AlbumPerformer, details.Artist, null),
         ];
         int count = Math.Min(details.Tracks.Count, _model.Rows.Count);
         for (int index = 0; index < count; index++)
         {
             CdExtraTextRow current = _model.Rows[index];
             AlbumTrackInfo found = details.Tracks[index];
-            rows.Add(new(CompareKind.Track, index, "第 " + current.NumberText + " 首",
+            rows.Add(new(CompareKind.Track, index, Zh.F($"第 {current.NumberText} 首", $"Track {current.NumberText}"),
                 Join(current.Title, current.Performer), found.Title, found.Artist));
         }
         foreach (CompareRow row in rows)
@@ -162,8 +165,8 @@ public sealed partial class AlbumLookupWindow : TransitionWindow
         CompareList.ItemsSource = rows;
         CompareTitle.Text = $"{details.Title} — {details.Artist}";
         string counts = details.Tracks.Count == _model.Rows.Count
-            ? $"{details.Tracks.Count} 首，与窗口一致。"
-            : $"专辑 {details.Tracks.Count} 首，窗口 {_model.Rows.Count} 首：按顺序对应前 {count} 首，请核对。";
+            ? Zh.F($"{details.Tracks.Count} 首，与窗口一致。", $"{details.Tracks.Count} tracks, the same as this window.")
+            : Zh.F($"专辑 {details.Tracks.Count} 首，窗口 {_model.Rows.Count} 首：按顺序对应前 {count} 首，请核对。", $"The album has {details.Tracks.Count} tracks and this window {_model.Rows.Count}: the first {count} are matched in order; please check them.");
         CompareNote.Text = (details.Note is null ? string.Empty : details.Note + "。") + counts;
         PerformerCheck.Visibility = count > 0 ? Visibility.Visible : Visibility.Collapsed;
         UpdateApply();
@@ -208,8 +211,8 @@ public sealed partial class AlbumLookupWindow : TransitionWindow
     {
         _details = null;
         CompareList.ItemsSource = null;
-        CompareTitle.Text = "对照";
-        CompareNote.Text = "左侧点选一个结果后，这里逐项列出当前文字与查到的文字。";
+        CompareTitle.Text = Zh.T("对照", "Compare");
+        CompareNote.Text = Zh.T("左侧点选一个结果后，这里逐项列出当前文字与查到的文字。", "Select a result on the left to compare the current text with what was found, item by item.");
         PerformerCheck.Visibility = Visibility.Collapsed;
         ApplyButton.IsEnabled = false;
     }
@@ -247,7 +250,7 @@ public sealed partial class AlbumLookupWindow : TransitionWindow
 
         public string Detail => string.Join(" · ", new[]
         {
-            Candidate.Artist, Candidate.Year, Candidate.TrackCount is int count ? $"{count} 首" : null, Candidate.Note,
+            Candidate.Artist, Candidate.Year, Candidate.TrackCount is int count ? Zh.F($"{count} 首", $"{count} tracks") : null, Candidate.Note,
         }.Where(part => !string.IsNullOrWhiteSpace(part)));
     }
 

@@ -42,6 +42,7 @@ internal static class UiInteractionProbe
         string scenario = FindOption(arguments, "scenario") ?? "all";
         string theme = FindOption(arguments, "theme") ?? "light";
         Directory.CreateDirectory(_output);
+        DiscImageStudio.Zh.IsChinese = true;
         // As under Application.Run: async continuations must come back to the UI thread.
         SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(Dispatcher.CurrentDispatcher));
         AppHost.CreateApplication(ShutdownMode.OnExplicitShutdown,

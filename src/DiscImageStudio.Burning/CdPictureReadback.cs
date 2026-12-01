@@ -14,7 +14,7 @@ internal sealed partial class CdMmcCommands
         BinaryPrimitives.WriteUInt16BigEndian(read.AsSpan(7, 2), checked((ushort)blocks));
         int bytes = checked(blocks * CdTaoWriter.DataBlockBytes);
         byte[] data = (waitForReady ? ExecuteWhenReady(read, bytes, 30, token) : Execute(read, bytes, 30)).Data;
-        if (data.Length != bytes) throw new IOException($"LBA {lba} 读回 {data.Length} 字节，应为 {bytes}。");
+        if (data.Length != bytes) throw new IOException(Zh.F($"LBA {lba} 读回 {data.Length} 字节，应为 {bytes}。", $"LBA {lba} read back {data.Length} bytes; expected {bytes}."));
         return data;
     }
 
@@ -44,12 +44,12 @@ internal sealed partial class CdMmcCommands
                     token.ThrowIfCancellationRequested();
                     try { ReadPicture(lba + index, 1, waitForReady: true, token).CopyTo(data, index * block); }
                     catch (Exception single) when (single is IOException or COMException or TimeoutException)
-                    { throw new IOException($"图案校验无法读取 LBA {lba + index}：{single.Message}", single); }
+                    { throw new IOException(Zh.F($"图案校验无法读取 LBA {lba + index}：{single.Message}", $"The picture check could not read LBA {lba + index}: {single.Message}"), single); }
                 }
             }
             int common = expected.AsSpan(0, bytes).CommonPrefixLength(data);
             if (common != bytes)
-                throw new InvalidDataException($"图案校验不一致：LBA {lba + common / block}，扇区内字节 {common % block}。");
+                throw new InvalidDataException(Zh.F($"图案校验不一致：LBA {lba + common / block}，扇区内字节 {common % block}。", $"The picture does not match: LBA {lba + common / block}, byte {common % block} within the sector."));
             verified += count;
             if (verified >= nextReport || verified == sectors)
             {
@@ -71,19 +71,19 @@ internal sealed partial class CdMmcCommands
             CdTrackInformation track = ReadTrackInformation(index + 1);
             if (track.TrackStartAddress != starts[index] || track.SessionNumber != 1
                 || track.TrackSize < CdExtraAudioTrack.MinimumSectors || (track.TrackMode & 4) != 0)
-                throw new IOException("无法确定音乐轨指纹的采样位置。");
+                throw new IOException(Zh.T("无法确定音乐轨指纹的采样位置。", "The sampling positions for the music track fingerprint could not be determined."));
             for (int point = 1; point <= 3; point++)
             {
                 byte[] read = [0xbe, 0x04, 0, 0, 0, 0, 0, 0, 1, 0x10, 0, 0]; // READ CD, CD-DA user data
                 long lba = starts[index] + track.TrackSize * point / 4;
                 BinaryPrimitives.WriteUInt32BigEndian(read.AsSpan(2, 4), checked((uint)lba));
                 byte[] sample = ExecuteWhenReady(read, CdTaoWriter.AudioBlockBytes, 30).Data;
-                if (sample.Length != CdTaoWriter.AudioBlockBytes) throw new IOException("音乐轨识别样本读取不完整。");
+                if (sample.Length != CdTaoWriter.AudioBlockBytes) throw new IOException(Zh.T("音乐轨识别样本读取不完整。", "The samples identifying the music tracks were read incompletely."));
                 hasSignal |= sample.AsSpan().IndexOfAnyExcept((byte)0) >= 0;
                 hash.AppendData(sample);
             }
         }
-        if (!hasSignal) throw new IOException("音轨样本全为静音，无法识别这张盘片。");
+        if (!hasSignal) throw new IOException(Zh.T("音轨样本全为静音，无法识别这张盘片。", "The track samples are all silence; this disc cannot be identified."));
         return Convert.ToHexString(hash.GetHashAndReset());
     }
 }

@@ -20,10 +20,10 @@ public sealed record CdExtraCheckpoint(int Version, string DeviceId, int Profile
     internal static CdExtraCheckpoint Load(string path)
     {
         using FileStream input = File.OpenRead(path);
-        if (input.Length > 64 * 1024) throw new InvalidDataException("图案断点文件过大。");
+        if (input.Length > 64 * 1024) throw new InvalidDataException(Zh.T("图案断点文件过大。", "The picture checkpoint file is too large."));
         CdExtraCheckpoint? job;
         try { job = JsonSerializer.Deserialize<CdExtraCheckpoint>(input); }
-        catch (JsonException e) { throw new InvalidDataException("图案断点文件不完整或格式错误。", e); }
+        catch (JsonException e) { throw new InvalidDataException(Zh.T("图案断点文件不完整或格式错误。", "The picture checkpoint file is incomplete or malformed."), e); }
         if (job is null || job.Version != 1 || string.IsNullOrWhiteSpace(job.DeviceId)
             || !DynamicCdExtraSession.IsRecordableCdProfile(job.Profile)
             || job.AudioStarts is not { Length: >= 1 and <= CdExtraBurnRequest.MaximumAudioTracks }
@@ -33,12 +33,12 @@ public sealed record CdExtraCheckpoint(int Version, string DeviceId, int Profile
             || job.UncertainCommand is { } window && !window.Fits(job)
             || job.ImageSha256 is not { Length: 64 } || !job.ImageSha256.All(Uri.IsHexDigit)
             || job.AudioFingerprint is { } signature && (signature.Length != 64 || !signature.All(Uri.IsHexDigit)))
-            throw new InvalidDataException("无效或不受支持的 CD Extra 图案断点。");
+            throw new InvalidDataException(Zh.T("无效或不受支持的 CD Extra 图案断点。", "Invalid or unsupported CD Extra picture checkpoint."));
         long previous = -1;
         foreach (long lba in job.AudioStarts)
         {
             if (lba <= previous || lba >= job.StartLba)
-                throw new InvalidDataException("断点中的音轨位置无效。");
+                throw new InvalidDataException(Zh.T("断点中的音轨位置无效。", "A track position in the checkpoint is invalid."));
             previous = lba;
         }
         return job;
@@ -55,7 +55,7 @@ public sealed record CdExtraCheckpoint(int Version, string DeviceId, int Profile
         string imagePath = System.IO.Path.Combine(folder, ImageName);
         string record = System.IO.Path.Combine(folder, FileName);
         if (!createImage && !string.Equals(System.IO.Path.GetFullPath(data.SavedImagePath!), imagePath, StringComparison.OrdinalIgnoreCase))
-            throw new InvalidDataException("刻录包图案镜像名称无效。");
+            throw new InvalidDataException(Zh.T("刻录包图案镜像名称无效。", "The name of the package's picture image is invalid."));
         Directory.CreateDirectory(folder);
         try
         {
@@ -68,7 +68,7 @@ public sealed record CdExtraCheckpoint(int Version, string DeviceId, int Profile
             FileStream input = File.OpenRead(imagePath);
             try
             {
-                if (input.Length != data.ContentLength) throw new InvalidDataException("图案镜像长度与计划不符。");
+                if (input.Length != data.ContentLength) throw new InvalidDataException(Zh.T("图案镜像长度与计划不符。", "The picture image length does not match the plan."));
                 var job = new CdExtraCheckpoint(1, request.DeviceId, media.Profile, media.AtipLeadoutStart,
                     start.AudioTrackStarts.ToArray(), identity.DiscId, identity.Audio, start.NextWritableAddress,
                     data.Sectors, Hash(input, token));
@@ -88,7 +88,7 @@ public sealed record CdExtraCheckpoint(int Version, string DeviceId, int Profile
     {
         if (window == UncertainCommand) return this;
         if (window is not null && !window.Fits(this))
-            throw new InvalidDataException("出错命令超出图案轨范围，无法记录安全的续写位置。");
+            throw new InvalidDataException(Zh.T("出错命令超出图案轨范围，无法记录安全的续写位置。", "The failed command lies outside the picture track; no safe position to resume at can be recorded."));
         var updated = this with { UncertainCommand = window };
         updated.Save(path, replace: true);
         return updated;
@@ -117,7 +117,7 @@ public sealed record CdExtraCheckpoint(int Version, string DeviceId, int Profile
         {
             if (image.Length != Sectors * CdTaoWriter.DataBlockBytes
                 || !string.Equals(Hash(image, token), ImageSha256, StringComparison.OrdinalIgnoreCase))
-                throw new InvalidDataException("图案源镜像的长度或 SHA-256 与断点不符。");
+                throw new InvalidDataException(Zh.T("图案源镜像的长度或 SHA-256 与断点不符。", "The length or SHA-256 of the picture source image does not match the checkpoint."));
             return image;
         }
         catch { image.Dispose(); throw; }

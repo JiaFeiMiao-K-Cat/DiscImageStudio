@@ -41,6 +41,6 @@ internal sealed record CdExtraWriteWindow(byte Opcode, long FirstLba, long Limit
     internal void CheckPosition(long nextLba)
     {
         if (nextLba < FirstLba || nextLba > LimitLba)
-            throw new IOException($"光驱报告的下一位置 LBA {nextLba} 超出 0xC0AA0301 命令 0x{Opcode:X2} 允许的范围 {FirstLba}–{LimitLba}，已停止续写。");
+            throw new IOException(Zh.F($"光驱报告的下一位置 LBA {nextLba} 超出 0xC0AA0301 命令 0x{Opcode:X2} 允许的范围 {FirstLba}–{LimitLba}，已停止续写。", $"The next position the drive reports, LBA {nextLba}, is outside the range {FirstLba}–{LimitLba} allowed for command 0x{Opcode:X2} after 0xC0AA0301; resuming was stopped."));
     }
 }

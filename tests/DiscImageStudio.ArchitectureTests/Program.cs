@@ -10,6 +10,10 @@ using System.Runtime.InteropServices.ComTypes;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
+// The tests read the Chinese text of the Chinese/English-only windows, whatever the display
+// language of the machine that runs them.
+DiscImageStudio.Zh.IsChinese = true;
+
 if (args is ["--single-instance-probe", string instanceName])
 {
     SingleInstanceTests.Probe(instanceName);
@@ -138,6 +142,7 @@ if (args is ["--test-music-sources"])
 if (args is ["--test-album-info"])
 {
     AlbumInfoTests.Run();
+    ZhTests.Run();
     return;
 }
 

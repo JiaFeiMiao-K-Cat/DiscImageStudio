@@ -1,3 +1,4 @@
+using DiscImageStudio.Core;
 using System.Net;
 using System.Text.Json;
 
@@ -38,7 +39,7 @@ public sealed class MusicBrainzClient
             int releases = OnlineHttp.Number(group, "count") ?? OnlineHttp.Array(group, "releases").Count();
             candidates.Add(new AlbumCandidate(AlbumSource.MusicBrainz, id, title, Credit(group),
                 OnlineHttp.Year(OnlineHttp.Text(group, "first-release-date")), null,
-                string.Join(" · ", new[] { type, releases > 0 ? $"{releases} 个版本" : "" }.Where(part => part.Length > 0)),
+                string.Join(" · ", new[] { type, releases > 0 ? Zh.F($"{releases} 个版本", $"{releases} releases") : "" }.Where(part => part.Length > 0)),
                 new Uri($"https://coverartarchive.org/release-group/{id}/front-250")));
         }
         return candidates;
@@ -51,7 +52,7 @@ public sealed class MusicBrainzClient
         using JsonDocument releases = await GetAsync("release?" + OnlineHttp.Query(
             ("release-group", candidate.Id), ("limit", "100"), ("fmt", "json")), cancellationToken).ConfigureAwait(false);
         JsonElement[] all = OnlineHttp.Array(releases.RootElement, "releases").ToArray();
-        if (all.Length == 0) throw new AlbumLookupException("这个专辑在 MusicBrainz 上没有发行版本。");
+        if (all.Length == 0) throw new AlbumLookupException(Zh.T("这个专辑在 MusicBrainz 上没有发行版本。", "This album has no release on MusicBrainz."));
         JsonElement chosen = PickRelease(all, out bool latin);
         string releaseId = OnlineHttp.Text(chosen, "id")!;
 
@@ -72,8 +73,9 @@ public sealed class MusicBrainzClient
                 tracks.Add(new AlbumTrackInfo(number++, title, artist ?? albumArtist));
             }
         }
-        string note = latin ? "使用拉丁字母版曲目表（" + (OnlineHttp.Text(chosen, "status") ?? "Official") + "）"
-            : "MusicBrainz 上没有拉丁字母版曲目表";
+        string status = OnlineHttp.Text(chosen, "status") ?? "Official";
+        string note = latin ? Zh.F($"使用拉丁字母版曲目表（{status}）", $"Using the Latin-script track list ({status})")
+            : Zh.T("MusicBrainz 上没有拉丁字母版曲目表", "MusicBrainz has no Latin-script track list");
         return new AlbumDetails(AlbumSource.MusicBrainz, OnlineHttp.Text(root, "title") ?? candidate.Title,
             albumArtist, tracks, note);
     }
@@ -101,7 +103,7 @@ public sealed class MusicBrainzClient
         List<string> parts = [];
         if (!string.IsNullOrWhiteSpace(album)) parts.Add("releasegroup:" + Quote(album.Trim()));
         if (!string.IsNullOrWhiteSpace(artist)) parts.Add("artist:" + Quote(artist.Trim()));
-        if (parts.Count == 0) throw new AlbumLookupException("请填写专辑名或艺术家。");
+        if (parts.Count == 0) throw new AlbumLookupException(Zh.T("请填写专辑名或艺术家。", "Enter an album title or an artist."));
         return string.Join(" AND ", parts);
     }
 
@@ -169,16 +171,16 @@ public sealed class MusicBrainzClient
             if (reply.Status == HttpStatusCode.OK)
             {
                 try { return JsonDocument.Parse(reply.Body); }
-                catch (JsonException exception) { throw new AlbumLookupException("MusicBrainz 返回的数据无法识别。", false, exception); }
+                catch (JsonException exception) { throw new AlbumLookupException(Zh.T("MusicBrainz 返回的数据无法识别。", "The data returned by MusicBrainz could not be understood."), false, exception); }
             }
             if (reply.Status is HttpStatusCode.ServiceUnavailable or HttpStatusCode.TooManyRequests && attempt < 4)
             {
                 await Delay(TimeSpan.FromTicks(Spacing.Ticks * (attempt + 2)), cancellationToken).ConfigureAwait(false);
                 continue;
             }
-            if (reply.Status == HttpStatusCode.NotFound) throw new AlbumLookupException("MusicBrainz 上没有找到这个条目。");
+            if (reply.Status == HttpStatusCode.NotFound) throw new AlbumLookupException(Zh.T("MusicBrainz 上没有找到这个条目。", "The entry was not found on MusicBrainz."));
             throw new AlbumLookupException(reply.Status is HttpStatusCode.ServiceUnavailable or HttpStatusCode.TooManyRequests
-                ? "MusicBrainz 正忙，请稍后再试。" : $"MusicBrainz 返回错误 {(int)reply.Status}。",
+                ? Zh.T("MusicBrainz 正忙，请稍后再试。", "MusicBrainz is busy; try again later.") : Zh.F($"MusicBrainz 返回错误 {(int)reply.Status}。", $"MusicBrainz returned error {(int)reply.Status}."),
                 retryable: reply.Status is HttpStatusCode.ServiceUnavailable or HttpStatusCode.TooManyRequests);
         }
     }
