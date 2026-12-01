@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## [1.8.0] - 2026-12-02
+
 ### 中文
 
 - 修复通用 CD 类型（0x01）搭配 CD-R／CD-RW 当前配置档时的误判，并保留后续空白检查与擦除确认。BD-R 通过直接查询确认配置档后，可兼容 IMAPI 配置档列表缺项的设备。
@@ -9,6 +11,8 @@
 - CD-R 和 CD-RW 支持 RGBK 设计投影、WAV/CUE 导出和 RAW DAO 流式刻录。20° 配方按工程的盘片几何定位，WAV 元数据记录配方和起点补偿。威宝 43438 与 43480 沿用原有补偿值。
 - 支持的 DVD-R 和 DVD-RW 实测预设可用于 RGBK 设计投影、ISO 导出和流式刻录。添加随盘文件时，绘图与文件系统分占不同扇区。DVD-R 光谱验证使用对应的扇区头重算纠错和校验。
 - BD-R 和兼容的无备用区 BD-RE 支持彩色设计投影、ISO 导出和流式刻录。编码以黄纹辅助混白，调整暗纹帧边界和跨 DC 块相位以改善对比度和红纹纯度。
+- 彩色绘图仍属实验功能。新 CD 预设默认使用 0 帧起点补偿，实际呈色和位置需用对应盘片和光驱验证。
+- 感谢 r-value 和 RayInk 贡献者公开蓝光衍射绘图方法。蓝光彩色模式参考了这一方法，DVD RGBK 的面积混色和帧分配借鉴了 RayInk 的实现。[RayInk 项目](https://github.com/r-value/RayInk)
 
 ### English
 
@@ -17,6 +21,8 @@
 - CD-R and CD-RW support RGBK Design Projection, WAV/CUE export, and streaming RAW DAO burns. The 20° palette uses the project's disc geometry, and WAV metadata records the palette version and start compensation. The Verbatim 43438 and 43480 retain their existing compensation.
 - Supported measured DVD-R and DVD-RW presets can use RGBK Design Projection, ISO export, and streaming burns. Data files occupy separate sectors from the artwork. DVD-R spectral validation recomputes error correction and checksums using the corresponding sector headers.
 - BD-R and compatible BD-RE media without spare areas support color Design Projection, ISO export, and streaming burns. Yellow gratings contribute to white, and revised dark-frame boundaries and cross-block DC phase improve contrast and red purity.
+- Color artwork remains experimental. New CD presets default to zero frames of start compensation. Verify the visible colors and alignment with the intended media and drive.
+- Thanks to r-value and the RayInk contributors for sharing their Blu-ray diffraction artwork method. It inspired Blu-ray color artwork and informed DVD RGBK area mixing and frame selection. [RayInk project](https://github.com/r-value/RayInk)
 
 ## [1.7.0] - 2026-11-27
 
