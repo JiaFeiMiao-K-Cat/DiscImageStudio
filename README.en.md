@@ -226,6 +226,8 @@ This project is licensed under [GNU GPL v3.0 or later](LICENSE) (`GPL-3.0-or-lat
 
 Thanks to [arduinocelentano’s CDImage project](https://github.com/arduinocelentano/cdimage), which demonstrated how to create visible images on a disc surface by generating CD audio tracks. This project’s CD interleaving implementation was ported from its related code and further modified, and the approach to drawing on CD surfaces was also inspired by it. The work of CDImage’s original author and contributors provides an important foundation for this project.
 
+Thanks to r-value and the RayInk contributors for sharing their method and implementation for color diffraction artwork on Blu-ray. RayInk inspired Disc Image Studio’s Blu-ray color artwork and informed the area mixing and frame selection used in DVD RGBK. [RayInk project](https://github.com/r-value/RayInk)
+
 ---
 
 ## Star History
