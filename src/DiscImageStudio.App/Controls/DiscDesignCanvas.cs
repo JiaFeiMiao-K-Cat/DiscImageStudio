@@ -320,6 +320,35 @@ public class DiscDesignCanvas : FrameworkElement
         {
             DrawDataRegions(drawingContext, center, dataRegions);
         }
+
+        if (_design.CdExtraRings is { } rings)
+        {
+            DrawCdExtraRings(drawingContext, center, rings);
+        }
+    }
+
+    /// <summary>CD-Extra guide: the music session (amber) covers the inner rings and the
+    /// recorder-written lead-out/lead-in gap (grey) separates it from the picture session.
+    /// Artwork under either ring is not burned, so both stay visible over the layers.</summary>
+    private void DrawCdExtraRings(DrawingContext context, Point center, DesignViewModel.CdExtraRingsMm rings)
+    {
+        DrawAnnulus(context, center, rings.MusicInnerMm, rings.MusicOuterMm, DiscTheme.MusicRegion);
+        DrawAnnulus(context, center, rings.MusicOuterMm, rings.PictureInnerMm, DiscTheme.SessionGap);
+    }
+
+    private void DrawAnnulus(DrawingContext context, Point center, double innerMm, double outerMm, Brush brush)
+    {
+        double outer = ScreenLength(outerMm);
+        double inner = ScreenLength(innerMm);
+        if (outer <= inner || inner < 0)
+        {
+            return;
+        }
+
+        PathGeometry ring = new() { FillRule = FillRule.EvenOdd };
+        ring.Figures.Add(DiscRenderCore.CircleFigure(center, outer));
+        ring.Figures.Add(DiscRenderCore.CircleFigure(center, inner));
+        context.DrawGeometry(brush, null, ring);
     }
 
     private void DrawLayer(DrawingContext context, DesignLayerViewModel layer)
@@ -550,15 +579,16 @@ public class DiscDesignCanvas : FrameworkElement
     protected override void OnMouseWheel(MouseWheelEventArgs args)
     {
         base.OnMouseWheel(args);
-        // Plain wheel keeps scrolling the page; Ctrl/Alt zoom with the cursor as the anchor
-        // so the point under the mouse stays put while the fit scale grows beneath it.
-        if (_design is null
-            || (Keyboard.Modifiers & (ModifierKeys.Control | ModifierKeys.Alt)) == 0)
+        // The wheel zooms the viewport (never the artwork) around the cursor, so the point
+        // under the mouse stays put. Layer size only changes through the corner handles.
+        if (_design is null || args.Delta == 0)
         {
             return;
         }
 
-        ZoomAt(args.Delta > 0 ? WheelZoomStep : 1.0 / WheelZoomStep, args.GetPosition(this));
+        int notches = Math.Clamp(Math.Abs(args.Delta) / 120, 1, 4);
+        double factor = Math.Pow(WheelZoomStep, notches);
+        ZoomAt(args.Delta > 0 ? factor : 1.0 / factor, args.GetPosition(this));
         args.Handled = true;
     }
 
@@ -767,19 +797,42 @@ public class DiscDesignCanvas : FrameworkElement
             return;
         }
 
-        Point mouse = args.GetPosition(this);
-        if (HitScaleHandle(mouse).HasValue
-            || (_design.SelectedLayer is { } selected
-                && RotateHandlePoint(selected) is { } rotate
-                && Near(mouse, rotate, HandleSize + 2)))
-        {
-            Cursor = Cursors.SizeAll;
-        }
-        else
-        {
-            Cursor = Cursors.Arrow;
-        }
+        Cursor = CursorAt(args.GetPosition(this));
     }
+
+    /// <summary>Windows conventions: diagonal resize arrows on the corner handles (following
+    /// the layer's rotation), a hand on the rotation handle, the move cross over a layer.</summary>
+    private Cursor CursorAt(Point mouse)
+    {
+        if (_design is null) return Cursors.Arrow;
+        if (HitScaleHandle(mouse) is { } corner && _design.SelectedLayer is { } scaled)
+        {
+            // NW/SE corners point along 135°/315°, NE/SW along 45°/225°, before rotation.
+            double angle = (corner.CornerIndex % 2 == 0 ? 135 : 45) - scaled.RotationDeg;
+            angle = ((angle % 180) + 180) % 180;
+            if (angle < 22.5 || angle >= 157.5) return Cursors.SizeWE;
+            if (angle < 67.5) return Cursors.SizeNESW;
+            if (angle < 112.5) return Cursors.SizeNS;
+            return Cursors.SizeNWSE;
+        }
+
+        if (_design.SelectedLayer is { } selected && RotateHandlePoint(selected) is { } rotate
+            && Near(mouse, rotate, HandleSize + 2))
+        {
+            return Cursors.Hand;
+        }
+
+        return HitTestLayer(MmFromScreen(mouse)) is not null ? Cursors.SizeAll : Cursors.Arrow;
+    }
+
+    // ---- Probe hooks: where a real pointer must go to grab each handle ----
+
+    internal Point ProbeScreenPointForMm(double xMm, double yMm) => ScreenFromMm(xMm, yMm);
+
+    internal Point[] ProbeCornerPoints(DesignLayerViewModel layer)
+        => LayerCorners(layer).Select(corner => ScreenFromMm(corner.X, corner.Y)).ToArray();
+
+    internal Point? ProbeRotateHandle(DesignLayerViewModel layer) => RotateHandlePoint(layer);
 
     protected override void OnMouseLeftButtonUp(MouseButtonEventArgs args)
     {

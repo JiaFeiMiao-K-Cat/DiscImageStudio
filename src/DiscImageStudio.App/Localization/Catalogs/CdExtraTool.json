@@ -1,0 +1,3296 @@
+{
+  "使用当前工程的图案与影调。": {
+    "zh-CN": "使用当前工程的图案与影调。",
+    "en": "Uses the current project's picture and tone.",
+    "zh-TW": "使用目前專案的圖案與影調。",
+    "ja": "現在のプロジェクトの画像とトーンを使用します。",
+    "tr": "Geçerli projenin resmini ve tonunu kullanır.",
+    "es": "Usa la imagen y el tono del proyecto actual.",
+    "cs": "Použije se obrázek a tonalita aktuálního projektu."
+  },
+  "CD-TEXT 已修改，请重新准备刻录包。": {
+    "zh-CN": "CD-TEXT 已修改，请重新准备刻录包。",
+    "en": "CD-TEXT has changed; prepare the package again.",
+    "zh-TW": "CD-TEXT 已修改，請重新準備燒錄包。",
+    "ja": "CD-TEXT が変更されました。書き込みパッケージを準備し直してください。",
+    "tr": "CD-TEXT değişti; paketi yeniden hazırlayın.",
+    "es": "El CD-TEXT ha cambiado; vuelve a preparar el paquete de grabación.",
+    "cs": "CD-TEXT se změnil; připravte balíček znovu."
+  },
+  "设计页没有填写 CD-TEXT。": {
+    "zh-CN": "设计页没有填写 CD-TEXT。",
+    "en": "The design page has no CD-TEXT.",
+    "zh-TW": "設計頁沒有填寫 CD-TEXT。",
+    "ja": "デザイン ページに CD-TEXT が入力されていません。",
+    "tr": "Tasarım sayfasında CD-TEXT yok.",
+    "es": "La página Diseño no tiene CD-TEXT.",
+    "cs": "Na stránce Návrh není vyplněn žádný CD-TEXT."
+  },
+  "可打开已有刻录包。准备新包前，请在设计页导入图案。": {
+    "zh-CN": "可打开已有刻录包。准备新包前，请在设计页导入图案。",
+    "en": "You can open an existing package. To prepare a new one, import a picture on the design page first.",
+    "zh-TW": "可開啟既有的燒錄包。準備新包前，請在設計頁匯入圖案。",
+    "ja": "既存の書き込みパッケージを開けます。新しいパッケージを準備するには、先にデザイン ページで画像をインポートしてください。",
+    "tr": "Mevcut bir paketi açabilirsiniz. Yeni bir paket hazırlamak için önce Tasarım sayfasında bir resim içe aktarın.",
+    "es": "Puedes abrir un paquete de grabación existente. Para preparar uno nuevo, importa primero una imagen en la página Diseño.",
+    "cs": "Můžete otevřít existující balíček. Chcete-li připravit nový, nejprve na stránce Návrh importujte obrázek."
+  },
+  "已请求取消，等待当前设备操作返回。": {
+    "zh-CN": "已请求取消，等待当前设备操作返回。",
+    "en": "Cancellation requested; waiting for the current device operation to return.",
+    "zh-TW": "已要求取消，等待目前裝置操作返回。",
+    "ja": "キャンセルを要求しました。現在のデバイス操作が戻るのを待っています。",
+    "tr": "İptal istendi; geçerli aygıt işleminin dönmesi bekleniyor.",
+    "es": "Cancelación solicitada; esperando a que termine la operación actual del dispositivo.",
+    "cs": "Zrušení je vyžádané; čeká se na dokončení probíhající operace zařízení."
+  },
+  "音乐文件|*.wav;*.mp3;*.flac;*.m4a;*.aac;*.wma|所有文件|*.*": {
+    "zh-CN": "音乐文件|*.wav;*.mp3;*.flac;*.m4a;*.aac;*.wma|所有文件|*.*",
+    "en": "Music files|*.wav;*.mp3;*.flac;*.m4a;*.aac;*.wma|All files|*.*",
+    "zh-TW": "音樂檔案|*.wav;*.mp3;*.flac;*.m4a;*.aac;*.wma|所有檔案|*.*",
+    "ja": "音楽ファイル|*.wav;*.mp3;*.flac;*.m4a;*.aac;*.wma|すべてのファイル|*.*",
+    "tr": "Müzik dosyaları|*.wav;*.mp3;*.flac;*.m4a;*.aac;*.wma|Tüm dosyalar|*.*",
+    "es": "Archivos de música|*.wav;*.mp3;*.flac;*.m4a;*.aac;*.wma|Todos los archivos|*.*",
+    "cs": "Hudební soubory|*.wav;*.mp3;*.flac;*.m4a;*.aac;*.wma|Všechny soubory|*.*"
+  },
+  "添加音乐（按列表顺序刻录）": {
+    "zh-CN": "添加音乐（按列表顺序刻录）",
+    "en": "Add music (burned in list order)",
+    "zh-TW": "新增音樂（按清單順序燒錄）",
+    "ja": "音楽を追加（リストの順に書き込みます）",
+    "tr": "Müzik ekle (liste sırasıyla yazılır)",
+    "es": "Añadir música (se graba en el orden de la lista)",
+    "cs": "Přidat hudbu (vypálí se v pořadí seznamu)"
+  },
+  "曲间停顿已修改，请重新准备刻录包。": {
+    "zh-CN": "曲间停顿已修改，请重新准备刻录包。",
+    "en": "The track gaps have changed; prepare the package again.",
+    "zh-TW": "曲間停頓已修改，請重新準備燒錄包。",
+    "ja": "曲間ギャップが変更されました。書き込みパッケージを準備し直してください。",
+    "tr": "Parça arası boşluklar değişti; paketi yeniden hazırlayın.",
+    "es": "Las pausas entre pistas han cambiado; vuelve a preparar el paquete de grabación.",
+    "cs": "Mezery mezi stopami se změnily; připravte balíček znovu."
+  },
+  "音乐列表已变化，请重新准备刻录包。": {
+    "zh-CN": "音乐列表已变化，请重新准备刻录包。",
+    "en": "The music list has changed; prepare the package again.",
+    "zh-TW": "音樂清單已變化，請重新準備燒錄包。",
+    "ja": "音楽リストが変更されました。書き込みパッケージを準備し直してください。",
+    "tr": "Müzik listesi değişti; paketi yeniden hazırlayın.",
+    "es": "La lista de música ha cambiado; vuelve a preparar el paquete de grabación.",
+    "cs": "Seznam hudby se změnil; připravte balíček znovu."
+  },
+  "正在读取刻录机…": {
+    "zh-CN": "正在读取刻录机…",
+    "en": "Looking for recorders…",
+    "zh-TW": "正在讀取燒錄機…",
+    "ja": "レコーダーを読み取っています…",
+    "tr": "Kaydediciler aranıyor…",
+    "es": "Buscando grabadoras…",
+    "cs": "Hledají se vypalovačky…"
+  },
+  "没有检测到刻录机。仍可准备刻录包。": {
+    "zh-CN": "没有检测到刻录机。仍可准备刻录包。",
+    "en": "No recorder found. You can still prepare a package.",
+    "zh-TW": "沒有偵測到燒錄機。仍可準備燒錄包。",
+    "ja": "レコーダーが見つかりません。書き込みパッケージの準備は行えます。",
+    "tr": "Kaydedici bulunamadı. Yine de paket hazırlayabilirsiniz.",
+    "es": "No se detectó ninguna grabadora. Aun así puedes preparar un paquete de grabación.",
+    "cs": "Nebyla nalezena žádná vypalovačka. Balíček můžete připravit i tak."
+  },
+  "正在读取当前盘片的可用倍速…": {
+    "zh-CN": "正在读取当前盘片的可用倍速…",
+    "en": "Reading the speeds available for this disc…",
+    "zh-TW": "正在讀取目前光碟的可用倍速…",
+    "ja": "現在のディスクで使用できる速度を読み取っています…",
+    "tr": "Bu disk için kullanılabilir hızlar okunuyor…",
+    "es": "Leyendo las velocidades disponibles para este disco…",
+    "cs": "Načítají se rychlosti dostupné pro tento disk…"
+  },
+  "刻录机未报告可用倍速。请确认空白 CD-R 已就绪，然后刷新。": {
+    "zh-CN": "刻录机未报告可用倍速。请确认空白 CD-R 已就绪，然后刷新。",
+    "en": "The recorder reported no speeds. Make sure a blank CD-R is ready, then refresh.",
+    "zh-TW": "燒錄機未回報可用倍速。請確認空白 CD-R 已就緒，然後重新整理。",
+    "ja": "レコーダーが使用可能な速度を報告していません。空の CD-R の準備ができていることを確認してから更新してください。",
+    "tr": "Kaydedici hiçbir hız bildirmedi. Boş bir CD-R'nin hazır olduğundan emin olup yenileyin.",
+    "es": "La grabadora no indicó velocidades disponibles. Comprueba que hay un CD-R virgen listo y actualiza.",
+    "cs": "Vypalovačka nenahlásila žádné rychlosti. Zkontrolujte, že je připravené prázdné CD-R, a stiskněte Obnovit."
+  },
+  "无法读取倍速。请确认空白 CD-R 已就绪，然后刷新。": {
+    "zh-CN": "无法读取倍速。请确认空白 CD-R 已就绪，然后刷新。",
+    "en": "Could not read the speeds. Make sure a blank CD-R is ready, then refresh.",
+    "zh-TW": "無法讀取倍速。請確認空白 CD-R 已就緒，然後重新整理。",
+    "ja": "速度を読み取れません。空の CD-R の準備ができていることを確認してから更新してください。",
+    "tr": "Hızlar okunamadı. Boş bir CD-R'nin hazır olduğundan emin olup yenileyin.",
+    "es": "No se pudieron leer las velocidades. Comprueba que hay un CD-R virgen listo y actualiza.",
+    "cs": "Rychlosti se nepodařilo načíst. Zkontrolujte, že je připravené prázdné CD-R, a stiskněte Obnovit."
+  },
+  "请先在设计页导入图案。": {
+    "zh-CN": "请先在设计页导入图案。",
+    "en": "Import a picture on the design page first.",
+    "zh-TW": "請先在設計頁匯入圖案。",
+    "ja": "先にデザイン ページで画像をインポートしてください。",
+    "tr": "Önce Tasarım sayfasında bir resim içe aktarın.",
+    "es": "Importa primero una imagen en la página Diseño.",
+    "cs": "Nejprve na stránce Návrh importujte obrázek."
+  },
+  "选择刻录包的保存目录（将在其中新建子目录）": {
+    "zh-CN": "选择刻录包的保存目录（将在其中新建子目录）",
+    "en": "Choose where to save the package (a subfolder is created there)",
+    "zh-TW": "選擇燒錄包的儲存資料夾（將在其中建立子資料夾）",
+    "ja": "書き込みパッケージの保存先フォルダーを選択（その中にサブフォルダーを作成します）",
+    "tr": "Paketin kaydedileceği yeri seçin (orada bir alt klasör oluşturulur)",
+    "es": "Elige la carpeta donde guardar el paquete de grabación (se creará una subcarpeta dentro)",
+    "cs": "Vyberte, kam balíček uložit (vytvoří se tam podsložka)"
+  },
+  "准备刻录包": {
+    "zh-CN": "准备刻录包",
+    "en": "Prepare package",
+    "zh-TW": "準備燒錄包",
+    "ja": "書き込みパッケージを準備",
+    "tr": "Paketi hazırla",
+    "es": "Preparar paquete de grabación",
+    "cs": "Připravit balíček"
+  },
+  "正在生成当前工程的图案…": {
+    "zh-CN": "正在生成当前工程的图案…",
+    "en": "Rendering the current project's picture…",
+    "zh-TW": "正在產生目前專案的圖案…",
+    "ja": "現在のプロジェクトの画像を生成しています…",
+    "tr": "Geçerli projenin resmi işleniyor…",
+    "es": "Generando la imagen del proyecto actual…",
+    "cs": "Vykresluje se obrázek aktuálního projektu…"
+  },
+  "刻录包准备完成：": {
+    "zh-CN": "刻录包准备完成：",
+    "en": "Package ready: ",
+    "zh-TW": "燒錄包準備完成：",
+    "ja": "書き込みパッケージの準備が完了しました：",
+    "tr": "Paket hazır: ",
+    "es": "Paquete de grabación listo: ",
+    "cs": "Balíček je připraven: "
+  },
+  "“设计”页的信息": {
+    "zh-CN": "“设计”页的信息",
+    "en": "the design page's information",
+    "zh-TW": "「設計」頁的資訊",
+    "ja": "「デザイン」ページの情報",
+    "tr": "Tasarım sayfasındaki bilgiler",
+    "es": "la información de la página Diseño",
+    "cs": "informace ze stránky Návrh"
+  },
+  "本窗口导入音源的标签": {
+    "zh-CN": "本窗口导入音源的标签",
+    "en": "the tags of the music added in this window",
+    "zh-TW": "本視窗匯入音源的標籤",
+    "ja": "このウィンドウでインポートした音源のタグ",
+    "tr": "bu pencerede eklenen müziklerin etiketleri",
+    "es": "las etiquetas de la música añadida en esta ventana",
+    "cs": "tagy hudby přidané v tomto okně"
+  },
+  "更换 CD-TEXT 来源": {
+    "zh-CN": "更换 CD-TEXT 来源",
+    "en": "Change the CD-TEXT source",
+    "zh-TW": "更換 CD-TEXT 來源",
+    "ja": "CD-TEXT のソースを変更",
+    "tr": "CD-TEXT kaynağını değiştir",
+    "es": "Cambiar el origen del CD-TEXT",
+    "cs": "Změnit zdroj CD-TEXT"
+  },
+  "替换": {
+    "zh-CN": "替换",
+    "en": "Replace",
+    "zh-TW": "取代",
+    "ja": "置き換え",
+    "tr": "Değiştir",
+    "es": "Sustituir",
+    "cs": "Nahradit"
+  },
+  "检查 CD-TEXT": {
+    "zh-CN": "检查 CD-TEXT",
+    "en": "Check the CD-TEXT",
+    "zh-TW": "檢查 CD-TEXT",
+    "ja": "CD-TEXT を確認",
+    "tr": "CD-TEXT'i denetleyin",
+    "es": "Revisar el CD-TEXT",
+    "cs": "Zkontrolovat CD-TEXT"
+  },
+  "仍然准备": {
+    "zh-CN": "仍然准备",
+    "en": "Prepare anyway",
+    "zh-TW": "仍然準備",
+    "ja": "このまま準備",
+    "tr": "Yine de hazırla",
+    "es": "Preparar de todos modos",
+    "cs": "Přesto připravit"
+  },
+  "请先添加音乐，再查找专辑信息。": {
+    "zh-CN": "请先添加音乐，再查找专辑信息。",
+    "en": "Add music before looking up album info.",
+    "zh-TW": "請先新增音樂，再尋找專輯資訊。",
+    "ja": "先に音楽を追加してから、アルバム情報を検索してください。",
+    "tr": "Albüm bilgilerini aramadan önce müzik ekleyin.",
+    "es": "Añade música antes de buscar la información del álbum.",
+    "cs": "Před vyhledáním informací o albu přidejte hudbu."
+  },
+  "已填入在线查到的专辑信息（仅本窗口）。": {
+    "zh-CN": "已填入在线查到的专辑信息（仅本窗口）。",
+    "en": "The album info found online has been filled in (this window only).",
+    "zh-TW": "已填入線上查到的專輯資訊（僅本視窗）。",
+    "ja": "オンラインで見つかったアルバム情報を入力しました（このウィンドウのみ）。",
+    "tr": "Çevrimiçi bulunan albüm bilgileri dolduruldu (yalnızca bu pencerede).",
+    "es": "Se ha rellenado la información del álbum encontrada en línea (solo en esta ventana).",
+    "cs": "Informace o albu nalezené online byly vyplněny (jen v tomto okně)."
+  },
+  "CD Extra 刻录包|package.cdextra.json": {
+    "zh-CN": "CD Extra 刻录包|package.cdextra.json",
+    "en": "CD Extra package|package.cdextra.json",
+    "zh-TW": "CD Extra 燒錄包|package.cdextra.json",
+    "ja": "CD Extra 書き込みパッケージ|package.cdextra.json",
+    "tr": "CD Extra paketi|package.cdextra.json",
+    "es": "Paquete de grabación CD Extra|package.cdextra.json",
+    "cs": "Balíček CD Extra|package.cdextra.json"
+  },
+  "打开刻录包": {
+    "zh-CN": "打开刻录包",
+    "en": "Open package",
+    "zh-TW": "開啟燒錄包",
+    "ja": "書き込みパッケージを開く",
+    "tr": "Paketi aç",
+    "es": "Abrir paquete de grabación",
+    "cs": "Otevřít balíček"
+  },
+  "已打开刻录包：": {
+    "zh-CN": "已打开刻录包：",
+    "en": "Package opened: ",
+    "zh-TW": "已開啟燒錄包：",
+    "ja": "書き込みパッケージを開きました：",
+    "tr": "Paket açıldı: ",
+    "es": "Paquete de grabación abierto: ",
+    "cs": "Balíček otevřen: "
+  },
+  "按 SAO（自定义曲间停顿）": {
+    "zh-CN": "按 SAO（自定义曲间停顿）",
+    "en": "SAO (custom track gaps)",
+    "zh-TW": "按 SAO（自訂曲間停頓）",
+    "ja": "SAO（曲間ギャップを指定）",
+    "tr": "SAO (özel parça arası boşluklar)",
+    "es": "SAO (pausas entre pistas personalizadas)",
+    "cs": "SAO (vlastní mezery mezi stopami)"
+  },
+  "确认 CD Extra 刻录": {
+    "zh-CN": "确认 CD Extra 刻录",
+    "en": "Confirm the CD Extra burn",
+    "zh-TW": "確認 CD Extra 燒錄",
+    "ja": "CD Extra 書き込みの確認",
+    "tr": "CD Extra yazımını onaylayın",
+    "es": "Confirmar grabación CD Extra",
+    "cs": "Potvrdit vypálení CD Extra"
+  },
+  "需要空白 CD-R。开始后取消或断电可能使盘片报废。是否开始？": {
+    "zh-CN": "需要空白 CD-R。开始后取消或断电可能使盘片报废。是否开始？",
+    "en": "A blank CD-R is needed. Cancelling or losing power after the start may ruin the disc. Start?",
+    "zh-TW": "需要空白 CD-R。開始後取消或斷電可能使光碟報廢。是否開始？",
+    "ja": "空の CD-R が必要です。開始後にキャンセルしたり電源が切れたりすると、ディスクが使用できなくなる可能性があります。開始しますか？",
+    "tr": "Boş bir CD-R gerekir. Başladıktan sonra iptal etmek veya elektrik kesintisi diski kullanılamaz hâle getirebilir. Başlatılsın mı?",
+    "es": "Se necesita un CD-R virgen. Cancelar o perder la alimentación una vez iniciada la grabación puede inutilizar el disco. ¿Empezar?",
+    "cs": "Je potřeba prázdné CD-R. Zrušení nebo výpadek napájení po spuštění může disk znehodnotit. Spustit?"
+  },
+  "开始刻录": {
+    "zh-CN": "开始刻录",
+    "en": "Start burning",
+    "zh-TW": "開始燒錄",
+    "ja": "書き込みを開始",
+    "tr": "Yazmayı başlat",
+    "es": "Iniciar grabación",
+    "cs": "Spustit vypalování"
+  },
+  "刻录 CD Extra": {
+    "zh-CN": "刻录 CD Extra",
+    "en": "Burn CD Extra",
+    "zh-TW": "燒錄 CD Extra",
+    "ja": "CD Extra を書き込む",
+    "tr": "CD Extra yaz",
+    "es": "Grabar CD Extra",
+    "cs": "Vypálit CD Extra"
+  },
+  "\n\n继续刻录时盘片不会带有专辑、曲名和艺术家文字，音乐与图案照常写入；盘片目前仍未写入任何数据。是否不带 CD-TEXT 继续？": {
+    "zh-CN": "\n\n继续刻录时盘片不会带有专辑、曲名和艺术家文字，音乐与图案照常写入；盘片目前仍未写入任何数据。是否不带 CD-TEXT 继续？",
+    "en": "\n\nIf you continue, the disc will carry no album, title or artist text; the music and the picture are written as usual. Nothing has been written to the disc yet. Continue without CD-TEXT?",
+    "zh-TW": "\n\n繼續燒錄時光碟不會帶有專輯、曲名和演出者文字，音樂與圖案照常寫入；光碟目前仍未寫入任何資料。是否不帶 CD-TEXT 繼續？",
+    "ja": "\n\n続行すると、ディスクにアルバム・曲名・アーティストの文字情報は入りませんが、音楽と画像は通常どおり書き込まれます。ディスクにはまだ何も書き込まれていません。CD-TEXT なしで続行しますか？",
+    "tr": "\n\nDevam ederseniz diskte albüm, parça adı veya sanatçı metni bulunmaz; müzik ve resim her zamanki gibi yazılır. Diske henüz hiçbir şey yazılmadı. CD-TEXT olmadan devam edilsin mi?",
+    "es": "\n\nSi continúas, el disco no llevará el texto de álbum, títulos ni artistas; la música y la imagen se graban con normalidad. Aún no se ha escrito nada en el disco. ¿Continuar sin CD-TEXT?",
+    "cs": "\n\nPokud budete pokračovat, disk neponese text s albem, názvy ani interprety; hudba a obrázek se zapíšou jako obvykle. Na disk zatím nebylo nic zapsáno. Pokračovat bez CD-TEXT?"
+  },
+  "光驱无法按所选停顿写入": {
+    "zh-CN": "光驱无法按所选停顿写入",
+    "en": "The drive cannot write the chosen gaps",
+    "zh-TW": "光碟機無法按所選停頓寫入",
+    "ja": "ドライブは選択したギャップで書き込めません",
+    "tr": "Sürücü seçilen boşlukları yazamıyor",
+    "es": "La unidad no puede grabar las pausas elegidas",
+    "cs": "Mechanika neumí zapsat zvolené mezery"
+  },
+  "\n\n继续刻录时每两首之间会是约 2 秒的停顿，音乐与图案照常写入；盘片目前仍未写入任何数据。是否改用 2 秒停顿继续？": {
+    "zh-CN": "\n\n继续刻录时每两首之间会是约 2 秒的停顿，音乐与图案照常写入；盘片目前仍未写入任何数据。是否改用 2 秒停顿继续？",
+    "en": "\n\nIf you continue, there will be a gap of about 2 seconds between tracks; the music and the picture are written as usual. Nothing has been written to the disc yet. Continue with 2-second gaps?",
+    "zh-TW": "\n\n繼續燒錄時每兩首之間會是約 2 秒的停頓，音樂與圖案照常寫入；光碟目前仍未寫入任何資料。是否改用 2 秒停頓繼續？",
+    "ja": "\n\n続行すると、曲間のギャップは約 2 秒になりますが、音楽と画像は通常どおり書き込まれます。ディスクにはまだ何も書き込まれていません。2 秒のギャップに切り替えて続行しますか？",
+    "tr": "\n\nDevam ederseniz parçalar arasında yaklaşık 2 saniyelik boşluk olur; müzik ve resim her zamanki gibi yazılır. Diske henüz hiçbir şey yazılmadı. 2 saniyelik boşluklarla devam edilsin mi?",
+    "es": "\n\nSi continúas, habrá una pausa de unos 2 segundos entre pistas; la música y la imagen se graban con normalidad. Aún no se ha escrito nada en el disco. ¿Continuar con pausas de 2 segundos?",
+    "cs": "\n\nPokud budete pokračovat, bude mezi stopami mezera asi 2 sekundy; hudba a obrázek se zapíšou jako obvykle. Na disk zatím nebylo nic zapsáno. Pokračovat s 2sekundovými mezerami?"
+  },
+  "改用 2 秒继续": {
+    "zh-CN": "改用 2 秒继续",
+    "en": "Continue with 2 s",
+    "zh-TW": "改用 2 秒繼續",
+    "ja": "2 秒で続行",
+    "tr": "2 sn ile devam et",
+    "es": "Continuar con 2 s",
+    "cs": "Pokračovat s 2 s"
+  },
+  "已封盘；本次没有读回校验图案。": {
+    "zh-CN": "已封盘；本次没有读回校验图案。",
+    "en": "Disc closed; the picture was not read back this time.",
+    "zh-TW": "已封盤；本次沒有讀回校驗圖案。",
+    "ja": "ファイナライズ済み。今回は画像の読み戻し検証を行いませんでした。",
+    "tr": "Disk sonlandırıldı; resim bu kez geri okunmadı.",
+    "es": "Disco finalizado; esta vez la imagen no se verificó por relectura.",
+    "cs": "Disk uzavřen; obrázek se tentokrát zpětně nenačítal."
+  },
+  "开始": {
+    "zh-CN": "开始",
+    "en": "Start",
+    "zh-TW": "開始",
+    "ja": "開始",
+    "tr": "Başlat",
+    "es": "Iniciar",
+    "cs": "Spustit"
+  },
+  "检查空白盘": {
+    "zh-CN": "检查空白盘",
+    "en": "Check the blank disc",
+    "zh-TW": "檢查空白光碟",
+    "ja": "空のディスクを確認",
+    "tr": "Boş diski denetle",
+    "es": "Comprobar el disco virgen",
+    "cs": "Zkontrolovat prázdný disk"
+  },
+  "当前盘片没有可用的空白 CD 容量。": {
+    "zh-CN": "当前盘片没有可用的空白 CD 容量。",
+    "en": "This disc has no blank CD capacity.",
+    "zh-TW": "目前光碟沒有可用的空白 CD 容量。",
+    "ja": "このディスクには使用できる空の CD 容量がありません。",
+    "tr": "Bu diskte kullanılabilir boş CD kapasitesi yok.",
+    "es": "Este disco no tiene capacidad de CD virgen disponible.",
+    "cs": "Tento disk nemá žádnou volnou kapacitu prázdného CD."
+  },
+  "空白盘容量检查通过。开始刻录时将核对音频和图案的写入格式。": {
+    "zh-CN": "空白盘容量检查通过。开始刻录时将核对音频和图案的写入格式。",
+    "en": "The blank disc has enough room. The write formats for audio and picture are checked when the burn starts.",
+    "zh-TW": "空白光碟容量檢查通過。開始燒錄時將核對音訊和圖案的寫入格式。",
+    "ja": "空のディスクの容量確認に合格しました。書き込み開始時にオーディオと画像の書き込み形式を確認します。",
+    "tr": "Boş diskte yeterli yer var. Ses ve resim için yazma biçimleri yazma başladığında denetlenir.",
+    "es": "El disco virgen tiene capacidad suficiente. Los formatos de escritura de audio e imagen se comprobarán al iniciar la grabación.",
+    "cs": "Na prázdném disku je dost místa. Formáty zápisu zvuku a obrázku se zkontrolují při spuštění vypalování."
+  },
+  "：": {
+    "zh-CN": "：",
+    "en": ": ",
+    "zh-TW": "：",
+    "ja": "：",
+    "tr": ": ",
+    "es": ": ",
+    "cs": ": "
+  },
+  "无法保存历史日志：": {
+    "zh-CN": "无法保存历史日志：",
+    "en": "Could not save the history log: ",
+    "zh-TW": "無法儲存歷史記錄檔：",
+    "ja": "履歴ログを保存できません：",
+    "tr": "Geçmiş günlüğü kaydedilemedi: ",
+    "es": "No se pudo guardar el registro histórico: ",
+    "cs": "Protokol historie se nepodařilo uložit: "
+  },
+  "CD Extra 日志|*.log": {
+    "zh-CN": "CD Extra 日志|*.log",
+    "en": "CD Extra logs|*.log",
+    "zh-TW": "CD Extra 記錄檔|*.log",
+    "ja": "CD Extra ログ|*.log",
+    "tr": "CD Extra günlükleri|*.log",
+    "es": "Registros de CD Extra|*.log",
+    "cs": "Protokoly CD Extra|*.log"
+  },
+  "选择历史日志": {
+    "zh-CN": "选择历史日志",
+    "en": "Choose a history log",
+    "zh-TW": "選擇歷史記錄檔",
+    "ja": "履歴ログを選択",
+    "tr": "Bir geçmiş günlüğü seçin",
+    "es": "Elegir un registro histórico",
+    "cs": "Vyberte protokol historie"
+  },
+  "无法打开历史日志：": {
+    "zh-CN": "无法打开历史日志：",
+    "en": "Could not open the history log: ",
+    "zh-TW": "無法開啟歷史記錄檔：",
+    "ja": "履歴ログを開けません：",
+    "tr": "Geçmiş günlüğü açılamadı: ",
+    "es": "No se pudo abrir el registro histórico: ",
+    "cs": "Protokol historie se nepodařilo otevřít: "
+  },
+  "无法继续保存历史日志：": {
+    "zh-CN": "无法继续保存历史日志：",
+    "en": "Could not keep saving the history log: ",
+    "zh-TW": "無法繼續儲存歷史記錄檔：",
+    "ja": "履歴ログの保存を続けられません：",
+    "tr": "Geçmiş günlüğü kaydedilmeye devam edilemedi: ",
+    "es": "No se pudo seguir guardando el registro histórico: ",
+    "cs": "Protokol historie se nepodařilo dál ukládat: "
+  },
+  "当前任务尚未结束。请先取消并等待设备操作返回，再关闭窗口。": {
+    "zh-CN": "当前任务尚未结束。请先取消并等待设备操作返回，再关闭窗口。",
+    "en": "A task is still running. Cancel it and wait for the device operation to return before closing the window.",
+    "zh-TW": "目前工作尚未結束。請先取消並等待裝置操作返回，再關閉視窗。",
+    "ja": "現在のタスクはまだ終了していません。先にキャンセルし、デバイス操作が戻るのを待ってからウィンドウを閉じてください。",
+    "tr": "Bir görev hâlâ çalışıyor. Pencereyi kapatmadan önce görevi iptal edip aygıt işleminin dönmesini bekleyin.",
+    "es": "Hay una tarea en curso. Cancélala y espera a que termine la operación del dispositivo antes de cerrar la ventana.",
+    "cs": "Úloha ještě běží. Před zavřením okna ji zrušte a počkejte na dokončení operace zařízení."
+  },
+  "第 {0} 首前的停顿要填 0 到 60 秒之间的数字。": {
+    "zh-CN": "第 {0} 首前的停顿要填 0 到 60 秒之间的数字。",
+    "en": "The gap before track {0} must be a number from 0 to 60 seconds.",
+    "zh-TW": "第 {0} 首前的停頓要填 0 到 60 秒之間的數字。",
+    "ja": "第 {0} 曲の前のギャップには 0～60 秒の数値を入力してください。",
+    "tr": "{0}. parçadan önceki boşluk 0 ile 60 saniye arasında bir sayı olmalıdır.",
+    "es": "La pausa antes de la pista {0} debe ser un número entre 0 y 60 segundos.",
+    "cs": "Mezera před stopou {0} musí být číslo od 0 do 60 sekund."
+  },
+  "CD-TEXT 文字太长：需要 {0} 个数据包，一张盘最多 {1} 个。": {
+    "zh-CN": "CD-TEXT 文字太长：需要 {0} 个数据包，一张盘最多 {1} 个。",
+    "en": "The CD-TEXT is too long: it needs {0} packs and a disc holds at most {1}.",
+    "zh-TW": "CD-TEXT 文字太長：需要 {0} 個資料包，一張光碟最多 {1} 個。",
+    "ja": "CD-TEXT が長すぎます：{0} パック必要ですが、1 枚に入るのは最大 {1} パックです。",
+    "tr": "CD-TEXT çok uzun: {0} paket gerekiyor, bir disk en fazla {1} paket alır.",
+    "es": "El CD-TEXT es demasiado largo: necesita {0} paquetes de datos y un disco admite {1} como máximo.",
+    "cs": "CD-TEXT je příliš dlouhý: vyžaduje {0} paketů a na disk se jich vejde nejvýše {1}."
+  },
+  "改用{0}会替换专辑名、专辑艺术家和每首曲目的文字，包括已修改、查找或翻译的内容。": {
+    "zh-CN": "改用{0}会替换专辑名、专辑艺术家和每首曲目的文字，包括已修改、查找或翻译的内容。",
+    "en": "Switching to {0} replaces the album title, the album artist and every track's text, including anything you edited, looked up or translated.",
+    "zh-TW": "改用{0}會取代專輯名稱、專輯演出者和每首曲目的文字，包括已修改、尋找或翻譯的內容。",
+    "ja": "{0}に切り替えると、アルバム名、アルバムアーティスト、各曲の文字が置き換えられます。編集・検索・翻訳した内容も対象です。",
+    "tr": "Kaynak olarak “{0}” seçilirse albüm adı, albüm sanatçısı ve her parçanın metni; düzenlediğiniz, aradığınız veya çevirdiğiniz her şey dâhil değiştirilir.",
+    "es": "Cambiar a {0} sustituye el título del álbum, el artista del álbum y el texto de todas las pistas, incluido lo que hayas editado, buscado o traducido.",
+    "cs": "Přepnutí na {0} nahradí název alba, interpreta alba a text všech stop včetně všeho, co jste upravili, vyhledali nebo přeložili."
+  },
+  "\n……共 {0} 项": {
+    "zh-CN": "\n……共 {0} 项",
+    "en": "\n… {0} items in total",
+    "zh-TW": "\n……共 {0} 項",
+    "ja": "\n…計 {0} 件",
+    "tr": "\n… toplam {0} öğe",
+    "es": "\n… {0} elementos en total",
+    "cs": "\n… celkem položek: {0}"
+  },
+  "以下文字不是纯拉丁字母，整张盘的 CD-TEXT 将用日文 MS-JIS 编码，Windows 媒体播放器、VLC 等可能显示乱码：\n\n{0}\n\n可先用“在线查找专辑信息”换成官方英文或罗马字名称，或直接修改标出的字段。": {
+    "zh-CN": "以下文字不是纯拉丁字母，整张盘的 CD-TEXT 将用日文 MS-JIS 编码，Windows 媒体播放器、VLC 等可能显示乱码：\n\n{0}\n\n可先用“在线查找专辑信息”换成官方英文或罗马字名称，或直接修改标出的字段。",
+    "en": "The text below is not plain Latin, so the whole disc's CD-TEXT will be encoded as Japanese MS-JIS, which Windows Media Player, VLC and others may show as garbage:\n\n{0}\n\nYou can use \"Look up album info online\" to get the official English or romanized names, or edit the marked fields.",
+    "zh-TW": "以下文字不是純拉丁字母，整張光碟的 CD-TEXT 將用日文 MS-JIS 編碼，Windows Media Player、VLC 等可能顯示亂碼：\n\n{0}\n\n可先用「線上尋找專輯資訊」換成官方英文或羅馬字名稱，或直接修改標出的欄位。",
+    "ja": "次の文字はラテン文字だけではないため、ディスク全体の CD-TEXT は日本語 MS-JIS でエンコードされます。Windows Media Player や VLC などでは文字化けすることがあります：\n\n{0}\n\n「アルバム情報をオンライン検索」で公式の英語名またはローマ字名に置き換えるか、示されたフィールドを直接編集できます。",
+    "tr": "Aşağıdaki metin düz Latin harflerinden oluşmuyor; bu nedenle diskin tüm CD-TEXT'i Japonca MS-JIS ile kodlanacak ve Windows Media Player, VLC ve diğerleri bunu bozuk karakterler olarak gösterebilir:\n\n{0}\n\nResmî İngilizce veya Latin harfli adları almak için \"Albüm bilgilerini çevrimiçi ara\" seçeneğini kullanabilir veya işaretli alanları düzenleyebilirsiniz.",
+    "es": "El texto siguiente no está solo en caracteres latinos, así que el CD-TEXT de todo el disco se codificará en MS-JIS japonés, y Windows Media Player, VLC y otros reproductores pueden mostrarlo con caracteres ilegibles:\n\n{0}\n\nPuedes usar «Buscar información del álbum en línea» para obtener los nombres oficiales en inglés o romanizados, o editar directamente los campos marcados.",
+    "cs": "Text níže není v čisté latince, takže CD-TEXT celého disku se zakóduje v japonském MS-JIS, které Windows Media Player, VLC a další programy mohou zobrazit jako nesmyslné znaky:\n\n{0}\n\nPomocí „Vyhledat informace o albu online“ můžete získat oficiální anglické nebo romanizované názvy, případně označená pole upravte ručně."
+  },
+  "已准备 {0} 首 · 音乐 {1:F2} 分钟": {
+    "zh-CN": "已准备 {0} 首 · 音乐 {1:F2} 分钟",
+    "en": "{0} tracks ready · {1:F2} min of music",
+    "zh-TW": "已準備 {0} 首 · 音樂 {1:F2} 分鐘",
+    "ja": "{0} 曲を準備済み · 音楽 {1:F2} 分",
+    "tr": "{0} parça hazır · {1:F2} dk müzik",
+    "es": "{0} pistas preparadas · {1:F2} min de música",
+    "cs": "Připravené stopy: {0} · hudba {1:F2} min"
+  },
+  "估计绘图起始半径约 {0:F2} mm（刻录时按实际会话起点重算）。\n刻录包：{1}": {
+    "zh-CN": "估计绘图起始半径约 {0:F2} mm（刻录时按实际会话起点重算）。\n刻录包：{1}",
+    "en": "The picture is estimated to start at a radius of about {0:F2} mm (recalculated from the real session start when burning).\nPackage: {1}",
+    "zh-TW": "估計繪圖起始半徑約 {0:F2} mm（燒錄時按實際工作階段起點重新計算）。\n燒錄包：{1}",
+    "ja": "描画開始半径は約 {0:F2} mm の見込みです（書き込み時に実際のセッション開始位置から再計算します）。\n書き込みパッケージ：{1}",
+    "tr": "Resmin yaklaşık {0:F2} mm yarıçapta başlayacağı tahmin ediliyor (yazma sırasında gerçek oturum başlangıcına göre yeniden hesaplanır).\nPaket: {1}",
+    "es": "Radio inicial estimado del dibujo: unos {0:F2} mm (se recalcula al grabar según el inicio real de la sesión).\nPaquete de grabación: {1}",
+    "cs": "Obrázek má podle odhadu začínat na poloměru asi {0:F2} mm (při vypalování se přepočítá podle skutečného začátku relace).\nBalíček: {1}"
+  },
+  "即将写入 {0}：\n{1} 首音乐＋外圈图案数据，最后封盘。\n\n": {
+    "zh-CN": "即将写入 {0}：\n{1} 首音乐＋外圈图案数据，最后封盘。\n\n",
+    "en": "About to write to {0}:\n{1} music tracks plus the picture data on the outer rings, then the disc is closed.\n\n",
+    "zh-TW": "即將寫入 {0}：\n{1} 首音樂＋外圈圖案資料，最後封盤。\n\n",
+    "ja": "{0} に書き込みます：\n音楽 {1} 曲＋外周の画像データを書き込み、最後にファイナライズします。\n\n",
+    "tr": "{0} aygıtına yazılacak:\n{1} müzik parçası ve dış halkalarda resim verisi; ardından disk sonlandırılır.\n\n",
+    "es": "Se va a grabar en {0}:\n{1} pistas de música más los datos de imagen en los anillos exteriores; al final se finaliza el disco.\n\n",
+    "cs": "Bude se zapisovat na {0}:\nhudební stopy ({1}) a data obrázku na vnější části disku, potom se disk uzavře.\n\n"
+  },
+  "刻录机：{0}，请求 {1}。刻录包：{2}": {
+    "zh-CN": "刻录机：{0}，请求 {1}。刻录包：{2}",
+    "en": "Recorder: {0}, requested speed {1}. Package: {2}",
+    "zh-TW": "燒錄機：{0}，要求 {1}。燒錄包：{2}",
+    "ja": "レコーダー：{0}、要求速度 {1}。書き込みパッケージ：{2}",
+    "tr": "Kaydedici: {0}, istenen hız {1}. Paket: {2}",
+    "es": "Grabadora: {0}, velocidad solicitada {1}. Paquete de grabación: {2}",
+    "cs": "Vypalovačka: {0}, požadovaná rychlost {1}. Balíček: {2}"
+  },
+  "已封盘，图案轨 {0:N0} 个扇区全部读回校验通过。": {
+    "zh-CN": "已封盘，图案轨 {0:N0} 个扇区全部读回校验通过。",
+    "en": "Disc closed; all {0:N0} sectors of the picture track were read back and verified.",
+    "zh-TW": "已封盤，圖案軌 {0:N0} 個磁區全部讀回校驗通過。",
+    "ja": "ファイナライズ済み。画像トラックの全 {0:N0} セクターが読み戻し検証に合格しました。",
+    "tr": "Disk sonlandırıldı; resim izinin {0:N0} sektörünün tümü geri okunup doğrulandı.",
+    "es": "Disco finalizado; los {0:N0} sectores de la pista de imagen se verificaron por relectura.",
+    "cs": "Disk uzavřen; všech {0:N0} sektorů stopy s obrázkem bylo načteno zpět a ověřeno."
+  },
+  "{0}\n{1}\n\n确认原盘与已写数据后续写缺失部分。已封盘时只读校验。": {
+    "zh-CN": "{0}\n{1}\n\n确认原盘与已写数据后续写缺失部分。已封盘时只读校验。",
+    "en": "{0}\n{1}\n\nThe original disc and the data already written are checked before the missing part is written. A closed disc is only verified.",
+    "zh-TW": "{0}\n{1}\n\n確認原盤與已寫資料後，續寫缺少的部分。已封盤時只讀取校驗。",
+    "ja": "{0}\n{1}\n\n元のディスクと書き込み済みデータを確認してから、不足分の書き込みを再開します。ファイナライズ済みの場合は読み取り検証のみ行います。",
+    "tr": "{0}\n{1}\n\nEksik kısım yazılmadan önce özgün disk ve yazılmış veriler denetlenir. Sonlandırılmış bir disk yalnızca doğrulanır.",
+    "es": "{0}\n{1}\n\nSe comprueban el disco original y los datos ya grabados antes de escribir la parte que falta. Un disco finalizado solo se verifica, sin escribir.",
+    "cs": "{0}\n{1}\n\nPřed dopsáním chybějící části se zkontroluje původní disk a už zapsaná data. Uzavřený disk se jen ověří."
+  },
+  "图案轨 {0:N0} 个扇区全部读回校验通过。": {
+    "zh-CN": "图案轨 {0:N0} 个扇区全部读回校验通过。",
+    "en": "All {0:N0} sectors of the picture track were read back and verified.",
+    "zh-TW": "圖案軌 {0:N0} 個磁區全部讀回校驗通過。",
+    "ja": "画像トラックの全 {0:N0} セクターが読み戻し検証に合格しました。",
+    "tr": "Resim izinin {0:N0} sektörünün tümü geri okunup doğrulandı.",
+    "es": "Los {0:N0} sectores de la pista de imagen se verificaron por relectura.",
+    "cs": "Všech {0:N0} sektorů stopy s obrázkem bylo načteno zpět a ověřeno."
+  },
+  "刻录机：{0}，请求 {1}。": {
+    "zh-CN": "刻录机：{0}，请求 {1}。",
+    "en": "Recorder: {0}, requested speed {1}.",
+    "zh-TW": "燒錄機：{0}，要求 {1}。",
+    "ja": "レコーダー：{0}、要求速度 {1}。",
+    "tr": "Kaydedici: {0}, istenen hız {1}.",
+    "es": "Grabadora: {0}, velocidad solicitada {1}.",
+    "cs": "Vypalovačka: {0}, požadovaná rychlost {1}."
+  },
+  "设备报告可写 {0:N0} 扇区。": {
+    "zh-CN": "设备报告可写 {0:N0} 扇区。",
+    "en": "The device reports {0:N0} writable sectors.",
+    "zh-TW": "裝置回報可寫 {0:N0} 磁區。",
+    "ja": "デバイスは {0:N0} セクターが書き込み可能と報告しています。",
+    "tr": "Aygıt {0:N0} yazılabilir sektör bildiriyor.",
+    "es": "El dispositivo indica {0:N0} sectores grabables.",
+    "cs": "Zařízení hlásí zapisovatelné sektory: {0:N0}."
+  },
+  "正在{0}…": {
+    "zh-CN": "正在{0}…",
+    "en": "{0}…",
+    "zh-TW": "正在{0}…",
+    "ja": "実行中：{0}…",
+    "tr": "{0}…",
+    "es": "{0}…",
+    "cs": "{0}…"
+  },
+  "开始任务：{0}（{1}）": {
+    "zh-CN": "开始任务：{0}（{1}）",
+    "en": "Task started: {0} ({1})",
+    "zh-TW": "開始工作：{0}（{1}）",
+    "ja": "タスク開始：{0}（{1}）",
+    "tr": "Görev başladı: {0} ({1})",
+    "es": "Tarea iniciada: {0} ({1})",
+    "cs": "Úloha spuštěna: {0} ({1})"
+  },
+  "MusicBrainz 是开放的音乐数据库：日文专辑常有罗马字或英文曲目表，华语艺术家常有英文名；中文曲名通常只有原文。": {
+    "zh-CN": "MusicBrainz 是开放的音乐数据库：日文专辑常有罗马字或英文曲目表，华语艺术家常有英文名；中文曲名通常只有原文。",
+    "en": "MusicBrainz is an open music database: Japanese albums often have a romanized or English track list and Chinese artists often have an English name; Chinese titles are usually listed in the original only.",
+    "zh-TW": "MusicBrainz 是開放的音樂資料庫：日文專輯常有羅馬字或英文曲目表，華語演出者常有英文名；中文曲名通常只有原文。",
+    "ja": "MusicBrainz はオープンな音楽データベースです。日本語のアルバムにはローマ字または英語の曲目リストがあることが多く、中華圏のアーティストには英語名があることが多いですが、中国語の曲名は通常、原文のみです。",
+    "tr": "MusicBrainz açık bir müzik veritabanıdır: Japon albümlerinin çoğu zaman Latin harfli veya İngilizce bir parça listesi, Çinli sanatçıların çoğu zaman İngilizce bir adı bulunur; Çince adlar genellikle yalnızca özgün yazımıyla listelenir.",
+    "es": "MusicBrainz es una base de datos musical abierta: los álbumes japoneses suelen tener una lista de pistas romanizada o en inglés y los artistas chinos suelen tener un nombre en inglés; los títulos en chino normalmente solo figuran en el original.",
+    "cs": "MusicBrainz je otevřená hudební databáze: japonská alba mívají romanizovaný nebo anglický seznam stop a čínští interpreti často mají anglické jméno; čínské názvy bývají uvedeny jen v originále."
+  },
+  "Apple Music 公开目录：返回所选区域商店的原文，不翻译曲名。中国大陆区不提供专辑与曲目数据，因此未列出。": {
+    "zh-CN": "Apple Music 公开目录：返回所选区域商店的原文，不翻译曲名。中国大陆区不提供专辑与曲目数据，因此未列出。",
+    "en": "The public Apple Music catalogue returns the text of the chosen regional store and does not translate titles. The mainland China store offers no album or track data, so it is not listed.",
+    "zh-TW": "Apple Music 公開目錄：傳回所選地區商店的原文，不翻譯曲名。中國大陸區不提供專輯與曲目資料，因此未列出。",
+    "ja": "Apple Music の公開カタログ：選択した地域のストアの原文を返し、曲名は翻訳されません。中国本土のストアはアルバムと曲目のデータを提供していないため、一覧にありません。",
+    "tr": "Herkese açık Apple Music kataloğu, seçilen bölge mağazasının metnini döndürür ve adları çevirmez. Çin ana karası mağazası albüm veya parça verisi sunmadığı için listelenmez.",
+    "es": "Catálogo público de Apple Music: devuelve el texto original de la tienda regional elegida y no traduce los títulos. La tienda de China continental no ofrece datos de álbumes ni de pistas, por eso no aparece.",
+    "cs": "Veřejný katalog Apple Music vrací text zvoleného regionálního obchodu a názvy nepřekládá. Obchod pro pevninskou Čínu neposkytuje data o albech ani stopách, proto není v seznamu."
+  },
+  "请填写专辑名或艺术家。": {
+    "zh-CN": "请填写专辑名或艺术家。",
+    "en": "Enter an album title or an artist.",
+    "zh-TW": "請填寫專輯名稱或演出者。",
+    "ja": "アルバム名またはアーティストを入力してください。",
+    "tr": "Bir albüm adı veya sanatçı girin.",
+    "es": "Introduce el título del álbum o un artista.",
+    "cs": "Zadejte název alba nebo interpreta."
+  },
+  "（空）": {
+    "zh-CN": "（空）",
+    "en": "(empty)",
+    "zh-TW": "（空）",
+    "ja": "（空）",
+    "tr": "(boş)",
+    "es": "(vacío)",
+    "cs": "(prázdné)"
+  },
+  "联网搜索专辑": {
+    "zh-CN": "联网搜索专辑",
+    "en": "Search for the album online",
+    "zh-TW": "連線搜尋專輯",
+    "ja": "アルバムをオンラインで検索",
+    "tr": "Albümü çevrimiçi ara",
+    "es": "Buscar el álbum en línea",
+    "cs": "Vyhledat album online"
+  },
+  "搜索": {
+    "zh-CN": "搜索",
+    "en": "Search",
+    "zh-TW": "搜尋",
+    "ja": "検索",
+    "tr": "Ara",
+    "es": "Buscar",
+    "cs": "Hledat"
+  },
+  "正在搜索…": {
+    "zh-CN": "正在搜索…",
+    "en": "Searching…",
+    "zh-TW": "正在搜尋…",
+    "ja": "検索しています…",
+    "tr": "Aranıyor…",
+    "es": "Buscando…",
+    "cs": "Hledání…"
+  },
+  "没有找到。可改写关键词，或换用 Apple Music。": {
+    "zh-CN": "没有找到。可改写关键词，或换用 Apple Music。",
+    "en": "Nothing found. Try other keywords, or switch to Apple Music.",
+    "zh-TW": "沒有找到。可改寫關鍵字，或改用 Apple Music。",
+    "ja": "見つかりませんでした。キーワードを変えるか、Apple Music に切り替えてください。",
+    "tr": "Hiçbir şey bulunamadı. Başka anahtar sözcükler deneyin veya Apple Music'e geçin.",
+    "es": "No se encontró nada. Prueba con otras palabras clave o cambia a Apple Music.",
+    "cs": "Nic nenalezeno. Zkuste jiná klíčová slova, nebo přepněte na Apple Music."
+  },
+  "没有找到。可改写关键词，或换个区域。": {
+    "zh-CN": "没有找到。可改写关键词，或换个区域。",
+    "en": "Nothing found. Try other keywords, or another region.",
+    "zh-TW": "沒有找到。可改寫關鍵字，或換個地區。",
+    "ja": "見つかりませんでした。キーワードを変えるか、地域を変更してください。",
+    "tr": "Hiçbir şey bulunamadı. Başka anahtar sözcükler veya başka bir bölge deneyin.",
+    "es": "No se encontró nada. Prueba con otras palabras clave o con otra región.",
+    "cs": "Nic nenalezeno. Zkuste jiná klíčová slova, nebo jiný region."
+  },
+  "没有找到匹配的专辑。": {
+    "zh-CN": "没有找到匹配的专辑。",
+    "en": "No matching album found.",
+    "zh-TW": "沒有找到相符的專輯。",
+    "ja": "一致するアルバムが見つかりませんでした。",
+    "tr": "Eşleşen albüm bulunamadı.",
+    "es": "No se encontró ningún álbum coincidente.",
+    "cs": "Nebylo nalezeno žádné odpovídající album."
+  },
+  " 也可换用 Apple Music。": {
+    "zh-CN": " 也可换用 Apple Music。",
+    "en": " You can also switch to Apple Music.",
+    "zh-TW": " 也可改用 Apple Music。",
+    "ja": " Apple Music に切り替えることもできます。",
+    "tr": " Apple Music'e de geçebilirsiniz.",
+    "es": " También puedes cambiar a Apple Music.",
+    "cs": " Můžete také přepnout na Apple Music."
+  },
+  "正在读取曲目…": {
+    "zh-CN": "正在读取曲目…",
+    "en": "Reading the tracks…",
+    "zh-TW": "正在讀取曲目…",
+    "ja": "曲目を読み取っています…",
+    "tr": "Parçalar okunuyor…",
+    "es": "Leyendo las pistas…",
+    "cs": "Načítají se stopy…"
+  },
+  "专辑名": {
+    "zh-CN": "专辑名",
+    "en": "Album title",
+    "zh-TW": "專輯名稱",
+    "ja": "アルバム名",
+    "tr": "Albüm adı",
+    "es": "Título del álbum",
+    "cs": "Název alba"
+  },
+  "专辑艺术家": {
+    "zh-CN": "专辑艺术家",
+    "en": "Album artist",
+    "zh-TW": "專輯演出者",
+    "ja": "アルバムアーティスト",
+    "tr": "Albüm sanatçısı",
+    "es": "Artista del álbum",
+    "cs": "Interpret alba"
+  },
+  "对照": {
+    "zh-CN": "对照",
+    "en": "Compare",
+    "zh-TW": "對照",
+    "ja": "比較",
+    "tr": "Karşılaştır",
+    "es": "Comparar",
+    "cs": "Porovnat"
+  },
+  "左侧点选一个结果后，这里逐项列出当前文字与查到的文字。": {
+    "zh-CN": "左侧点选一个结果后，这里逐项列出当前文字与查到的文字。",
+    "en": "Select a result on the left to compare the current text with what was found, item by item.",
+    "zh-TW": "在左側點選一個結果後，這裡逐項列出目前文字與查到的文字。",
+    "ja": "左側で結果を選択すると、現在の文字と見つかった文字が項目ごとにここに表示されます。",
+    "tr": "Geçerli metni bulunanla öğe öğe karşılaştırmak için soldan bir sonuç seçin.",
+    "es": "Selecciona un resultado a la izquierda para comparar aquí, elemento por elemento, el texto actual con el encontrado.",
+    "cs": "Vyberte vlevo výsledek a zde se po položkách porovná aktuální text s nalezeným."
+  },
+  "窗口中有 {0} 首。查到的文字只填入 CD Extra 窗口，不改动设计页。": {
+    "zh-CN": "窗口中有 {0} 首。查到的文字只填入 CD Extra 窗口，不改动设计页。",
+    "en": "This window has {0} tracks. What is found is filled into the CD Extra window only; the design page is not changed.",
+    "zh-TW": "視窗中有 {0} 首。查到的文字只填入 CD Extra 視窗，不改動設計頁。",
+    "ja": "ウィンドウには {0} 曲あります。見つかった文字は CD Extra ウィンドウにのみ入力され、デザイン ページは変更されません。",
+    "tr": "Bu pencerede {0} parça var. Bulunanlar yalnızca CD Extra penceresine doldurulur; Tasarım sayfası değişmez.",
+    "es": "Esta ventana tiene {0} pistas. El texto encontrado solo se rellena en la ventana CD Extra; la página Diseño no cambia.",
+    "cs": "V tomto okně je stop: {0}. Nalezený text se vyplní jen do okna CD Extra; stránka Návrh se nezmění."
+  },
+  "将把以下文字发送到 {0}：\n\n专辑名：{1}\n艺术家：{2}\n\n不会发送文件、路径或其他信息。": {
+    "zh-CN": "将把以下文字发送到 {0}：\n\n专辑名：{1}\n艺术家：{2}\n\n不会发送文件、路径或其他信息。",
+    "en": "The following text will be sent to {0}:\n\nAlbum: {1}\nArtist: {2}\n\nNo files, paths or other information are sent.",
+    "zh-TW": "將把以下文字傳送到 {0}：\n\n專輯名稱：{1}\n演出者：{2}\n\n不會傳送檔案、路徑或其他資訊。",
+    "ja": "次の文字を {0} に送信します：\n\nアルバム名：{1}\nアーティスト：{2}\n\nファイル、パス、その他の情報は送信されません。",
+    "tr": "Aşağıdaki metin {0} hizmetine gönderilecek:\n\nAlbüm: {1}\nSanatçı: {2}\n\nDosya, yol veya başka bir bilgi gönderilmez.",
+    "es": "Se enviará el siguiente texto a {0}:\n\nÁlbum: {1}\nArtista: {2}\n\nNo se envían archivos, rutas ni ninguna otra información.",
+    "cs": "Do služby {0} se odešle tento text:\n\nAlbum: {1}\nInterpret: {2}\n\nNeodesílají se žádné soubory, cesty ani jiné informace."
+  },
+  "找到 {0} 个结果。点选一个查看曲目。": {
+    "zh-CN": "找到 {0} 个结果。点选一个查看曲目。",
+    "en": "{0} results. Select one to see its tracks.",
+    "zh-TW": "找到 {0} 個結果。點選一個查看曲目。",
+    "ja": "{0} 件の結果が見つかりました。選択すると曲目を表示します。",
+    "tr": "{0} sonuç. Parçalarını görmek için birini seçin.",
+    "es": "{0} resultados. Selecciona uno para ver sus pistas.",
+    "cs": "Výsledky: {0}. Vyberte jeden a zobrazí se jeho stopy."
+  },
+  "{0} 首，与窗口一致。": {
+    "zh-CN": "{0} 首，与窗口一致。",
+    "en": "{0} tracks, the same as this window.",
+    "zh-TW": "{0} 首，與視窗一致。",
+    "ja": "{0} 曲、ウィンドウと一致しています。",
+    "tr": "{0} parça, bu pencereyle aynı.",
+    "es": "{0} pistas, igual que en esta ventana.",
+    "cs": "Počet stop: {0}, stejně jako v tomto okně."
+  },
+  "专辑 {0} 首，窗口 {1} 首：按顺序对应前 {2} 首，请核对。": {
+    "zh-CN": "专辑 {0} 首，窗口 {1} 首：按顺序对应前 {2} 首，请核对。",
+    "en": "The album has {0} tracks and this window {1}: the first {2} are matched in order; please check them.",
+    "zh-TW": "專輯 {0} 首，視窗 {1} 首：按順序對應前 {2} 首，請核對。",
+    "ja": "アルバムは {0} 曲、ウィンドウは {1} 曲です：先頭の {2} 曲を順に対応させました。確認してください。",
+    "tr": "Albümde {0}, bu pencerede {1} parça var: ilk {2} parça sırayla eşleştirildi; lütfen denetleyin.",
+    "es": "El álbum tiene {0} pistas y esta ventana {1}: las primeras {2} se emparejan por orden; compruébalas.",
+    "cs": "Album má stop: {0}, toto okno: {1}. Prvních {2} je přiřazeno podle pořadí; zkontrolujte je."
+  },
+  "标签": {
+    "zh-CN": "标签",
+    "en": "Tag",
+    "zh-TW": "標籤",
+    "ja": "タグ",
+    "tr": "Etiket",
+    "es": "Etiqueta",
+    "cs": "Tag"
+  },
+  "文件名": {
+    "zh-CN": "文件名",
+    "en": "File name",
+    "zh-TW": "檔案名稱",
+    "ja": "ファイル名",
+    "tr": "Dosya adı",
+    "es": "Nombre de archivo",
+    "cs": "Název souboru"
+  },
+  "设计页": {
+    "zh-CN": "设计页",
+    "en": "Design page",
+    "zh-TW": "設計頁",
+    "ja": "デザイン ページ",
+    "tr": "Tasarım sayfası",
+    "es": "Página Diseño",
+    "cs": "Stránka Návrh"
+  },
+  "刻录包": {
+    "zh-CN": "刻录包",
+    "en": "Package",
+    "zh-TW": "燒錄包",
+    "ja": "書き込みパッケージ",
+    "tr": "Paket",
+    "es": "Paquete de grabación",
+    "cs": "Balíček"
+  },
+  "手动": {
+    "zh-CN": "手动",
+    "en": "Edited",
+    "zh-TW": "手動",
+    "ja": "手動",
+    "tr": "Düzenlendi",
+    "es": "Manual",
+    "cs": "Ručně"
+  },
+  "含非拉丁字母：整张盘将改用日文 MS-JIS，许多播放器会显示乱码": {
+    "zh-CN": "含非拉丁字母：整张盘将改用日文 MS-JIS，许多播放器会显示乱码",
+    "en": "Contains non-Latin characters: the whole disc switches to Japanese MS-JIS, which many players show as garbage",
+    "zh-TW": "含非拉丁字母：整張光碟將改用日文 MS-JIS，許多播放器會顯示亂碼",
+    "ja": "ラテン文字以外を含みます：ディスク全体が日本語 MS-JIS に切り替わり、多くのプレーヤーで文字化けします",
+    "tr": "Latin olmayan karakterler içeriyor: diskin tamamı Japonca MS-JIS'e geçer ve birçok oynatıcı bunu bozuk karakterler olarak gösterir",
+    "es": "Contiene caracteres no latinos: todo el disco pasará a MS-JIS japonés, que muchos reproductores muestran con caracteres ilegibles",
+    "cs": "Obsahuje jiné znaky než latinku: celý disk se přepne na japonské MS-JIS, které řada přehrávačů zobrazí jako nesmyslné znaky"
+  },
+  "添加音乐后，这里逐曲列出将写入的文字，可直接修改。": {
+    "zh-CN": "添加音乐后，这里逐曲列出将写入的文字，可直接修改。",
+    "en": "After you add music, the text to be written is listed here track by track and can be edited.",
+    "zh-TW": "新增音樂後，這裡逐曲列出將寫入的文字，可直接修改。",
+    "ja": "音楽を追加すると、書き込まれる文字が曲ごとにここに表示され、直接編集できます。",
+    "tr": "Müzik ekledikten sonra yazılacak metin burada parça parça listelenir ve düzenlenebilir.",
+    "es": "Al añadir música, aquí se muestra pista por pista el texto que se grabará; puedes editarlo directamente.",
+    "cs": "Po přidání hudby se zde po stopách zobrazí text, který se zapíše; lze ho upravit."
+  },
+  "；其中 ": {
+    "zh-CN": "；其中 ",
+    "en": "; of these, ",
+    "zh-TW": "；其中 ",
+    "ja": "。うち ",
+    "tr": "; bunlardan ",
+    "es": "; de ellos, ",
+    "cs": "; z toho "
+  },
+  " 无法写入，将显示为“？”": {
+    "zh-CN": " 无法写入，将显示为“？”",
+    "en": " cannot be written and will show as \"?\"",
+    "zh-TW": " 無法寫入，將顯示為「？」",
+    "ja": " は書き込めず、「？」と表示されます",
+    "tr": " yazılamaz ve \"?\" olarak görünür",
+    "es": " no se pueden grabar y se mostrarán como «?»",
+    "cs": " nelze zapsat a zobrazí se jako „?“"
+  },
+  "。可用“在线查找专辑信息”换成官方英文或罗马字名称，或直接修改。": {
+    "zh-CN": "。可用“在线查找专辑信息”换成官方英文或罗马字名称，或直接修改。",
+    "en": ". Use \"Look up album info online\" to get the official English or romanized names, or edit them.",
+    "zh-TW": "。可用「線上尋找專輯資訊」換成官方英文或羅馬字名稱，或直接修改。",
+    "ja": "。「アルバム情報をオンライン検索」で公式の英語名またはローマ字名に置き換えるか、直接編集できます。",
+    "tr": ". Resmî İngilizce veya Latin harfli adları almak için \"Albüm bilgilerini çevrimiçi ara\" seçeneğini kullanın veya bunları düzenleyin.",
+    "es": ". Usa «Buscar información del álbum en línea» para obtener los nombres oficiales en inglés o romanizados, o edítalos directamente.",
+    "cs": ". Pomocí „Vyhledat informace o albu online“ získáte oficiální anglické nebo romanizované názvy, případně je upravte ručně."
+  },
+  "第 {0} 首曲名": {
+    "zh-CN": "第 {0} 首曲名",
+    "en": "Track {0} title",
+    "zh-TW": "第 {0} 首曲名",
+    "ja": "第 {0} 曲の曲名",
+    "tr": "{0}. parçanın adı",
+    "es": "Título de la pista {0}",
+    "cs": "Název stopy {0}"
+  },
+  "第 {0} 首艺术家": {
+    "zh-CN": "第 {0} 首艺术家",
+    "en": "Track {0} artist",
+    "zh-TW": "第 {0} 首演出者",
+    "ja": "第 {0} 曲のアーティスト",
+    "tr": "{0}. parçanın sanatçısı",
+    "es": "Artista de la pista {0}",
+    "cs": "Interpret stopy {0}"
+  },
+  "“{0}”无法写入，将显示为“？”": {
+    "zh-CN": "“{0}”无法写入，将显示为“？”",
+    "en": "\"{0}\" cannot be written and will show as \"?\"",
+    "zh-TW": "「{0}」無法寫入，將顯示為「？」",
+    "ja": "「{0}」は書き込めず、「？」と表示されます",
+    "tr": "\"{0}\" yazılamaz ve \"?\" olarak görünür",
+    "es": "«{0}» no se puede grabar y se mostrará como «?»",
+    "cs": "„{0}“ nelze zapsat a zobrazí se jako „?“"
+  },
+  "{0} 个字段（已标出）含非拉丁字母：整张盘将用日文 MS-JIS 编码，Windows 媒体播放器、VLC 等可能显示乱码": {
+    "zh-CN": "{0} 个字段（已标出）含非拉丁字母：整张盘将用日文 MS-JIS 编码，Windows 媒体播放器、VLC 等可能显示乱码",
+    "en": "{0} marked fields contain non-Latin characters: the whole disc will be encoded as Japanese MS-JIS, which Windows Media Player, VLC and others may show as garbage",
+    "zh-TW": "{0} 個欄位（已標出）含非拉丁字母：整張光碟將用日文 MS-JIS 編碼，Windows Media Player、VLC 等可能顯示亂碼",
+    "ja": "{0} 個のフィールド（表示済み）がラテン文字以外を含みます：ディスク全体が日本語 MS-JIS でエンコードされ、Windows Media Player や VLC などでは文字化けすることがあります",
+    "tr": "İşaretli {0} alan Latin olmayan karakterler içeriyor: diskin tamamı Japonca MS-JIS ile kodlanacak ve Windows Media Player, VLC ve diğerleri bunu bozuk karakterler olarak gösterebilir",
+    "es": "{0} campos (marcados) contienen caracteres no latinos: todo el disco se codificará en MS-JIS japonés, y Windows Media Player, VLC y otros reproductores pueden mostrarlo con caracteres ilegibles",
+    "cs": "Označená pole ({0}) obsahují jiné znaky než latinku: celý disk se zakóduje v japonském MS-JIS, které Windows Media Player, VLC a další programy mohou zobrazit jako nesmyslné znaky"
+  },
+  "CD-TEXT 曲目数与音乐数不一致。": {
+    "zh-CN": "CD-TEXT 曲目数与音乐数不一致。",
+    "en": "The number of CD-TEXT tracks does not match the music.",
+    "zh-TW": "CD-TEXT 曲目數與音樂數不一致。",
+    "ja": "CD-TEXT の曲数が音楽の曲数と一致しません。",
+    "tr": "CD-TEXT parça sayısı müzikle eşleşmiyor.",
+    "es": "El número de pistas del CD-TEXT no coincide con el de la música.",
+    "cs": "Počet stop v CD-TEXT neodpovídá hudbě."
+  },
+  "请选择 1–98 首音乐。": {
+    "zh-CN": "请选择 1–98 首音乐。",
+    "en": "Choose 1 to 98 music tracks.",
+    "zh-TW": "請選擇 1–98 首音樂。",
+    "ja": "音楽を 1～98 曲選択してください。",
+    "tr": "1 ile 98 arasında müzik parçası seçin.",
+    "es": "Elige entre 1 y 98 pistas de música.",
+    "cs": "Vyberte 1 až 98 hudebních stop."
+  },
+  "曲间停顿必须在 0–60 秒之间。": {
+    "zh-CN": "曲间停顿必须在 0–60 秒之间。",
+    "en": "A track gap must be from 0 to 60 seconds.",
+    "zh-TW": "曲間停頓必須在 0–60 秒之間。",
+    "ja": "曲間ギャップは 0～60 秒の範囲で指定してください。",
+    "tr": "Parça arası boşluk 0 ile 60 saniye arasında olmalıdır.",
+    "es": "La pausa entre pistas debe estar entre 0 y 60 segundos.",
+    "cs": "Mezera mezi stopami musí být 0 až 60 sekund."
+  },
+  "CD Extra 刻录包\r\n在 DiscImageStudio 刻录页打开 CD Extra，选择“打开刻录包”。\r\n": {
+    "zh-CN": "CD Extra 刻录包\r\n在 DiscImageStudio 刻录页打开 CD Extra，选择“打开刻录包”。\r\n",
+    "en": "CD Extra burn package\r\nOpen CD Extra from the burn page of DiscImageStudio and choose \"Open package\".\r\n",
+    "zh-TW": "CD Extra 燒錄包\r\n在 DiscImageStudio 燒錄頁開啟 CD Extra，選擇「開啟燒錄包」。\r\n",
+    "ja": "CD Extra 書き込みパッケージ\r\nDiscImageStudio の書き込みページで CD Extra を開き、「書き込みパッケージを開く」を選択します。\r\n",
+    "tr": "CD Extra yazma paketi\r\nDiscImageStudio'nun yazma sayfasından CD Extra'yı açın ve \"Paketi aç\" seçeneğini kullanın.\r\n",
+    "es": "Paquete de grabación CD Extra\r\nAbre CD Extra desde la página Grabar de DiscImageStudio y elige «Abrir paquete de grabación».\r\n",
+    "cs": "Balíček CD Extra k vypálení\r\nNa stránce Vypálení v aplikaci DiscImageStudio otevřete CD Extra a zvolte „Otevřít balíček“.\r\n"
+  },
+  "第一会话是 track-XX.wav 音乐，第二会话是图案数据。不要把图案另刻为 AUDIO 轨。\r\n": {
+    "zh-CN": "第一会话是 track-XX.wav 音乐，第二会话是图案数据。不要把图案另刻为 AUDIO 轨。\r\n",
+    "en": "Session 1 is the music (track-XX.wav); session 2 is the picture data. Do not burn the picture as an AUDIO track.\r\n",
+    "zh-TW": "第一工作階段是 track-XX.wav 音樂，第二工作階段是圖案資料。不要把圖案另外燒錄為 AUDIO 軌。\r\n",
+    "ja": "第 1 セッションは track-XX.wav の音楽、第 2 セッションは画像データです。画像を AUDIO トラックとして別に書き込まないでください。\r\n",
+    "tr": "1. oturum müziktir (track-XX.wav); 2. oturum resim verisidir. Resmi AUDIO izi olarak yazmayın.\r\n",
+    "es": "La sesión 1 es la música (track-XX.wav); la sesión 2 son los datos de imagen. No grabes la imagen como una pista AUDIO aparte.\r\n",
+    "cs": "Relace 1 obsahuje hudbu (track-XX.wav); relace 2 data obrázku. Obrázek nevypalujte jako stopu AUDIO.\r\n"
+  },
+  "图案数据镜像在音乐刻完、读取实际第二会话起点后生成；不要手工拼接 WAV 与 ISO。\r\n": {
+    "zh-CN": "图案数据镜像在音乐刻完、读取实际第二会话起点后生成；不要手工拼接 WAV 与 ISO。\r\n",
+    "en": "The picture image is generated after the music is written and the real start of session 2 is read; do not join the WAVs and an ISO by hand.\r\n",
+    "zh-TW": "圖案資料映像在音樂燒錄完成、讀取實際第二工作階段起點後產生；不要手動拼接 WAV 與 ISO。\r\n",
+    "ja": "画像データのイメージは、音楽の書き込みが終わり、第 2 セッションの実際の開始位置を読み取った後に生成されます。WAV と ISO を手作業で結合しないでください。\r\n",
+    "tr": "Resim imajı, müzik yazıldıktan ve 2. oturumun gerçek başlangıcı okunduktan sonra oluşturulur; WAV dosyalarını ve bir ISO'yu elle birleştirmeyin.\r\n",
+    "es": "La imagen de disco con los datos de imagen se genera después de grabar la música y leer el inicio real de la sesión 2; no unas a mano los WAV y la ISO.\r\n",
+    "cs": "Obraz dat obrázku se vytvoří až po zápisu hudby a načtení skutečného začátku relace 2; soubory WAV a ISO nespojujte ručně.\r\n"
+  },
+  "音乐越长，外圈可绘图范围越小。每轨不足 4 秒时补静音至 4 秒。\r\n": {
+    "zh-CN": "音乐越长，外圈可绘图范围越小。每轨不足 4 秒时补静音至 4 秒。\r\n",
+    "en": "The longer the music, the smaller the drawable outer area. Tracks shorter than 4 seconds are padded with silence to 4 seconds.\r\n",
+    "zh-TW": "音樂越長，外圈可繪圖範圍越小。每軌不足 4 秒時補靜音至 4 秒。\r\n",
+    "ja": "音楽が長いほど、外周の描画可能範囲は小さくなります。4 秒未満のトラックには 4 秒になるまで無音を追加します。\r\n",
+    "tr": "Müzik ne kadar uzunsa çizilebilir dış alan o kadar küçük olur. 4 saniyeden kısa parçalar sessizlikle 4 saniyeye tamamlanır.\r\n",
+    "es": "Cuanto más larga es la música, menor es el área exterior en la que se puede dibujar. Las pistas de menos de 4 segundos se completan con silencio hasta 4 segundos.\r\n",
+    "cs": "Čím delší hudba, tím menší je vnější oblast pro kreslení. Stopy kratší než 4 sekundy se doplní tichem na 4 sekundy.\r\n"
+  },
+  "第二会话采用 Mode 1 数据轨，镜像按刻录机报告的实际起点生成。\r\n": {
+    "zh-CN": "第二会话采用 Mode 1 数据轨，镜像按刻录机报告的实际起点生成。\r\n",
+    "en": "Session 2 is a Mode 1 data track; its image is generated for the start address the recorder reports.\r\n",
+    "zh-TW": "第二工作階段採用 Mode 1 資料軌，映像按燒錄機回報的實際起點產生。\r\n",
+    "ja": "第 2 セッションは Mode 1 データ トラックで、イメージはレコーダーが報告する実際の開始位置に合わせて生成されます。\r\n",
+    "tr": "2. oturum bir Mode 1 veri izidir; imajı kaydedicinin bildirdiği başlangıç adresine göre oluşturulur.\r\n",
+    "es": "La sesión 2 es una pista de datos Mode 1; su imagen de disco se genera para el inicio real que indica la grabadora.\r\n",
+    "cs": "Relace 2 je datová stopa Mode 1; její obraz se vytvoří pro počáteční adresu, kterou nahlásí vypalovačka.\r\n"
+  },
+  "刻录包为空。": {
+    "zh-CN": "刻录包为空。",
+    "en": "The package is empty.",
+    "zh-TW": "燒錄包為空。",
+    "ja": "書き込みパッケージが空です。",
+    "tr": "Paket boş.",
+    "es": "El paquete de grabación está vacío.",
+    "cs": "Balíček je prázdný."
+  },
+  "刻录包格式不受支持。": {
+    "zh-CN": "刻录包格式不受支持。",
+    "en": "The package format is not supported.",
+    "zh-TW": "燒錄包格式不受支援。",
+    "ja": "書き込みパッケージの形式には対応していません。",
+    "tr": "Paket biçimi desteklenmiyor.",
+    "es": "El formato del paquete de grabación no es compatible.",
+    "cs": "Formát balíčku není podporován."
+  },
+  "图案文件已变化，请重新准备刻录包。": {
+    "zh-CN": "图案文件已变化，请重新准备刻录包。",
+    "en": "The picture file has changed; prepare the package again.",
+    "zh-TW": "圖案檔案已變化，請重新準備燒錄包。",
+    "ja": "画像ファイルが変更されました。書き込みパッケージを準備し直してください。",
+    "tr": "Resim dosyası değişti; paketi yeniden hazırlayın.",
+    "es": "El archivo de imagen ha cambiado; vuelve a preparar el paquete de grabación.",
+    "cs": "Soubor obrázku se změnil; připravte balíček znovu."
+  },
+  "刻录包曲目路径无效。": {
+    "zh-CN": "刻录包曲目路径无效。",
+    "en": "A track path in the package is invalid.",
+    "zh-TW": "燒錄包曲目路徑無效。",
+    "ja": "書き込みパッケージの曲目のパスが無効です。",
+    "tr": "Paketteki bir parça yolu geçersiz.",
+    "es": "Una ruta de pista del paquete de grabación no es válida.",
+    "cs": "Cesta ke stopě v balíčku je neplatná."
+  },
+  "音乐文件已变化：": {
+    "zh-CN": "音乐文件已变化：",
+    "en": "A music file has changed: ",
+    "zh-TW": "音樂檔案已變化：",
+    "ja": "音楽ファイルが変更されました：",
+    "tr": "Bir müzik dosyası değişti: ",
+    "es": "Un archivo de música ha cambiado: ",
+    "cs": "Hudební soubor se změnil: "
+  },
+  "刻录包的曲间停顿无效。": {
+    "zh-CN": "刻录包的曲间停顿无效。",
+    "en": "A track gap in the package is invalid.",
+    "zh-TW": "燒錄包的曲間停頓無效。",
+    "ja": "書き込みパッケージの曲間ギャップが無効です。",
+    "tr": "Paketteki bir parça arası boşluk geçersiz.",
+    "es": "Una pausa entre pistas del paquete de grabación no es válida.",
+    "cs": "Mezera mezi stopami v balíčku je neplatná."
+  },
+  "刻录包的 CD-TEXT 曲目数与音乐数不一致。": {
+    "zh-CN": "刻录包的 CD-TEXT 曲目数与音乐数不一致。",
+    "en": "The number of CD-TEXT tracks in the package does not match the music.",
+    "zh-TW": "燒錄包的 CD-TEXT 曲目數與音樂數不一致。",
+    "ja": "書き込みパッケージの CD-TEXT の曲数が音楽の曲数と一致しません。",
+    "tr": "Paketteki CD-TEXT parça sayısı müzikle eşleşmiyor.",
+    "es": "El número de pistas del CD-TEXT del paquete de grabación no coincide con el de la música.",
+    "cs": "Počet stop v CD-TEXT balíčku neodpovídá hudbě."
+  },
+  "刻录包的 CD-TEXT 超出一张盘的容量。": {
+    "zh-CN": "刻录包的 CD-TEXT 超出一张盘的容量。",
+    "en": "The package's CD-TEXT exceeds what a disc can hold.",
+    "zh-TW": "燒錄包的 CD-TEXT 超出一張光碟的容量。",
+    "ja": "書き込みパッケージの CD-TEXT が 1 枚のディスクの容量を超えています。",
+    "tr": "Paketin CD-TEXT'i bir diskin alabileceğinden fazla.",
+    "es": "El CD-TEXT del paquete de grabación supera la capacidad de un disco.",
+    "cs": "CD-TEXT balíčku přesahuje kapacitu disku."
+  },
+  "图案镜像长度与布局不符。": {
+    "zh-CN": "图案镜像长度与布局不符。",
+    "en": "The picture image length does not match the layout.",
+    "zh-TW": "圖案映像長度與配置不符。",
+    "ja": "画像イメージの長さがレイアウトと一致しません。",
+    "tr": "Resim imajının uzunluğu yerleşimle eşleşmiyor.",
+    "es": "La longitud de la imagen de disco no coincide con la distribución.",
+    "cs": "Délka obrazu dat obrázku neodpovídá rozložení."
+  },
+  "已保存本次刻录的图案镜像：": {
+    "zh-CN": "已保存本次刻录的图案镜像：",
+    "en": "Saved this burn's picture image: ",
+    "zh-TW": "已儲存本次燒錄的圖案映像：",
+    "ja": "今回の書き込みの画像イメージを保存しました：",
+    "tr": "Bu yazımın resim imajı kaydedildi: ",
+    "es": "Imagen de disco de esta grabación guardada: ",
+    "cs": "Obraz dat obrázku z tohoto vypalování byl uložen: "
+  },
+  "音乐超出盘片容量。": {
+    "zh-CN": "音乐超出盘片容量。",
+    "en": "The music exceeds the disc capacity.",
+    "zh-TW": "音樂超出光碟容量。",
+    "ja": "音楽がディスクの容量を超えています。",
+    "tr": "Müzik disk kapasitesini aşıyor.",
+    "es": "La música supera la capacidad del disco.",
+    "cs": "Hudba přesahuje kapacitu disku."
+  },
+  "音乐解码后没有完整的立体声样本。": {
+    "zh-CN": "音乐解码后没有完整的立体声样本。",
+    "en": "The decoded music has no complete stereo samples.",
+    "zh-TW": "音樂解碼後沒有完整的立體聲樣本。",
+    "ja": "デコード後の音楽に完全なステレオ サンプルがありません。",
+    "tr": "Kodu çözülen müzikte tam stereo örnek yok.",
+    "es": "La música descodificada no contiene muestras estéreo completas.",
+    "cs": "Dekódovaná hudba neobsahuje žádné úplné stereofonní vzorky."
+  },
+  "音乐对齐后的长度超出盘片容量。": {
+    "zh-CN": "音乐对齐后的长度超出盘片容量。",
+    "en": "The music exceeds the disc capacity after alignment.",
+    "zh-TW": "音樂對齊後的長度超出光碟容量。",
+    "ja": "アラインメント後の音楽の長さがディスクの容量を超えています。",
+    "tr": "Müzik, hizalamadan sonra disk kapasitesini aşıyor.",
+    "es": "La música, una vez alineada, supera la capacidad del disco.",
+    "cs": "Hudba po zarovnání přesahuje kapacitu disku."
+  },
+  "曲目长度无效。": {
+    "zh-CN": "曲目长度无效。",
+    "en": "The track length is invalid.",
+    "zh-TW": "曲目長度無效。",
+    "ja": "曲目の長さが無効です。",
+    "tr": "Parça uzunluğu geçersiz.",
+    "es": "La duración de la pista no es válida.",
+    "cs": "Délka stopy je neplatná."
+  },
+  "曲目不是刻录包的标准 CD PCM：": {
+    "zh-CN": "曲目不是刻录包的标准 CD PCM：",
+    "en": "The track is not the package's standard CD PCM: ",
+    "zh-TW": "曲目不是燒錄包的標準 CD PCM：",
+    "ja": "曲目が書き込みパッケージの標準 CD PCM ではありません：",
+    "tr": "Parça, paketin standart CD PCM biçiminde değil: ",
+    "es": "La pista no está en el PCM de CD estándar del paquete de grabación: ",
+    "cs": "Stopa není standardní CD PCM balíčku: "
+  },
+  "转换音乐 {0}/{1}：{2}": {
+    "zh-CN": "转换音乐 {0}/{1}：{2}",
+    "en": "Converting music {0}/{1}: {2}",
+    "zh-TW": "轉換音樂 {0}/{1}：{2}",
+    "ja": "音楽を変換しています {0}/{1}：{2}",
+    "tr": "Müzik dönüştürülüyor {0}/{1}: {2}",
+    "es": "Convirtiendo música {0}/{1}: {2}",
+    "cs": "Převod hudby {0}/{1}: {2}"
+  },
+  "已转换音乐 {0}/{1}": {
+    "zh-CN": "已转换音乐 {0}/{1}",
+    "en": "Converted music {0}/{1}",
+    "zh-TW": "已轉換音樂 {0}/{1}",
+    "ja": "音楽を変換しました {0}/{1}",
+    "tr": "Müzik dönüştürüldü {0}/{1}",
+    "es": "Música convertida {0}/{1}",
+    "cs": "Hudba převedena {0}/{1}"
+  },
+  "第二会话从 LBA {0} 开始，生成 {1} 扇区的图案镜像。": {
+    "zh-CN": "第二会话从 LBA {0} 开始，生成 {1} 扇区的图案镜像。",
+    "en": "Session 2 starts at LBA {0}; generating a picture image of {1} sectors.",
+    "zh-TW": "第二工作階段從 LBA {0} 開始，產生 {1} 磁區的圖案映像。",
+    "ja": "第 2 セッションは LBA {0} から始まります。{1} セクターの画像イメージを生成します。",
+    "tr": "2. oturum LBA {0} adresinde başlıyor; {1} sektörlük bir resim imajı oluşturuluyor.",
+    "es": "La sesión 2 empieza en LBA {0}; generando una imagen de disco de {1} sectores.",
+    "cs": "Relace 2 začíná na LBA {0}; vytváří se obraz dat obrázku o {1} sektorech."
+  },
+  "这个专辑在 MusicBrainz 上没有发行版本。": {
+    "zh-CN": "这个专辑在 MusicBrainz 上没有发行版本。",
+    "en": "This album has no release on MusicBrainz.",
+    "zh-TW": "這張專輯在 MusicBrainz 上沒有發行版本。",
+    "ja": "このアルバムには MusicBrainz 上にリリースがありません。",
+    "tr": "Bu albümün MusicBrainz'de yayını yok.",
+    "es": "Este álbum no tiene ninguna edición publicada en MusicBrainz.",
+    "cs": "Toto album nemá v databázi MusicBrainz žádné vydání."
+  },
+  "MusicBrainz 上没有拉丁字母版曲目表": {
+    "zh-CN": "MusicBrainz 上没有拉丁字母版曲目表",
+    "en": "MusicBrainz has no Latin-script track list",
+    "zh-TW": "MusicBrainz 上沒有拉丁字母版曲目表",
+    "ja": "MusicBrainz にラテン文字版の曲目リストがありません",
+    "tr": "MusicBrainz'de Latin harfli parça listesi yok",
+    "es": "MusicBrainz no tiene una lista de pistas en caracteres latinos",
+    "cs": "MusicBrainz nemá seznam stop v latince"
+  },
+  "MusicBrainz 返回的数据无法识别。": {
+    "zh-CN": "MusicBrainz 返回的数据无法识别。",
+    "en": "The data returned by MusicBrainz could not be understood.",
+    "zh-TW": "MusicBrainz 傳回的資料無法識別。",
+    "ja": "MusicBrainz から返されたデータを認識できません。",
+    "tr": "MusicBrainz'in döndürdüğü veriler anlaşılamadı.",
+    "es": "No se pudieron interpretar los datos devueltos por MusicBrainz.",
+    "cs": "Data vrácená službou MusicBrainz se nepodařilo rozpoznat."
+  },
+  "MusicBrainz 上没有找到这个条目。": {
+    "zh-CN": "MusicBrainz 上没有找到这个条目。",
+    "en": "The entry was not found on MusicBrainz.",
+    "zh-TW": "MusicBrainz 上沒有找到這個項目。",
+    "ja": "MusicBrainz にこの項目が見つかりません。",
+    "tr": "Kayıt MusicBrainz'de bulunamadı.",
+    "es": "No se encontró esta entrada en MusicBrainz.",
+    "cs": "Položka nebyla v databázi MusicBrainz nalezena."
+  },
+  "MusicBrainz 正忙，请稍后再试。": {
+    "zh-CN": "MusicBrainz 正忙，请稍后再试。",
+    "en": "MusicBrainz is busy; try again later.",
+    "zh-TW": "MusicBrainz 正忙，請稍後再試。",
+    "ja": "MusicBrainz が混雑しています。しばらくしてからもう一度お試しください。",
+    "tr": "MusicBrainz meşgul; daha sonra yeniden deneyin.",
+    "es": "MusicBrainz está ocupado; inténtalo de nuevo más tarde.",
+    "cs": "MusicBrainz je zaneprázdněn; zkuste to později."
+  },
+  "{0} 个版本": {
+    "zh-CN": "{0} 个版本",
+    "en": "{0} releases",
+    "zh-TW": "{0} 個版本",
+    "ja": "{0} 個のバージョン",
+    "tr": "{0} yayın",
+    "es": "{0} ediciones",
+    "cs": "Vydání: {0}"
+  },
+  "MusicBrainz 返回错误 {0}。": {
+    "zh-CN": "MusicBrainz 返回错误 {0}。",
+    "en": "MusicBrainz returned error {0}.",
+    "zh-TW": "MusicBrainz 傳回錯誤 {0}。",
+    "ja": "MusicBrainz がエラー {0} を返しました。",
+    "tr": "MusicBrainz {0} hatasını döndürdü.",
+    "es": "MusicBrainz devolvió el error {0}.",
+    "cs": "MusicBrainz vrátil chybu {0}."
+  },
+  "香港区": {
+    "zh-CN": "香港区",
+    "en": "Hong Kong store",
+    "zh-TW": "香港區",
+    "ja": "香港ストア",
+    "tr": "Hong Kong mağazası",
+    "es": "Hong Kong",
+    "cs": "Hongkong"
+  },
+  "日本区": {
+    "zh-CN": "日本区",
+    "en": "Japan store",
+    "zh-TW": "日本區",
+    "ja": "日本ストア",
+    "tr": "Japonya mağazası",
+    "es": "Japón",
+    "cs": "Japonsko"
+  },
+  "美国区": {
+    "zh-CN": "美国区",
+    "en": "US store",
+    "zh-TW": "美國區",
+    "ja": "米国ストア",
+    "tr": "ABD mağazası",
+    "es": "Estados Unidos",
+    "cs": "USA"
+  },
+  "（Apple 不翻译曲名）": {
+    "zh-CN": "（Apple 不翻译曲名）",
+    "en": " (Apple does not translate titles)",
+    "zh-TW": "（Apple 不翻譯曲名）",
+    "ja": "（Apple は曲名を翻訳しません）",
+    "tr": " (Apple adları çevirmez)",
+    "es": " (Apple no traduce los títulos)",
+    "cs": " (Apple nepřekládá názvy)"
+  },
+  "Apple 暂时限制了查询次数，请稍后再试。": {
+    "zh-CN": "Apple 暂时限制了查询次数，请稍后再试。",
+    "en": "Apple is limiting requests for the moment; try again later.",
+    "zh-TW": "Apple 暫時限制了查詢次數，請稍後再試。",
+    "ja": "Apple が一時的に検索回数を制限しています。しばらくしてからもう一度お試しください。",
+    "tr": "Apple şu an istekleri sınırlıyor; daha sonra yeniden deneyin.",
+    "es": "Apple ha limitado temporalmente las consultas; inténtalo de nuevo más tarde.",
+    "cs": "Apple dočasně omezuje počet dotazů; zkuste to později."
+  },
+  "Apple 返回的数据无法识别。": {
+    "zh-CN": "Apple 返回的数据无法识别。",
+    "en": "The data returned by Apple could not be understood.",
+    "zh-TW": "Apple 傳回的資料無法識別。",
+    "ja": "Apple から返されたデータを認識できません。",
+    "tr": "Apple'ın döndürdüğü veriler anlaşılamadı.",
+    "es": "No se pudieron interpretar los datos devueltos por Apple.",
+    "cs": "Data vrácená službou Apple se nepodařilo rozpoznat."
+  },
+  "Apple {0}没有返回这张专辑的曲目，可换个区域再试。": {
+    "zh-CN": "Apple {0}没有返回这张专辑的曲目，可换个区域再试。",
+    "en": "The Apple {0} returned no tracks for this album; try another region.",
+    "zh-TW": "Apple {0}沒有傳回這張專輯的曲目，可換個地區再試。",
+    "ja": "Apple の{0}からこのアルバムの曲目が返されませんでした。地域を変えてもう一度お試しください。",
+    "tr": "Apple {0} bu albüm için parça döndürmedi; başka bir bölge deneyin.",
+    "es": "La tienda de Apple de {0} no devolvió las pistas de este álbum; prueba con otra región.",
+    "cs": "Apple ({0}) nevrátil pro toto album žádné stopy; zkuste jiný region."
+  },
+  "Apple 返回错误 {0}。": {
+    "zh-CN": "Apple 返回错误 {0}。",
+    "en": "Apple returned error {0}.",
+    "zh-TW": "Apple 傳回錯誤 {0}。",
+    "ja": "Apple がエラー {0} を返しました。",
+    "tr": "Apple {0} hatasını döndürdü.",
+    "es": "Apple devolvió el error {0}.",
+    "cs": "Apple vrátil chybu {0}."
+  },
+  "无法连接网络：": {
+    "zh-CN": "无法连接网络：",
+    "en": "Could not connect to the network: ",
+    "zh-TW": "無法連線到網路：",
+    "ja": "ネットワークに接続できません：",
+    "tr": "Ağa bağlanılamadı: ",
+    "es": "No se pudo conectar a la red: ",
+    "cs": "Nepodařilo se připojit k síti: "
+  },
+  "网络请求超时。": {
+    "zh-CN": "网络请求超时。",
+    "en": "The network request timed out.",
+    "zh-TW": "網路要求逾時。",
+    "ja": "ネットワーク要求がタイムアウトしました。",
+    "tr": "Ağ isteği zaman aşımına uğradı.",
+    "es": "Se agotó el tiempo de espera de la solicitud de red.",
+    "cs": "Vypršel časový limit síťového požadavku."
+  },
+  "正在准备": {
+    "zh-CN": "正在准备",
+    "en": "Preparing",
+    "zh-TW": "正在準備",
+    "ja": "準備しています",
+    "tr": "Hazırlanıyor",
+    "es": "Preparando",
+    "cs": "Příprava"
+  },
+  "正在检查刻录机和空白 CD…": {
+    "zh-CN": "正在检查刻录机和空白 CD…",
+    "en": "Checking the recorder and the blank CD…",
+    "zh-TW": "正在檢查燒錄機和空白 CD…",
+    "ja": "レコーダーと空の CD を確認しています…",
+    "tr": "Kaydedici ve boş CD denetleniyor…",
+    "es": "Comprobando la grabadora y el CD virgen…",
+    "cs": "Kontrola vypalovačky a prázdného CD…"
+  },
+  "CD-Extra 需要全新的空白 CD-R 或已擦除的 CD-RW，当前盘片不是空白盘，已取消刻录。": {
+    "zh-CN": "CD-Extra 需要全新的空白 CD-R 或已擦除的 CD-RW，当前盘片不是空白盘，已取消刻录。",
+    "en": "CD-Extra needs a new blank CD-R or an erased CD-RW; this disc is not blank, so the burn was cancelled.",
+    "zh-TW": "CD-Extra 需要全新的空白 CD-R 或已抹除的 CD-RW，目前光碟不是空白光碟，已取消燒錄。",
+    "ja": "CD-Extra には未使用の空の CD-R または消去済みの CD-RW が必要です。現在のディスクは空ではないため、書き込みをキャンセルしました。",
+    "tr": "CD-Extra için yeni, boş bir CD-R veya silinmiş bir CD-RW gerekir; bu disk boş olmadığından yazma iptal edildi.",
+    "es": "CD-Extra necesita un CD-R virgen nuevo o un CD-RW borrado; este disco no está virgen, así que se canceló la grabación.",
+    "cs": "CD-Extra vyžaduje nové prázdné CD-R nebo smazané CD-RW; tento disk není prázdný, vypalování bylo proto zrušeno."
+  },
+  "可选写入速度：": {
+    "zh-CN": "可选写入速度：",
+    "en": "Available write speeds: ",
+    "zh-TW": "可選寫入速度：",
+    "ja": "選択可能な書き込み速度：",
+    "tr": "Kullanılabilir yazma hızları: ",
+    "es": "Velocidades de escritura disponibles: ",
+    "cs": "Dostupné rychlosti zápisu: "
+  },
+  "请求写入速度：": {
+    "zh-CN": "请求写入速度：",
+    "en": "Requested write speed: ",
+    "zh-TW": "要求寫入速度：",
+    "ja": "要求する書き込み速度：",
+    "tr": "İstenen yazma hızı: ",
+    "es": "Velocidad de escritura solicitada: ",
+    "cs": "Požadovaná rychlost zápisu: "
+  },
+  "盘片已封盘；按设置没有读回校验图案。": {
+    "zh-CN": "盘片已封盘；按设置没有读回校验图案。",
+    "en": "The disc is closed; as set, the picture was not read back.",
+    "zh-TW": "光碟已封盤；依設定沒有讀回校驗圖案。",
+    "ja": "ディスクはファイナライズ済みです。設定に従い、画像の読み戻し検証は行いませんでした。",
+    "tr": "Disk sonlandırıldı; ayar gereği resim geri okunmadı.",
+    "es": "El disco está finalizado; según la configuración, la imagen no se verificó por relectura.",
+    "cs": "Disk je uzavřen; podle nastavení se obrázek zpětně nenačítal."
+  },
+  "准备 CD-Extra 刻录": {
+    "zh-CN": "准备 CD-Extra 刻录",
+    "en": "Preparing the CD-Extra burn",
+    "zh-TW": "準備 CD-Extra 燒錄",
+    "ja": "CD-Extra 書き込みの準備",
+    "tr": "CD-Extra yazımı hazırlanıyor",
+    "es": "Preparando la grabación CD-Extra",
+    "cs": "Příprava vypalování CD-Extra"
+  },
+  "锁定刻录机": {
+    "zh-CN": "锁定刻录机",
+    "en": "Locking the recorder",
+    "zh-TW": "鎖定燒錄機",
+    "ja": "レコーダーをロック",
+    "tr": "Kaydedici kilitleniyor",
+    "es": "Bloqueando la grabadora",
+    "cs": "Zamykání vypalovačky"
+  },
+  "检查空白 CD 与 Track-at-Once 写入能力": {
+    "zh-CN": "检查空白 CD 与 Track-at-Once 写入能力",
+    "en": "Checking the blank CD and Track-at-Once support",
+    "zh-TW": "檢查空白 CD 與 Track-at-Once 寫入能力",
+    "ja": "空の CD と Track-at-Once 書き込み機能を確認",
+    "tr": "Boş CD ve Track-at-Once desteği denetleniyor",
+    "es": "Comprobando el CD virgen y la compatibilidad con Track-at-Once",
+    "cs": "Kontrola prázdného CD a podpory zápisu po stopách (Track-at-Once)"
+  },
+  "TAO 格式位图为空，设置并读回 Mode 1 数据和 CD-DA 音频参数": {
+    "zh-CN": "TAO 格式位图为空，设置并读回 Mode 1 数据和 CD-DA 音频参数",
+    "en": "The TAO format bitmap is empty; setting and reading back the Mode 1 data and CD-DA audio parameters",
+    "zh-TW": "TAO 格式位元圖為空，設定並讀回 Mode 1 資料和 CD-DA 音訊參數",
+    "ja": "TAO フォーマットのビットマップが空のため、Mode 1 データと CD-DA オーディオのパラメーターを設定して読み戻します",
+    "tr": "TAO biçim bit eşlemi boş; Mode 1 veri ve CD-DA ses parametreleri ayarlanıp geri okunuyor",
+    "es": "El mapa de bits de formatos TAO está vacío; se configuran y se releen los parámetros de datos Mode 1 y de audio CD-DA",
+    "cs": "Bitová mapa formátů TAO je prázdná; nastavují se a zpětně načítají parametry dat Mode 1 a zvuku CD-DA"
+  },
+  "光驱已通过 05h 模式页确认 Mode 1 数据和 CD-DA 音频两种写入参数。": {
+    "zh-CN": "光驱已通过 05h 模式页确认 Mode 1 数据和 CD-DA 音频两种写入参数。",
+    "en": "The drive confirmed both the Mode 1 data and the CD-DA audio write parameters through mode page 05h.",
+    "zh-TW": "光碟機已透過 05h 模式頁確認 Mode 1 資料和 CD-DA 音訊兩種寫入參數。",
+    "ja": "ドライブは 05h モード ページで Mode 1 データと CD-DA オーディオの 2 種類の書き込みパラメーターを確認しました。",
+    "tr": "Sürücü, hem Mode 1 veri hem de CD-DA ses yazma parametrelerini 05h mod sayfası üzerinden onayladı.",
+    "es": "La unidad confirmó mediante la página de modo 05h los parámetros de escritura de datos Mode 1 y de audio CD-DA.",
+    "cs": "Mechanika potvrdila parametry zápisu dat Mode 1 i zvuku CD-DA přes stránku režimu 05h."
+  },
+  "设置写入速度": {
+    "zh-CN": "设置写入速度",
+    "en": "Setting the write speed",
+    "zh-TW": "設定寫入速度",
+    "ja": "書き込み速度を設定",
+    "tr": "Yazma hızı ayarlanıyor",
+    "es": "Configurando la velocidad de escritura",
+    "cs": "Nastavení rychlosti zápisu"
+  },
+  "确认音乐文件未被修改": {
+    "zh-CN": "确认音乐文件未被修改",
+    "en": "Checking that the music files are unchanged",
+    "zh-TW": "確認音樂檔案未被修改",
+    "ja": "音楽ファイルが変更されていないことを確認",
+    "tr": "Müzik dosyalarının değişmediği denetleniyor",
+    "es": "Comprobando que los archivos de música no han cambiado",
+    "cs": "Kontrola, že se hudební soubory nezměnily"
+  },
+  "模拟写入：跳过关闭第 1 区段": {
+    "zh-CN": "模拟写入：跳过关闭第 1 区段",
+    "en": "Test write: closing session 1 is skipped",
+    "zh-TW": "模擬寫入：略過關閉第 1 區段",
+    "ja": "テスト書き込み：セッション 1 のクローズをスキップ",
+    "tr": "Deneme yazımı: 1. oturumu kapatma atlanıyor",
+    "es": "Escritura de prueba: se omite el cierre de la sesión 1",
+    "cs": "Zkušební zápis: uzavření relace 1 se přeskakuje"
+  },
+  "关闭第 1 区段（写入导入区与导出区，请等待完成）": {
+    "zh-CN": "关闭第 1 区段（写入导入区与导出区，请等待完成）",
+    "en": "Closing session 1 (writing the lead-in and lead-out; please wait)",
+    "zh-TW": "關閉第 1 區段（寫入導入區與導出區，請等待完成）",
+    "ja": "セッション 1 を閉じる（リードインとリードアウトを書き込みます。完了までお待ちください）",
+    "tr": "1. oturum kapatılıyor (lead-in ve lead-out yazılıyor; lütfen bekleyin)",
+    "es": "Cerrando la sesión 1 (se escriben el lead-in y el lead-out; espera a que termine)",
+    "cs": "Uzavírání relace 1 (zapisuje se lead-in a lead-out; čekejte prosím)"
+  },
+  "完成第 1 区段（光驱写入含 CD-TEXT 的导入区与导出区，请等待完成）": {
+    "zh-CN": "完成第 1 区段（光驱写入含 CD-TEXT 的导入区与导出区，请等待完成）",
+    "en": "Finishing session 1 (the drive writes the lead-in with CD-TEXT and the lead-out; please wait)",
+    "zh-TW": "完成第 1 區段（光碟機寫入含 CD-TEXT 的導入區與導出區，請等待完成）",
+    "ja": "セッション 1 を完了（ドライブが CD-TEXT を含むリードインとリードアウトを書き込みます。完了までお待ちください）",
+    "tr": "1. oturum tamamlanıyor (sürücü CD-TEXT içeren lead-in'i ve lead-out'u yazıyor; lütfen bekleyin)",
+    "es": "Terminando la sesión 1 (la unidad escribe el lead-in con CD-TEXT y el lead-out; espera a que termine)",
+    "cs": "Dokončování relace 1 (mechanika zapisuje lead-in s CD-TEXT a lead-out; čekejte prosím)"
+  },
+  "读取第 2 区段起始地址": {
+    "zh-CN": "读取第 2 区段起始地址",
+    "en": "Reading the start address of session 2",
+    "zh-TW": "讀取第 2 區段起始位址",
+    "ja": "セッション 2 の開始アドレスを読み取る",
+    "tr": "2. oturumun başlangıç adresi okunuyor",
+    "es": "Leyendo la dirección de inicio de la sesión 2",
+    "cs": "Načítání počáteční adresy relace 2"
+  },
+  "没有生成第 2 区段的图片数据。": {
+    "zh-CN": "没有生成第 2 区段的图片数据。",
+    "en": "No picture data was generated for session 2.",
+    "zh-TW": "沒有產生第 2 區段的圖片資料。",
+    "ja": "セッション 2 の画像データが生成されていません。",
+    "tr": "2. oturum için resim verisi oluşturulmadı.",
+    "es": "No se generaron los datos de imagen de la sesión 2.",
+    "cs": "Pro relaci 2 nebyla vytvořena žádná data obrázku."
+  },
+  "保存图案断点和源镜像": {
+    "zh-CN": "保存图案断点和源镜像",
+    "en": "Saving the picture checkpoint and source image",
+    "zh-TW": "儲存圖案中斷點和來源映像",
+    "ja": "画像チェックポイントとソース イメージを保存",
+    "tr": "Resim denetim noktası ve kaynak imaj kaydediliyor",
+    "es": "Guardando el punto de reanudación de la imagen y la imagen de disco de origen",
+    "cs": "Ukládání kontrolního bodu obrázku a zdrojového obrazu"
+  },
+  "第 2 区段：写入图片数据轨": {
+    "zh-CN": "第 2 区段：写入图片数据轨",
+    "en": "Session 2: writing the picture data track",
+    "zh-TW": "第 2 區段：寫入圖片資料軌",
+    "ja": "セッション 2：画像データ トラックを書き込む",
+    "tr": "2. oturum: resim veri izi yazılıyor",
+    "es": "Sesión 2: grabando la pista de datos de imagen",
+    "cs": "Relace 2: zápis datové stopy s obrázkem"
+  },
+  "模拟写入：跳过封盘": {
+    "zh-CN": "模拟写入：跳过封盘",
+    "en": "Test write: closing the disc is skipped",
+    "zh-TW": "模擬寫入：略過封盤",
+    "ja": "テスト書き込み：ファイナライズをスキップ",
+    "tr": "Deneme yazımı: diski sonlandırma atlanıyor",
+    "es": "Escritura de prueba: se omite la finalización del disco",
+    "cs": "Zkušební zápis: uzavření disku se přeskakuje"
+  },
+  "关闭第 2 区段并封盘（请等待完成）": {
+    "zh-CN": "关闭第 2 区段并封盘（请等待完成）",
+    "en": "Closing session 2 and the disc (please wait)",
+    "zh-TW": "關閉第 2 區段並封盤（請等待完成）",
+    "ja": "セッション 2 を閉じてファイナライズ（完了までお待ちください）",
+    "tr": "2. oturum kapatılıyor ve disk sonlandırılıyor (lütfen bekleyin)",
+    "es": "Cerrando la sesión 2 y finalizando el disco (espera a que termine)",
+    "cs": "Uzavírání relace 2 a disku (čekejte prosím)"
+  },
+  "盘片已封盘，正在读回校验整条图案轨": {
+    "zh-CN": "盘片已封盘，正在读回校验整条图案轨",
+    "en": "The disc is closed; reading back and verifying the whole picture track",
+    "zh-TW": "光碟已封盤，正在讀回校驗整條圖案軌",
+    "ja": "ディスクはファイナライズ済みです。画像トラック全体を読み戻して検証しています",
+    "tr": "Disk sonlandırıldı; resim izinin tamamı geri okunup doğrulanıyor",
+    "es": "Disco finalizado; releyendo y verificando toda la pista de imagen",
+    "cs": "Disk je uzavřen; celá stopa s obrázkem se načítá zpět a ověřuje"
+  },
+  "按设置跳过图案读回校验：盘片已封盘，光驱接受了全部写入命令。": {
+    "zh-CN": "按设置跳过图案读回校验：盘片已封盘，光驱接受了全部写入命令。",
+    "en": "As set, the picture readback is skipped: the disc is closed and the drive accepted every write command.",
+    "zh-TW": "依設定略過圖案讀回校驗：光碟已封盤，光碟機接受了全部寫入命令。",
+    "ja": "設定に従い、画像の読み戻し検証をスキップします：ディスクはファイナライズ済みで、ドライブはすべての書き込みコマンドを受け付けました。",
+    "tr": "Ayar gereği resmin geri okunması atlandı: disk sonlandırıldı ve sürücü tüm yazma komutlarını kabul etti.",
+    "es": "Según la configuración, se omite la verificación por relectura de la imagen: el disco está finalizado y la unidad aceptó todos los comandos de escritura.",
+    "cs": "Podle nastavení se zpětné čtení obrázku přeskakuje: disk je uzavřen a mechanika přijala všechny příkazy zápisu."
+  },
+  "模拟写入不会写入 CD-TEXT。": {
+    "zh-CN": "模拟写入不会写入 CD-TEXT。",
+    "en": "A test write does not write CD-TEXT.",
+    "zh-TW": "模擬寫入不會寫入 CD-TEXT。",
+    "ja": "テスト書き込みでは CD-TEXT は書き込まれません。",
+    "tr": "Deneme yazımı CD-TEXT yazmaz.",
+    "es": "Una escritura de prueba no graba el CD-TEXT.",
+    "cs": "Zkušební zápis nezapisuje CD-TEXT."
+  },
+  "释放刻录机": {
+    "zh-CN": "释放刻录机",
+    "en": "Releasing the recorder",
+    "zh-TW": "釋放燒錄機",
+    "ja": "レコーダーを解放",
+    "tr": "Kaydedici serbest bırakılıyor",
+    "es": "Liberando la grabadora",
+    "cs": "Uvolňování vypalovačky"
+  },
+  "盘片已封盘，图案读回校验未通过或未完成。": {
+    "zh-CN": "盘片已封盘，图案读回校验未通过或未完成。",
+    "en": "The disc is closed; the picture readback failed or did not finish.",
+    "zh-TW": "光碟已封盤，圖案讀回校驗未通過或未完成。",
+    "ja": "ディスクはファイナライズ済みですが、画像の読み戻し検証に合格しなかったか、完了していません。",
+    "tr": "Disk sonlandırıldı; resmin geri okunması başarısız oldu veya tamamlanmadı.",
+    "es": "El disco está finalizado; la verificación por relectura de la imagen falló o no terminó.",
+    "cs": "Disk je uzavřen; zpětné čtení obrázku selhalo nebo se nedokončilo."
+  },
+  "盘片已封盘。": {
+    "zh-CN": "盘片已封盘。",
+    "en": "The disc is closed.",
+    "zh-TW": "光碟已封盤。",
+    "ja": "ディスクはファイナライズ済みです。",
+    "tr": "Disk sonlandırıldı.",
+    "es": "El disco está finalizado.",
+    "cs": "Disk je uzavřen."
+  },
+  "第 1 区段（音乐）已经关闭，音乐会话已写入，图片区段的完成状态未能确认。": {
+    "zh-CN": "第 1 区段（音乐）已经关闭，音乐会话已写入，图片区段的完成状态未能确认。",
+    "en": "Session 1 (music) is closed and written; whether the picture session finished could not be confirmed.",
+    "zh-TW": "第 1 區段（音樂）已經關閉，音樂工作階段已寫入，圖片區段的完成狀態未能確認。",
+    "ja": "セッション 1（音楽）は閉じられ、音楽セッションは書き込まれましたが、画像セッションの完了状態を確認できませんでした。",
+    "tr": "1. oturum (müzik) yazıldı ve kapatıldı; resim oturumunun tamamlanıp tamamlanmadığı doğrulanamadı.",
+    "es": "La sesión 1 (música) está cerrada y la música quedó grabada; no se pudo confirmar si la sesión de imagen terminó.",
+    "cs": "Relace 1 (hudba) je zapsaná a uzavřená; nepodařilo se potvrdit, zda se dokončila relace s obrázkem."
+  },
+  "第 1 区段没有关闭，这张盘可能无法在 CD 机上播放。": {
+    "zh-CN": "第 1 区段没有关闭，这张盘可能无法在 CD 机上播放。",
+    "en": "Session 1 was not closed; this disc may not play in a CD player.",
+    "zh-TW": "第 1 區段沒有關閉，這張光碟可能無法在 CD 播放機上播放。",
+    "ja": "セッション 1 が閉じられていません。このディスクは CD プレーヤーで再生できない可能性があります。",
+    "tr": "1. oturum kapatılmadı; bu disk CD çalarda çalınamayabilir.",
+    "es": "La sesión 1 no se cerró; puede que este disco no se reproduzca en un reproductor de CD.",
+    "cs": "Relace 1 nebyla uzavřena; tento disk možná nepůjde přehrát v CD přehrávači."
+  },
+  "尚未向盘片写入数据。": {
+    "zh-CN": "尚未向盘片写入数据。",
+    "en": "Nothing has been written to the disc yet.",
+    "zh-TW": "尚未向光碟寫入資料。",
+    "ja": "ディスクにはまだデータを書き込んでいません。",
+    "tr": "Diske henüz hiçbir şey yazılmadı.",
+    "es": "Aún no se ha escrito nada en el disco.",
+    "cs": "Na disk zatím nebylo nic zapsáno."
+  },
+  "检查光驱能否写入 CD-TEXT（Session-at-Once）": {
+    "zh-CN": "检查光驱能否写入 CD-TEXT（Session-at-Once）",
+    "en": "Checking whether the drive can write CD-TEXT (Session-at-Once)",
+    "zh-TW": "檢查光碟機能否寫入 CD-TEXT（Session-at-Once）",
+    "ja": "ドライブが CD-TEXT を書き込めるか確認（Session-at-Once）",
+    "tr": "Sürücünün CD-TEXT yazıp yazamadığı denetleniyor (Session-at-Once)",
+    "es": "Comprobando si la unidad puede grabar CD-TEXT (Session-at-Once)",
+    "cs": "Kontrola, zda mechanika umí zapsat CD-TEXT (Session-at-Once)"
+  },
+  "所选光驱没有报告 Session-at-Once（SAO）写入，无法写入 CD-TEXT。": {
+    "zh-CN": "所选光驱没有报告 Session-at-Once（SAO）写入，无法写入 CD-TEXT。",
+    "en": "The selected drive does not report Session-at-Once (SAO) writing, so it cannot write CD-TEXT.",
+    "zh-TW": "所選光碟機沒有回報 Session-at-Once（SAO）寫入，無法寫入 CD-TEXT。",
+    "ja": "選択したドライブは Session-at-Once（SAO）書き込みを報告していないため、CD-TEXT を書き込めません。",
+    "tr": "Seçilen sürücü Session-at-Once (SAO) yazmayı bildirmiyor, bu nedenle CD-TEXT yazamaz.",
+    "es": "La unidad seleccionada no indica compatibilidad con la escritura Session-at-Once (SAO), por lo que no puede grabar CD-TEXT.",
+    "cs": "Vybraná mechanika nehlásí zápis Session-at-Once (SAO), takže neumí zapsat CD-TEXT."
+  },
+  "所选光驱不支持 SAO 模式的模拟写入，无法在模拟写入中包含 CD-TEXT。": {
+    "zh-CN": "所选光驱不支持 SAO 模式的模拟写入，无法在模拟写入中包含 CD-TEXT。",
+    "en": "The selected drive does not support test writes in SAO mode, so a test write cannot include CD-TEXT.",
+    "zh-TW": "所選光碟機不支援 SAO 模式的模擬寫入，無法在模擬寫入中包含 CD-TEXT。",
+    "ja": "選択したドライブは SAO モードのテスト書き込みに対応していないため、テスト書き込みに CD-TEXT を含めることはできません。",
+    "tr": "Seçilen sürücü SAO modunda deneme yazımını desteklemiyor, bu nedenle deneme yazımı CD-TEXT içeremez.",
+    "es": "La unidad seleccionada no admite escrituras de prueba en modo SAO, por lo que una escritura de prueba no puede incluir CD-TEXT.",
+    "cs": "Vybraná mechanika nepodporuje zkušební zápis v režimu SAO, takže zkušební zápis nemůže obsahovat CD-TEXT."
+  },
+  " 尚未向盘片写入任何数据。": {
+    "zh-CN": " 尚未向盘片写入任何数据。",
+    "en": " Nothing has been written to the disc yet.",
+    "zh-TW": " 尚未向光碟寫入任何資料。",
+    "ja": " ディスクにはまだ何も書き込まれていません。",
+    "tr": " Diske henüz hiçbir şey yazılmadı.",
+    "es": " Aún no se ha escrito nada en el disco.",
+    "cs": " Na disk zatím nebylo nic zapsáno."
+  },
+  "已确认不带 CD-TEXT 继续，改用原有写入方式。": {
+    "zh-CN": "已确认不带 CD-TEXT 继续，改用原有写入方式。",
+    "en": "Continuing without CD-TEXT as confirmed, using the original write method.",
+    "zh-TW": "已確認不帶 CD-TEXT 繼續，改用原有寫入方式。",
+    "ja": "CD-TEXT なしで続行することを確認しました。従来の書き込み方法に切り替えます。",
+    "tr": "Onaylandığı üzere CD-TEXT olmadan, özgün yazma yöntemiyle devam ediliyor.",
+    "es": "Se continúa sin CD-TEXT, según lo confirmado, con el método de escritura original.",
+    "cs": "Podle potvrzení se pokračuje bez CD-TEXT původním způsobem zápisu."
+  },
+  "检查光驱能否按所选停顿写入（Session-at-Once）": {
+    "zh-CN": "检查光驱能否按所选停顿写入（Session-at-Once）",
+    "en": "Checking whether the drive can write the chosen gaps (Session-at-Once)",
+    "zh-TW": "檢查光碟機能否按所選停頓寫入（Session-at-Once）",
+    "ja": "ドライブが選択したギャップで書き込めるか確認（Session-at-Once）",
+    "tr": "Sürücünün seçilen boşlukları yazıp yazamadığı denetleniyor (Session-at-Once)",
+    "es": "Comprobando si la unidad puede grabar las pausas elegidas (Session-at-Once)",
+    "cs": "Kontrola, zda mechanika umí zapsat zvolené mezery (Session-at-Once)"
+  },
+  "所选光驱没有报告 Session-at-Once（SAO）写入。": {
+    "zh-CN": "所选光驱没有报告 Session-at-Once（SAO）写入。",
+    "en": "The selected drive does not report Session-at-Once (SAO) writing.",
+    "zh-TW": "所選光碟機沒有回報 Session-at-Once（SAO）寫入。",
+    "ja": "選択したドライブは Session-at-Once（SAO）書き込みを報告していません。",
+    "tr": "Seçilen sürücü Session-at-Once (SAO) yazmayı bildirmiyor.",
+    "es": "La unidad seleccionada no indica compatibilidad con la escritura Session-at-Once (SAO).",
+    "cs": "Vybraná mechanika nehlásí zápis Session-at-Once (SAO)."
+  },
+  "所选光驱不支持 SAO 模式的模拟写入。": {
+    "zh-CN": "所选光驱不支持 SAO 模式的模拟写入。",
+    "en": "The selected drive does not support test writes in SAO mode.",
+    "zh-TW": "所選光碟機不支援 SAO 模式的模擬寫入。",
+    "ja": "選択したドライブは SAO モードのテスト書き込みに対応していません。",
+    "tr": "Seçilen sürücü SAO modunda deneme yazımını desteklemiyor.",
+    "es": "La unidad seleccionada no admite escrituras de prueba en modo SAO.",
+    "cs": "Vybraná mechanika nepodporuje zkušební zápis v režimu SAO."
+  },
+  "无 CD-TEXT；": {
+    "zh-CN": "无 CD-TEXT；",
+    "en": "no CD-TEXT; ",
+    "zh-TW": "無 CD-TEXT；",
+    "ja": "CD-TEXT なし；",
+    "tr": "CD-TEXT yok; ",
+    "es": "sin CD-TEXT; ",
+    "cs": "bez CD-TEXT; "
+  },
+  "无法写入 CD-TEXT。": {
+    "zh-CN": "无法写入 CD-TEXT。",
+    "en": "CD-TEXT cannot be written.",
+    "zh-TW": "無法寫入 CD-TEXT。",
+    "ja": "CD-TEXT を書き込めません。",
+    "tr": "CD-TEXT yazılamıyor.",
+    "es": "No se puede grabar el CD-TEXT.",
+    "cs": "CD-TEXT nelze zapsat."
+  },
+  "已确认不带 CD-TEXT 继续。": {
+    "zh-CN": "已确认不带 CD-TEXT 继续。",
+    "en": "Continuing without CD-TEXT as confirmed.",
+    "zh-TW": "已確認不帶 CD-TEXT 繼續。",
+    "ja": "CD-TEXT なしで続行することを確認しました。",
+    "tr": "Onaylandığı üzere CD-TEXT olmadan devam ediliyor.",
+    "es": "Se continúa sin CD-TEXT, según lo confirmado.",
+    "cs": "Podle potvrzení se pokračuje bez CD-TEXT."
+  },
+  "无法按所选的曲间停顿写入，只能用光驱默认的约 2 秒停顿。": {
+    "zh-CN": "无法按所选的曲间停顿写入，只能用光驱默认的约 2 秒停顿。",
+    "en": "The chosen track gaps cannot be written; only the drive's default gap of about 2 seconds is possible.",
+    "zh-TW": "無法按所選的曲間停頓寫入，只能用光碟機預設的約 2 秒停頓。",
+    "ja": "選択した曲間ギャップでは書き込めません。ドライブ既定の約 2 秒のギャップのみ使用できます。",
+    "tr": "Seçilen parça arası boşluklar yazılamıyor; yalnızca sürücünün yaklaşık 2 saniyelik varsayılan boşluğu kullanılabilir.",
+    "es": "No se pueden grabar las pausas entre pistas elegidas; solo es posible la pausa predeterminada de la unidad, de unos 2 segundos.",
+    "cs": "Zvolené mezery mezi stopami nelze zapsat; možná je jen výchozí mezera mechaniky, asi 2 sekundy."
+  },
+  "已确认改用约 2 秒的默认曲间停顿。": {
+    "zh-CN": "已确认改用约 2 秒的默认曲间停顿。",
+    "en": "Using the default track gap of about 2 seconds as confirmed.",
+    "zh-TW": "已確認改用約 2 秒的預設曲間停頓。",
+    "ja": "既定の約 2 秒の曲間ギャップに切り替えることを確認しました。",
+    "tr": "Onaylandığı üzere yaklaşık 2 saniyelik varsayılan parça arası boşluk kullanılıyor.",
+    "es": "Se usa la pausa entre pistas predeterminada de unos 2 segundos, según lo confirmado.",
+    "cs": "Podle potvrzení se použije výchozí mezera mezi stopami, asi 2 sekundy."
+  },
+  "改用 Track-at-Once 写入音乐区段。": {
+    "zh-CN": "改用 Track-at-Once 写入音乐区段。",
+    "en": "Writing the music session Track-at-Once instead.",
+    "zh-TW": "改用 Track-at-Once 寫入音樂區段。",
+    "ja": "Track-at-Once に切り替えて音楽セッションを書き込みます。",
+    "tr": "Müzik oturumu bunun yerine Track-at-Once ile yazılıyor.",
+    "es": "La sesión de música se graba en Track-at-Once.",
+    "cs": "Hudební relace se místo toho zapíše po stopách (Track-at-Once)."
+  },
+  "写入导入区 CD-TEXT": {
+    "zh-CN": "写入导入区 CD-TEXT",
+    "en": "Writing the CD-TEXT lead-in",
+    "zh-TW": "寫入導入區 CD-TEXT",
+    "ja": "リードインに CD-TEXT を書き込む",
+    "tr": "CD-TEXT lead-in'i yazılıyor",
+    "es": "Grabando el CD-TEXT del lead-in",
+    "cs": "Zápis CD-TEXT do oblasti lead-in"
+  },
+  "，含 CD-TEXT": {
+    "zh-CN": "，含 CD-TEXT",
+    "en": ", with CD-TEXT",
+    "zh-TW": "，含 CD-TEXT",
+    "ja": "、CD-TEXT 付き",
+    "tr": ", CD-TEXT ile",
+    "es": ", con CD-TEXT",
+    "cs": ", s CD-TEXT"
+  },
+  "从盘片读回 CD-TEXT": {
+    "zh-CN": "从盘片读回 CD-TEXT",
+    "en": "Reading the CD-TEXT back from the disc",
+    "zh-TW": "從光碟讀回 CD-TEXT",
+    "ja": "ディスクから CD-TEXT を読み戻す",
+    "tr": "CD-TEXT diskten geri okunuyor",
+    "es": "Releyendo el CD-TEXT del disco",
+    "cs": "Zpětné načítání CD-TEXT z disku"
+  },
+  "光驱没有从盘片读出 CD-TEXT。": {
+    "zh-CN": "光驱没有从盘片读出 CD-TEXT。",
+    "en": "The drive read no CD-TEXT from the disc.",
+    "zh-TW": "光碟機沒有從光碟讀出 CD-TEXT。",
+    "ja": "ドライブはディスクから CD-TEXT を読み出せませんでした。",
+    "tr": "Sürücü diskten CD-TEXT okumadı.",
+    "es": "La unidad no leyó ningún CD-TEXT del disco.",
+    "cs": "Mechanika z disku nenačetla žádný CD-TEXT."
+  },
+  "CD-Extra 需要全新的空白 CD-R 或已擦除的 CD-RW，当前盘片已有数据，已取消刻录。": {
+    "zh-CN": "CD-Extra 需要全新的空白 CD-R 或已擦除的 CD-RW，当前盘片已有数据，已取消刻录。",
+    "en": "CD-Extra needs a new blank CD-R or an erased CD-RW; this disc already holds data, so the burn was cancelled.",
+    "zh-TW": "CD-Extra 需要全新的空白 CD-R 或已抹除的 CD-RW，目前光碟已有資料，已取消燒錄。",
+    "ja": "CD-Extra には未使用の空の CD-R または消去済みの CD-RW が必要です。現在のディスクには既にデータがあるため、書き込みをキャンセルしました。",
+    "tr": "CD-Extra için yeni, boş bir CD-R veya silinmiş bir CD-RW gerekir; bu diskte zaten veri olduğundan yazma iptal edildi.",
+    "es": "CD-Extra necesita un CD-R virgen nuevo o un CD-RW borrado; este disco ya contiene datos, así que se canceló la grabación.",
+    "cs": "CD-Extra vyžaduje nové prázdné CD-R nebo smazané CD-RW; tento disk už obsahuje data, vypalování bylo proto zrušeno."
+  },
+  "所选光驱没有报告 CD 轨道一次写入（Track-at-Once）所需的音频与 Mode 1 数据块格式。": {
+    "zh-CN": "所选光驱没有报告 CD 轨道一次写入（Track-at-Once）所需的音频与 Mode 1 数据块格式。",
+    "en": "The selected drive does not report the audio and Mode 1 data block formats that Track-at-Once writing needs.",
+    "zh-TW": "所選光碟機沒有回報 CD 軌道一次寫入（Track-at-Once）所需的音訊與 Mode 1 資料區塊格式。",
+    "ja": "選択したドライブは、CD のトラック単位書き込み（Track-at-Once）に必要なオーディオと Mode 1 データのブロック形式を報告していません。",
+    "tr": "Seçilen sürücü, Track-at-Once yazmanın gerektirdiği ses ve Mode 1 veri bloğu biçimlerini bildirmiyor.",
+    "es": "La unidad seleccionada no indica los formatos de bloque de audio y de datos Mode 1 que requiere la escritura Track-at-Once.",
+    "cs": "Vybraná mechanika nehlásí formáty bloků zvuku a dat Mode 1, které zápis po stopách (Track-at-Once) vyžaduje."
+  },
+  "所选光驱不支持模拟写入（Test Write）。": {
+    "zh-CN": "所选光驱不支持模拟写入（Test Write）。",
+    "en": "The selected drive does not support test writes.",
+    "zh-TW": "所選光碟機不支援模擬寫入（Test Write）。",
+    "ja": "選択したドライブはテスト書き込み（Test Write）に対応していません。",
+    "tr": "Seçilen sürücü deneme yazımını desteklemiyor.",
+    "es": "La unidad seleccionada no admite escrituras de prueba (Test Write).",
+    "cs": "Vybraná mechanika nepodporuje zkušební zápis (Test Write)."
+  },
+  "{0}：刻录机已接收 {1:F1} / {2:F1} MiB…": {
+    "zh-CN": "{0}：刻录机已接收 {1:F1} / {2:F1} MiB…",
+    "en": "{0}: the recorder has accepted {1:F1} / {2:F1} MiB…",
+    "zh-TW": "{0}：燒錄機已接收 {1:F1} / {2:F1} MiB…",
+    "ja": "{0}：レコーダーが {1:F1} / {2:F1} MiB を受信しました…",
+    "tr": "{0}: kaydedici {1:F1} / {2:F1} MiB kabul etti…",
+    "es": "{0}: la grabadora ha aceptado {1:F1} / {2:F1} MiB…",
+    "cs": "{0}: vypalovačka přijala {1:F1} / {2:F1} MiB…"
+  },
+  "正在读回校验图案：{0:N0} / {1:N0} 扇区": {
+    "zh-CN": "正在读回校验图案：{0:N0} / {1:N0} 扇区",
+    "en": "Reading back and verifying the picture: {0:N0} / {1:N0} sectors",
+    "zh-TW": "正在讀回校驗圖案：{0:N0} / {1:N0} 磁區",
+    "ja": "画像を読み戻して検証しています：{0:N0} / {1:N0} セクター",
+    "tr": "Resim geri okunup doğrulanıyor: {0:N0} / {1:N0} sektör",
+    "es": "Releyendo y verificando la imagen: {0:N0} / {1:N0} sectores",
+    "cs": "Zpětné čtení a ověřování obrázku: {0:N0} / {1:N0} sektorů"
+  },
+  "Windows 刻录接口返回错误 0x{0:X8}：{1}": {
+    "zh-CN": "Windows 刻录接口返回错误 0x{0:X8}：{1}",
+    "en": "The Windows burning interface returned error 0x{0:X8}: {1}",
+    "zh-TW": "Windows 燒錄介面傳回錯誤 0x{0:X8}：{1}",
+    "ja": "Windows の書き込みインターフェイスがエラー 0x{0:X8} を返しました：{1}",
+    "tr": "Windows yazma arabirimi 0x{0:X8} hatasını döndürdü: {1}",
+    "es": "La interfaz de grabación de Windows devolvió el error 0x{0:X8}: {1}",
+    "cs": "Rozhraní Windows pro vypalování vrátilo chybu 0x{0:X8}: {1}"
+  },
+  "盘片已封盘，图案轨全部 {0:N0} 个扇区读回校验通过。": {
+    "zh-CN": "盘片已封盘，图案轨全部 {0:N0} 个扇区读回校验通过。",
+    "en": "The disc is closed; all {0:N0} sectors of the picture track were read back and verified.",
+    "zh-TW": "光碟已封盤，圖案軌全部 {0:N0} 個磁區讀回校驗通過。",
+    "ja": "ディスクはファイナライズ済みです。画像トラックの全 {0:N0} セクターが読み戻し検証に合格しました。",
+    "tr": "Disk sonlandırıldı; resim izinin {0:N0} sektörünün tümü geri okunup doğrulandı.",
+    "es": "El disco está finalizado; los {0:N0} sectores de la pista de imagen se verificaron por relectura.",
+    "cs": "Disk je uzavřen; všech {0:N0} sektorů stopy s obrázkem bylo načteno zpět a ověřeno."
+  },
+  "CD-Extra 介质：Profile=0x{0:X4}；DiscStatus={1}；": {
+    "zh-CN": "CD-Extra 介质：Profile=0x{0:X4}；DiscStatus={1}；",
+    "en": "CD-Extra medium: Profile=0x{0:X4}; DiscStatus={1}; ",
+    "zh-TW": "CD-Extra 媒體：Profile=0x{0:X4}；DiscStatus={1}；",
+    "ja": "CD-Extra メディア：Profile=0x{0:X4}；DiscStatus={1}；",
+    "tr": "CD-Extra ortamı: Profile=0x{0:X4}; DiscStatus={1}; ",
+    "es": "Medio CD-Extra: Profile=0x{0:X4}; DiscStatus={1}; ",
+    "cs": "Médium CD-Extra: Profile=0x{0:X4}; DiscStatus={1}; "
+  },
+  "设备设置速度={0:0.#}×（设备返回的设置值）。": {
+    "zh-CN": "设备设置速度={0:0.#}×（设备返回的设置值）。",
+    "en": "Device speed set to {0:0.#}× (the value the device returned).",
+    "zh-TW": "裝置設定速度={0:0.#}×（裝置傳回的設定值）。",
+    "ja": "デバイスの設定速度={0:0.#}×（デバイスが返した設定値）。",
+    "tr": "Aygıt hızı {0:0.#}× olarak ayarlandı (aygıtın döndürdüğü değer).",
+    "es": "Velocidad configurada en el dispositivo={0:0.#}× (valor devuelto por el dispositivo).",
+    "cs": "Rychlost zařízení nastavena na {0:0.#}× (hodnota vrácená zařízením)."
+  },
+  "第 1 区段：写入第 {0}/{1} 首音乐": {
+    "zh-CN": "第 1 区段：写入第 {0}/{1} 首音乐",
+    "en": "Session 1: writing music track {0}/{1}",
+    "zh-TW": "第 1 區段：寫入第 {0}/{1} 首音樂",
+    "ja": "セッション 1：音楽 {0}/{1} 曲目を書き込む",
+    "tr": "1. oturum: {0}/{1}. müzik parçası yazılıyor",
+    "es": "Sesión 1: grabando la pista de música {0}/{1}",
+    "cs": "Relace 1: zápis hudební stopy {0}/{1}"
+  },
+  "CD-Extra 第 2 区段：预测 LBA {0}，光驱报告 LBA {1}": {
+    "zh-CN": "CD-Extra 第 2 区段：预测 LBA {0}，光驱报告 LBA {1}",
+    "en": "CD-Extra session 2: predicted LBA {0}, the drive reports LBA {1}",
+    "zh-TW": "CD-Extra 第 2 區段：預測 LBA {0}，光碟機回報 LBA {1}",
+    "ja": "CD-Extra セッション 2：予測 LBA {0}、ドライブの報告 LBA {1}",
+    "tr": "CD-Extra 2. oturum: öngörülen LBA {0}, sürücünün bildirdiği LBA {1}",
+    "es": "Sesión 2 de CD-Extra: LBA previsto {0}; la unidad indica LBA {1}",
+    "cs": "Relace 2 CD-Extra: předpokládaná LBA {0}, mechanika hlásí LBA {1}"
+  },
+  "（相差 {0}），可写 {1} 扇区；音轨起点=": {
+    "zh-CN": "（相差 {0}），可写 {1} 扇区；音轨起点=",
+    "en": " (difference {0}), {1} sectors writable; track starts=",
+    "zh-TW": "（相差 {0}），可寫 {1} 磁區；音軌起點=",
+    "ja": "（差 {0}）、書き込み可能 {1} セクター。トラック開始位置=",
+    "tr": " (fark {0}), {1} sektör yazılabilir; parça başlangıçları=",
+    "es": " (diferencia {0}), {1} sectores grabables; inicio de las pistas=",
+    "cs": " (rozdíl {0}), zapisovatelných sektorů: {1}; začátky stop="
+  },
+  "按 LBA {0:N0} 生成第 2 区段图片": {
+    "zh-CN": "按 LBA {0:N0} 生成第 2 区段图片",
+    "en": "Generating the session 2 picture for LBA {0:N0}",
+    "zh-TW": "按 LBA {0:N0} 產生第 2 區段圖片",
+    "ja": "LBA {0:N0} に合わせてセッション 2 の画像を生成",
+    "tr": "LBA {0:N0} için 2. oturum resmi oluşturuluyor",
+    "es": "Generando la imagen de la sesión 2 para LBA {0:N0}",
+    "cs": "Vytváří se obrázek relace 2 pro LBA {0:N0}"
+  },
+  "第 2 区段图片数据只有 {0:N0} 扇区，至少需要 {1} 扇区。": {
+    "zh-CN": "第 2 区段图片数据只有 {0:N0} 扇区，至少需要 {1} 扇区。",
+    "en": "The session 2 picture data is only {0:N0} sectors; at least {1} are needed.",
+    "zh-TW": "第 2 區段圖片資料只有 {0:N0} 磁區，至少需要 {1} 磁區。",
+    "ja": "セッション 2 の画像データは {0:N0} セクターしかありません。少なくとも {1} セクター必要です。",
+    "tr": "2. oturum resim verisi yalnızca {0:N0} sektör; en az {1} sektör gerekir.",
+    "es": "Los datos de imagen de la sesión 2 solo ocupan {0:N0} sectores; se necesitan al menos {1}.",
+    "cs": "Data obrázku relace 2 mají jen {0:N0} sektorů; je jich potřeba aspoň {1}."
+  },
+  "第 2 区段图片数据需要 {0:N0} 扇区，光驱报告只剩 {1:N0} 扇区。": {
+    "zh-CN": "第 2 区段图片数据需要 {0:N0} 扇区，光驱报告只剩 {1:N0} 扇区。",
+    "en": "The session 2 picture data needs {0:N0} sectors, but the drive reports only {1:N0} left.",
+    "zh-TW": "第 2 區段圖片資料需要 {0:N0} 磁區，光碟機回報只剩 {1:N0} 磁區。",
+    "ja": "セッション 2 の画像データには {0:N0} セクター必要ですが、ドライブの報告では残り {1:N0} セクターです。",
+    "tr": "2. oturum resim verisi için {0:N0} sektör gerekiyor, ancak sürücü yalnızca {1:N0} sektör kaldığını bildiriyor.",
+    "es": "Los datos de imagen de la sesión 2 necesitan {0:N0} sectores, pero la unidad indica que solo quedan {1:N0}.",
+    "cs": "Data obrázku relace 2 vyžadují {0:N0} sektorů, ale mechanika hlásí jen {1:N0} volných."
+  },
+  "图案断点：{0}": {
+    "zh-CN": "图案断点：{0}",
+    "en": "Picture checkpoint: {0}",
+    "zh-TW": "圖案中斷點：{0}",
+    "ja": "画像チェックポイント：{0}",
+    "tr": "Resim denetim noktası: {0}",
+    "es": "Punto de reanudación de la imagen: {0}",
+    "cs": "Kontrolní bod obrázku: {0}"
+  },
+  "图案校验通过：LBA {0} 起的 {1} 个扇区与源镜像逐字节一致。": {
+    "zh-CN": "图案校验通过：LBA {0} 起的 {1} 个扇区与源镜像逐字节一致。",
+    "en": "Picture verified: the {1} sectors from LBA {0} match the source image byte for byte.",
+    "zh-TW": "圖案校驗通過：LBA {0} 起的 {1} 個磁區與來源映像逐位元組一致。",
+    "ja": "画像の検証に合格しました：LBA {0} からの {1} セクターがソース イメージとバイト単位で一致しています。",
+    "tr": "Resim doğrulandı: LBA {0} adresinden başlayan {1} sektör kaynak imajla bayt bayt eşleşiyor.",
+    "es": "Imagen verificada: los {1} sectores a partir de LBA {0} coinciden byte a byte con la imagen de disco de origen.",
+    "cs": "Obrázek ověřen: {1} sektorů od LBA {0} odpovídá zdrojovému obrazu bajt po bajtu."
+  },
+  " 图案断点：{0}": {
+    "zh-CN": " 图案断点：{0}",
+    "en": " Picture checkpoint: {0}",
+    "zh-TW": " 圖案中斷點：{0}",
+    "ja": " 画像チェックポイント：{0}",
+    "tr": " Resim denetim noktası: {0}",
+    "es": " Punto de reanudación de la imagen: {0}",
+    "cs": " Kontrolní bod obrázku: {0}"
+  },
+  "CD-Extra 失败：Operation={0}；": {
+    "zh-CN": "CD-Extra 失败：Operation={0}；",
+    "en": "CD-Extra failed: Operation={0}; ",
+    "zh-TW": "CD-Extra 失敗：Operation={0}；",
+    "ja": "CD-Extra 失敗：Operation={0}；",
+    "tr": "CD-Extra başarısız: Operation={0}; ",
+    "es": "CD-Extra falló: Operation={0}; ",
+    "cs": "CD-Extra selhalo: Operation={0}; "
+  },
+  "CD-Extra 刻录已取消（{0}）。{1}": {
+    "zh-CN": "CD-Extra 刻录已取消（{0}）。{1}",
+    "en": "The CD-Extra burn was cancelled ({0}). {1}",
+    "zh-TW": "CD-Extra 燒錄已取消（{0}）。{1}",
+    "ja": "CD-Extra の書き込みをキャンセルしました（{0}）。{1}",
+    "tr": "CD-Extra yazımı iptal edildi ({0}). {1}",
+    "es": "La grabación CD-Extra se canceló ({0}). {1}",
+    "cs": "Vypalování CD-Extra bylo zrušeno ({0}). {1}"
+  },
+  "CD-Extra 刻录在“{0}”时失败：{1}{2}": {
+    "zh-CN": "CD-Extra 刻录在“{0}”时失败：{1}{2}",
+    "en": "The CD-Extra burn failed during \"{0}\": {1}{2}",
+    "zh-TW": "CD-Extra 燒錄在「{0}」時失敗：{1}{2}",
+    "ja": "CD-Extra の書き込みは「{0}」で失敗しました：{1}{2}",
+    "tr": "CD-Extra yazımı \"{0}\" sırasında başarısız oldu: {1}{2}",
+    "es": "La grabación CD-Extra falló durante «{0}»: {1}{2}",
+    "cs": "Vypalování CD-Extra selhalo při kroku „{0}“: {1}{2}"
+  },
+  "CD-Extra 失败后清理：Flush failed；HRESULT=0x{0:X8}；{1}": {
+    "zh-CN": "CD-Extra 失败后清理：Flush failed；HRESULT=0x{0:X8}；{1}",
+    "en": "CD-Extra cleanup after failure: Flush failed; HRESULT=0x{0:X8}; {1}",
+    "zh-TW": "CD-Extra 失敗後清理：Flush failed；HRESULT=0x{0:X8}；{1}",
+    "ja": "CD-Extra 失敗後のクリーンアップ：Flush failed；HRESULT=0x{0:X8}；{1}",
+    "tr": "Hata sonrası CD-Extra temizliği: Flush başarısız; HRESULT=0x{0:X8}; {1}",
+    "es": "Limpieza de CD-Extra tras el fallo: Flush failed; HRESULT=0x{0:X8}; {1}",
+    "cs": "Úklid CD-Extra po selhání: Flush selhal; HRESULT=0x{0:X8}; {1}"
+  },
+  "CD-Extra 失败后清理：Release failed；HRESULT=0x{0:X8}；{1}": {
+    "zh-CN": "CD-Extra 失败后清理：Release failed；HRESULT=0x{0:X8}；{1}",
+    "en": "CD-Extra cleanup after failure: Release failed; HRESULT=0x{0:X8}; {1}",
+    "zh-TW": "CD-Extra 失敗後清理：Release failed；HRESULT=0x{0:X8}；{1}",
+    "ja": "CD-Extra 失敗後のクリーンアップ：Release failed；HRESULT=0x{0:X8}；{1}",
+    "tr": "Hata sonrası CD-Extra temizliği: Release başarısız; HRESULT=0x{0:X8}; {1}",
+    "es": "Limpieza de CD-Extra tras el fallo: Release failed; HRESULT=0x{0:X8}; {1}",
+    "cs": "Úklid CD-Extra po selhání: Release selhal; HRESULT=0x{0:X8}; {1}"
+  },
+  "CD-TEXT 写入能力：{0}。": {
+    "zh-CN": "CD-TEXT 写入能力：{0}。",
+    "en": "CD-TEXT write capability: {0}.",
+    "zh-TW": "CD-TEXT 寫入能力：{0}。",
+    "ja": "CD-TEXT 書き込み機能：{0}。",
+    "tr": "CD-TEXT yazma yeteneği: {0}.",
+    "es": "Capacidad de escritura de CD-TEXT: {0}.",
+    "cs": "Schopnost zápisu CD-TEXT: {0}."
+  },
+  "SAO 布局的导出区 LBA {0:N0} 超出盘片可写范围（LBA {1:N0}）。": {
+    "zh-CN": "SAO 布局的导出区 LBA {0:N0} 超出盘片可写范围（LBA {1:N0}）。",
+    "en": "The lead-out of the SAO layout at LBA {0:N0} is beyond the writable range of the disc (LBA {1:N0}).",
+    "zh-TW": "SAO 配置的導出區 LBA {0:N0} 超出光碟可寫範圍（LBA {1:N0}）。",
+    "ja": "SAO レイアウトのリードアウト LBA {0:N0} がディスクの書き込み可能範囲（LBA {1:N0}）を超えています。",
+    "tr": "SAO yerleşiminin LBA {0:N0} adresindeki lead-out'u diskin yazılabilir aralığının (LBA {1:N0}) dışında.",
+    "es": "El lead-out de la distribución SAO, en LBA {0:N0}, queda fuera del área grabable del disco (LBA {1:N0}).",
+    "cs": "Lead-out rozložení SAO na LBA {0:N0} leží za zapisovatelným rozsahem disku (LBA {1:N0})."
+  },
+  "光驱的 cue sheet 上限为 {0} 字节，本盘需要 {1} 字节。": {
+    "zh-CN": "光驱的 cue sheet 上限为 {0} 字节，本盘需要 {1} 字节。",
+    "en": "The drive accepts a cue sheet of at most {0} bytes; this disc needs {1}.",
+    "zh-TW": "光碟機的 cue sheet 上限為 {0} 位元組，這張光碟需要 {1} 位元組。",
+    "ja": "ドライブの cue sheet の上限は {0} バイトですが、このディスクには {1} バイト必要です。",
+    "tr": "Sürücü en fazla {0} baytlık bir cue sheet kabul ediyor; bu disk için {1} bayt gerekiyor.",
+    "es": "La unidad acepta una cue sheet de {0} bytes como máximo; este disco necesita {1}.",
+    "cs": "Mechanika přijme cue sheet o nejvýše {0} bajtech; tento disk potřebuje {1}."
+  },
+  "已发送 SAO cue sheet：{0} 项；导入区起点 LBA {1}；CD-TEXT {2} 个数据包；": {
+    "zh-CN": "已发送 SAO cue sheet：{0} 项；导入区起点 LBA {1}；CD-TEXT {2} 个数据包；",
+    "en": "SAO cue sheet sent: {0} entries; lead-in starts at LBA {1}; CD-TEXT {2} packs; ",
+    "zh-TW": "已傳送 SAO cue sheet：{0} 項；導入區起點 LBA {1}；CD-TEXT {2} 個資料包；",
+    "ja": "SAO cue sheet を送信しました：{0} 項目、リードイン開始 LBA {1}、CD-TEXT {2} パック、",
+    "tr": "SAO cue sheet gönderildi: {0} giriş; lead-in LBA {1} adresinde başlıyor; CD-TEXT {2} paket; ",
+    "es": "Cue sheet SAO enviada: {0} entradas; inicio del lead-in en LBA {1}; CD-TEXT de {2} paquetes de datos; ",
+    "cs": "Cue sheet SAO odeslán: položek {0}; lead-in začíná na LBA {1}; CD-TEXT paketů {2}; "
+  },
+  "音轨起点 {0}；导出区 LBA {1}。": {
+    "zh-CN": "音轨起点 {0}；导出区 LBA {1}。",
+    "en": "track starts {0}; lead-out at LBA {1}.",
+    "zh-TW": "音軌起點 {0}；導出區 LBA {1}。",
+    "ja": "トラック開始 {0}、リードアウト LBA {1}。",
+    "tr": "parça başlangıçları {0}; lead-out LBA {1} adresinde.",
+    "es": "inicio de las pistas {0}; lead-out en LBA {1}.",
+    "cs": "začátky stop {0}; lead-out na LBA {1}."
+  },
+  "光驱拒绝了带 CD-TEXT 的 Session-at-Once 写入：{0}": {
+    "zh-CN": "光驱拒绝了带 CD-TEXT 的 Session-at-Once 写入：{0}",
+    "en": "The drive refused the Session-at-Once write with CD-TEXT: {0}",
+    "zh-TW": "光碟機拒絕了帶 CD-TEXT 的 Session-at-Once 寫入：{0}",
+    "ja": "ドライブが CD-TEXT 付きの Session-at-Once 書き込みを拒否しました：{0}",
+    "tr": "Sürücü, CD-TEXT içeren Session-at-Once yazımını reddetti: {0}",
+    "es": "La unidad rechazó la escritura Session-at-Once con CD-TEXT: {0}",
+    "cs": "Mechanika odmítla zápis Session-at-Once s CD-TEXT: {0}"
+  },
+  "{0} 已按你的选择取消刻录，盘片未被写入。": {
+    "zh-CN": "{0} 已按你的选择取消刻录，盘片未被写入。",
+    "en": "{0} The burn was cancelled as you chose; the disc was not written.",
+    "zh-TW": "{0} 已依你的選擇取消燒錄，光碟未被寫入。",
+    "ja": "{0} 選択に従って書き込みをキャンセルしました。ディスクには書き込まれていません。",
+    "tr": "{0} Seçiminiz üzerine yazma iptal edildi; diske yazılmadı.",
+    "es": "{0} La grabación se canceló, como elegiste; no se escribió nada en el disco.",
+    "cs": "{0} Vypalování bylo podle vaší volby zrušeno; na disk se nic nezapsalo."
+  },
+  "Session-at-Once 写入能力：{0}。": {
+    "zh-CN": "Session-at-Once 写入能力：{0}。",
+    "en": "Session-at-Once write capability: {0}.",
+    "zh-TW": "Session-at-Once 寫入能力：{0}。",
+    "ja": "Session-at-Once 書き込み機能：{0}。",
+    "tr": "Session-at-Once yazma yeteneği: {0}.",
+    "es": "Capacidad de escritura Session-at-Once: {0}.",
+    "cs": "Schopnost zápisu Session-at-Once: {0}."
+  },
+  "已发送 SAO cue sheet：{0} 项；": {
+    "zh-CN": "已发送 SAO cue sheet：{0} 项；",
+    "en": "SAO cue sheet sent: {0} entries; ",
+    "zh-TW": "已傳送 SAO cue sheet：{0} 項；",
+    "ja": "SAO cue sheet を送信しました：{0} 項目、",
+    "tr": "SAO cue sheet gönderildi: {0} giriş; ",
+    "es": "Cue sheet SAO enviada: {0} entradas; ",
+    "cs": "Cue sheet SAO odeslán: položek {0}; "
+  },
+  "导入区起点 LBA {0}；CD-TEXT {1} 个数据包；": {
+    "zh-CN": "导入区起点 LBA {0}；CD-TEXT {1} 个数据包；",
+    "en": "lead-in starts at LBA {0}; CD-TEXT {1} packs; ",
+    "zh-TW": "導入區起點 LBA {0}；CD-TEXT {1} 個資料包；",
+    "ja": "リードイン開始 LBA {0}、CD-TEXT {1} パック、",
+    "tr": "lead-in LBA {0} adresinde başlıyor; CD-TEXT {1} paket; ",
+    "es": "inicio del lead-in en LBA {0}; CD-TEXT de {1} paquetes de datos; ",
+    "cs": "lead-in začíná na LBA {0}; CD-TEXT paketů {1}; "
+  },
+  "光驱拒绝了 Session-at-Once 写入：{0}": {
+    "zh-CN": "光驱拒绝了 Session-at-Once 写入：{0}",
+    "en": "The drive refused the Session-at-Once write: {0}",
+    "zh-TW": "光碟機拒絕了 Session-at-Once 寫入：{0}",
+    "ja": "ドライブが Session-at-Once 書き込みを拒否しました：{0}",
+    "tr": "Sürücü Session-at-Once yazımını reddetti: {0}",
+    "es": "La unidad rechazó la escritura Session-at-Once: {0}",
+    "cs": "Mechanika odmítla zápis Session-at-Once: {0}"
+  },
+  "第 1 区段：写入第 {0}/{1} 首音乐（SAO{2}）": {
+    "zh-CN": "第 1 区段：写入第 {0}/{1} 首音乐（SAO{2}）",
+    "en": "Session 1: writing music track {0}/{1} (SAO{2})",
+    "zh-TW": "第 1 區段：寫入第 {0}/{1} 首音樂（SAO{2}）",
+    "ja": "セッション 1：音楽 {0}/{1} 曲目を書き込む（SAO{2}）",
+    "tr": "1. oturum: {0}/{1}. müzik parçası yazılıyor (SAO{2})",
+    "es": "Sesión 1: grabando la pista de música {0}/{1} (SAO{2})",
+    "cs": "Relace 1: zápis hudební stopy {0}/{1} (SAO{2})"
+  },
+  "CD-TEXT 读回：{0} 个数据包。": {
+    "zh-CN": "CD-TEXT 读回：{0} 个数据包。",
+    "en": "CD-TEXT read back: {0} packs.",
+    "zh-TW": "CD-TEXT 讀回：{0} 個資料包。",
+    "ja": "CD-TEXT 読み戻し：{0} パック。",
+    "tr": "CD-TEXT geri okundu: {0} paket.",
+    "es": "CD-TEXT releído: {0} paquetes de datos.",
+    "cs": "CD-TEXT načten zpět: paketů {0}."
+  },
+  "CD-TEXT 读回失败：{0}": {
+    "zh-CN": "CD-TEXT 读回失败：{0}",
+    "en": "Reading the CD-TEXT back failed: {0}",
+    "zh-TW": "CD-TEXT 讀回失敗：{0}",
+    "ja": "CD-TEXT の読み戻しに失敗しました：{0}",
+    "tr": "CD-TEXT geri okunamadı: {0}",
+    "es": "Falló la relectura del CD-TEXT: {0}",
+    "cs": "Zpětné načtení CD-TEXT selhalo: {0}"
+  },
+  "CD-Extra 需要 CD-R 或 CD-RW 盘片（当前 Profile 0x{0:X4}）。": {
+    "zh-CN": "CD-Extra 需要 CD-R 或 CD-RW 盘片（当前 Profile 0x{0:X4}）。",
+    "en": "CD-Extra needs a CD-R or CD-RW disc (current Profile 0x{0:X4}).",
+    "zh-TW": "CD-Extra 需要 CD-R 或 CD-RW 光碟（目前 Profile 0x{0:X4}）。",
+    "ja": "CD-Extra には CD-R または CD-RW ディスクが必要です（現在の Profile 0x{0:X4}）。",
+    "tr": "CD-Extra için bir CD-R veya CD-RW disk gerekir (geçerli Profile 0x{0:X4}).",
+    "es": "CD-Extra necesita un disco CD-R o CD-RW (Profile actual 0x{0:X4}).",
+    "cs": "CD-Extra vyžaduje disk CD-R nebo CD-RW (aktuální Profile 0x{0:X4})."
+  },
+  "盘片容量不足：音乐结束后第 2 区段预计从 LBA {0:N0} 开始，": {
+    "zh-CN": "盘片容量不足：音乐结束后第 2 区段预计从 LBA {0:N0} 开始，",
+    "en": "Not enough room on the disc: after the music, session 2 is expected to start at LBA {0:N0}, ",
+    "zh-TW": "光碟容量不足：音樂結束後第 2 區段預計從 LBA {0:N0} 開始，",
+    "ja": "ディスクの容量が不足しています：音楽の後、セッション 2 は LBA {0:N0} から始まる見込みで、",
+    "tr": "Diskte yeterli yer yok: müzikten sonra 2. oturumun LBA {0:N0} adresinde başlaması bekleniyor; ",
+    "es": "Capacidad insuficiente en el disco: tras la música, la sesión 2 empezaría en LBA {0:N0}, ",
+    "cs": "Na disku není dost místa: po hudbě má relace 2 začínat na LBA {0:N0}, "
+  },
+  "到预刻槽引出区 LBA {0:N0} 只剩 {1:N0} 扇区。": {
+    "zh-CN": "到预刻槽引出区 LBA {0:N0} 只剩 {1:N0} 扇区。",
+    "en": "leaving only {1:N0} sectors before the pregroove lead-out at LBA {0:N0}.",
+    "zh-TW": "到預刻槽引出區 LBA {0:N0} 只剩 {1:N0} 磁區。",
+    "ja": "プリグルーブのリードアウト LBA {0:N0} まで {1:N0} セクターしか残りません。",
+    "tr": "LBA {0:N0} adresindeki ön oluk lead-out'una kadar yalnızca {1:N0} sektör kalıyor.",
+    "es": "y solo quedan {1:N0} sectores hasta el lead-out del presurco en LBA {0:N0}.",
+    "cs": "takže před lead-out v pregroove na LBA {0:N0} zbývá jen {1:N0} sektorů."
+  },
+  "Windows 尚未重新检测到原光驱。": {
+    "zh-CN": "Windows 尚未重新检测到原光驱。",
+    "en": "Windows has not found the original drive again yet.",
+    "zh-TW": "Windows 尚未重新偵測到原光碟機。",
+    "ja": "Windows はまだ元のドライブを再検出していません。",
+    "tr": "Windows özgün sürücüyü henüz yeniden bulamadı.",
+    "es": "Windows aún no ha vuelto a detectar la unidad original.",
+    "cs": "Windows původní mechaniku zatím znovu nenašel."
+  },
+  "盘片标识与图案断点不符。": {
+    "zh-CN": "盘片标识与图案断点不符。",
+    "en": "The disc identity does not match the picture checkpoint.",
+    "zh-TW": "光碟識別碼與圖案中斷點不符。",
+    "ja": "ディスク識別子が画像チェックポイントと一致しません。",
+    "tr": "Disk kimliği resim denetim noktasıyla eşleşmiyor.",
+    "es": "La identificación del disco no coincide con el punto de reanudación de la imagen.",
+    "cs": "Identita disku neodpovídá kontrolnímu bodu obrázku."
+  },
+  "核对期间可写地址发生变化，已停止续写。": {
+    "zh-CN": "核对期间可写地址发生变化，已停止续写。",
+    "en": "The writable address changed during the check; resuming was stopped.",
+    "zh-TW": "核對期間可寫位址發生變化，已停止續寫。",
+    "ja": "照合中に書き込み可能アドレスが変化したため、書き込みの再開を中止しました。",
+    "tr": "Yazılabilir adres denetim sırasında değişti; sürdürme durduruldu.",
+    "es": "La dirección grabable cambió durante la comprobación; se detuvo la reanudación.",
+    "cs": "Zapisovatelná adresa se během kontroly změnila; pokračování bylo zastaveno."
+  },
+  "续写图案": {
+    "zh-CN": "续写图案",
+    "en": "Resuming the picture",
+    "zh-TW": "續寫圖案",
+    "ja": "画像の書き込みを再開",
+    "tr": "Resim sürdürülüyor",
+    "es": "Reanudando la imagen",
+    "cs": "Pokračování v zápisu obrázku"
+  },
+  "图案轨完整，正在关闭第二会话并封盘…": {
+    "zh-CN": "图案轨完整，正在关闭第二会话并封盘…",
+    "en": "The picture track is complete; closing session 2 and the disc…",
+    "zh-TW": "圖案軌完整，正在關閉第二工作階段並封盤…",
+    "ja": "画像トラックは完全です。第 2 セッションを閉じてファイナライズしています…",
+    "tr": "Resim izi tamamlandı; 2. oturum kapatılıyor ve disk sonlandırılıyor…",
+    "es": "La pista de imagen está completa; cerrando la sesión 2 y finalizando el disco…",
+    "cs": "Stopa s obrázkem je úplná; uzavírá se relace 2 a disk…"
+  },
+  "核对期间盘片状态发生变化，已停止续写。": {
+    "zh-CN": "核对期间盘片状态发生变化，已停止续写。",
+    "en": "The disc state changed during the check; resuming was stopped.",
+    "zh-TW": "核對期間光碟狀態發生變化，已停止續寫。",
+    "ja": "照合中にディスクの状態が変化したため、書き込みの再開を中止しました。",
+    "tr": "Disk durumu denetim sırasında değişti; sürdürme durduruldu.",
+    "es": "El estado del disco cambió durante la comprobación; se detuvo la reanudación.",
+    "cs": "Stav disku se během kontroly změnil; pokračování bylo zastaveno."
+  },
+  "盘片已封盘，正在读回校验整条图案轨…": {
+    "zh-CN": "盘片已封盘，正在读回校验整条图案轨…",
+    "en": "The disc is closed; reading back and verifying the whole picture track…",
+    "zh-TW": "光碟已封盤，正在讀回校驗整條圖案軌…",
+    "ja": "ディスクはファイナライズ済みです。画像トラック全体を読み戻して検証しています…",
+    "tr": "Disk sonlandırıldı; resim izinin tamamı geri okunup doğrulanıyor…",
+    "es": "Disco finalizado; releyendo y verificando toda la pista de imagen…",
+    "cs": "Disk je uzavřen; celá stopa s obrázkem se načítá zpět a ověřuje…"
+  },
+  "盘片状态与已写完音乐的断点不符。": {
+    "zh-CN": "盘片状态与已写完音乐的断点不符。",
+    "en": "The disc state does not match a checkpoint taken after the music was written.",
+    "zh-TW": "光碟狀態與已寫完音樂的中斷點不符。",
+    "ja": "ディスクの状態が、音楽を書き終えた時点のチェックポイントと一致しません。",
+    "tr": "Disk durumu, müzik yazıldıktan sonra alınmış bir denetim noktasıyla eşleşmiyor.",
+    "es": "El estado del disco no coincide con un punto de reanudación guardado tras grabar la música.",
+    "cs": "Stav disku neodpovídá kontrolnímu bodu pořízenému po zápisu hudby."
+  },
+  "盘片会话数或图案轨编号与断点不符。": {
+    "zh-CN": "盘片会话数或图案轨编号与断点不符。",
+    "en": "The number of sessions or the picture track number does not match the checkpoint.",
+    "zh-TW": "光碟工作階段數或圖案軌編號與中斷點不符。",
+    "ja": "ディスクのセッション数または画像トラックの番号がチェックポイントと一致しません。",
+    "tr": "Oturum sayısı veya resim izinin numarası denetim noktasıyla eşleşmiyor.",
+    "es": "El número de sesiones del disco o el número de la pista de imagen no coincide con el punto de reanudación.",
+    "cs": "Počet relací nebo číslo stopy s obrázkem neodpovídá kontrolnímu bodu."
+  },
+  "图案轨的会话、格式或起始地址与断点不符。": {
+    "zh-CN": "图案轨的会话、格式或起始地址与断点不符。",
+    "en": "The session, format or start address of the picture track does not match the checkpoint.",
+    "zh-TW": "圖案軌的工作階段、格式或起始位址與中斷點不符。",
+    "ja": "画像トラックのセッション、形式、または開始アドレスがチェックポイントと一致しません。",
+    "tr": "Resim izinin oturumu, biçimi veya başlangıç adresi denetim noktasıyla eşleşmiyor.",
+    "es": "La sesión, el formato o la dirección de inicio de la pista de imagen no coinciden con el punto de reanudación.",
+    "cs": "Relace, formát nebo počáteční adresa stopy s obrázkem neodpovídá kontrolnímu bodu."
+  },
+  "盘片已封盘，图案轨的长度不足，无法续写。": {
+    "zh-CN": "盘片已封盘，图案轨的长度不足，无法续写。",
+    "en": "The disc is closed and the picture track is too short; it cannot be resumed.",
+    "zh-TW": "光碟已封盤，圖案軌的長度不足，無法續寫。",
+    "ja": "ディスクはファイナライズ済みで、画像トラックの長さが足りないため、書き込みを再開できません。",
+    "tr": "Disk sonlandırılmış ve resim izi çok kısa; sürdürülemez.",
+    "es": "El disco está finalizado y la pista de imagen es demasiado corta; no se puede reanudar.",
+    "cs": "Disk je uzavřen a stopa s obrázkem je příliš krátká; v zápisu nelze pokračovat."
+  },
+  "当前介质或写入能力与断点不符。": {
+    "zh-CN": "当前介质或写入能力与断点不符。",
+    "en": "The current medium or write capability does not match the checkpoint.",
+    "zh-TW": "目前媒體或寫入能力與中斷點不符。",
+    "ja": "現在のメディアまたは書き込み機能がチェックポイントと一致しません。",
+    "tr": "Geçerli ortam veya yazma yeteneği denetim noktasıyla eşleşmiyor.",
+    "es": "El medio actual o la capacidad de escritura no coinciden con el punto de reanudación.",
+    "cs": "Aktuální médium nebo schopnost zápisu neodpovídá kontrolnímu bodu."
+  },
+  "盘片标识与断点不符。": {
+    "zh-CN": "盘片标识与断点不符。",
+    "en": "The disc identity does not match the checkpoint.",
+    "zh-TW": "光碟識別碼與中斷點不符。",
+    "ja": "ディスク識別子がチェックポイントと一致しません。",
+    "tr": "Disk kimliği denetim noktasıyla eşleşmiyor.",
+    "es": "La identificación del disco no coincide con el punto de reanudación.",
+    "cs": "Identita disku neodpovídá kontrolnímu bodu."
+  },
+  "无法通过已录音轨的指纹确认原盘，已停止续写。": {
+    "zh-CN": "无法通过已录音轨的指纹确认原盘，已停止续写。",
+    "en": "The original disc could not be confirmed from the fingerprint of the recorded tracks; resuming was stopped.",
+    "zh-TW": "無法透過已錄音軌的指紋確認原盤，已停止續寫。",
+    "ja": "書き込み済みトラックのフィンガープリントで元のディスクを確認できないため、書き込みの再開を中止しました。",
+    "tr": "Özgün disk, yazılmış parçaların parmak izinden doğrulanamadı; sürdürme durduruldu.",
+    "es": "No se pudo confirmar el disco original mediante la huella de las pistas grabadas; se detuvo la reanudación.",
+    "cs": "Původní disk se nepodařilo potvrdit podle otisku zapsaných stop; pokračování bylo zastaveno."
+  },
+  "光驱未提供可续写地址，或已关闭的图案轨长度不足。": {
+    "zh-CN": "光驱未提供可续写地址，或已关闭的图案轨长度不足。",
+    "en": "The drive gave no address to resume at, or the closed picture track is too short.",
+    "zh-TW": "光碟機未提供可續寫位址，或已關閉的圖案軌長度不足。",
+    "ja": "ドライブが再開可能なアドレスを提供していないか、閉じられた画像トラックの長さが足りません。",
+    "tr": "Sürücü sürdürülecek bir adres vermedi veya sonlandırılmış resim izi çok kısa.",
+    "es": "La unidad no proporcionó una dirección desde la que reanudar, o la pista de imagen cerrada es demasiado corta.",
+    "cs": "Mechanika neposkytla adresu pro pokračování, nebo je uzavřená stopa s obrázkem příliš krátká."
+  },
+  "原光驱尚未能重新打开（0x{0:X8}）：{1}": {
+    "zh-CN": "原光驱尚未能重新打开（0x{0:X8}）：{1}",
+    "en": "The original drive could not be reopened yet (0x{0:X8}): {1}",
+    "zh-TW": "原光碟機尚未能重新開啟（0x{0:X8}）：{1}",
+    "ja": "元のドライブをまだ開き直せません（0x{0:X8}）：{1}",
+    "tr": "Özgün sürücü henüz yeniden açılamadı (0x{0:X8}): {1}",
+    "es": "Aún no se pudo volver a abrir la unidad original (0x{0:X8}): {1}",
+    "cs": "Původní mechaniku se zatím nepodařilo znovu otevřít (0x{0:X8}): {1}"
+  },
+  "正在核对断点前已写入的 {0:N0} 个扇区…": {
+    "zh-CN": "正在核对断点前已写入的 {0:N0} 个扇区…",
+    "en": "Checking the {0:N0} sectors written before the checkpoint…",
+    "zh-TW": "正在核對中斷點前已寫入的 {0:N0} 個磁區…",
+    "ja": "チェックポイントより前に書き込まれた {0:N0} セクターを照合しています…",
+    "tr": "Denetim noktasından önce yazılmış {0:N0} sektör denetleniyor…",
+    "es": "Comprobando los {0:N0} sectores grabados antes del punto de reanudación…",
+    "cs": "Kontroluje se {0:N0} sektorů zapsaných před kontrolním bodem…"
+  },
+  "光驱未接受或未报告重连后的设置速度，将使用设备当前速度：{0}": {
+    "zh-CN": "光驱未接受或未报告重连后的设置速度，将使用设备当前速度：{0}",
+    "en": "The drive did not accept or report the speed set after reconnecting; its current speed is used: {0}",
+    "zh-TW": "光碟機未接受或未回報重新連線後的設定速度，將使用裝置目前速度：{0}",
+    "ja": "ドライブが再接続後の設定速度を受け付けなかったか、報告しなかったため、デバイスの現在の速度を使用します：{0}",
+    "tr": "Sürücü, yeniden bağlandıktan sonra ayarlanan hızı kabul etmedi veya bildirmedi; geçerli hızı kullanılıyor: {0}",
+    "es": "La unidad no aceptó o no indicó la velocidad configurada tras la reconexión; se usará la velocidad actual del dispositivo: {0}",
+    "cs": "Mechanika po opětovném připojení nepřijala nebo nenahlásila nastavenou rychlost; použije se její aktuální rychlost: {0}"
+  },
+  "已逐字节核对 {0:N0} 个扇区，从 LBA {1} 续写图案。": {
+    "zh-CN": "已逐字节核对 {0:N0} 个扇区，从 LBA {1} 续写图案。",
+    "en": "{0:N0} sectors checked byte for byte; resuming the picture at LBA {1}.",
+    "zh-TW": "已逐位元組核對 {0:N0} 個磁區，從 LBA {1} 續寫圖案。",
+    "ja": "{0:N0} セクターをバイト単位で照合しました。LBA {1} から画像の書き込みを再開します。",
+    "tr": "{0:N0} sektör bayt bayt denetlendi; resim LBA {1} adresinden sürdürülüyor.",
+    "es": "{0:N0} sectores comprobados byte a byte; la imagen se reanuda en LBA {1}.",
+    "cs": "Zkontrolováno {0:N0} sektorů bajt po bajtu; zápis obrázku pokračuje od LBA {1}."
+  },
+  "盘片已封盘，图案校验未通过：{0}": {
+    "zh-CN": "盘片已封盘，图案校验未通过：{0}",
+    "en": "The disc is closed, but the picture did not verify: {0}",
+    "zh-TW": "光碟已封盤，圖案校驗未通過：{0}",
+    "ja": "ディスクはファイナライズ済みですが、画像の検証に合格しませんでした：{0}",
+    "tr": "Disk sonlandırıldı, ancak resim doğrulanamadı: {0}",
+    "es": "El disco está finalizado, pero la verificación de la imagen falló: {0}",
+    "cs": "Disk je uzavřen, ale ověření obrázku neprošlo: {0}"
+  },
+  "第 {0} 条音乐轨与断点不符。": {
+    "zh-CN": "第 {0} 条音乐轨与断点不符。",
+    "en": "Music track {0} does not match the checkpoint.",
+    "zh-TW": "第 {0} 條音樂軌與中斷點不符。",
+    "ja": "第 {0} 音楽トラックがチェックポイントと一致しません。",
+    "tr": "{0}. müzik parçası denetim noktasıyla eşleşmiyor.",
+    "es": "La pista de música {0} no coincide con el punto de reanudación.",
+    "cs": "Hudební stopa {0} neodpovídá kontrolnímu bodu."
+  },
+  "断点地址或剩余容量不符（光驱报告 LBA {0}）。": {
+    "zh-CN": "断点地址或剩余容量不符（光驱报告 LBA {0}）。",
+    "en": "The checkpoint address or the remaining capacity does not match (the drive reports LBA {0}).",
+    "zh-TW": "中斷點位址或剩餘容量不符（光碟機回報 LBA {0}）。",
+    "ja": "チェックポイントのアドレスまたは残り容量が一致しません（ドライブの報告 LBA {0}）。",
+    "tr": "Denetim noktası adresi veya kalan kapasite eşleşmiyor (sürücü LBA {0} bildiriyor).",
+    "es": "La dirección del punto de reanudación o la capacidad restante no coinciden (la unidad indica LBA {0}).",
+    "cs": "Adresa kontrolního bodu nebo zbývající kapacita nesouhlasí (mechanika hlásí LBA {0})."
+  },
+  "CD-Extra 会话已经取得刻录机访问权。": {
+    "zh-CN": "CD-Extra 会话已经取得刻录机访问权。",
+    "en": "The CD-Extra session already holds the recorder.",
+    "zh-TW": "CD-Extra 工作階段已經取得燒錄機存取權。",
+    "ja": "CD-Extra セッションはレコーダーへのアクセス権を取得済みです。",
+    "tr": "CD-Extra oturumu kaydediciyi zaten elinde tutuyor.",
+    "es": "La sesión CD-Extra ya tiene acceso a la grabadora.",
+    "cs": "Relace CD-Extra už má přístup k vypalovačce."
+  },
+  "图案轨缓存已刷写完成。": {
+    "zh-CN": "图案轨缓存已刷写完成。",
+    "en": "The picture track cache has been flushed.",
+    "zh-TW": "圖案軌快取已寫出完成。",
+    "ja": "画像トラックのキャッシュのフラッシュが完了しました。",
+    "tr": "Resim izi önbelleği boşaltıldı.",
+    "es": "Se ha vaciado la caché de la pista de imagen.",
+    "cs": "Mezipaměť stopy s obrázkem byla vyprázdněna."
+  },
+  "Mode 1 数据": {
+    "zh-CN": "Mode 1 数据",
+    "en": "Mode 1 data",
+    "zh-TW": "Mode 1 資料",
+    "ja": "Mode 1 データ",
+    "tr": "Mode 1 veri",
+    "es": "datos Mode 1",
+    "cs": "Data Mode 1"
+  },
+  "CD-DA 音频": {
+    "zh-CN": "CD-DA 音频",
+    "en": "CD-DA audio",
+    "zh-TW": "CD-DA 音訊",
+    "ja": "CD-DA オーディオ",
+    "tr": "CD-DA ses",
+    "es": "audio CD-DA",
+    "cs": "Zvuk CD-DA"
+  },
+  "尚未独占并锁定 CD 刻录机。": {
+    "zh-CN": "尚未独占并锁定 CD 刻录机。",
+    "en": "The CD recorder has not been acquired and locked yet.",
+    "zh-TW": "尚未獨佔並鎖定 CD 燒錄機。",
+    "ja": "CD レコーダーをまだ排他ロックしていません。",
+    "tr": "CD kaydedici henüz alınıp kilitlenmedi.",
+    "es": "Aún no se ha obtenido el acceso exclusivo a la grabadora de CD ni se ha bloqueado.",
+    "cs": "Vypalovačka CD zatím nebyla převzata a uzamčena."
+  },
+  "必须先读取 CD 介质与写入参数。": {
+    "zh-CN": "必须先读取 CD 介质与写入参数。",
+    "en": "The CD medium and write parameters must be read first.",
+    "zh-TW": "必須先讀取 CD 媒體與寫入參數。",
+    "ja": "先に CD メディアと書き込みパラメーターを読み取る必要があります。",
+    "tr": "Önce CD ortamı ve yazma parametreleri okunmalıdır.",
+    "es": "Primero hay que leer el medio CD y los parámetros de escritura.",
+    "cs": "Nejprve je nutné načíst médium CD a parametry zápisu."
+  },
+  "第 1 区段关闭后盘片状态异常（DiscStatus={0}，LastSessionState={1}）。": {
+    "zh-CN": "第 1 区段关闭后盘片状态异常（DiscStatus={0}，LastSessionState={1}）。",
+    "en": "Unexpected disc state after closing session 1 (DiscStatus={0}, LastSessionState={1}).",
+    "zh-TW": "第 1 區段關閉後光碟狀態異常（DiscStatus={0}，LastSessionState={1}）。",
+    "ja": "セッション 1 を閉じた後のディスクの状態が異常です（DiscStatus={0}、LastSessionState={1}）。",
+    "tr": "1. oturum kapatıldıktan sonra beklenmeyen disk durumu (DiscStatus={0}, LastSessionState={1}).",
+    "es": "Estado anómalo del disco tras cerrar la sesión 1 (DiscStatus={0}, LastSessionState={1}).",
+    "cs": "Neočekávaný stav disku po uzavření relace 1 (DiscStatus={0}, LastSessionState={1})."
+  },
+  "图片数据轨的起始地址已变化：生成时为 LBA {0:N0}，光驱报告 LBA {1:N0}。": {
+    "zh-CN": "图片数据轨的起始地址已变化：生成时为 LBA {0:N0}，光驱报告 LBA {1:N0}。",
+    "en": "The start address of the picture data track has changed: LBA {0:N0} when generated, the drive reports LBA {1:N0}.",
+    "zh-TW": "圖片資料軌的起始位址已變化：產生時為 LBA {0:N0}，光碟機回報 LBA {1:N0}。",
+    "ja": "画像データ トラックの開始アドレスが変化しました：生成時は LBA {0:N0}、ドライブの報告は LBA {1:N0}。",
+    "tr": "Resim veri izinin başlangıç adresi değişti: oluşturulurken LBA {0:N0}, sürücünün bildirdiği LBA {1:N0}.",
+    "es": "La dirección de inicio de la pista de datos de imagen ha cambiado: LBA {0:N0} al generarla; la unidad indica LBA {1:N0}.",
+    "cs": "Počáteční adresa datové stopy s obrázkem se změnila: při vytvoření LBA {0:N0}, mechanika hlásí LBA {1:N0}."
+  },
+  "图片数据轨需要 {0:N0} 扇区，光驱报告可写 {1:N0} 扇区。": {
+    "zh-CN": "图片数据轨需要 {0:N0} 扇区，光驱报告可写 {1:N0} 扇区。",
+    "en": "The picture data track needs {0:N0} sectors; the drive reports {1:N0} writable.",
+    "zh-TW": "圖片資料軌需要 {0:N0} 磁區，光碟機回報可寫 {1:N0} 磁區。",
+    "ja": "画像データ トラックには {0:N0} セクター必要ですが、ドライブの報告では書き込み可能なのは {1:N0} セクターです。",
+    "tr": "Resim veri izi için {0:N0} sektör gerekiyor; sürücü {1:N0} yazılabilir sektör bildiriyor.",
+    "es": "La pista de datos de imagen necesita {0:N0} sectores; la unidad indica {1:N0} sectores grabables.",
+    "cs": "Datová stopa s obrázkem vyžaduje {0:N0} sektorů; mechanika hlásí {1:N0} zapisovatelných."
+  },
+  "图案轨最后一批已被光驱接收（末扇区 LBA {0}），正在刷写光驱缓存。": {
+    "zh-CN": "图案轨最后一批已被光驱接收（末扇区 LBA {0}），正在刷写光驱缓存。",
+    "en": "The drive accepted the last batch of the picture track (final sector LBA {0}); flushing the drive cache.",
+    "zh-TW": "圖案軌最後一批已被光碟機接收（末磁區 LBA {0}），正在寫出光碟機快取。",
+    "ja": "画像トラックの最後のバッチをドライブが受信しました（最終セクター LBA {0}）。ドライブのキャッシュをフラッシュしています。",
+    "tr": "Sürücü resim izinin son grubunu kabul etti (son sektör LBA {0}); sürücü önbelleği boşaltılıyor.",
+    "es": "La unidad aceptó el último lote de la pista de imagen (último sector en LBA {0}); vaciando la caché de la unidad.",
+    "cs": "Mechanika přijala poslední dávku stopy s obrázkem (poslední sektor LBA {0}); vyprazdňuje se mezipaměť mechaniky."
+  },
+  "光驱未提供盘片标识且无法读取音轨指纹，重新打开断点时仅支持已封盘校验：{0}": {
+    "zh-CN": "光驱未提供盘片标识且无法读取音轨指纹，重新打开断点时仅支持已封盘校验：{0}",
+    "en": "The drive gave no disc identity and the track fingerprint could not be read; reopening this checkpoint can only verify a closed disc: {0}",
+    "zh-TW": "光碟機未提供光碟識別碼且無法讀取音軌指紋，重新開啟中斷點時僅支援已封盤校驗：{0}",
+    "ja": "ドライブがディスク識別子を提供せず、トラックのフィンガープリントも読み取れないため、チェックポイントを開き直した場合はファイナライズ済みディスクの検証のみ行えます：{0}",
+    "tr": "Sürücü disk kimliği vermedi ve parça parmak izi okunamadı; bu denetim noktası yeniden açıldığında yalnızca sonlandırılmış bir disk doğrulanabilir: {0}",
+    "es": "La unidad no proporcionó la identificación del disco y no se pudo leer la huella de las pistas; al reabrir este punto de reanudación solo se podrá verificar un disco finalizado: {0}",
+    "cs": "Mechanika neposkytla identitu disku a otisk stop se nepodařilo načíst; po opětovném otevření tohoto kontrolního bodu lze jen ověřit uzavřený disk: {0}"
+  },
+  "05h 模式页的读回值与请求不符（{0}）。": {
+    "zh-CN": "05h 模式页的读回值与请求不符（{0}）。",
+    "en": "Mode page 05h read back differently from what was requested ({0}).",
+    "zh-TW": "05h 模式頁的讀回值與要求不符（{0}）。",
+    "ja": "05h モード ページの読み戻し値が要求と一致しません（{0}）。",
+    "tr": "05h mod sayfası istenenden farklı geri okundu ({0}).",
+    "es": "El valor releído de la página de modo 05h no coincide con lo solicitado ({0}).",
+    "cs": "Stránka režimu 05h se načetla zpět jinak, než bylo požadováno ({0})."
+  },
+  "光驱未能确认 {0} 写入参数：{1}": {
+    "zh-CN": "光驱未能确认 {0} 写入参数：{1}",
+    "en": "The drive could not confirm the {0} write parameters: {1}",
+    "zh-TW": "光碟機未能確認 {0} 寫入參數：{1}",
+    "ja": "ドライブは {0} の書き込みパラメーターを確認できませんでした：{1}",
+    "tr": "Sürücü {0} yazma parametrelerini onaylayamadı: {1}",
+    "es": "La unidad no pudo confirmar los parámetros de escritura de {0}: {1}",
+    "cs": "Mechanika nedokázala potvrdit parametry zápisu ({0}): {1}"
+  },
+  "光驱未报告可写入的空白轨道（轨道 {0}，NWA_V={1}，Blank={2}）。": {
+    "zh-CN": "光驱未报告可写入的空白轨道（轨道 {0}，NWA_V={1}，Blank={2}）。",
+    "en": "The drive reports no writable blank track (track {0}, NWA_V={1}, Blank={2}).",
+    "zh-TW": "光碟機未回報可寫入的空白軌道（軌道 {0}，NWA_V={1}，Blank={2}）。",
+    "ja": "ドライブが書き込み可能な空のトラックを報告していません（トラック {0}、NWA_V={1}、Blank={2}）。",
+    "tr": "Sürücü yazılabilir boş iz bildirmiyor (iz {0}, NWA_V={1}, Blank={2}).",
+    "es": "La unidad no indica ninguna pista virgen grabable (pista {0}, NWA_V={1}, Blank={2}).",
+    "cs": "Mechanika nehlásí žádnou zapisovatelnou prázdnou stopu (stopa {0}, NWA_V={1}, Blank={2})."
+  },
+  "请选择保存此断点时使用的刻录机。": {
+    "zh-CN": "请选择保存此断点时使用的刻录机。",
+    "en": "Select the recorder that was used when this checkpoint was saved.",
+    "zh-TW": "請選擇儲存此中斷點時使用的燒錄機。",
+    "ja": "このチェックポイントの保存時に使用したレコーダーを選択してください。",
+    "tr": "Bu denetim noktası kaydedilirken kullanılan kaydediciyi seçin.",
+    "es": "Selecciona la grabadora que se usó al guardar este punto de reanudación.",
+    "cs": "Vyberte vypalovačku, která byla použita při uložení tohoto kontrolního bodu."
+  },
+  "正在核对断点源镜像的 SHA-256…": {
+    "zh-CN": "正在核对断点源镜像的 SHA-256…",
+    "en": "Checking the SHA-256 of the checkpoint's source image…",
+    "zh-TW": "正在核對中斷點來源映像的 SHA-256…",
+    "ja": "チェックポイントのソース イメージの SHA-256 を照合しています…",
+    "tr": "Denetim noktasındaki kaynak imajın SHA-256 değeri denetleniyor…",
+    "es": "Comprobando el SHA-256 de la imagen de disco de origen del punto de reanudación…",
+    "cs": "Kontroluje se SHA-256 zdrojového obrazu kontrolního bodu…"
+  },
+  "光驱报告的可写地址退回到此前已确认的位置之前。": {
+    "zh-CN": "光驱报告的可写地址退回到此前已确认的位置之前。",
+    "en": "The writable address the drive reports fell back before a position confirmed earlier.",
+    "zh-TW": "光碟機回報的可寫位址退回到先前已確認的位置之前。",
+    "ja": "ドライブが報告した書き込み可能アドレスが、確認済みの位置より前に戻りました。",
+    "tr": "Sürücünün bildirdiği yazılabilir adres, daha önce doğrulanmış bir konumun gerisine düştü.",
+    "es": "La dirección grabable que indica la unidad retrocedió por detrás de una posición ya confirmada.",
+    "cs": "Zapisovatelná adresa hlášená mechanikou se vrátila před dříve potvrzenou pozici."
+  },
+  "图案命令 0x{0:X2} 返回 0xC0AA0301，正在重连原光驱并核对已写扇区。图案断点：{1}": {
+    "zh-CN": "图案命令 0x{0:X2} 返回 0xC0AA0301，正在重连原光驱并核对已写扇区。图案断点：{1}",
+    "en": "Picture command 0x{0:X2} returned 0xC0AA0301; reconnecting the original drive and checking the sectors written. Picture checkpoint: {1}",
+    "zh-TW": "圖案命令 0x{0:X2} 傳回 0xC0AA0301，正在重新連線原光碟機並核對已寫磁區。圖案中斷點：{1}",
+    "ja": "画像コマンド 0x{0:X2} が 0xC0AA0301 を返しました。元のドライブに再接続し、書き込み済みセクターを照合しています。画像チェックポイント：{1}",
+    "tr": "0x{0:X2} resim komutu 0xC0AA0301 döndürdü; özgün sürücüye yeniden bağlanılıyor ve yazılmış sektörler denetleniyor. Resim denetim noktası: {1}",
+    "es": "El comando de imagen 0x{0:X2} devolvió 0xC0AA0301; reconectando con la unidad original y comprobando los sectores grabados. Punto de reanudación de la imagen: {1}",
+    "cs": "Příkaz obrázku 0x{0:X2} vrátil 0xC0AA0301; původní mechanika se znovu připojuje a kontrolují se zapsané sektory. Kontrolní bod obrázku: {1}"
+  },
+  "图案刻录连接中断，保留当前任务并自动重连原光驱。图案断点：{0}": {
+    "zh-CN": "图案刻录连接中断，保留当前任务并自动重连原光驱。图案断点：{0}",
+    "en": "The connection was lost while burning the picture; the task is kept and the original drive is reconnected automatically. Picture checkpoint: {0}",
+    "zh-TW": "圖案燒錄連線中斷，保留目前工作並自動重新連線原光碟機。圖案中斷點：{0}",
+    "ja": "画像書き込みの接続が中断しました。現在のタスクを保持し、元のドライブに自動で再接続します。画像チェックポイント：{0}",
+    "tr": "Resim yazılırken bağlantı kesildi; görev korunuyor ve özgün sürücüye otomatik olarak yeniden bağlanılıyor. Resim denetim noktası: {0}",
+    "es": "Se interrumpió la conexión al grabar la imagen; la tarea se conserva y se reconecta automáticamente con la unidad original. Punto de reanudación de la imagen: {0}",
+    "cs": "Při vypalování obrázku se ztratilo spojení; úloha zůstává zachována a původní mechanika se znovu připojí automaticky. Kontrolní bod obrázku: {0}"
+  },
+  "正在等待并重新连接原光驱（第 {0} 次），可取消。": {
+    "zh-CN": "正在等待并重新连接原光驱（第 {0} 次），可取消。",
+    "en": "Waiting for the original drive and reconnecting (attempt {0}); you can cancel.",
+    "zh-TW": "正在等待並重新連線原光碟機（第 {0} 次），可取消。",
+    "ja": "元のドライブを待機して再接続しています（{0} 回目）。キャンセルできます。",
+    "tr": "Özgün sürücü bekleniyor ve yeniden bağlanılıyor ({0}. deneme); iptal edebilirsiniz.",
+    "es": "Esperando la unidad original y reconectando (intento {0}); puedes cancelar.",
+    "cs": "Čeká se na původní mechaniku a znovu se připojuje (pokus {0}); lze zrušit."
+  },
+  "图案命令 0x{0:X2} 返回 0xC0AA0301，重连后将核对 LBA {1}–{2}。": {
+    "zh-CN": "图案命令 0x{0:X2} 返回 0xC0AA0301，重连后将核对 LBA {1}–{2}。",
+    "en": "Picture command 0x{0:X2} returned 0xC0AA0301; LBA {1}–{2} will be checked after reconnecting.",
+    "zh-TW": "圖案命令 0x{0:X2} 傳回 0xC0AA0301，重新連線後將核對 LBA {1}–{2}。",
+    "ja": "画像コマンド 0x{0:X2} が 0xC0AA0301 を返しました。再接続後に LBA {1}–{2} を照合します。",
+    "tr": "0x{0:X2} resim komutu 0xC0AA0301 döndürdü; LBA {1}–{2} yeniden bağlandıktan sonra denetlenecek.",
+    "es": "El comando de imagen 0x{0:X2} devolvió 0xC0AA0301; tras la reconexión se comprobarán los LBA {1}–{2}.",
+    "cs": "Příkaz obrázku 0x{0:X2} vrátil 0xC0AA0301; LBA {1}–{2} se zkontroluje po opětovném připojení."
+  },
+  "光驱连接尚未恢复或再次中断：{0}": {
+    "zh-CN": "光驱连接尚未恢复或再次中断：{0}",
+    "en": "The drive connection is not back yet or was lost again: {0}",
+    "zh-TW": "光碟機連線尚未恢復或再次中斷：{0}",
+    "ja": "ドライブの接続がまだ回復していないか、再び中断しました：{0}",
+    "tr": "Sürücü bağlantısı henüz geri gelmedi veya yeniden kesildi: {0}",
+    "es": "La conexión con la unidad aún no se ha restablecido o se ha vuelto a interrumpir: {0}",
+    "cs": "Spojení s mechanikou se zatím neobnovilo nebo se znovu přerušilo: {0}"
+  },
+  "连续 {0} 次未能恢复原光驱的连接。": {
+    "zh-CN": "连续 {0} 次未能恢复原光驱的连接。",
+    "en": "The connection to the original drive could not be restored {0} times in a row.",
+    "zh-TW": "連續 {0} 次未能恢復原光碟機的連線。",
+    "ja": "{0} 回連続で元のドライブとの接続を回復できませんでした。",
+    "tr": "Özgün sürücüyle bağlantı art arda {0} kez yeniden kurulamadı.",
+    "es": "No se pudo restablecer la conexión con la unidad original {0} veces seguidas.",
+    "cs": "Spojení s původní mechanikou se nepodařilo obnovit {0}krát za sebou."
+  },
+  "图案续写或校验已取消。图案断点：{0}": {
+    "zh-CN": "图案续写或校验已取消。图案断点：{0}",
+    "en": "Resuming or verifying the picture was cancelled. Picture checkpoint: {0}",
+    "zh-TW": "圖案續寫或校驗已取消。圖案中斷點：{0}",
+    "ja": "画像の書き込み再開または検証をキャンセルしました。画像チェックポイント：{0}",
+    "tr": "Resmi sürdürme veya doğrulama iptal edildi. Resim denetim noktası: {0}",
+    "es": "Se canceló la reanudación o verificación de la imagen. Punto de reanudación de la imagen: {0}",
+    "cs": "Pokračování v zápisu nebo ověření obrázku bylo zrušeno. Kontrolní bod obrázku: {0}"
+  },
+  "自动重连后未能完成图案：{0} 图案断点：{1}": {
+    "zh-CN": "自动重连后未能完成图案：{0} 图案断点：{1}",
+    "en": "The picture could not be finished after reconnecting: {0} Picture checkpoint: {1}",
+    "zh-TW": "自動重新連線後未能完成圖案：{0} 圖案中斷點：{1}",
+    "ja": "自動再接続の後、画像を完了できませんでした：{0} 画像チェックポイント：{1}",
+    "tr": "Yeniden bağlandıktan sonra resim tamamlanamadı: {0} Resim denetim noktası: {1}",
+    "es": "No se pudo completar la imagen tras la reconexión automática: {0} Punto de reanudación de la imagen: {1}",
+    "cs": "Po opětovném připojení se obrázek nepodařilo dokončit: {0} Kontrolní bod obrázku: {1}"
+  },
+  "光驱连续 {0} 次在同一位置未能完成操作（LBA {1}）。": {
+    "zh-CN": "光驱连续 {0} 次在同一位置未能完成操作（LBA {1}）。",
+    "en": "The drive failed {0} times in a row at the same position (LBA {1}).",
+    "zh-TW": "光碟機連續 {0} 次在同一位置未能完成操作（LBA {1}）。",
+    "ja": "ドライブが同じ位置で {0} 回連続して操作を完了できませんでした（LBA {1}）。",
+    "tr": "Sürücü aynı konumda (LBA {1}) art arda {0} kez başarısız oldu.",
+    "es": "La unidad no pudo completar la operación {0} veces seguidas en la misma posición (LBA {1}).",
+    "cs": "Mechanika selhala {0}krát za sebou na stejné pozici (LBA {1})."
+  },
+  "光驱重试命令 0x{0:X2} 后仍返回 0xC0AA0301，位置仍为 LBA {1}。已保留断点。": {
+    "zh-CN": "光驱重试命令 0x{0:X2} 后仍返回 0xC0AA0301，位置仍为 LBA {1}。已保留断点。",
+    "en": "After retrying, command 0x{0:X2} still returns 0xC0AA0301 and the position is still LBA {1}. The checkpoint is kept.",
+    "zh-TW": "光碟機重試命令 0x{0:X2} 後仍傳回 0xC0AA0301，位置仍為 LBA {1}。已保留中斷點。",
+    "ja": "ドライブはコマンド 0x{0:X2} の再試行後も 0xC0AA0301 を返し、位置は LBA {1} のままです。チェックポイントは保持されています。",
+    "tr": "Yeniden denemeden sonra 0x{0:X2} komutu hâlâ 0xC0AA0301 döndürüyor ve konum hâlâ LBA {1}. Denetim noktası korunuyor.",
+    "es": "Tras reintentar el comando 0x{0:X2}, la unidad sigue devolviendo 0xC0AA0301 y la posición sigue siendo LBA {1}. Se conserva el punto de reanudación.",
+    "cs": "Po opakování příkaz 0x{0:X2} stále vrací 0xC0AA0301 a pozice je stále LBA {1}. Kontrolní bod zůstává zachován."
+  },
+  "图案断点文件过大。": {
+    "zh-CN": "图案断点文件过大。",
+    "en": "The picture checkpoint file is too large.",
+    "zh-TW": "圖案中斷點檔案過大。",
+    "ja": "画像チェックポイント ファイルが大きすぎます。",
+    "tr": "Resim denetim noktası dosyası çok büyük.",
+    "es": "El archivo del punto de reanudación de la imagen es demasiado grande.",
+    "cs": "Soubor kontrolního bodu obrázku je příliš velký."
+  },
+  "图案断点文件不完整或格式错误。": {
+    "zh-CN": "图案断点文件不完整或格式错误。",
+    "en": "The picture checkpoint file is incomplete or malformed.",
+    "zh-TW": "圖案中斷點檔案不完整或格式錯誤。",
+    "ja": "画像チェックポイント ファイルが不完全か、形式が正しくありません。",
+    "tr": "Resim denetim noktası dosyası eksik veya hatalı biçimlendirilmiş.",
+    "es": "El archivo del punto de reanudación de la imagen está incompleto o tiene un formato incorrecto.",
+    "cs": "Soubor kontrolního bodu obrázku je neúplný nebo má chybný formát."
+  },
+  "无效或不受支持的 CD Extra 图案断点。": {
+    "zh-CN": "无效或不受支持的 CD Extra 图案断点。",
+    "en": "Invalid or unsupported CD Extra picture checkpoint.",
+    "zh-TW": "無效或不受支援的 CD Extra 圖案中斷點。",
+    "ja": "無効または非対応の CD Extra 画像チェックポイントです。",
+    "tr": "Geçersiz veya desteklenmeyen CD Extra resim denetim noktası.",
+    "es": "Punto de reanudación de imagen CD Extra no válido o no compatible.",
+    "cs": "Neplatný nebo nepodporovaný kontrolní bod obrázku CD Extra."
+  },
+  "断点中的音轨位置无效。": {
+    "zh-CN": "断点中的音轨位置无效。",
+    "en": "A track position in the checkpoint is invalid.",
+    "zh-TW": "中斷點中的音軌位置無效。",
+    "ja": "チェックポイント内のトラック位置が無効です。",
+    "tr": "Denetim noktasındaki bir parça konumu geçersiz.",
+    "es": "Una posición de pista del punto de reanudación no es válida.",
+    "cs": "Pozice stopy v kontrolním bodu je neplatná."
+  },
+  "刻录包图案镜像名称无效。": {
+    "zh-CN": "刻录包图案镜像名称无效。",
+    "en": "The name of the package's picture image is invalid.",
+    "zh-TW": "燒錄包圖案映像名稱無效。",
+    "ja": "書き込みパッケージの画像イメージ名が無効です。",
+    "tr": "Paketin resim imajının adı geçersiz.",
+    "es": "El nombre de la imagen de disco del paquete de grabación no es válido.",
+    "cs": "Název obrazu dat obrázku v balíčku je neplatný."
+  },
+  "图案镜像长度与计划不符。": {
+    "zh-CN": "图案镜像长度与计划不符。",
+    "en": "The picture image length does not match the plan.",
+    "zh-TW": "圖案映像長度與計畫不符。",
+    "ja": "画像イメージの長さが計画と一致しません。",
+    "tr": "Resim imajının uzunluğu planla eşleşmiyor.",
+    "es": "La longitud de la imagen de disco no coincide con lo planificado.",
+    "cs": "Délka obrazu dat obrázku neodpovídá plánu."
+  },
+  "出错命令超出图案轨范围，无法记录安全的续写位置。": {
+    "zh-CN": "出错命令超出图案轨范围，无法记录安全的续写位置。",
+    "en": "The failed command lies outside the picture track; no safe position to resume at can be recorded.",
+    "zh-TW": "出錯命令超出圖案軌範圍，無法記錄安全的續寫位置。",
+    "ja": "エラーになったコマンドが画像トラックの範囲外のため、安全な再開位置を記録できません。",
+    "tr": "Başarısız olan komut resim izinin dışında; sürdürmek için güvenli bir konum kaydedilemiyor.",
+    "es": "El comando que falló queda fuera de la pista de imagen; no se puede registrar una posición segura para reanudar.",
+    "cs": "Neúspěšný příkaz leží mimo stopu s obrázkem; nelze zaznamenat bezpečnou pozici pro pokračování."
+  },
+  "图案源镜像的长度或 SHA-256 与断点不符。": {
+    "zh-CN": "图案源镜像的长度或 SHA-256 与断点不符。",
+    "en": "The length or SHA-256 of the picture source image does not match the checkpoint.",
+    "zh-TW": "圖案來源映像的長度或 SHA-256 與中斷點不符。",
+    "ja": "画像ソース イメージの長さまたは SHA-256 がチェックポイントと一致しません。",
+    "tr": "Resim kaynak imajının uzunluğu veya SHA-256 değeri denetim noktasıyla eşleşmiyor.",
+    "es": "La longitud o el SHA-256 de la imagen de disco de origen no coinciden con el punto de reanudación.",
+    "cs": "Délka nebo SHA-256 zdrojového obrazu obrázku neodpovídá kontrolnímu bodu."
+  },
+  "无法确定音乐轨指纹的采样位置。": {
+    "zh-CN": "无法确定音乐轨指纹的采样位置。",
+    "en": "The sampling positions for the music track fingerprint could not be determined.",
+    "zh-TW": "無法確定音樂軌指紋的取樣位置。",
+    "ja": "音楽トラックのフィンガープリントのサンプル位置を決定できません。",
+    "tr": "Müzik parçası parmak izi için örnekleme konumları belirlenemedi.",
+    "es": "No se pudieron determinar las posiciones de muestreo de la huella de las pistas de música.",
+    "cs": "Nepodařilo se určit místa vzorkování pro otisk hudebních stop."
+  },
+  "音乐轨识别样本读取不完整。": {
+    "zh-CN": "音乐轨识别样本读取不完整。",
+    "en": "The samples identifying the music tracks were read incompletely.",
+    "zh-TW": "音樂軌識別樣本讀取不完整。",
+    "ja": "音楽トラックの識別用サンプルを完全に読み取れませんでした。",
+    "tr": "Müzik parçalarını tanımlayan örnekler eksik okundu.",
+    "es": "Las muestras de identificación de las pistas de música se leyeron de forma incompleta.",
+    "cs": "Vzorky identifikující hudební stopy se nenačetly úplně."
+  },
+  "音轨样本全为静音，无法识别这张盘片。": {
+    "zh-CN": "音轨样本全为静音，无法识别这张盘片。",
+    "en": "The track samples are all silence; this disc cannot be identified.",
+    "zh-TW": "音軌樣本全為靜音，無法識別這張光碟。",
+    "ja": "トラックのサンプルがすべて無音のため、このディスクを識別できません。",
+    "tr": "Parça örneklerinin tümü sessizlik; bu disk tanımlanamıyor.",
+    "es": "Las muestras de las pistas son todo silencio; no se puede identificar este disco.",
+    "cs": "Vzorky stop obsahují jen ticho; tento disk nelze identifikovat."
+  },
+  "LBA {0} 读回 {1} 字节，应为 {2}。": {
+    "zh-CN": "LBA {0} 读回 {1} 字节，应为 {2}。",
+    "en": "LBA {0} read back {1} bytes; expected {2}.",
+    "zh-TW": "LBA {0} 讀回 {1} 位元組，應為 {2}。",
+    "ja": "LBA {0} の読み戻しは {1} バイトでした。正しくは {2} バイトです。",
+    "tr": "LBA {0} geri okumasında {1} bayt alındı; beklenen {2}.",
+    "es": "LBA {0}: se releyeron {1} bytes; se esperaban {2}.",
+    "cs": "Z LBA {0} se zpětně načetlo {1} bajtů; očekáváno {2}."
+  },
+  "图案校验无法读取 LBA {0}：{1}": {
+    "zh-CN": "图案校验无法读取 LBA {0}：{1}",
+    "en": "The picture check could not read LBA {0}: {1}",
+    "zh-TW": "圖案校驗無法讀取 LBA {0}：{1}",
+    "ja": "画像の検証で LBA {0} を読み取れません：{1}",
+    "tr": "Resim denetimi LBA {0} adresini okuyamadı: {1}",
+    "es": "La verificación de la imagen no pudo leer LBA {0}: {1}",
+    "cs": "Při kontrole obrázku se nepodařilo načíst LBA {0}: {1}"
+  },
+  "图案校验不一致：LBA {0}，扇区内字节 {1}。": {
+    "zh-CN": "图案校验不一致：LBA {0}，扇区内字节 {1}。",
+    "en": "The picture does not match: LBA {0}, byte {1} within the sector.",
+    "zh-TW": "圖案校驗不一致：LBA {0}，磁區內位元組 {1}。",
+    "ja": "画像の検証で不一致：LBA {0}、セクター内バイト {1}。",
+    "tr": "Resim eşleşmiyor: LBA {0}, sektör içindeki {1}. bayt.",
+    "es": "La imagen no coincide: LBA {0}, byte {1} dentro del sector.",
+    "cs": "Obrázek nesouhlasí: LBA {0}, bajt {1} v sektoru."
+  },
+  "光驱报告的下一位置 LBA {0} 超出 0xC0AA0301 命令 0x{1:X2} 允许的范围 {2}–{3}，已停止续写。": {
+    "zh-CN": "光驱报告的下一位置 LBA {0} 超出 0xC0AA0301 命令 0x{1:X2} 允许的范围 {2}–{3}，已停止续写。",
+    "en": "The next position the drive reports, LBA {0}, is outside the range {2}–{3} allowed for command 0x{1:X2} after 0xC0AA0301; resuming was stopped.",
+    "zh-TW": "光碟機回報的下一位置 LBA {0} 超出 0xC0AA0301 命令 0x{1:X2} 允許的範圍 {2}–{3}，已停止續寫。",
+    "ja": "ドライブが報告した次の位置 LBA {0} は、0xC0AA0301 を返したコマンド 0x{1:X2} で許容される範囲 {2}–{3} を超えているため、書き込みの再開を中止しました。",
+    "tr": "Sürücünün bildirdiği sonraki konum, LBA {0}, 0xC0AA0301 sonrasında 0x{1:X2} komutu için izin verilen {2}–{3} aralığının dışında; sürdürme durduruldu.",
+    "es": "La siguiente posición que indica la unidad, LBA {0}, está fuera del intervalo {2}–{3} permitido para el comando 0x{1:X2} tras 0xC0AA0301; se detuvo la reanudación.",
+    "cs": "Další pozice hlášená mechanikou, LBA {0}, je mimo rozsah {2}–{3} povolený pro příkaz 0x{1:X2} po odpovědi 0xC0AA0301; pokračování bylo zastaveno."
+  },
+  "艺术家": {
+    "zh-CN": "艺术家",
+    "en": "Artist",
+    "zh-TW": "演出者",
+    "ja": "アーティスト",
+    "tr": "Sanatçı",
+    "es": "Artista",
+    "cs": "Interpret"
+  },
+  "来源": {
+    "zh-CN": "来源",
+    "en": "Source",
+    "zh-TW": "來源",
+    "ja": "ソース",
+    "tr": "Kaynak",
+    "es": "Origen",
+    "cs": "Zdroj"
+  },
+  "请填 0 到 60 秒之间的数字": {
+    "zh-CN": "请填 0 到 60 秒之间的数字",
+    "en": "Enter a number from 0 to 60 seconds",
+    "zh-TW": "請填 0 到 60 秒之間的數字",
+    "ja": "0～60 秒の数値を入力してください",
+    "tr": "0 ile 60 saniye arasında bir sayı girin",
+    "es": "Introduce un número entre 0 y 60 segundos",
+    "cs": "Zadejte číslo od 0 do 60 sekund"
+  },
+  "这首歌前的停顿，0 为紧接上一首播放": {
+    "zh-CN": "这首歌前的停顿，0 为紧接上一首播放",
+    "en": "The gap before this track; 0 plays straight on from the previous one",
+    "zh-TW": "這首歌前的停頓，0 為緊接上一首播放",
+    "ja": "この曲の前のギャップ。0 にすると前の曲に続けて再生されます",
+    "tr": "Bu parçadan önceki boşluk; 0 değerinde önceki parçanın ardından kesintisiz çalar",
+    "es": "Pausa antes de esta pista; con 0 se reproduce justo después de la anterior",
+    "cs": "Mezera před touto stopou; při 0 naváže přímo na předchozí"
+  },
+  "用 MusicBrainz（或 Apple Music）查找官方的英文或罗马字专辑与曲目名称；每次搜索前都会询问": {
+    "zh-CN": "用 MusicBrainz（或 Apple Music）查找官方的英文或罗马字专辑与曲目名称；每次搜索前都会询问",
+    "en": "Looks up the official English or romanized album and track names on MusicBrainz (or Apple Music); you are asked before every search",
+    "zh-TW": "用 MusicBrainz（或 Apple Music）尋找官方的英文或羅馬字專輯與曲目名稱；每次搜尋前都會詢問",
+    "ja": "MusicBrainz（または Apple Music）で、公式の英語またはローマ字のアルバム名と曲名を検索します。検索のたびに事前に確認します",
+    "tr": "Resmî İngilizce veya Latin harfli albüm ve parça adlarını MusicBrainz'de (veya Apple Music'te) arar; her aramadan önce size sorulur",
+    "es": "Busca en MusicBrainz (o Apple Music) los nombres oficiales en inglés o romanizados del álbum y de las pistas; se pregunta antes de cada búsqueda",
+    "cs": "Vyhledá oficiální anglické nebo romanizované názvy alba a stop v databázi MusicBrainz (nebo Apple Music); před každým hledáním se zobrazí dotaz"
+  },
+  "每首紧接上一首播放（需要光驱支持 SAO 写入）": {
+    "zh-CN": "每首紧接上一首播放（需要光驱支持 SAO 写入）",
+    "en": "Every track plays straight on from the previous one (the drive must support SAO writing)",
+    "zh-TW": "每首緊接上一首播放（需要光碟機支援 SAO 寫入）",
+    "ja": "各曲を前の曲に続けて再生します（SAO 書き込み対応のドライブが必要です）",
+    "tr": "Her parça öncekinin ardından kesintisiz çalar (sürücü SAO yazmayı desteklemelidir)",
+    "es": "Cada pista se reproduce justo después de la anterior (la unidad debe admitir la escritura SAO)",
+    "cs": "Každá stopa naváže přímo na předchozí (mechanika musí podporovat zápis SAO)"
+  },
+  "查到的": {
+    "zh-CN": "查到的",
+    "en": "Found",
+    "zh-TW": "查到的",
+    "ja": "検索結果",
+    "tr": "Bulunan",
+    "es": "Encontrado",
+    "cs": "Nalezeno"
+  },
+  "按文件名升序排列，数字按数值排序": {
+    "zh-CN": "按文件名升序排列，数字按数值排序",
+    "en": "Sorts by file name, ascending; numbers are compared by value",
+    "zh-TW": "按檔案名稱遞增排序，數字按數值排序",
+    "ja": "ファイル名の昇順で並べ替えます。数字は数値として並べ替えます",
+    "tr": "Dosya adına göre artan sırada sıralar; sayılar değerlerine göre karşılaştırılır",
+    "es": "Ordena por nombre de archivo, ascendente; los números se comparan por su valor",
+    "cs": "Seřadí vzestupně podle názvu souboru; čísla se porovnávají podle hodnoty"
+  },
+  "恢复默认的约 2 秒停顿": {
+    "zh-CN": "恢复默认的约 2 秒停顿",
+    "en": "Restores the default gap of about 2 seconds",
+    "zh-TW": "還原預設的約 2 秒停頓",
+    "ja": "既定の約 2 秒のギャップに戻します",
+    "tr": "Yaklaşık 2 saniyelik varsayılan boşluğu geri yükler",
+    "es": "Restaura la pausa predeterminada de unos 2 segundos",
+    "cs": "Obnoví výchozí mezeru asi 2 sekundy"
+  },
+  "当前": {
+    "zh-CN": "当前",
+    "en": "Current",
+    "zh-TW": "目前",
+    "ja": "現在",
+    "tr": "Geçerli",
+    "es": "Actual",
+    "cs": "Aktuální"
+  },
+  "封盘后把整条图案轨再读一遍，和源图逐字节比较。不勾选可以省下这段时间，也少磨损光驱。": {
+    "zh-CN": "封盘后把整条图案轨再读一遍，和源图逐字节比较。不勾选可以省下这段时间，也少磨损光驱。",
+    "en": "After the disc is closed, the whole picture track is read again and compared with the source byte for byte. Leave it unticked to save that time and the wear on the drive.",
+    "zh-TW": "封盤後把整條圖案軌再讀一遍，和來源圖逐位元組比較。不勾選可以省下這段時間，也減少光碟機磨損。",
+    "ja": "ファイナライズ後に画像トラック全体をもう一度読み取り、元の画像とバイト単位で比較します。オフにするとその分の時間を節約でき、ドライブの消耗も抑えられます。",
+    "tr": "Disk sonlandırıldıktan sonra resim izinin tamamı yeniden okunur ve kaynakla bayt bayt karşılaştırılır. Bu süreden ve sürücünün yıpranmasından kaçınmak için işaretlemeyin.",
+    "es": "Después de finalizar el disco, se vuelve a leer toda la pista de imagen y se compara byte a byte con el original. Si no la marcas, ahorras ese tiempo y desgaste de la unidad.",
+    "cs": "Po uzavření disku se celá stopa s obrázkem načte znovu a porovná se zdrojem bajt po bajtu. Když volbu nezaškrtnete, ušetříte čas i opotřebení mechaniky."
+  },
+  "取自设计页 CD-TEXT 中同一文件的文字；设计页没有的曲目仍用文件标签": {
+    "zh-CN": "取自设计页 CD-TEXT 中同一文件的文字；设计页没有的曲目仍用文件标签",
+    "en": "Takes the text the design page's CD-TEXT has for the same file; tracks the design page lacks keep their file tags",
+    "zh-TW": "取自設計頁 CD-TEXT 中同一檔案的文字；設計頁沒有的曲目仍用檔案標籤",
+    "ja": "デザイン ページの CD-TEXT にある同じファイルの文字を使用します。デザイン ページにない曲にはファイルのタグを使用します",
+    "tr": "Tasarım sayfasındaki CD-TEXT'in aynı dosya için içerdiği metni alır; Tasarım sayfasında bulunmayan parçalar dosya etiketlerini korur",
+    "es": "Toma el texto que el CD-TEXT de la página Diseño tiene para el mismo archivo; las pistas que no están en la página Diseño conservan las etiquetas del archivo",
+    "cs": "Převezme text, který má CD-TEXT na stránce Návrh pro stejný soubor; stopám, které na stránce Návrh chybí, zůstanou tagy ze souboru"
+  },
+  "取自上面音乐文件的标签，缺省时用文件名": {
+    "zh-CN": "取自上面音乐文件的标签，缺省时用文件名",
+    "en": "Takes the tags of the music files above, or the file name when there are none",
+    "zh-TW": "取自上方音樂檔案的標籤，沒有時用檔案名稱",
+    "ja": "上の音楽ファイルのタグを使用します。タグがない場合はファイル名を使用します",
+    "tr": "Yukarıdaki müzik dosyalarının etiketlerini, etiket yoksa dosya adını alır",
+    "es": "Toma las etiquetas de los archivos de música de arriba o, si no las hay, el nombre de archivo",
+    "cs": "Převezme tagy hudebních souborů výše, a když chybí, název souboru"
+  },
+  "优先使用拉丁字母版曲目表与艺术家英文名": {
+    "zh-CN": "优先使用拉丁字母版曲目表与艺术家英文名",
+    "en": "Prefers the Latin-script track list and the artist's English name",
+    "zh-TW": "優先使用拉丁字母版曲目表與演出者英文名",
+    "ja": "ラテン文字版の曲目リストとアーティストの英語名を優先します",
+    "tr": "Latin harfli parça listesini ve sanatçının İngilizce adını tercih eder",
+    "es": "Da prioridad a la lista de pistas en caracteres latinos y al nombre en inglés del artista",
+    "cs": "Dává přednost seznamu stop v latince a anglickému jménu interpreta"
+  },
+  "在线查找专辑信息 · Disc Image Studio": {
+    "zh-CN": "在线查找专辑信息 · Disc Image Studio",
+    "en": "Look up album info online · Disc Image Studio",
+    "zh-TW": "線上尋找專輯資訊 · Disc Image Studio",
+    "ja": "アルバム情報をオンライン検索 · Disc Image Studio",
+    "tr": "Albüm bilgilerini çevrimiçi ara · Disc Image Studio",
+    "es": "Buscar información del álbum en línea · Disc Image Studio",
+    "cs": "Vyhledat informace o albu online · Disc Image Studio"
+  },
+  "音乐曲目": {
+    "zh-CN": "音乐曲目",
+    "en": "Music tracks",
+    "zh-TW": "音樂曲目",
+    "ja": "音楽の曲目",
+    "tr": "Müzik parçaları",
+    "es": "Pistas de música",
+    "cs": "Hudební stopy"
+  },
+  "这里的文字只用于本窗口的刻录包，不改动设计页。准备刻录包时写入 package.cdextra.json。": {
+    "zh-CN": "这里的文字只用于本窗口的刻录包，不改动设计页。准备刻录包时写入 package.cdextra.json。",
+    "en": "This text is used only for this window's package and does not change the design page. It is written to package.cdextra.json when the package is prepared.",
+    "zh-TW": "這裡的文字只用於本視窗的燒錄包，不改動設計頁。準備燒錄包時寫入 package.cdextra.json。",
+    "ja": "ここの文字はこのウィンドウの書き込みパッケージにのみ使用され、デザイン ページは変更されません。書き込みパッケージの準備時に package.cdextra.json に書き込まれます。",
+    "tr": "Bu metin yalnızca bu pencerenin paketi için kullanılır ve Tasarım sayfasını değiştirmez. Paket hazırlanırken package.cdextra.json dosyasına yazılır.",
+    "es": "Este texto solo se usa para el paquete de grabación de esta ventana y no cambia la página Diseño. Se escribe en package.cdextra.json al preparar el paquete.",
+    "cs": "Tento text se použije jen pro balíček z tohoto okna a stránku Návrh nezmění. Při přípravě balíčku se zapíše do package.cdextra.json."
+  },
+  "请求倍速": {
+    "zh-CN": "请求倍速",
+    "en": "Requested speed",
+    "zh-TW": "要求倍速",
+    "ja": "要求速度",
+    "tr": "İstenen hız",
+    "es": "Velocidad solicitada",
+    "cs": "Požadovaná rychlost"
+  },
+  "秒": {
+    "zh-CN": "秒",
+    "en": "s",
+    "zh-TW": "秒",
+    "ja": "秒",
+    "tr": "sn",
+    "es": "s",
+    "cs": "s"
+  },
+  "添加音乐后逐曲列出": {
+    "zh-CN": "添加音乐后逐曲列出",
+    "en": "Listed track by track once music is added",
+    "zh-TW": "新增音樂後逐曲列出",
+    "ja": "音楽を追加すると曲ごとに表示されます",
+    "tr": "Müzik eklendiğinde parça parça listelenir",
+    "es": "Se muestra pista por pista al añadir música",
+    "cs": "Po přidání hudby se vypíše po stopách"
+  },
+  "添加音乐…": {
+    "zh-CN": "添加音乐…",
+    "en": "Add music…",
+    "zh-TW": "新增音樂…",
+    "ja": "音楽を追加…",
+    "tr": "Müzik ekle…",
+    "es": "Añadir música…",
+    "cs": "Přidat hudbu…"
+  },
+  "曲间停顿": {
+    "zh-CN": "曲间停顿",
+    "en": "Track gaps",
+    "zh-TW": "曲間停頓",
+    "ja": "曲間ギャップ",
+    "tr": "Parça arası boşluklar",
+    "es": "Pausas entre pistas",
+    "cs": "Mezery mezi stopami"
+  },
+  "曲名": {
+    "zh-CN": "曲名",
+    "en": "Title",
+    "zh-TW": "曲名",
+    "ja": "曲名",
+    "tr": "Ad",
+    "es": "Título",
+    "cs": "Název"
+  },
+  "按列表顺序播放。支持 WAV、MP3、FLAC、M4A、AAC、WMA，取决于 Windows 解码器。每首前的停顿可在列表右侧单独修改（0–60 秒）；不是 2 秒时需要光驱支持 SAO 写入。": {
+    "zh-CN": "按列表顺序播放。支持 WAV、MP3、FLAC、M4A、AAC、WMA，取决于 Windows 解码器。每首前的停顿可在列表右侧单独修改（0–60 秒）；不是 2 秒时需要光驱支持 SAO 写入。",
+    "en": "Played in list order. WAV, MP3, FLAC, M4A, AAC and WMA are supported, depending on the Windows decoders. The gap before each track can be set on the right of the list (0–60 s); anything other than 2 s needs a drive that supports SAO writing.",
+    "zh-TW": "按清單順序播放。支援 WAV、MP3、FLAC、M4A、AAC、WMA，取決於 Windows 解碼器。每首前的停頓可在清單右側個別修改（0–60 秒）；不是 2 秒時需要光碟機支援 SAO 寫入。",
+    "ja": "リストの順に再生されます。WAV、MP3、FLAC、M4A、AAC、WMA に対応します（Windows のデコーダーに依存します）。各曲の前のギャップはリストの右側で個別に変更できます（0～60 秒）。2 秒以外にする場合は、SAO 書き込み対応のドライブが必要です。",
+    "tr": "Liste sırasıyla çalınır. Windows kod çözücülerine bağlı olarak WAV, MP3, FLAC, M4A, AAC ve WMA desteklenir. Her parçadan önceki boşluk listenin sağında ayarlanabilir (0–60 sn); 2 sn dışındaki değerler SAO yazmayı destekleyen bir sürücü gerektirir.",
+    "es": "Se reproduce en el orden de la lista. Se admiten WAV, MP3, FLAC, M4A, AAC y WMA, según los descodificadores de Windows. La pausa antes de cada pista se puede cambiar a la derecha de la lista (0–60 s); si no es de 2 s, la unidad debe admitir la escritura SAO.",
+    "cs": "Přehrává se v pořadí seznamu. Podporovány jsou WAV, MP3, FLAC, M4A, AAC a WMA, podle dekodérů ve Windows. Mezeru před každou stopou lze nastavit vpravo v seznamu (0–60 s); jiná hodnota než 2 s vyžaduje mechaniku s podporou zápisu SAO."
+  },
+  "尚未添加曲目": {
+    "zh-CN": "尚未添加曲目",
+    "en": "No tracks added yet",
+    "zh-TW": "尚未新增曲目",
+    "ja": "曲目はまだ追加されていません",
+    "tr": "Henüz parça eklenmedi",
+    "es": "Aún no se han añadido pistas",
+    "cs": "Zatím nebyly přidány žádné stopy"
+  },
+  "填写专辑名或艺术家后点“搜索…”。\n每次搜索前都会先询问。": {
+    "zh-CN": "填写专辑名或艺术家后点“搜索…”。\n每次搜索前都会先询问。",
+    "en": "Enter an album title or an artist, then click \"Search…\".\nYou are asked before every search.",
+    "zh-TW": "填寫專輯名稱或演出者後點「搜尋…」。\n每次搜尋前都會先詢問。",
+    "ja": "アルバム名またはアーティストを入力して「検索…」をクリックします。\n検索のたびに事前に確認します。",
+    "tr": "Bir albüm adı veya sanatçı girin, ardından \"Ara…\" düğmesine tıklayın.\nHer aramadan önce size sorulur.",
+    "es": "Introduce el título del álbum o un artista y haz clic en «Buscar…».\nSe pregunta antes de cada búsqueda.",
+    "cs": "Zadejte název alba nebo interpreta a klikněte na „Hledat…“.\nPřed každým hledáním se zobrazí dotaz."
+  },
+  "在线查找专辑信息…": {
+    "zh-CN": "在线查找专辑信息…",
+    "en": "Look up album info online…",
+    "zh-TW": "線上尋找專輯資訊…",
+    "ja": "アルバム情報をオンライン検索…",
+    "tr": "Albüm bilgilerini çevrimiçi ara…",
+    "es": "Buscar información del álbum en línea…",
+    "cs": "Vyhledat informace o albu online…"
+  },
+  "前停顿": {
+    "zh-CN": "前停顿",
+    "en": "Gap before",
+    "zh-TW": "前停頓",
+    "ja": "前ギャップ",
+    "tr": "Önceki boşluk",
+    "es": "Pausa previa",
+    "cs": "Mezera před"
+  },
+  "刻录机和介质": {
+    "zh-CN": "刻录机和介质",
+    "en": "Recorder and medium",
+    "zh-TW": "燒錄機與媒體",
+    "ja": "レコーダーとメディア",
+    "tr": "Kaydedici ve ortam",
+    "es": "Grabadora y medio",
+    "cs": "Vypalovačka a médium"
+  },
+  "内圈播放音乐，外圈刻录图案。使用空白 CD-R。": {
+    "zh-CN": "内圈播放音乐，外圈刻录图案。使用空白 CD-R。",
+    "en": "Music plays from the inner rings; the picture is burned on the outer rings. Use a blank CD-R.",
+    "zh-TW": "內圈播放音樂，外圈燒錄圖案。使用空白 CD-R。",
+    "ja": "内周で音楽を再生し、外周に画像を書き込みます。空の CD-R を使用してください。",
+    "tr": "Müzik iç halkalardan çalınır; resim dış halkalara yazılır. Boş bir CD-R kullanın.",
+    "es": "La música se reproduce en los anillos interiores y la imagen se graba en los exteriores. Usa un CD-R virgen.",
+    "cs": "Hudba se přehrává z vnitřní části disku; obrázek se vypálí na vnější část. Použijte prázdné CD-R."
+  },
+  "信息来源": {
+    "zh-CN": "信息来源",
+    "en": "Source of the text",
+    "zh-TW": "資訊來源",
+    "ja": "情報のソース",
+    "tr": "Metnin kaynağı",
+    "es": "Origen de la información",
+    "cs": "Zdroj textu"
+  },
+  "在线查找专辑信息": {
+    "zh-CN": "在线查找专辑信息",
+    "en": "Look up album info online",
+    "zh-TW": "線上尋找專輯資訊",
+    "ja": "アルバム情報をオンライン検索",
+    "tr": "Albüm bilgilerini çevrimiçi ara",
+    "es": "Buscar información del álbum en línea",
+    "cs": "Vyhledat informace o albu online"
+  },
+  "移除": {
+    "zh-CN": "移除",
+    "en": "Remove",
+    "zh-TW": "移除",
+    "ja": "削除",
+    "tr": "Kaldır",
+    "es": "Quitar",
+    "cs": "Odebrat"
+  },
+  "检查空白盘（不刻录）": {
+    "zh-CN": "检查空白盘（不刻录）",
+    "en": "Check the blank disc (no burning)",
+    "zh-TW": "檢查空白光碟（不燒錄）",
+    "ja": "空のディスクを確認（書き込みなし）",
+    "tr": "Boş diski denetle (yazma yapılmaz)",
+    "es": "Comprobar el disco virgen (sin grabar)",
+    "cs": "Zkontrolovat prázdný disk (bez vypalování)"
+  },
+  "本窗口导入的音源": {
+    "zh-CN": "本窗口导入的音源",
+    "en": "Music added in this window",
+    "zh-TW": "本視窗匯入的音源",
+    "ja": "このウィンドウでインポートした音源",
+    "tr": "Bu pencerede eklenen müzikler",
+    "es": "Música añadida en esta ventana",
+    "cs": "Hudba přidaná v tomto okně"
+  },
+  "搜索…": {
+    "zh-CN": "搜索…",
+    "en": "Search…",
+    "zh-TW": "搜尋…",
+    "ja": "検索…",
+    "tr": "Ara…",
+    "es": "Buscar…",
+    "cs": "Hledat…"
+  },
+  "按文件名排序": {
+    "zh-CN": "按文件名排序",
+    "en": "Sort by file name",
+    "zh-TW": "按檔案名稱排序",
+    "ja": "ファイル名で並べ替え",
+    "tr": "Dosya adına göre sırala",
+    "es": "Ordenar por nombre de archivo",
+    "cs": "Seřadit podle názvu souboru"
+  },
+  "打开刻录包…": {
+    "zh-CN": "打开刻录包…",
+    "en": "Open package…",
+    "zh-TW": "開啟燒錄包…",
+    "ja": "書き込みパッケージを開く…",
+    "tr": "Paketi aç…",
+    "es": "Abrir paquete de grabación…",
+    "cs": "Otevřít balíček…"
+  },
+  "填入勾选项": {
+    "zh-CN": "填入勾选项",
+    "en": "Fill in the ticked items",
+    "zh-TW": "填入勾選項目",
+    "ja": "チェックした項目を入力",
+    "tr": "İşaretli öğeleri doldur",
+    "es": "Rellenar lo marcado",
+    "cs": "Vyplnit zaškrtnuté položky"
+  },
+  "图案断点续写 / 校验…": {
+    "zh-CN": "图案断点续写 / 校验…",
+    "en": "Resume / verify the picture…",
+    "zh-TW": "圖案中斷點續寫 / 校驗…",
+    "ja": "画像の書き込み再開 / 検証…",
+    "tr": "Resmi sürdür / doğrula…",
+    "es": "Reanudar / verificar la imagen…",
+    "cs": "Pokračovat v zápisu obrázku / ověřit…"
+  },
+  "同时替换每首的艺术家": {
+    "zh-CN": "同时替换每首的艺术家",
+    "en": "Also replace each track's artist",
+    "zh-TW": "同時取代每首的演出者",
+    "ja": "各曲のアーティストも置き換える",
+    "tr": "Her parçanın sanatçısını da değiştir",
+    "es": "Sustituir también el artista de cada pista",
+    "cs": "Nahradit také interpreta každé stopy"
+  },
+  "取消任务": {
+    "zh-CN": "取消任务",
+    "en": "Cancel task",
+    "zh-TW": "取消工作",
+    "ja": "タスクをキャンセル",
+    "tr": "Görevi iptal et",
+    "es": "Cancelar tarea",
+    "cs": "Zrušit úlohu"
+  },
+  "历史日志…": {
+    "zh-CN": "历史日志…",
+    "en": "History logs…",
+    "zh-TW": "歷史記錄檔…",
+    "ja": "履歴ログ…",
+    "tr": "Geçmiş günlükleri…",
+    "es": "Registros históricos…",
+    "cs": "Protokoly historie…"
+  },
+  "刻录此包…": {
+    "zh-CN": "刻录此包…",
+    "en": "Burn this package…",
+    "zh-TW": "燒錄此包…",
+    "ja": "このパッケージを書き込む…",
+    "tr": "Bu paketi yaz…",
+    "es": "Grabar este paquete…",
+    "cs": "Vypálit tento balíček…"
+  },
+  "刻录完成后弹出光盘": {
+    "zh-CN": "刻录完成后弹出光盘",
+    "en": "Eject disc after burning",
+    "zh-TW": "燒錄完成後退出光碟",
+    "ja": "書き込み完了後にディスクを取り出す",
+    "tr": "Yazma tamamlandığında diski çıkar",
+    "es": "Expulsar el disco al terminar la grabación",
+    "cs": "Po vypálení vysunout disk"
+  },
+  "刻录后读回校验图案（较慢）": {
+    "zh-CN": "刻录后读回校验图案（较慢）",
+    "en": "Read back and verify the picture after burning (slower)",
+    "zh-TW": "燒錄後讀回並驗證圖案（較慢）",
+    "ja": "書き込み後に画像を読み戻して照合する（時間がかかります）",
+    "tr": "Yazdıktan sonra resmi geri okuyup doğrula (daha yavaş)",
+    "es": "Leer y verificar la imagen tras la grabación (más lento)",
+    "cs": "Po vypálení obrázek načíst zpět a ověřit (pomalejší)"
+  },
+  "刷新": {
+    "zh-CN": "刷新",
+    "en": "Refresh",
+    "zh-TW": "重新整理",
+    "ja": "更新",
+    "tr": "Yenile",
+    "es": "Actualizar",
+    "cs": "Obnovit"
+  },
+  "准备刻录包…": {
+    "zh-CN": "准备刻录包…",
+    "en": "Prepare package…",
+    "zh-TW": "準備燒錄包…",
+    "ja": "書き込みパッケージを準備…",
+    "tr": "Paketi hazırla…",
+    "es": "Preparar paquete de grabación…",
+    "cs": "Připravit balíček…"
+  },
+  "写入 CD-TEXT（专辑、曲名、艺术家）": {
+    "zh-CN": "写入 CD-TEXT（专辑、曲名、艺术家）",
+    "en": "Write CD-TEXT (album, titles, artists)",
+    "zh-TW": "寫入 CD-TEXT（專輯、曲名、演出者）",
+    "ja": "CD-TEXT を書き込む（アルバム、曲名、アーティスト）",
+    "tr": "CD-TEXT yaz (albüm, parça adları, sanatçılar)",
+    "es": "Grabar CD-TEXT (álbum, títulos, artistas)",
+    "cs": "Zapsat CD-TEXT (album, názvy, interpreti)"
+  },
+  "全部不停顿": {
+    "zh-CN": "全部不停顿",
+    "en": "No gaps",
+    "zh-TW": "全部不停頓",
+    "ja": "すべてギャップなし",
+    "tr": "Boşluk yok",
+    "es": "Todas sin pausa",
+    "cs": "Bez mezer"
+  },
+  "全部 2 秒": {
+    "zh-CN": "全部 2 秒",
+    "en": "2 s everywhere",
+    "zh-TW": "全部 2 秒",
+    "ja": "すべて 2 秒",
+    "tr": "Hepsi 2 sn",
+    "es": "Todas con 2 s",
+    "cs": "Všude 2 s"
+  },
+  "下移": {
+    "zh-CN": "下移",
+    "en": "Move down",
+    "zh-TW": "下移",
+    "ja": "下へ移動",
+    "tr": "Aşağı taşı",
+    "es": "Bajar",
+    "cs": "Posunout dolů"
+  },
+  "上移": {
+    "zh-CN": "上移",
+    "en": "Move up",
+    "zh-TW": "上移",
+    "ja": "上へ移動",
+    "tr": "Yukarı taşı",
+    "es": "Subir",
+    "cs": "Posunout nahoru"
+  },
+  "MusicBrainz（推荐）": {
+    "zh-CN": "MusicBrainz（推荐）",
+    "en": "MusicBrainz (recommended)",
+    "zh-TW": "MusicBrainz（建議）",
+    "ja": "MusicBrainz（推奨）",
+    "tr": "MusicBrainz (önerilen)",
+    "es": "MusicBrainz (recomendado)",
+    "cs": "MusicBrainz (doporučeno)"
+  },
+  "Apple Music（备选）": {
+    "zh-CN": "Apple Music（备选）",
+    "en": "Apple Music (alternative)",
+    "zh-TW": "Apple Music（備選）",
+    "ja": "Apple Music（代替）",
+    "tr": "Apple Music (alternatif)",
+    "es": "Apple Music (alternativa)",
+    "cs": "Apple Music (alternativa)"
+  },
+  "音轨刻录范围": {
+    "zh-CN": "音轨刻录范围",
+    "en": "Burn range of the tracks",
+    "zh-TW": "音軌燒錄範圍",
+    "ja": "トラックの書き込み範囲",
+    "tr": "Parçaların yazma aralığı",
+    "es": "Área de grabación de las pistas",
+    "cs": "Rozsah vypálení stop"
+  },
+  "逐项对照": {
+    "zh-CN": "逐项对照",
+    "en": "Item-by-item comparison",
+    "zh-TW": "逐項對照",
+    "ja": "項目ごとの比較",
+    "tr": "Öğe öğe karşılaştırma",
+    "es": "Comparación elemento por elemento",
+    "cs": "Porovnání po položkách"
+  },
+  "逐曲 CD-TEXT": {
+    "zh-CN": "逐曲 CD-TEXT",
+    "en": "CD-TEXT per track",
+    "zh-TW": "逐曲 CD-TEXT",
+    "ja": "曲ごとの CD-TEXT",
+    "tr": "Parça başına CD-TEXT",
+    "es": "CD-TEXT por pista",
+    "cs": "CD-TEXT po stopách"
+  },
+  "搜索艺术家": {
+    "zh-CN": "搜索艺术家",
+    "en": "Artist to search for",
+    "zh-TW": "搜尋演出者",
+    "ja": "アーティストを検索",
+    "tr": "Aranacak sanatçı",
+    "es": "Artista que buscar",
+    "cs": "Hledaný interpret"
+  },
+  "搜索结果": {
+    "zh-CN": "搜索结果",
+    "en": "Search results",
+    "zh-TW": "搜尋結果",
+    "ja": "検索結果",
+    "tr": "Arama sonuçları",
+    "es": "Resultados de la búsqueda",
+    "cs": "Výsledky hledání"
+  },
+  "搜索专辑名": {
+    "zh-CN": "搜索专辑名",
+    "en": "Album title to search for",
+    "zh-TW": "搜尋專輯名稱",
+    "ja": "アルバム名を検索",
+    "tr": "Aranacak albüm adı",
+    "es": "Título del álbum que buscar",
+    "cs": "Hledaný název alba"
+  },
+  "前停顿（秒）": {
+    "zh-CN": "前停顿（秒）",
+    "en": "Gap before (seconds)",
+    "zh-TW": "前停頓（秒）",
+    "ja": "前ギャップ（秒）",
+    "tr": "Önceki boşluk (saniye)",
+    "es": "Pausa previa (segundos)",
+    "cs": "Mezera před (sekundy)"
+  },
+  "刻录机": {
+    "zh-CN": "刻录机",
+    "en": "Recorder",
+    "zh-TW": "燒錄機",
+    "ja": "レコーダー",
+    "tr": "Kaydedici",
+    "es": "Grabadora",
+    "cs": "Vypalovačka"
+  },
+  "任务进度": {
+    "zh-CN": "任务进度",
+    "en": "Task progress",
+    "zh-TW": "工作進度",
+    "ja": "タスクの進行状況",
+    "tr": "Görev ilerlemesi",
+    "es": "Progreso de la tarea",
+    "cs": "Průběh úlohy"
+  },
+  "任务日志": {
+    "zh-CN": "任务日志",
+    "en": "Task log",
+    "zh-TW": "工作記錄",
+    "ja": "タスク ログ",
+    "tr": "Görev günlüğü",
+    "es": "Registro de la tarea",
+    "cs": "Protokol úlohy"
+  },
+  "Apple 区域": {
+    "zh-CN": "Apple 区域",
+    "en": "Apple region",
+    "zh-TW": "Apple 地區",
+    "ja": "Apple の地域",
+    "tr": "Apple bölgesi",
+    "es": "Región de Apple",
+    "cs": "Region Apple"
+  },
+  "第 {0} 首": {
+    "zh-CN": "第 {0} 首",
+    "zh-TW": "第 {0} 首",
+    "en": "Track {0}",
+    "ja": "第 {0} 曲",
+    "tr": "Parça {0}",
+    "es": "Pista {0}",
+    "cs": "Stopa {0}"
+  },
+  "使用拉丁字母版曲目表（{0}）": {
+    "zh-CN": "使用拉丁字母版曲目表（{0}）",
+    "en": "Using the Latin-script track list ({0})",
+    "zh-TW": "使用拉丁字母版曲目表（{0}）",
+    "ja": "ラテン文字版の曲目リストを使用（{0}）",
+    "tr": "Latin harfli parça listesi kullanılıyor ({0})",
+    "es": "Se usa la lista de pistas en caracteres latinos ({0})",
+    "cs": "Použit seznam stop v latince ({0})"
+  }
+}

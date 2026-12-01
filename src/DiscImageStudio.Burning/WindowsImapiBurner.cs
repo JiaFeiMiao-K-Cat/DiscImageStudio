@@ -5,7 +5,7 @@ using System.Runtime.InteropServices.ComTypes;
 
 namespace DiscImageStudio.Burning;
 
-public sealed class WindowsImapiBurner : IOpticalDiscBurner
+public sealed partial class WindowsImapiBurner : IOpticalDiscBurner
 {
     private readonly OpticalBurnOperationGate _operationGate = new();
     private const int CdDaoFallbackSpeedSectorsPerSecond = 1200;
@@ -230,7 +230,10 @@ public sealed class WindowsImapiBurner : IOpticalDiscBurner
     {
         ArgumentNullException.ThrowIfNull(request);
         request.Validate();
-        return _operationGate.RunAsync(() => ImapiCom.RunOnStaThread(() => Burn(request, progress, cancellationToken)),
+        return _operationGate.RunAsync(() => ImapiCom.RunOnStaThread(() =>
+                request is { MediaKind: OpticalBurnMediaKind.CdAudio, CdText: not null }
+                    ? BurnCdAudioWithCdText(request, progress, cancellationToken)
+                    : Burn(request, progress, cancellationToken)),
             cancellationToken);
     }
 

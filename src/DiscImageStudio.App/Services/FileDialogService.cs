@@ -41,6 +41,32 @@ internal sealed class FileDialogService
         return dialog.ShowDialog(_ownerProvider()) == true ? dialog.FileNames : null;
     }
 
+    /// <summary>Multi-select picker for CD-Extra music; the formats the CD-Extra window accepts.</summary>
+    internal string[]? PickAudioFiles()
+    {
+        OpenFileDialog dialog = new()
+        {
+            Title = L.T("添加音乐"),
+            Filter = L.T("音乐文件（WAV、MP3、FLAC、M4A、AAC、WMA）|*.wav;*.mp3;*.flac;*.m4a;*.aac;*.wma|所有文件|*.*"),
+            CheckFileExists = true,
+            Multiselect = true,
+        };
+        return dialog.ShowDialog(_ownerProvider()) == true ? dialog.FileNames : null;
+    }
+
+    internal string? PickCdExtraCheckpoint(string? folder = null)
+    {
+        OpenFileDialog dialog = new()
+        {
+            Title = L.T("选择图案断点"),
+            Filter = L.T("CD Extra 图案断点") + "|" + Burning.CdExtraCheckpoint.FileName,
+            CheckFileExists = true,
+        };
+        string initial = folder ?? Burning.CdExtraCheckpoint.DefaultRoot;
+        if (Directory.Exists(initial)) dialog.InitialDirectory = initial;
+        return dialog.ShowDialog(_ownerProvider()) == true ? dialog.FileName : null;
+    }
+
     internal string? PickOpen(string title, string filter)
     {
         OpenFileDialog dialog = new()

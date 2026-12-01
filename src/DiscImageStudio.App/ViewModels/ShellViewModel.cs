@@ -136,6 +136,8 @@ public partial class ShellViewModel : ObservableObject
     /// <summary>Installed by the window; opens ProjectDialogWindow modally. Null cancels.</summary>
     internal Func<ProjectDialogRequest, ProjectDialogResult?>? ShowProjectDialogHandler { get; set; }
 
+    internal Func<ProjectDialogRequest, Task<ProjectDialogResult?>>? ShowProjectDialogAsyncHandler { get; set; }
+
     [ObservableProperty]
     private Workspace _currentWorkspace = Workspace.Home;
 
@@ -464,7 +466,8 @@ public partial class ShellViewModel : ObservableObject
             case Workspace.Burn:
             case Workspace.CalibrationBurn:
                 var burn = workspace == Workspace.Burn ? Burn : CalibrationBurn;
-                burn.UpdateSourceSummary();
+                // Opening the page re-reads the music files, so a WAV edited meanwhile re-arms.
+                burn.UpdateSourceSummary(refreshFiles: true);
                 if (!IsBusy && burn.Devices is not { Count: > 0 })
                 {
                     _ = burn.RefreshDevicesAsync();
@@ -493,8 +496,9 @@ public partial class ShellViewModel : ObservableObject
             return;
         }
 
-        ProjectDialogResult? result = ShowProjectDialogHandler?.Invoke(
-            new ProjectDialogRequest(EditMode: false, preselectFamily, presetId));
+        ProjectDialogRequest request = new(EditMode: false, preselectFamily, presetId);
+        ProjectDialogResult? result = ShowProjectDialogAsyncHandler is { } show
+            ? await show(request) : ShowProjectDialogHandler?.Invoke(request);
         if (result is null)
         {
             return;
@@ -663,8 +667,9 @@ public partial class ShellViewModel : ObservableObject
             return;
         }
 
-        ProjectDialogResult? result = ShowProjectDialogHandler?.Invoke(
-            new ProjectDialogRequest(EditMode: true, PreselectFamily: CurrentProject!.Family));
+        ProjectDialogRequest request = new(EditMode: true, PreselectFamily: CurrentProject!.Family);
+        ProjectDialogResult? result = ShowProjectDialogAsyncHandler is { } show
+            ? await show(request) : ShowProjectDialogHandler?.Invoke(request);
         if (result is null)
         {
             return;
@@ -777,6 +782,8 @@ public partial class ShellViewModel : ObservableObject
             Outputs = ProjectSession.CaptureOutputs(current, State),
             Tone = ProjectSession.CaptureTone(current, State),
             BluRay = ProjectSession.CaptureBluRay(current, State),
+            CdExtra = ProjectSession.CaptureCdExtra(current, State),
+            CdText = ProjectSession.CaptureCdText(current, State),
             Layers = Design.CaptureLayers(),
             ThumbnailPngBase64 = await Design.RenderThumbnailAsync() ?? current.ThumbnailPngBase64,
             ModifiedUtc = DateTimeOffset.Now,
@@ -816,6 +823,18 @@ public partial class ShellViewModel : ObservableObject
         }
 
         return true;
+    }
+
+    internal bool IsCurrentProjectFile(string path) =>
+        IsProjectOpen && string.Equals(ProjectFilePath, path, StringComparison.OrdinalIgnoreCase);
+
+    internal void CloseDeletedProject(string path)
+    {
+        if (IsCurrentProjectFile(path))
+        {
+            CloseCurrentProject();
+            NavigateTo(Workspace.Home);
+        }
     }
 
     private void CloseCurrentProject()
@@ -890,6 +909,10 @@ public partial class ShellViewModel : ObservableObject
         nameof(DiscParametersState.CdFilesAtOuterRing),
         nameof(DiscParametersState.CdOuterRingBleed),
         nameof(DiscParametersState.CdVolumeLabel),
+        nameof(DiscParametersState.CdExtraEnabled),
+        nameof(DiscParametersState.CdMusicTracks),
+        nameof(DiscParametersState.CdText),
+        nameof(DiscParametersState.CdTrackTexts),
         nameof(DiscParametersState.DvdInnerRadius),
         nameof(DiscParametersState.DvdOuterRadius),
         nameof(DiscParametersState.DvdTotalSectors),
@@ -1309,8 +1332,9 @@ public partial class ShellViewModel : ObservableObject
     {
         if (_burnProgressDisplay is null) return;
         string? diagnostic = _burnProgressDisplay.Apply(progress);
-        if (!cancellationRequested && progress.Stage is ("device" or "media" or "buffer" or "write" or "finalize"
-            or "write-complete" or "verify" or "flush" or "close-track" or "close-disc" or "release"))
+        if (!cancellationRequested && progress.Stage is ("device" or "media" or "buffer" or "write" or "reconnect" or "finalize"
+            or "write-complete" or "verify" or "flush" or "close-track" or "close-disc" or "close-session"
+            or "release"))
             JobStatusText = progress.Message;
         UpdateBurnTelemetry();
         if (!string.IsNullOrWhiteSpace(diagnostic)) AppendLog($"[{DateTime.Now:HH:mm:ss}] {diagnostic}\n");

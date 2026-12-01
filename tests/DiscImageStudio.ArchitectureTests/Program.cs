@@ -10,6 +10,25 @@ using System.Runtime.InteropServices.ComTypes;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
+// The tests read the Chinese text of the Chinese/English-only windows, whatever the display
+// language of the machine that runs them.
+DiscImageStudio.Zh.IsChinese = true;
+
+if (args is ["--single-instance-probe", string instanceName])
+{
+    SingleInstanceTests.Probe(instanceName);
+    return;
+}
+
+if (args is ["--test-wpf-startup"])
+{
+    MotionTransitionTests.Run();
+    FrontendMotionTests.Run();
+    SingleInstanceTests.Run();
+    StartupFailureTests.Run();
+    return;
+}
+
 if (args is ["--test-toast"])
 {
     ToastHostTests.Run();
@@ -105,6 +124,47 @@ if (args is ["--test-bdre"])
 if (args is ["--test-data-region"])
 {
     DesignDataRegionTests.Run();
+    return;
+}
+
+if (args is ["--test-storage-cleanup"])
+{
+    StorageCleanupTests.Run();
+    return;
+}
+
+if (args is ["--test-music-sources"])
+{
+    CdMusicSourceTests.Run();
+    return;
+}
+
+if (args is ["--test-album-info"])
+{
+    AlbumInfoTests.Run();
+    ZhTests.Run();
+    return;
+}
+
+if (args is ["--test-cd-text"])
+{
+    CdTextTests.Run();
+    CdTrackGapTests.Run();
+    return;
+}
+
+if (args is ["--test-cd-track-gaps"])
+{
+    CdTrackGapTests.Run();
+    return;
+}
+
+if (args is ["--test-cd-extra"])
+{
+    CdExtraLayoutTests.Run();
+    CdExtraBurnTests.Run();
+    CdExtraPackageTests.Run();
+    CdExtraUiTests.Run();
     return;
 }
 
@@ -242,6 +302,13 @@ FilePlacementPreviewTests.Run();
 DesignComposerTests.Run();
 CdAudioCompatibilityTests.Run();
 CdParallelAudioTests.Run();
+CdExtraLayoutTests.Run();
+CdExtraBurnTests.Run();
+CdExtraPackageTests.Run();
+MotionTransitionTests.Run();
+SingleInstanceTests.Run();
+StartupFailureTests.Run();
+CdExtraUiTests.Run();
 CdDataImageTests.Run();
 VolumeLabelTests.Run();
 CdParallelDataTests.Run();
@@ -329,6 +396,7 @@ DesignDataRegionTests.Run();
 LocalizationTests.Run();
 ThemePaletteTests.Run();
 TempFilesCacheTests.Run();
+StorageCleanupTests.Run();
 UpdateTests.Run();
 RelocalizationTests.Run();
 CalibrationReturnButtonTests.Run();

@@ -79,6 +79,7 @@ public static class L
 
     private static void ApplyLanguage(string? language, bool notify)
     {
+        DiscImageStudio.Zh.Translate ??= Find;
         string resolved = ResolveLanguage(language);
         bool changed = !string.Equals(CurrentLanguage, resolved, StringComparison.Ordinal);
         CurrentLanguage = resolved;
@@ -102,6 +103,10 @@ public static class L
         return translations.TryGetValue(Chinese, out string? fallback)
             && !string.IsNullOrWhiteSpace(fallback) ? fallback : key;
     }
+
+    /// <summary>The catalog text of a key in the current language (then English, then
+    /// Simplified Chinese), or null when no catalog has the key.</summary>
+    internal static string? Find(string key) => Catalog.ContainsKey(key) ? T(key) : null;
 
     public static string F(FormattableString text)
     {

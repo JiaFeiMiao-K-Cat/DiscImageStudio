@@ -205,6 +205,13 @@ internal static class TempFiles
     internal static long GetCacheSize() => EnumerateManagedFiles()
         .Sum(file => GetLength(file));
 
+    /// <summary>Count and size of the files <see cref="ClearCache"/> would remove.</summary>
+    internal static (int Files, long Bytes) MeasureCache()
+    {
+        IEnumerable<string> files = EnumerateManagedFiles();
+        return (files.Count(), files.Sum(file => GetLength(file)));
+    }
+
     /// <summary>Deletes only whitelisted artifacts in the current root, this session and
     /// inactive sessions. Other running processes and all directories are left alone.</summary>
     internal static int ClearCache()

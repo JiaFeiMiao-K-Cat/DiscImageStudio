@@ -50,8 +50,35 @@
                                        Style="{StaticResource HintText}" Margin="0,4,0,0" />
                         </StackPanel>
                     </controls:VisibilityGate>
+                    <!-- CD-Extra writes two sessions with explicit Track-at-Once commands; a
+                         simulated run lets a recorder be checked without using a disc. -->
+                    <controls:VisibilityGate IsOpen="{Binding IsCdExtraBurn}" Margin="0,14,0,0">
+                        <StackPanel>
+                            <CheckBox Content="{loc:Text Xaml.CdExtraTestWrite}" IsChecked="{Binding CdExtraTestWrite}"
+                                      IsEnabled="{Binding IsSetupEnabled}" />
+                            <CheckBox Content="{loc:Text Xaml.CdExtraVerifyPicture}" IsChecked="{Binding CdExtraVerifyPicture}"
+                                      IsEnabled="{Binding IsSetupEnabled}" Margin="0,8,0,0" />
+                            <Button Content="{loc:Text Xaml.CdExtraResumePicture}" Command="{Binding ResumePictureCommand}"
+                                    Style="{StaticResource CompactButton}" HorizontalAlignment="Left" Margin="0,8,0,0" />
+                            <TextBlock Text="{loc:Text Xaml.CdExtraBurnHint}" Style="{StaticResource HintText}"
+                                       Margin="0,6,0,0" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </controls:VisibilityGate>
                 </StackPanel>
             </controls:SectionCard>
+
+            <!-- The CD Extra package tool: prepare a package, then burn it. It burns, so it
+                 lives here rather than on the export page. -->
+            <controls:VisibilityGate IsOpen="{Binding ShowCdExtraTool}">
+                <controls:SectionCard Header="{loc:Text Xaml.CdExtraPackages}" IconKind="Music" Margin="0,0,0,24">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource HintText}" TextWrapping="Wrap"
+                                   Text="{loc:Text Xaml.CdExtraPackagesHint}" />
+                        <Button Content="{loc:Text Xaml.OpenCdExtraPackageTool}" Style="{StaticResource PrimaryButton}"
+                                HorizontalAlignment="Left" Margin="0,12,0,0" Command="{Binding OpenCdExtraCommand}" />
+                    </StackPanel>
+                </controls:SectionCard>
+            </controls:VisibilityGate>
 
             <controls:SectionCard Header="{loc:Text Xaml.RecorderAndSpeed}" IconKind="Info" Margin="0,0,0,24"
                                   IsEnabled="{Binding IsSetupEnabled}">
@@ -99,6 +126,50 @@
                 </StackPanel>
             </controls:SectionCard>
 
+            <!-- CD-Extra: where each music track lands, from the plan the burn uses. -->
+            <controls:VisibilityGate IsOpen="{Binding IsCdExtraBurn}" Margin="0,0,0,24">
+                <Border Style="{StaticResource CardStyle}" Padding="16" DataContext="{Binding Music}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="20" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <controls:CdTrackRangeDisc x:Name="BurnRangeDisc" Width="180"
+                                                   Tracks="{Binding TrackRanges}"
+                                                   Session2InnerRadiusMm="{Binding PictureInnerRadiusMm}"
+                                                   Session2OuterRadiusMm="{Binding PictureOuterRadiusMm}"
+                                                   SelectedIndex="{Binding SelectedTrackIndex, Mode=TwoWay}"
+                                                   ModeText="{Binding RangeModeText}"
+                                                   AutomationProperties.Name="{loc:Text Xaml.CdTrackRangePreview}" />
+                        <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                            <TextBlock Text="{loc:Text Xaml.CdTrackRangePreview}" Style="{StaticResource CardTitle}" Margin="0,0,0,6" />
+                            <TextBlock Text="{Binding TrackSummary}" Style="{StaticResource FieldLabel}" Margin="0,0,0,8" />
+                            <ListBox x:Name="BurnRangeList" ItemsSource="{Binding Tracks}" SelectedItem="{Binding SelectedTrack, Mode=TwoWay}"
+                                     MaxHeight="150" Background="Transparent" BorderThickness="0" Padding="0"
+                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                     ItemContainerStyle="{StaticResource RowListBoxItem}">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Style="{StaticResource RowText}" TextTrimming="CharacterEllipsis">
+                                            <Run Text="{Binding NumberText, Mode=OneWay}" />
+                                            <Run Text="  " />
+                                            <Run Text="{Binding FileName, Mode=OneWay}" />
+                                        </TextBlock>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                            <TextBlock Text="{Binding MusicShareText}" Style="{StaticResource HintText}" Margin="0,8,0,0" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding Session2Text}" Style="{StaticResource HintText}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </controls:VisibilityGate>
+
+            <!-- Outcome of the current/last burn: written, finalized and verified apart. -->
+            <controls:VisibilityGate IsOpen="{Binding Milestones.IsVisible}" Margin="0,0,0,24">
+                <controls:BurnMilestoneStrip DataContext="{Binding Milestones}" />
+            </controls:VisibilityGate>
             <!-- Danger zone: the warning, its acknowledgement and the single action that
                  starts the write belong to one card. Progress is reported by the job dock. -->
             <Border Style="{StaticResource DangerCard}">

@@ -132,6 +132,9 @@ public partial class SettingsViewModel : ObservableObject
     /// <summary>Folder picker, supplied by the window: dialog title plus a starting folder.</summary>
     public Func<string, string?, string?>? PickDirectory { get; set; }
 
+    /// <summary>The cleanup category: caches, logs, interrupted burns and burn packages.</summary>
+    public CleanupViewModel Cleanup { get; } = new();
+
     /// <summary>Double confirmation for 清空缓存, supplied by the window.</summary>
     public Func<Task<bool>>? ConfirmClearCache { get; set; }
 
@@ -424,6 +427,7 @@ public partial class SettingsViewModel : ObservableObject
 
     partial void OnIsBusyChanged(bool value)
     {
+        Cleanup.IsBusy = value;
         ClearCacheCommand.NotifyCanExecuteChanged();
         CheckForUpdatesCommand.NotifyCanExecuteChanged();
     }

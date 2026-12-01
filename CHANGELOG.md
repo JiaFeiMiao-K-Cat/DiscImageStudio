@@ -2,6 +2,48 @@
 
 ## Unreleased
 
+### 中文
+
+- 新增 CD-Extra（音乐 + 图片）：音乐写在内圈第 1 区段，图片作为第 2 区段的 Mode 1 数据轨写在外圈，音频 CD 机只播放第 1 区段。设计页新增「音乐（CD-Extra）」卡片，可添加或拖入 44.1 kHz、16 位、立体声 PCM WAV（含 WAVE_FORMAT_EXTENSIBLE 封装；原样写入，不转码），调整顺序，并显示时长以及音乐区、区段间隔和图片区的半径与面积占比；画布、影调和预览页标出音乐区与间隔。
+- CD-Extra 导出与命令行：导出页生成第 2 区段 ISO（ISO9660/Joliet 使用整盘绝对 LBA）和 `.iso.json`，可填写外部刻录后实测的第 2 区段起点；`cd-generate`、`cd-preview-warp` 新增 `--music` 与 `--session2-start-lba`（接受 `cdrecord -msinfo` 的原样输出）。含音乐的工程保存可选的 `cdExtra` 字段并写为 schemaVersion 3，旧版本会提示版本不受支持；其他工程仍为 schemaVersion 2。
+- CD-Extra 程序内刻录（实验性）：用 Track-at-Once 先写入并关闭音乐区段，再按光驱报告的第 2 区段起点生成图片并封盘，可先做不改变盘片的模拟写入。已实刻一张盘并在三台 CD 机上播放正常（总时间显示为 79:59，不影响播放），目前只有一台刻录机的结果。
+- CD-Extra 改为在独立的「CD Extra」窗口中准备刻录包并刻录（刻录页 → 打开刻录包工具）。图片区段中断后可断点续写并完整读回校验；刻录中光驱断开会重新连接原刻录机继续；对结果不明确的写入命令，从光驱报告的可写地址核实后恢复；兼容 TAO 写入能力位图为空的刻录机。
+- 新增 CD-TEXT（实验性）：设计页可填写专辑、艺术家和每首曲名，音频 CD 与 CD-Extra 均以 Session-at-Once 写入导入区；光驱不支持时先确认，可不带 CD-TEXT 按原路径继续。仅含 ISO-8859-1 字符时按拉丁字母写入，含中文或日文时整盘改用 MS-JIS，并逐项标出 MS-JIS 无法表示的字。导出 WAV+CUE 时写入 TITLE/PERFORMER 与 CDTEXTFILE。
+- CD Extra 窗口可选择 CD-TEXT 来源（本窗口音乐的标签或设计页信息），可在确认后联网查找专辑信息（MusicBrainz 优先、Apple Music 备选），逐项对照后只填入勾选项；查找结果不会改动设计页。
+- 设计页音乐可直接添加 MP3、FLAC、M4A（AAC）、WMA 和非 CD 格式的 WAV，刻录或导出时转换为 CD 音频并缓存，工程仍保存原文件路径。
+- 设置新增“清理”页：列出预览缓存、音乐转换缓存、CD Extra 日志、刻录断点各占多少空间，以及准备或打开过的 CD Extra 刻录包，勾选后确认即可删除。只删除程序自己写入的文件；刻录包文件夹里用户自己放的文件会保留；正在使用的文件跳过。刻录断点和刻录包默认不勾选，删除后无法再接着刻。从此版本起，准备或打开刻录包时会记下它的位置；更早的刻录包可用“查找刻录包…”添加。
+- CD Extra 窗口的音乐列表中，第 2 首起每首都可以单独设置前面的停顿（0–60 秒，0 为紧接上一首），也可一键“全部不停顿”或“全部 2 秒”。停顿保存在刻录包里，布局与图案区起点随之计算。停顿不是 2 秒时用 Session-at-Once 写入音乐区段（不论是否带 CD-TEXT）；光驱不支持时先询问，可改用约 2 秒的停顿继续。旧刻录包和全部 2 秒的刻录与以前相同。
+- 界面改为 Windows 10 风格；所有确认改用应用内确认卡片，不再弹出系统对话框。
+- 「刻录完成后弹出光盘」对带 CD-TEXT 的音频 CD 和 CD-Extra 的实际刻录同样生效（模拟写入不弹出）。
+- CD Extra 窗口新增「刻录完成后弹出光盘」选项；此前只有刻录页能选。
+- CD Extra 窗口打开变快：整张设计图的 8192 像素合成推迟到「准备刻录包」时才渲染，不再在窗口出现之前渲染。
+- 设计页的音乐不再为了预览而转换成 WAV：音轨数就是导入的文件数，每首的长度直接从原文件解码计数（不写文件，只在缓存目录记一行长度）。只有刻录或导出 CD-Extra 时才转换为 CD 音频。
+- CD-Extra 刻录后的图案读回校验改为可选，默认不做：刻录页和 CD Extra 窗口各有「刻录后读回校验图案（较慢）」选项。不勾选时封盘即结束，省去再读一遍整条图案轨的时间和光驱磨损，结果中注明没有读回校验；图案断点续写仍会校验。
+- 设计页音乐卡片、CD-TEXT、设置的清理页以及几条工程校验提示，此前只有中文和英文的条目补齐了其余语言（繁體中文、日本語、Türkçe、Español、Čeština）。新增译文未经母语者审校。
+- CD Extra 窗口、在线查找专辑信息的窗口和 CD-Extra 刻录日志此前只有中文，现在有全部七种界面语言，并跟随“设置 → 通用 → 语言”。代码里以中英文成对书写（`Zh.T` / `Zh.F`），中文原文同时是资源键，其余语言在 `CdExtraTool.json`。新增译文未经母语者审校。
+- 上面的 CD-TEXT 与 CD Extra 窗口已各实刻一张盘：CD-TEXT 在 Windows 媒体播放器中正确显示，曲间停顿读回的音轨位置与设定一致；目前只有一台刻录机的结果，日文曲名、不支持 Session-at-Once 的光驱等项目尚未逐项验证，清单见 `docs/CD-TEXT-hardware-test.md`。
+
+### English
+
+- Add CD-Extra (music + picture): the music goes into session 1 on the inner rings and the picture becomes the Mode 1 data track of session 2 on the outer rings, so audio CD players play session 1 only. The design page gains a "Music (CD-Extra)" card that adds 44.1 kHz 16-bit stereo PCM WAV files, also in the WAVE_FORMAT_EXTENSIBLE container, by button or drag and drop (written unchanged, never transcoded), reorders them, and shows the lengths plus the radius and area share of the music, the session gap and the picture. The canvas, tone and preview pages mark the music and the gap.
+- CD-Extra export and command line: the export page writes the session 2 ISO (ISO 9660/Joliet with whole-disc absolute LBAs) and its `.iso.json`, and accepts a measured session 2 start for music burned elsewhere. `cd-generate` and `cd-preview-warp` gain `--music` and `--session2-start-lba` (which also takes raw `cdrecord -msinfo` output). Projects with music store an optional `cdExtra` field and are written as schemaVersion 3, which older builds report as unsupported; all other projects stay at schemaVersion 2.
+- In-app CD-Extra burning (experimental): Track-at-Once writes and closes the music session, then the picture is generated for the session 2 start the recorder reports and the disc is closed. An optional test write leaves the disc unchanged. One disc has been burned and plays on three CD players (they show a total time of 79:59, which does not affect playback); this is the result of a single recorder so far.
+- CD-Extra now has its own "CD Extra" window for preparing and burning a package (Burn → open the package tool). An interrupted picture session can be resumed and is read back in full; a recorder that disconnects mid-burn is reconnected and the burn continues; write commands with an ambiguous result are recovered from the writable address the drive reports; recorders that return an empty TAO write-type bitmap are accepted.
+- Added CD-TEXT (experimental): album, artist and per-track titles on the design page, written to the lead-in Session-at-Once for audio CDs and CD-Extra. If the recorder cannot write CD-TEXT the user is asked first and may continue without it on the previous path. Text limited to ISO-8859-1 is written as Latin; any Chinese or Japanese switches the whole block to MS-JIS, and characters MS-JIS cannot hold are named field by field. WAV+CUE export writes TITLE/PERFORMER and CDTEXTFILE.
+- The CD Extra window chooses the CD-TEXT source (tags of its own music or the design page) and can look up album information online after confirmation (MusicBrainz first, Apple Music as an alternative), filling only the rows ticked in a side-by-side comparison; lookups never change the design page.
+- Design-page music accepts MP3, FLAC, M4A (AAC), WMA and non-CD-format WAV; files are converted to CD audio when the disc is burned or exported and cached, while the project keeps the original paths.
+- Settings gain a "Clean up" page listing the space used by the preview cache, the music conversion cache, CD Extra logs and interrupted burns, plus the CD Extra burn packages prepared or opened, and deleting the ticked items after a confirmation. Only files the app wrote are removed; files the user put into a package folder stay, and files in use are skipped. Interrupted burns and packages are unticked by default because they can no longer be resumed afterwards. From this version on, packages are recorded when prepared or opened; older ones can be added with "Find packages…".
+- In the CD Extra window every track after the first can have its own gap in front of it (0–60 s, 0 plays straight on), with "No gaps" and "2 s everywhere" shortcuts. The gaps are stored in the package and used for the layout and the picture's start. Gaps other than 2 s are written Session-at-Once, with or without CD-TEXT; a recorder that cannot is asked about first and may continue with the default gap of about two seconds. Old packages and all-2-second gaps burn as before.
+- The interface is restyled in a Windows 10 look, and every confirmation uses the in-app confirmation card instead of a system dialog.
+- "Eject disc after burning" also applies to audio CDs with CD-TEXT and to real CD-Extra burns (never after a test write).
+- The CD Extra window gains its own "Eject disc after burning" option; it was only on the burn page.
+- The CD Extra window opens quickly: the 8192 px design composite is rendered when a package is prepared, not before the window appears.
+- Design-page music is no longer converted to WAV for the preview: the number of tracks is the number of imported files, and each length is counted by decoding the file (nothing is written but one line in the cache folder). Conversion to CD audio happens only when a CD-Extra disc is burned or exported.
+- The picture readback after a CD-Extra burn is optional and off by default: the burn page and the CD Extra window each have "Read back and verify the picture after burning (slower)". Without it the burn ends when the disc is closed, saving a full read of the picture track and the drive wear, and the result says the picture was not verified; resuming an interrupted picture still verifies.
+- Catalog entries of the design page's music card, CD-TEXT, the clean-up page and a few project validation messages that existed in Chinese and English only are translated into the remaining languages (Traditional Chinese, Japanese, Turkish, Spanish, Czech). The new translations have not been reviewed by native speakers.
+- The CD Extra window, the online album lookup window and the CD-Extra burn log, so far Chinese only, are available in all seven interface languages and follow Settings → General → Language. The code writes each text as a Chinese/English pair (`Zh.T` / `Zh.F`); the Chinese text doubles as the resource key and `CdExtraTool.json` holds the other languages. The new translations have not been reviewed by native speakers.
+- The CD-TEXT and CD Extra window changes above have each been burned to a real disc: the CD-TEXT shows correctly in Windows Media Player and the track positions read back match the chosen gaps. That is one recorder so far; Japanese titles, recorders without Session-at-Once and similar cases are not yet verified one by one — see `docs/CD-TEXT-hardware-test.md`.
+
 ## [1.7.0] - 2026-11-27
 
 ### 中文
