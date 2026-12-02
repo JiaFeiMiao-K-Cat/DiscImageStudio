@@ -226,7 +226,7 @@ CD 公共编码部分还参考了 [ECMA-130，第 2 版（CD-ROM，1996）](http
 
 感谢 [arduinocelentano 的 CDImage 项目](https://github.com/arduinocelentano/cdimage)，它展示了通过生成 CD 音轨在盘面形成可见图像的方法。本项目的 CD 交织实现由其相关代码移植并继续修改，CD 盘面绘图思路也受其启发。CDImage 原作者及贡献者的工作为本项目提供了重要基础。
 
-感谢 r-value 和 RayInk 的贡献者公开蓝光彩色衍射绘图的方法与实现。Disc Image Studio 的蓝光彩色绘图参考了这一方法，DVD RGBK 的面积混色和帧分配也借鉴了 RayInk 的实现。[RayInk 项目](https://github.com/r-value/RayInk)
+感谢 r-value 和 RayInk 的贡献者公开蓝光彩色衍射绘图的方法与实现。Disc Image Studio 的蓝光彩色模块借鉴了 RayInk 的 LDC/EDC 逆算、面积混色和轨道抖动分配，DVD RGBK 借鉴了它的面积混色和帧分配实现。原作者的版权和 MIT 条款随程序分发。 [RayInk 项目](https://github.com/r-value/RayInk) · [第三方声明](THIRD-PARTY-NOTICES.txt)
 
 ---
 
