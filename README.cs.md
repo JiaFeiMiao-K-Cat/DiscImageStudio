@@ -1,12 +1,21 @@
 <div align="center">
 
-[简体中文](README.md) | [繁體中文](README.zh-TW.md) | [English](README.en.md) | [日本語](README.ja.md) | [Türkçe](README.tr.md) | [Español](README.es.md) | **Čeština** | [Português (Brasil)](README.pt-BR.md)
+<p align="center">
+  <a href="README.md" title="简体中文" aria-label="简体中文">🇨🇳</a> ·
+  <a href="README.zh-TW.md" title="繁體中文" aria-label="繁體中文">🇹🇼</a> ·
+  <a href="README.en.md" title="English" aria-label="English">🇬🇧</a> ·
+  <a href="README.ja.md" title="日本語" aria-label="日本語">🇯🇵</a> ·
+  <a href="README.tr.md" title="Türkçe" aria-label="Türkçe">🇹🇷</a> ·
+  <a href="README.es.md" title="Español" aria-label="Español">🇪🇸</a> ·
+  <strong title="Čeština" aria-label="Čeština">🇨🇿</strong> ·
+  <a href="README.pt-BR.md" title="Português (Brasil)" aria-label="Português (Brasil)">🇧🇷</a>
+</p>
 
 ![Banner](docs/images/DiscImageStudio_Banner_2.png)
 
 <h2>Všestranný nástroj pro generování a vypalování viditelných obrazů na optické disky</h2>
 
-Disc Image Studio je multiplatformní nástroj pro generování a vypalování obrazů na povrch disků, který vám pomůže vypálit obrazy viditelné pouhým okem na jakýkoli DVD / CD / jednovrstvý Blu-ray disk pomocí jakékoli vypalovací mechaniky.
+Disc Image Studio je multiplatformní nástroj pro generování a vypalování obrazů na povrch disků, který vám pomůže vypálit obrazy viditelné pouhým okem na kompatibilní DVD / CD / jednovrstvé Blu-ray disky.
 
 ![Verze .NET](https://img.shields.io/badge/.NET-10.0-512bd4?style=flat-square)
 ![Platforma](https://img.shields.io/badge/Platform-Windows%20%7C%20Linux%20%7C%20macOS-0078d6?style=flat-square)
@@ -35,156 +44,57 @@ Disc Image Studio je multiplatformní nástroj pro generování a vypalování 
 
 ---
 
-## Přehled
+## Funkce
 
-Disc Image Studio převádí obrázek na data, která splňují omezení fyzické vrstvy disků CD, DVD a jednovrstvých BD-R. Po vypálení se na povrchu disku zobrazí vzor viditelný pouhým okem.
-
-## Náhled rozhraní
-
-![Domů: šablony a nedávné projekty](docs/images/ui-home.png)
-
-![Návrh: plátno vrstev a ovládání tónu](docs/images/ui-design.png)
-
-![Export: světlý motiv a výstupní obraz](docs/images/ui-export.png)
+- **Kreslení na disk**: podpora CD, DVD a jednovrstvého Blu-ray.
+- **Návrh disku**: importujte obrázky nebo SVG a rozmístěte je pomocí vrstev; změna měřítka, otáčení a efekty disku se skládají v reálném čase.
+- **Ovládání tónu**: dithering, gama, jas a úrovně šedi dodají černobílým texturám světlo a stín fotografie.
+- **Soubory na disku**: jeden disk může sloužit současně k ukládání dat i kresbě; data lze umístit na vnitřní nebo vnější okruh.
+- **Barevná kresba**: textura disku a difrakce vytvářejí barevné vzory; barvy se mění podle úhlu pohledu.
+- **Asistovaná kalibrace**: odhadněte vnitřní a vnější poloměr a rozteč stop z fotografií disku a opravte radiální zakřivení obrazu.
+- **Obraz nebo přímé vypálení**: exportujte ISO, RAW nebo WAV+CUE, případně použijte vestavěné vypalování pro generování a zápis v jednom kroku.
 
 ---
 
 ## Rychlý start
 
-Ve Windows x64 stáhněte a spusťte soubor končící na `win-x64.exe`; ve Windows 11 ARM64 zvolte nativní verzi končící na `win-arm64.exe`. V Linuxu nebo macOS stáhněte **experimentální CLI** archiv odpovídající vašemu procesoru, rozbalte jej a spusťte `./disc-image-studio --help`. Každý balíček vydání obsahuje runtime .NET. [Vydání na GitHubu](https://github.com/JiaFeiMiao-K-Cat/DiscImageStudio/releases)
+### 1. Stažení a spuštění
 
-### 1. Vytvoření projektu
+Ve Windows 10 / 11 zvolte `win-x64.exe` (ARM64: `win-arm64.exe`) a spusťte jej dvojklikem. Balíčky vydání obsahují runtime .NET. [Stáhněte nejnovější verzi](https://github.com/JiaFeiMiao-K-Cat/DiscImageStudio/releases/latest)
 
-Na domovské stránce zvolte CD, DVD nebo Blu-ray, určete umístění výstupu a vytvořte projekt.
+### 2. Vytvoření projektu
 
-### 2. Návrh povrchu disku
+Na domovské stránce zvolte CD, DVD nebo Blu-ray, určete umístění výstupu a pokračujte na stránku Návrh.
 
-Na stránce Návrh importujte obrázek, rozmístěte jej pomocí vrstev a v panelu **Tón** vpravo upravte dithering, gamu, jas a úrovně šedi.
+### 3. Kalibrace parametrů nebo výběr stávajících
 
-### 3. Náhled a export
+Při prvním použití doporučujeme podle [tutoriálu kalibrace](docs/CALIBRATION_TUTORIAL.en.md) vyfotografovat disk a zkalibrovat vnitřní a vnější poloměr a rozteč stop; můžete také zvolit vestavěnou předvolbu odpovídající disku.
 
-Na stránce Náhled zkontrolujte projekci na disk, poté na stránce Export vygenerujte ISO / RAW / WAV+CUE nebo pomocí přímého vypalování zapište přímo na prázdný disk.
+### 4. Návrh, náhled a vypálení
 
-Přímé vypalování je experimentální. Používejte pouze testovací média, která si můžete dovolit zničit.
+Importujte obrázky a upravte tón; na stránce Náhled zkontrolujte výsledek a poté exportujte obraz nebo vypalte přímo.
 
-## Funkce
+Linux a macOS nabízejí experimentální verzi příkazové řádky; rozbalte ji a spusťte `./disc-image-studio --help`.
 
-### Generování dat disku
+---
 
-- **Podpora CD**: Podporuje jakékoli CD. Exportuje zvukové stopy WAV s hlavičkami formátu a doprovodnými soubory CUE kompatibilními s vypalovacím softwarem, jako jsou cdrecord a ImgBurn; k dispozici je také export surových zvukových stop RAW. Viz [kompatibilita vypalování CD](docs/CD_AUDIO_COMPATIBILITY.md).
-- **Podpora DVD**: Podporuje jakékoli DVD. Exportuje obrazy ISO.
-- **Podpora Blu-ray**: Podporuje jakýkoli jednovrstvý BD-R 25 GB v režimu pouhého kreslení a se soubory UDF 2.01. Viz [ADDING_BLURAY.md](docs/ADDING_BLURAY.md).
-- **Soubory na disku**: U CD, DVD a Blu-ray můžete vybrat složku a umístit její soubory na vnitřní nebo vnější okruh přímo na stránce Návrh, případně tato nastavení upravit na stránce Export. Nastavení se ukládá s projektem.
-- **Náhled oblasti souborů**: Projekce návrhu hybridních disků a zpětné čtení výstupu zvýrazňují oblast souborů včetně systému souborů modře.
-- **Schémata šedi podle média**: CD i DVD používají dvě černo-bílé úrovně: `0D / AA` pro CD a `A5 / 92` v prokládané doméně DVD. Viz [PHYSICAL_MODEL_AUDIT.md](docs/PHYSICAL_MODEL_AUDIT.md).
-- **Nástroj pro dithering šedi**: Samostatný program dokáže zpracovat zdrojový obrázek na dvouúrovňový černo-bílý PNG `0/255`. Podporuje otevírání nebo přetahování zdrojových obrázků, náhledy vedle sebe a bezztrátový export PNG. Viz [návod k použití a sestavení](tools/FourLevelDither/README.md).
-- **Předvolby disků**: Vestavěné parametry disků pokrývají několik značek CD, DVD a BD. Můžete také přispět vlastními kalibrovanými daty; viz [údržba předvoleb](docs/DISC_PRESETS.md).
+## Náhled rozhraní
 
-### Asistovaná kalibrace
+<p align="center">
+  <img src="docs/images/ui-design.png" width="49%" alt="Návrh: vrstvy, plátno a tón">
+  <img src="docs/images/ui-export.png" width="49%" alt="Export: výstup obrazu nebo přímé vypálení">
+</p>
 
-Disc Image Studio nabízí inteligentní a přesný pracovní postup asistované kalibrace. Ve srovnání s ruční vizuální kalibrací zlepšuje algoritmus asistované kalibrace přesnost určitelných fyzických parametrů povrchu disku z 10<sup>-6</sup> na 10<sup>-14</sup>. Před kalibrací vytváří konstantní rozteč stop znatelně zakřivené radiální křížové čáry. Po opětovném vygenerování a vypálení s parametry kubické rozteče stop získanými asistovanou kalibrací jsou čáry blíže přímým radiálním čarám.
+---
 
-| Před kalibrací · Konstantní rozteč stop | Po kalibraci · Kubická rozteč stop |
-| --- | --- |
-| ![Fotografie DVD před kalibrací: znatelně zakřivené radiální křížové čáry](docs/images/verbatim-dvd-calibration-before.jpg) | ![Fotografie DVD po kalibraci: radiální křížové čáry jsou blíže přímkám](docs/images/verbatim-dvd-calibration-after.jpg) |
-| `P20261004-133519.jpg` | `P20261004-135416.jpg` |
+## Podpora a poznámky
 
-Postup a parametry najdete v [průvodci asistovanou kalibrací](docs/CALIBRATION.md).
+- **Média**: CD-R/RW, jednovrstvé DVD±R/RW a jednovrstvé BD-R/BD-RE (BD-RE bez náhradní oblasti).
+- **Systém**: Windows 10 2004 nebo novější a Windows 11; experimentální verze příkazové řádky pro Linux a macOS.
+- **Vypalování**: používá vestavěné Windows IMAPI2; nevyžaduje ovladače.
+- **Vzhled**: výsledek je citlivý na světlo a úhel. Pokud vypálíte barevnou kresbu, budou se barvy na fotografiích lišit od náhledu na obrazovce.
 
-### Vypalování
-
-- **Výstup obrazu disku**: Exportujte kompletní soubory ISO / RAW a vypalte je ručně vhodným vypalovacím softwarem.
-- **Přímé streamované vypalování (experimentální)**: Generujte a vypalujte data CD, DVD a BD-R současně bez ukládání kompletního obrazu disku. BD-R používá sekvenční zápis MMC.
-- **Nepoužívejte média, která nejsou prázdná!**
-
-## Požadavky na systém a hardware
-
-- Desktopová aplikace x64 vyžaduje Windows 10 2004 (2004/20H1, 19041) nebo novější, případně Windows 11. Verze ARM64 vyžaduje Windows 11. Nativní CI pro ARM64 zahrnuje softwarové autotesty a snímky GUI; vypalování fyzických disků zatím nebylo ověřeno.
-- Sestavení: .NET 10 SDK (`global.json` uzamyká 10.0.x). Nesamostatná GUI sestavená ze zdrojového kódu vyžaduje .NET 10 Windows Desktop Runtime. Vydaný EXE obsahuje runtime, takže samostatná instalace .NET není nutná.
-- Přímé vypalování vyžaduje vypalovací mechaniku CD / DVD / BD rozpoznanou systémem Windows a prázdné médium. BD-R vyžaduje prázdný jednovrstvý disk podporující sekvenční zápis.
-
-## Sestavení a spuštění
-
-```powershell
-dotnet build DiscImageStudio.slnx --configuration Release
-dotnet run --project src/DiscImageStudio.App --configuration Release
-```
-
-Regresní kontroly sestavení:
-
-```powershell
-dotnet run --project src/DvdImageSolver --configuration Release -- selftest
-dotnet run --project tests/DiscImageStudio.ArchitectureTests --configuration Release
-```
-
-Pravidla verzování, EXE generované CI, kontroly konceptů vydání, balení MSIX a postup podepisování najdete v [průvodci vydáním](docs/RELEASING.md).
-
-## Příkazová řádka
-
-Pro Linux s glibc zvolte `linux-x64` nebo `linux-arm64`. Pro macOS zvolte `osx-arm64` pro Apple Silicon nebo `osx-x64` pro Intel. CLI zapisuje obrazové soubory a zvukové stopy, které můžete vypálit kompatibilním nástrojem.
-
-Spuštění CLI ze zdrojového kódu pomocí .NET 10 SDK
-
-```sh
-dotnet run --project src/DiscImageStudio.Cli -c Release -- --help
-```
-
-CLI čte PNG, JPEG, BMP a GIF a u animovaných obrázků používá první snímek. Instalaci ověříte vygenerováním dvousektorové zvukové stopy a odpovídajícího souboru CUE.
-
-```sh
-./disc-image-studio cd-generate --input picture.png --output sample.wav --sectors 2
-```
-
-| Příkaz | Popis |
-| --- | --- |
-| `solve` | Vygeneruje obraz DVD pomocí pevného rychlého mapování textur (směr CW), s volitelným ditheringem pro míchání černo-bílých textur |
-| `encode` | Zakóduje jeden ECC blok DVD do úrovní kanálu NRZI |
-| `calibrate` | Kalibrační projekce: vzorkuje zdrojový obraz DVD podle geometrie generování a promítne jej na disk podle naměřené geometrie |
-| `simulate` | Simuluje zpětné čtení vygenerovaného DVD ISO podle naměřených poloměrů |
-| `selftest` | Spustí deterministické regresní autotesty motoru DVD |
-| `cd-generate` | Vygeneruje zvukové stopy WAV + CUE / RAW, pokud na disku nejsou soubory; při zadání `--data-dir` vytvoří ISO datového disku CD |
-| `cd-preview-warp` | Kalibrační projekce: promítne zdrojový obraz CD podle naměřené geometrie |
-| `cd-preview-track` | Vykreslí existující zvukovou stopu WAV nebo RAW CD-DA podle kalibrované geometrie (simulace zpětného čtení) |
-| `bd-generate` | Vygeneruje kompletní BD-R ISO a zapíše doprovodný soubor `<iso>.json` |
-| `bd-info` / `bd-probe` / `bd-encode` | Exportuje parametry BD, sondy surových dat nebo diagnostiku jednoho ECC clusteru |
-
-Kompletní parametry jednotlivých příkazů najdete v příslušné dokumentaci.
-
-## Uspořádání zdrojového kódu
-
-```text
-src/DiscImageStudio.Cli/     Offline hostitel příkazové řádky pro Linux a macOS
-src/DiscImageStudio.ImageIO/ WIC a multiplatformní obrazové kodeky
-src/DiscImageStudio.Core/    Na médiu nezávislé kontrakty modulů, modely projektů a předvoleb, katalog úloh a příkazů
-src/DiscImageStudio.Imaging/ Předzpracování obrazu a pomocné nástroje pro dithering společné pro CD/DVD/BD
-src/DiscImageStudio.Burning/ Výčet zařízení Windows IMAPI2, streamovací buffer a bezpečná vrstva vypalování
-src/DiscImageStudio.Cd/      Jádro generování CD-DA a modul CD
-src/DiscImageStudio.Dvd/     Adaptér modulu motoru DVD
-src/DiscImageStudio.BluRay/  Geometrie BD-R, 17PP/ECC, mapování 3T/6T, streamované generování a ISO
-src/DiscImageStudio.Iso/     Zapisovače UDF 2.01 / ISO9660
-src/DiscImageStudio.App/     WPF GUI, jednotná příkazová řádka a prostředky pro Store
-src/DvdImageSolver/          Izolovaný motor pro kódování a řešení DVD
-tests/                       Architektonické regresní testy bez testovacího rámce třetí strany
-packaging/                   Manifest MSIX a skripty pro balení
-tools/                       Samostatné nástroje a skripty pro generování prostředků
-docs/                        Dokumentace architektury, motorů, předvoleb, vydání a další
-```
-
-## Dokumentace
-
-| Dokument | Obsah |
-| --- | --- |
-| [ARCHITECTURE.md](docs/ARCHITECTURE.md) | Abstrakce modulů, hranice mezi vrstvami a pravidla rozšiřování |
-| [LOCALIZATION.md](docs/LOCALIZATION.md) | Nastavení jazyka a údržba překladových zdrojů |
-| [DVD_ENGINE.md](docs/DVD_ENGINE.md) | Konvence řešiče omezení obrazu DVD NRZI, kódovací řetězec a pokrytí autotestů |
-| [CD_AUDIO_COMPATIBILITY.md](docs/CD_AUDIO_COMPATIBILITY.md) | Formáty zvukových stop CD, pořadí bajtů a řešení duchů (ghosting) |
-| [ADDING_BLURAY.md](docs/ADDING_BLURAY.md) | Fyzikální model modulu Blu-ray, generování a vypalování a rozšiřovací body |
-| [DISC_PRESETS.md](docs/DISC_PRESETS.md) | Vrstvený formát JSON a pravidla slučování upravitelných předvoleb disků |
-| [CALIBRATION.md](docs/CALIBRATION.md) | Rektifikace fotografií (vyznačení nejvnějšího fyzického okraje disku a okraje středového otvoru), kalibrace křivek a proložení kubické rozteče stop DVD |
-| [PHYSICAL_MODEL_AUDIT.md](docs/PHYSICAL_MODEL_AUDIT.md) | Přezkoumání fyzikálních modelů generování CD / DVD |
-| [VALIDATION.md](docs/VALIDATION.md) | Místní záznamy ověřování sestavení, regresí a testů na fyzických discích |
-| [RELEASING.md](docs/RELEASING.md) | Vydání na GitHubu, balení MSIX, testy podepisování a postup odeslání do Storu |
-| [CHANGELOG.md](CHANGELOG.md) | Historie změn verzí |
+---
 
 ## Referenční normy
 
@@ -199,39 +109,40 @@ Implementace a fyzikální modely Disc Image Studio vycházejí především z�
 
 Společné komponenty kódování CD také vycházejí z [ECMA-130, 2. vydání (CD-ROM, 1996)](https://ecma-international.org/publications-and-standards/standards/ecma-130/).
 
-## Bezpečnost vypalování a médií
-
-- Disc Image Studio neinstaluje ovladače ani služby. Přímé vypalování používá vestavěné Windows IMAPI2 a odmítá média, která nejsou prázdná.
-- Přímé vypalování již získalo určitou zpětnou vazbu z testů na fyzických discích, ale pokrytí ověřováním napříč různými zařízeními, médii a cestami vypalování zůstává omezené. Je experimentální; používejte pouze testovací média, která si můžete dovolit zničit. Přerušené vypalování, výpadek napájení nebo nedostatečná rychlost generování mohou disk stále znehodnotit!
-- Skutečný viditelný výsledek závisí na disku, vypalovací mechanice, firmwaru a strategii zápisu.
-- U hybridních disků se zdrojová složka před zahájením vypalování prohledá a její uspořádání se zafixuje. Pokud se během operace změní velikost zdrojového souboru, úloha se bezpečně ukončí; disk, na který se již začalo zapisovat, však může být stále znehodnocen.
-- Sekvenční zápis BD-R neposkytuje přemapování náhradní oblasti. Po přerušení obvykle nelze pokračovat v zápisu na stejný disk.
-
-## Soukromí a bezpečnost
-
-- Kromě ruční kontroly aktualizací na stránce O aplikaci Disc Image Studio nepřistupuje k síti, nenahrává soubory ani neshromažďuje telemetrii. Viz [zásady ochrany soukromí](PRIVACY.md).
-- Bezpečnostní problémy nezveřejňujte ve veřejných issue. Postupujte podle [bezpečnostních zásad](SECURITY.md) a použijte soukromé hlášení na GitHubu.
-
-## Přispívání
-
-Hlášení problémů a příspěvky kódu jsou vítány. Nastavení vývojového prostředí, pravidla hranic modulů, požadavky na testování a postup pull requestů najdete v [průvodci přispíváním](CONTRIBUTING.md).
+---
 
 ## Licence
 
-Tento projekt je licencován pod [GNU GPL v3.0 nebo novější](LICENSE) (`GPL-3.0-or-later`). Implementace prokládání CD obsahuje kód převzatý a upravený z projektu CDImage a celý projekt je distribuován pod kompatibilní licencí GPL. Distribuce binárek nebo upravených verzí vyžaduje dodržení požadavků na odpovídající zdrojový kód a dalších platných podmínek. Písma a komponenty třetích stran si zachovávají vlastní licence; viz [oznámení o licenci](LICENSE-NOTICE.md) a [oznámení třetích stran](THIRD-PARTY-NOTICES.txt). Úplné texty jsou k dispozici také offline na stránce O aplikaci.
+Tento projekt je licencován pod [GNU GPL v3.0 nebo novější](LICENSE) (`GPL-3.0-or-later`). Implementace prokládání CD obsahuje kód převzatý a upravený z projektu CDImage a celý projekt je distribuován pod kompatibilní licencí GPL. Distribuce binárek nebo upravených verzí vyžaduje dodržení požadavků na odpovídající zdrojový kód a dalších platných podmínek. Písma a komponenty třetích stran si zachovávají vlastní licence; viz [oznámení o licenci](LICENSE-NOTICE.md) a [oznámení třetích stran](THIRD-PARTY-NOTICES.txt).
 
 ## Poděkování
 
 Děkujeme [projektu CDImage od arduinocelentano](https://github.com/arduinocelentano/cdimage), který ukázal, jak generováním zvukových stop CD vytvořit viditelné obrazy na povrchu disku. Implementace prokládání CD v tomto projektu byla převzata z jeho souvisejícího kódu a dále upravena; přístup ke kreslení na povrch CD byl také inspirován tímto projektem. Práce původního autora a přispěvatelů projektu CDImage poskytuje tomuto projektu důležitý základ.
 
+Děkujeme r-value a přispěvatelům projektu RayInk za zveřejnění metody a implementace barevné difrakční kresby na Blu-ray. Barevný modul Blu-ray v Disc Image Studio vychází z inverzního výpočtu LDC/EDC, míchání ploch a ditheringu podle stop projektu RayInk a DVD RGBK vychází z jeho míchání ploch a výběru rámců. Původní autorská práva a podmínky MIT se distribuují s programem. [Projekt RayInk](https://github.com/r-value/RayInk)
+
+[Oznámení třetích stran](THIRD-PARTY-NOTICES.txt)
+
+---
+
+## Odvozené projekty komunity
+
+<p align="center">
+  <a href="https://github.com/Ashley-QwQ/disc-probe"><img src="docs/images/community-disc-probe.png" width="32%" alt="disc-probe"></a>&nbsp;
+  <a href="https://github.com/Neo-626/DiscColorStudio"><img src="docs/images/community-disc-color.png" width="32%" alt="Disc Color Studio"></a>&nbsp;
+  <a href="https://github.com/Neo-626/DiscDiffractStudio"><img src="docs/images/community-disc-diffract.png" width="32%" alt="Disc Diffraction Studio"></a>
+  <br>
+  <a href="https://github.com/r-value/RayInk"><img src="docs/images/community-rayink.png" width="32%" alt="RayInk"></a>
+</p>
+
 ---
 
 ## Star History
 
-<a href="https://www.star-history.com/?repos=jiafeimiao-k-cat%2Fdiscimagestudio&type=date&legend=top-left">
+<a href="https://www.star-history.com/?repos=jiafeimiao-k-cat%2Fdiscimagestudio&type=date&legend=top-left">
  <picture>
    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=jiafeimiao-k-cat/discimagestudio&type=date&theme=dark&legend=top-left" />
    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=jiafeimiao-k-cat/discimagestudio&type=date&theme=light&legend=top-left" />
-   <img alt="Graf historie hvězd" src="https://api.star-history.com/chart?repos=jiafeimiao-k-cat/discimagestudio&type=date&theme=dark&legend=top-left" />
+   <img alt="Graf historie hvězd" src="https://api.star-history.com/chart?repos=jiafeimiao-k-cat/discimagestudio&type=date&legend=top-left" />
  </picture>
 </a>
