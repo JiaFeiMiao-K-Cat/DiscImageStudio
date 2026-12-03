@@ -39,6 +39,19 @@
       "descriptionResourceKey": "DiscPreset_VerbatimAzo43438_Description"
     },
     {
+      "id": "verbatim-cmc-97-26-66",
+      "displayName": "威宝 CD-R CMC (97m26s66f)（实测）",
+      "description": "实测参数：内半径 25.279875 mm、外半径 58.284625 mm、359,844 扇区（可用 359,842）；扫描速度采用 1200 mm/s，等轨距。ATIP 为 97m26s66f（CMC Magnetics 浅色染料批次，区别于 97m34s23f 的 AZO 43438），圈码为 CD-R 80 CWLHT-1744 DL14。",
+      "sectors": 359844,
+      "usableSectors": 359842,
+      "innerRadiusMm": 25.279875,
+      "outerRadiusMm": 58.284625,
+      "linearVelocityMmPerSecond": 1200,
+      "contributor": "sn41lz",
+      "displayNameResourceKey": "DiscPreset_VerbatimCmc972666_DisplayName",
+      "descriptionResourceKey": "DiscPreset_VerbatimCmc972666_Description"
+    },
+    {
       "id": "verbatim-cd-rw-43480",
       "displayName": "威宝 CD-RW (43480)（实测）",
       "description": "实测参数为内半径 24.848240 mm、外半径 58.041084 mm，共 359,849 扇区，其中 359,847 扇区可写。采用三次轨距分布，ATIP 为 97m34s23f，圈码为 31CA0203。",

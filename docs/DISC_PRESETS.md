@@ -89,6 +89,8 @@ DVD 的 `totalSectors` 必须大于 0 且是 16 的倍数，以满足 ECC Block 
 }
 ```
 
+内置实测 CD 预设包括 `verbatim-cmc-97-26-66`（威宝 CD-R CMC 批次，ATIP `97m26s66f`，圈码 `CD-R 80 CWLHT-1744 DL14`，贡献者 `sn41lz`）：内半径 `25.279875` mm、外半径 `58.284625` mm、`359,844` 扇区（可用 `359,842`），等轨距（`c1=c2=c3=0`），扫描速度采用 `1200` mm/s。该批次为 CMC Magnetics 浅色染料盘，与已内置的 `verbatim-azo-43438`（ATIP `97m34s23f`）物理参数不同。
+
 ## 添加蓝光预设
 
 在 `bluRayPresets` 数组中复制一个现有对象，修改 `id`、名称和参数。例如：

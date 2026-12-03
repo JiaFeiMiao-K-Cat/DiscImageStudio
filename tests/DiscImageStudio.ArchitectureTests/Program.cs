@@ -428,7 +428,7 @@ static void RunStreamingGenerationTests()
 static void TestDiscPresets()
 {
     DiscPresetJsonDocument builtIn = DiscPresetJsonStore.LoadBuiltIn();
-    Equal(5, builtIn.CdPresets.Count, "built-in CD preset count");
+    Equal(6, builtIn.CdPresets.Count, "built-in CD preset count");
     Equal(11, builtIn.DvdPresets.Count, "built-in DVD preset count");
     Equal(6, builtIn.BluRayPresets!.Count, "built-in Blu-ray preset count");
     Equal("zh-CN", builtIn.FallbackLanguage!, "built-in preset fallback language");
@@ -507,6 +507,20 @@ static void TestDiscPresets()
     Equal(359_848L, verbatim.Sectors, "Verbatim AZO 43438 preset sectors");
     Equal(24.837775, verbatim.InnerRadiusMm, "Verbatim AZO 43438 inner radius");
     Equal(58.020875, verbatim.OuterRadiusMm, "Verbatim AZO 43438 outer radius");
+    CdDiscPresetDefinition verbatimCmc = builtIn.CdPresets.Single(
+        value => value.Id == "verbatim-cmc-97-26-66");
+    Equal(359_844L, verbatimCmc.Sectors, "Verbatim CMC 97m26s66f total sectors");
+    Equal(359_842L, verbatimCmc.UsableSectors!.Value, "Verbatim CMC 97m26s66f usable sectors");
+    Equal(25.279875, verbatimCmc.InnerRadiusMm, "Verbatim CMC 97m26s66f inner radius");
+    Equal(58.284625, verbatimCmc.OuterRadiusMm, "Verbatim CMC 97m26s66f outer radius");
+    Equal(1_200.0, verbatimCmc.LinearVelocityMmPerSecond, "Verbatim CMC 97m26s66f scanning speed");
+    Equal(0.0, verbatimCmc.PitchLinear, "Verbatim CMC 97m26s66f linear pitch");
+    Equal(0.0, verbatimCmc.PitchQuadratic, "Verbatim CMC 97m26s66f quadratic pitch");
+    Equal(0.0, verbatimCmc.PitchCubic, "Verbatim CMC 97m26s66f cubic pitch");
+    True(verbatimCmc.Contributor == "sn41lz", "Verbatim CMC 97m26s66f contributor is recorded");
+    True(verbatimCmc.Description.Contains("97m26s66f", StringComparison.Ordinal)
+        && verbatimCmc.Description.Contains("CWLHT-1744 DL14", StringComparison.Ordinal),
+        "Verbatim CMC 97m26s66f preserves the measured disc's ATIP and ring code");
     CdDiscPresetDefinition verbatimCdRw = builtIn.CdPresets.Single(
         value => value.Id == "verbatim-cd-rw-43480");
     Equal(359_849L, verbatimCdRw.Sectors, "Verbatim CD-RW 43480 total sectors");
@@ -695,7 +709,7 @@ static void TestDiscPresetJson()
             "user preset JSON keeps the fixed speed and channel-bit fields");
 
         DiscPresetJsonDocument merged = DiscPresetJsonStore.Merge(builtIn, created);
-        Equal(6, merged.CdPresets.Count, "merged CD preset count");
+        Equal(7, merged.CdPresets.Count, "merged CD preset count");
         Equal(12, merged.DvdPresets.Count, "merged DVD preset count");
         Equal(7, merged.BluRayPresets!.Count, "merged Blu-ray preset count");
         DvdDiscPresetDefinition verbatim = merged.DvdPresets.Single(
