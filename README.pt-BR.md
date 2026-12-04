@@ -132,7 +132,8 @@ Agradecemos a r-value e aos contribuidores do RayInk por publicarem o método e 
   <a href="https://github.com/Neo-626/DiscColorStudio"><img src="docs/images/community-disc-color.png" width="32%" alt="Disc Color Studio"></a>&nbsp;
   <a href="https://github.com/Neo-626/DiscDiffractStudio"><img src="docs/images/community-disc-diffract.png" width="32%" alt="Disc Diffraction Studio"></a>
   <br>
-  <a href="https://github.com/r-value/RayInk"><img src="docs/images/community-rayink.png" width="32%" alt="RayInk"></a>
+  <a href="https://github.com/r-value/RayInk"><img src="docs/images/community-rayink.png" width="32%" alt="RayInk"></a>&nbsp;
+  <a href="https://github.com/POPCORNBOOM/Discratcher"><img src="docs/images/community-discratcher.png" width="32%" alt="Discratcher"></a>
 </p>
 
 ---
