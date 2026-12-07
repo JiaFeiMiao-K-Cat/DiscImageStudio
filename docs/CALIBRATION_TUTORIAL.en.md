@@ -1,6 +1,6 @@
 # DVD Calibration Walkthrough: Verbatim AZO DVD-R
 
-[简体中文](CALIBRATION_TUTORIAL.md) | **English**
+[简体中文](CALIBRATION_TUTORIAL.md) | **English** | [Español](CALIBRATION_TUTORIAL.es.md)
 
 Using a real-disc test with the **Verbatim AZO DVD-R preset** as an example, this walkthrough demonstrates the actual point-taking methods for **coarse calibration → boundary calibration → fine calibration**, as well as the disc-surface result after burning again with the fine-calibration parameters. All three calibration stages provide photos, measurement points, and records that can be opened; the photo of the post-fine-calibration result is `P20261104-203512.jpg`.
 

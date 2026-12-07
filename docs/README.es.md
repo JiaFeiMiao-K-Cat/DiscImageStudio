@@ -68,7 +68,7 @@ Elige CD, DVD o Blu-ray en la página de inicio, indica una ubicación de salida
 
 ### 3. Calibra los parámetros o elige unos existentes
 
-Para el primer uso, sigue el [tutorial de calibración](CALIBRATION_TUTORIAL.en.md) para fotografiar el disco y calibrar los radios interior y exterior y el paso de pista; también puedes elegir un preajuste integrado que coincida con tu disco.
+Para el primer uso, sigue el [tutorial de calibración](CALIBRATION_TUTORIAL.es.md) para fotografiar el disco y calibrar los radios interior y exterior y el paso de pista; también puedes elegir un preajuste integrado que coincida con tu disco.
 
 ### 4. Diseña, previsualiza y graba
 
