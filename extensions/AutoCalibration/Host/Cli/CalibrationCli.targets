@@ -15,7 +15,7 @@
       <MacBridgeArch Condition="'$(RuntimeIdentifier)' == 'osx-x64'">-arch x86_64</MacBridgeArch>
     </PropertyGroup>
     <MakeDir Directories="$(IntermediateOutputPath)" />
-    <Exec Command="xcrun clang $(MacBridgeArch) -std=c11 -O2 -Wall -Wextra -dynamiclib -framework IOKit -framework CoreFoundation &quot;$(MSBuildThisFileDirectory)MacOpticalBridge.c&quot; -o &quot;$(MacBridgePath)&quot;" />
+    <Exec Command="xcrun clang $(MacBridgeArch) -mmacosx-version-min=15.0 -std=c11 -O2 -Wall -Wextra -dynamiclib -framework IOKit -framework CoreFoundation &quot;$(MSBuildThisFileDirectory)MacOpticalBridge.c&quot; -o &quot;$(MacBridgePath)&quot;" />
     <ItemGroup>
       <EmbeddedResource Include="$(MacBridgePath)" LogicalName="DiscImageStudio.AutoCalibration.MacOpticalBridge" />
     </ItemGroup>
