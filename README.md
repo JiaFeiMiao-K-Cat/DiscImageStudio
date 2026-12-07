@@ -1,14 +1,14 @@
 <div align="center">
 
 <p align="center">
-  <strong title="简体中文" aria-label="简体中文">🇨🇳</strong> ·
-  <a href="README.zh-TW.md" title="繁體中文" aria-label="繁體中文">🇹🇼</a> ·
-  <a href="README.en.md" title="English" aria-label="English">🇬🇧</a> ·
-  <a href="README.ja.md" title="日本語" aria-label="日本語">🇯🇵</a> ·
-  <a href="README.tr.md" title="Türkçe" aria-label="Türkçe">🇹🇷</a> ·
-  <a href="README.es.md" title="Español" aria-label="Español">🇪🇸</a> ·
-  <a href="README.cs.md" title="Čeština" aria-label="Čeština">🇨🇿</a> ·
-  <a href="README.pt-BR.md" title="Português (Brasil)" aria-label="Português (Brasil)">🇧🇷</a>
+  <strong title="简体中文" aria-label="简体中文">简</strong> ·
+  <a href="docs/README.zh-TW.md" title="繁體中文" aria-label="繁體中文">繁</a> ·
+  <a href="docs/README.en.md" title="English" aria-label="English">EN</a> ·
+  <a href="docs/README.ja.md" title="日本語" aria-label="日本語">JA</a> ·
+  <a href="docs/README.tr.md" title="Türkçe" aria-label="Türkçe">TR</a> ·
+  <a href="docs/README.es.md" title="Español" aria-label="Español">ES</a> ·
+  <a href="docs/README.cs.md" title="Čeština" aria-label="Čeština">CS</a> ·
+  <a href="docs/README.pt-BR.md" title="Português (Brasil)" aria-label="Português (Brasil)">PT</a>
 </p>
 
 ![Banner](docs/images/DiscImageStudio_Banner_2.png)
@@ -129,6 +129,10 @@ CD 公共编码部分还参考了 [ECMA-130，第 2 版（CD-ROM，1996）](http
   <a href="https://github.com/Ashley-QwQ/disc-probe"><img src="docs/images/community-disc-probe.png" width="32%" alt="disc-probe"></a>&nbsp;
   <a href="https://github.com/Neo-626/DiscColorStudio"><img src="docs/images/community-disc-color.png" width="32%" alt="Disc Color Studio"></a>&nbsp;
   <a href="https://github.com/Neo-626/DiscDiffractStudio"><img src="docs/images/community-disc-diffract.png" width="32%" alt="Disc Diffraction Studio"></a>
+  <br>
+  <a href="https://github.com/POPCORNBOOM/Discratcher"><img src="docs/images/community-discratcher.png" width="32%" alt="Discratcher"></a>&nbsp;
+  <a href="https://github.com/drewmedina55-ux/HoloStudio3D"><img src="docs/images/community-holostudio3d.png" width="32%" alt="HoloStudio3D"></a>&nbsp;
+  <a href="https://github.com/TNAUser/optical-litho"><img src="docs/images/community-optical-litho.png" width="32%" alt="optical-litho"></a>
   <br>
   <a href="https://github.com/r-value/RayInk"><img src="docs/images/community-rayink.png" width="32%" alt="RayInk"></a>
 </p>

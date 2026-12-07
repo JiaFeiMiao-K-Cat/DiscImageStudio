@@ -1,17 +1,17 @@
 <div align="center">
 
 <p align="center">
-  <a href="README.md" title="简体中文" aria-label="简体中文">🇨🇳</a> ·
-  <strong title="繁體中文" aria-label="繁體中文">🇹🇼</strong> ·
-  <a href="README.en.md" title="English" aria-label="English">🇬🇧</a> ·
-  <a href="README.ja.md" title="日本語" aria-label="日本語">🇯🇵</a> ·
-  <a href="README.tr.md" title="Türkçe" aria-label="Türkçe">🇹🇷</a> ·
-  <a href="README.es.md" title="Español" aria-label="Español">🇪🇸</a> ·
-  <a href="README.cs.md" title="Čeština" aria-label="Čeština">🇨🇿</a> ·
-  <a href="README.pt-BR.md" title="Português (Brasil)" aria-label="Português (Brasil)">🇧🇷</a>
+  <a href="../README.md" title="简体中文" aria-label="简体中文">简</a> ·
+  <strong title="繁體中文" aria-label="繁體中文">繁</strong> ·
+  <a href="README.en.md" title="English" aria-label="English">EN</a> ·
+  <a href="README.ja.md" title="日本語" aria-label="日本語">JA</a> ·
+  <a href="README.tr.md" title="Türkçe" aria-label="Türkçe">TR</a> ·
+  <a href="README.es.md" title="Español" aria-label="Español">ES</a> ·
+  <a href="README.cs.md" title="Čeština" aria-label="Čeština">CS</a> ·
+  <a href="README.pt-BR.md" title="Português (Brasil)" aria-label="Português (Brasil)">PT</a>
 </p>
 
-![Banner](docs/images/DiscImageStudio_Banner_2.png)
+![Banner](images/DiscImageStudio_Banner_2.png)
 
 <h2>全功能光碟表面可見圖像製作與燒錄工具</h2>
 
@@ -22,7 +22,7 @@ Disc Image Studio 是一個多平台的光碟表面圖像產生與燒錄工具�
 ![開發語言](https://img.shields.io/badge/Language-C%23-68217A?style=flat-square)
 ![GitHub Repo size](https://img.shields.io/github/repo-size/JiaFeiMiao-K-Cat/DiscImageStudio?style=flat-square&color=3cb371)
 ![歡迎貢獻](https://img.shields.io/badge/PRs-Welcome-brightgreen?style=flat-square)
-[![授權：GPL-3.0-or-later](https://img.shields.io/badge/License-GPL--3.0--or--later-blue?style=flat-square)](LICENSE)
+[![授權：GPL-3.0-or-later](https://img.shields.io/badge/License-GPL--3.0--or--later-blue?style=flat-square)](../LICENSE)
 
 <a href="https://trendshift.io/repositories/332271?utm_source=repository-badge&amp;utm_medium=badge&amp;utm_campaign=badge-repository-332271" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/repositories/332271" alt="JiaFeiMiao-K-Cat%2FDiscImageStudio | Trendshift" width="250" height="55"/></a>
 
@@ -35,9 +35,9 @@ Disc Image Studio 是一個多平台的光碟表面圖像產生與燒錄工具�
 ## 效果預覽
 
 <p align="center">
-  <img src="docs/images/case1.jpg" alt="碟面效果範例" height="300">
-  <a href="https://github.com/JiaFeiMiao-K-Cat/DiscImageStudio/issues/61"><img src="docs/images/case-community-61.jpg" alt="社群提供的碟面效果範例（Issue #61）" height="300"></a>
-  <img src="docs/images/case2.jpg" alt="碟面效果範例" height="300">
+  <img src="images/case1.jpg" alt="碟面效果範例" height="300">
+  <a href="https://github.com/JiaFeiMiao-K-Cat/DiscImageStudio/issues/61"><img src="images/case-community-61.jpg" alt="社群提供的碟面效果範例（Issue #61）" height="300"></a>
+  <img src="images/case2.jpg" alt="碟面效果範例" height="300">
 </p>
 
 ---
@@ -66,7 +66,7 @@ Windows 10 / 11 請選擇 `win-x64.exe`（ARM64 選 `win-arm64.exe`），雙擊�
 
 ### 3. 校準參數或選擇現有參數
 
-首次使用建議依[校準教學](docs/CALIBRATION_TUTORIAL.md)拍攝碟面相片，校準內外半徑與軌距；也可以直接選擇與碟片相符的內建預設。
+首次使用建議依[校準教學](CALIBRATION_TUTORIAL.md)拍攝碟面相片，校準內外半徑與軌距；也可以直接選擇與碟片相符的內建預設。
 
 ### 4. 設計、預覽、燒錄
 
@@ -79,8 +79,8 @@ Linux 與 macOS 提供實驗性命令列版，解壓縮後執行 `./disc-image-s
 ## 介面預覽
 
 <p align="center">
-  <img src="docs/images/ui-design.png" width="49%" alt="設計頁：圖層、畫布與影調">
-  <img src="docs/images/ui-export.png" width="49%" alt="匯出頁：輸出映像或直接燒錄">
+  <img src="images/ui-design.png" width="49%" alt="設計頁：圖層、畫布與影調">
+  <img src="images/ui-export.png" width="49%" alt="匯出頁：輸出映像或直接燒錄">
 </p>
 
 ---
@@ -111,7 +111,7 @@ CD 共通編碼部分也參考了 [ECMA-130，第 2 版（CD-ROM，1996）](http
 
 ## 授權條款
 
-本專案採用 [GNU GPL v3.0 or later](LICENSE)（`GPL-3.0-or-later`）。CD 交錯實作包含從 CDImage 移植並修改的程式碼，整體散佈沿用相容的 GPL 授權；散佈二進位檔或修改版本時，須遵守提供對應原始碼等要求。第三方字型與元件依循各自的授權條款，詳見[授權說明](LICENSE-NOTICE.md)與[第三方聲明](THIRD-PARTY-NOTICES.txt)。
+本專案採用 [GNU GPL v3.0 or later](../LICENSE)（`GPL-3.0-or-later`）。CD 交錯實作包含從 CDImage 移植並修改的程式碼，整體散佈沿用相容的 GPL 授權；散佈二進位檔或修改版本時，須遵守提供對應原始碼等要求。第三方字型與元件依循各自的授權條款，詳見[授權說明](../LICENSE-NOTICE.md)與[第三方聲明](../THIRD-PARTY-NOTICES.txt)。
 
 ## 致謝
 
@@ -119,18 +119,22 @@ CD 共通編碼部分也參考了 [ECMA-130，第 2 版（CD-ROM，1996）](http
 
 感謝 r-value 和 RayInk 的貢獻者公開藍光彩色繞射繪圖的方法與實作。Disc Image Studio 的藍光彩色模組借鑑了 RayInk 的 LDC/EDC 逆算、面積混色與軌道抖動分配，DVD RGBK 借鑑了它的面積混色與幀分配實作。原作者的著作權與 MIT 條款隨程式散布。[RayInk 專案](https://github.com/r-value/RayInk)
 
-[第三方聲明](THIRD-PARTY-NOTICES.txt)
+[第三方聲明](../THIRD-PARTY-NOTICES.txt)
 
 ---
 
 ## 社群衍生專案
 
 <p align="center">
-  <a href="https://github.com/Ashley-QwQ/disc-probe"><img src="docs/images/community-disc-probe.png" width="32%" alt="disc-probe"></a>&nbsp;
-  <a href="https://github.com/Neo-626/DiscColorStudio"><img src="docs/images/community-disc-color.png" width="32%" alt="Disc Color Studio"></a>&nbsp;
-  <a href="https://github.com/Neo-626/DiscDiffractStudio"><img src="docs/images/community-disc-diffract.png" width="32%" alt="Disc Diffraction Studio"></a>
+  <a href="https://github.com/Ashley-QwQ/disc-probe"><img src="images/community-disc-probe.png" width="32%" alt="disc-probe"></a>&nbsp;
+  <a href="https://github.com/Neo-626/DiscColorStudio"><img src="images/community-disc-color.png" width="32%" alt="Disc Color Studio"></a>&nbsp;
+  <a href="https://github.com/Neo-626/DiscDiffractStudio"><img src="images/community-disc-diffract.png" width="32%" alt="Disc Diffraction Studio"></a>
   <br>
-  <a href="https://github.com/r-value/RayInk"><img src="docs/images/community-rayink.png" width="32%" alt="RayInk"></a>
+  <a href="https://github.com/POPCORNBOOM/Discratcher"><img src="images/community-discratcher.png" width="32%" alt="Discratcher"></a>&nbsp;
+  <a href="https://github.com/drewmedina55-ux/HoloStudio3D"><img src="images/community-holostudio3d.png" width="32%" alt="HoloStudio3D"></a>&nbsp;
+  <a href="https://github.com/TNAUser/optical-litho"><img src="images/community-optical-litho.png" width="32%" alt="optical-litho"></a>
+  <br>
+  <a href="https://github.com/r-value/RayInk"><img src="images/community-rayink.png" width="32%" alt="RayInk"></a>
 </p>
 
 ---

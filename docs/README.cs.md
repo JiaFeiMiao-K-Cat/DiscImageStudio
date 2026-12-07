@@ -1,17 +1,17 @@
 <div align="center">
 
 <p align="center">
-  <a href="README.md" title="简体中文" aria-label="简体中文">🇨🇳</a> ·
-  <a href="README.zh-TW.md" title="繁體中文" aria-label="繁體中文">🇹🇼</a> ·
-  <a href="README.en.md" title="English" aria-label="English">🇬🇧</a> ·
-  <a href="README.ja.md" title="日本語" aria-label="日本語">🇯🇵</a> ·
-  <a href="README.tr.md" title="Türkçe" aria-label="Türkçe">🇹🇷</a> ·
-  <a href="README.es.md" title="Español" aria-label="Español">🇪🇸</a> ·
-  <strong title="Čeština" aria-label="Čeština">🇨🇿</strong> ·
-  <a href="README.pt-BR.md" title="Português (Brasil)" aria-label="Português (Brasil)">🇧🇷</a>
+  <a href="../README.md" title="简体中文" aria-label="简体中文">简</a> ·
+  <a href="README.zh-TW.md" title="繁體中文" aria-label="繁體中文">繁</a> ·
+  <a href="README.en.md" title="English" aria-label="English">EN</a> ·
+  <a href="README.ja.md" title="日本語" aria-label="日本語">JA</a> ·
+  <a href="README.tr.md" title="Türkçe" aria-label="Türkçe">TR</a> ·
+  <a href="README.es.md" title="Español" aria-label="Español">ES</a> ·
+  <strong title="Čeština" aria-label="Čeština">CS</strong> ·
+  <a href="README.pt-BR.md" title="Português (Brasil)" aria-label="Português (Brasil)">PT</a>
 </p>
 
-![Banner](docs/images/DiscImageStudio_Banner_2.png)
+![Banner](images/DiscImageStudio_Banner_2.png)
 
 <h2>Všestranný nástroj pro generování a vypalování viditelných obrazů na optické disky</h2>
 
@@ -22,7 +22,7 @@ Disc Image Studio je multiplatformní nástroj pro generování a vypalování 
 ![Jazyk](https://img.shields.io/badge/Language-C%23-68217A?style=flat-square)
 ![Velikost repozitáře](https://img.shields.io/github/repo-size/JiaFeiMiao-K-Cat/DiscImageStudio?style=flat-square&color=3cb371)
 ![Příspěvky vítány](https://img.shields.io/badge/PRs-Welcome-brightgreen?style=flat-square)
-[![Licence: GPL-3.0-or-later](https://img.shields.io/badge/License-GPL--3.0--or--later-blue?style=flat-square)](LICENSE)
+[![Licence: GPL-3.0-or-later](https://img.shields.io/badge/License-GPL--3.0--or--later-blue?style=flat-square)](../LICENSE)
 
 <a href="https://trendshift.io/repositories/332271?utm_source=repository-badge&amp;utm_medium=badge&amp;utm_campaign=badge-repository-332271" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/repositories/332271" alt="JiaFeiMiao-K-Cat%2FDiscImageStudio | Trendshift" width="250" height="55"/></a>
 
@@ -37,9 +37,9 @@ Disc Image Studio je multiplatformní nástroj pro generování a vypalování 
 ## Výsledky
 
 <p align="center">
-  <img src="docs/images/case1.jpg" alt="Ukázka potisku disku" height="300">
-  <a href="https://github.com/JiaFeiMiao-K-Cat/DiscImageStudio/issues/61"><img src="docs/images/case-community-61.jpg" alt="Ukázka potisku disku od komunity (Issue #61)" height="300"></a>
-  <img src="docs/images/case2.jpg" alt="Ukázka potisku disku" height="300">
+  <img src="images/case1.jpg" alt="Ukázka potisku disku" height="300">
+  <a href="https://github.com/JiaFeiMiao-K-Cat/DiscImageStudio/issues/61"><img src="images/case-community-61.jpg" alt="Ukázka potisku disku od komunity (Issue #61)" height="300"></a>
+  <img src="images/case2.jpg" alt="Ukázka potisku disku" height="300">
 </p>
 
 ---
@@ -68,7 +68,7 @@ Na domovské stránce zvolte CD, DVD nebo Blu-ray, určete umístění výstupu 
 
 ### 3. Kalibrace parametrů nebo výběr stávajících
 
-Při prvním použití doporučujeme podle [tutoriálu kalibrace](docs/CALIBRATION_TUTORIAL.en.md) vyfotografovat disk a zkalibrovat vnitřní a vnější poloměr a rozteč stop; můžete také zvolit vestavěnou předvolbu odpovídající disku.
+Při prvním použití doporučujeme podle [tutoriálu kalibrace](CALIBRATION_TUTORIAL.en.md) vyfotografovat disk a zkalibrovat vnitřní a vnější poloměr a rozteč stop; můžete také zvolit vestavěnou předvolbu odpovídající disku.
 
 ### 4. Návrh, náhled a vypálení
 
@@ -81,8 +81,8 @@ Linux a macOS nabízejí experimentální verzi příkazové řádky; rozbalte 
 ## Náhled rozhraní
 
 <p align="center">
-  <img src="docs/images/ui-design.png" width="49%" alt="Návrh: vrstvy, plátno a tón">
-  <img src="docs/images/ui-export.png" width="49%" alt="Export: výstup obrazu nebo přímé vypálení">
+  <img src="images/ui-design.png" width="49%" alt="Návrh: vrstvy, plátno a tón">
+  <img src="images/ui-export.png" width="49%" alt="Export: výstup obrazu nebo přímé vypálení">
 </p>
 
 ---
@@ -113,7 +113,7 @@ Společné komponenty kódování CD také vycházejí z [ECMA-130, 2. vydání
 
 ## Licence
 
-Tento projekt je licencován pod [GNU GPL v3.0 nebo novější](LICENSE) (`GPL-3.0-or-later`). Implementace prokládání CD obsahuje kód převzatý a upravený z projektu CDImage a celý projekt je distribuován pod kompatibilní licencí GPL. Distribuce binárek nebo upravených verzí vyžaduje dodržení požadavků na odpovídající zdrojový kód a dalších platných podmínek. Písma a komponenty třetích stran si zachovávají vlastní licence; viz [oznámení o licenci](LICENSE-NOTICE.md) a [oznámení třetích stran](THIRD-PARTY-NOTICES.txt).
+Tento projekt je licencován pod [GNU GPL v3.0 nebo novější](../LICENSE) (`GPL-3.0-or-later`). Implementace prokládání CD obsahuje kód převzatý a upravený z projektu CDImage a celý projekt je distribuován pod kompatibilní licencí GPL. Distribuce binárek nebo upravených verzí vyžaduje dodržení požadavků na odpovídající zdrojový kód a dalších platných podmínek. Písma a komponenty třetích stran si zachovávají vlastní licence; viz [oznámení o licenci](../LICENSE-NOTICE.md) a [oznámení třetích stran](../THIRD-PARTY-NOTICES.txt).
 
 ## Poděkování
 
@@ -121,18 +121,22 @@ Děkujeme [projektu CDImage od arduinocelentano](https://github.com/arduinocelen
 
 Děkujeme r-value a přispěvatelům projektu RayInk za zveřejnění metody a implementace barevné difrakční kresby na Blu-ray. Barevný modul Blu-ray v Disc Image Studio vychází z inverzního výpočtu LDC/EDC, míchání ploch a ditheringu podle stop projektu RayInk a DVD RGBK vychází z jeho míchání ploch a výběru rámců. Původní autorská práva a podmínky MIT se distribuují s programem. [Projekt RayInk](https://github.com/r-value/RayInk)
 
-[Oznámení třetích stran](THIRD-PARTY-NOTICES.txt)
+[Oznámení třetích stran](../THIRD-PARTY-NOTICES.txt)
 
 ---
 
 ## Odvozené projekty komunity
 
 <p align="center">
-  <a href="https://github.com/Ashley-QwQ/disc-probe"><img src="docs/images/community-disc-probe.png" width="32%" alt="disc-probe"></a>&nbsp;
-  <a href="https://github.com/Neo-626/DiscColorStudio"><img src="docs/images/community-disc-color.png" width="32%" alt="Disc Color Studio"></a>&nbsp;
-  <a href="https://github.com/Neo-626/DiscDiffractStudio"><img src="docs/images/community-disc-diffract.png" width="32%" alt="Disc Diffraction Studio"></a>
+  <a href="https://github.com/Ashley-QwQ/disc-probe"><img src="images/community-disc-probe.png" width="32%" alt="disc-probe"></a>&nbsp;
+  <a href="https://github.com/Neo-626/DiscColorStudio"><img src="images/community-disc-color.png" width="32%" alt="Disc Color Studio"></a>&nbsp;
+  <a href="https://github.com/Neo-626/DiscDiffractStudio"><img src="images/community-disc-diffract.png" width="32%" alt="Disc Diffraction Studio"></a>
   <br>
-  <a href="https://github.com/r-value/RayInk"><img src="docs/images/community-rayink.png" width="32%" alt="RayInk"></a>
+  <a href="https://github.com/POPCORNBOOM/Discratcher"><img src="images/community-discratcher.png" width="32%" alt="Discratcher"></a>&nbsp;
+  <a href="https://github.com/drewmedina55-ux/HoloStudio3D"><img src="images/community-holostudio3d.png" width="32%" alt="HoloStudio3D"></a>&nbsp;
+  <a href="https://github.com/TNAUser/optical-litho"><img src="images/community-optical-litho.png" width="32%" alt="optical-litho"></a>
+  <br>
+  <a href="https://github.com/r-value/RayInk"><img src="images/community-rayink.png" width="32%" alt="RayInk"></a>
 </p>
 
 ---

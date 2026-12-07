@@ -183,4 +183,4 @@ The values above are provided for reproducing this example and understanding par
 | Reopening after saving shows the old parameters again | The record restores the generation parameters of this disc; solve and apply again, then save as a preset |
 | The new disc is still curved | Confirm that the result was applied and a new target created, with all five geometric parameters passed together; continue measuring with the new disc's own record |
 
-Return to [README](../README.en.md) · [complete Assisted Calibration guide](CALIBRATION.en.md) · [disc preset format](DISC_PRESETS.md)
+Return to [README](README.en.md) · [complete Assisted Calibration guide](CALIBRATION.en.md) · [disc preset format](DISC_PRESETS.md)

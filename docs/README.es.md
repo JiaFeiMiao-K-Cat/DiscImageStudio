@@ -1,17 +1,17 @@
 <div align="center">
 
 <p align="center">
-  <a href="README.md" title="简体中文" aria-label="简体中文">🇨🇳</a> ·
-  <a href="README.zh-TW.md" title="繁體中文" aria-label="繁體中文">🇹🇼</a> ·
-  <a href="README.en.md" title="English" aria-label="English">🇬🇧</a> ·
-  <a href="README.ja.md" title="日本語" aria-label="日本語">🇯🇵</a> ·
-  <a href="README.tr.md" title="Türkçe" aria-label="Türkçe">🇹🇷</a> ·
-  <strong title="Español" aria-label="Español">🇪🇸</strong> ·
-  <a href="README.cs.md" title="Čeština" aria-label="Čeština">🇨🇿</a> ·
-  <a href="README.pt-BR.md" title="Português (Brasil)" aria-label="Português (Brasil)">🇧🇷</a>
+  <a href="../README.md" title="简体中文" aria-label="简体中文">简</a> ·
+  <a href="README.zh-TW.md" title="繁體中文" aria-label="繁體中文">繁</a> ·
+  <a href="README.en.md" title="English" aria-label="English">EN</a> ·
+  <a href="README.ja.md" title="日本語" aria-label="日本語">JA</a> ·
+  <a href="README.tr.md" title="Türkçe" aria-label="Türkçe">TR</a> ·
+  <strong title="Español" aria-label="Español">ES</strong> ·
+  <a href="README.cs.md" title="Čeština" aria-label="Čeština">CS</a> ·
+  <a href="README.pt-BR.md" title="Português (Brasil)" aria-label="Português (Brasil)">PT</a>
 </p>
 
-![Banner](docs/images/DiscImageStudio_Banner_2.png)
+![Banner](images/DiscImageStudio_Banner_2.png)
 
 <h2>Una herramienta integral para generar y grabar imágenes visibles en discos ópticos</h2>
 
@@ -22,7 +22,7 @@ Disc Image Studio es una herramienta multiplataforma de generación y grabación
 ![Lenguaje](https://img.shields.io/badge/Language-C%23-68217A?style=flat-square)
 ![Tamaño del repositorio](https://img.shields.io/github/repo-size/JiaFeiMiao-K-Cat/DiscImageStudio?style=flat-square&color=3cb371)
 ![Contribuciones bienvenidas](https://img.shields.io/badge/PRs-Welcome-brightgreen?style=flat-square)
-[![Licencia: GPL-3.0-or-later](https://img.shields.io/badge/License-GPL--3.0--or--later-blue?style=flat-square)](LICENSE)
+[![Licencia: GPL-3.0-or-later](https://img.shields.io/badge/License-GPL--3.0--or--later-blue?style=flat-square)](../LICENSE)
 
 <a href="https://trendshift.io/repositories/332271?utm_source=repository-badge&amp;utm_medium=badge&amp;utm_campaign=badge-repository-332271" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/repositories/332271" alt="JiaFeiMiao-K-Cat%2FDiscImageStudio | Trendshift" width="250" height="55"/></a>
 
@@ -37,9 +37,9 @@ Disc Image Studio es una herramienta multiplataforma de generación y grabación
 ## Resultados
 
 <p align="center">
-  <img src="docs/images/case1.jpg" alt="Ejemplo de la superficie del disco" height="300">
-  <a href="https://github.com/JiaFeiMiao-K-Cat/DiscImageStudio/issues/61"><img src="docs/images/case-community-61.jpg" alt="Ejemplo de superficie aportado por la comunidad (Issue #61)" height="300"></a>
-  <img src="docs/images/case2.jpg" alt="Ejemplo de la superficie del disco" height="300">
+  <img src="images/case1.jpg" alt="Ejemplo de la superficie del disco" height="300">
+  <a href="https://github.com/JiaFeiMiao-K-Cat/DiscImageStudio/issues/61"><img src="images/case-community-61.jpg" alt="Ejemplo de superficie aportado por la comunidad (Issue #61)" height="300"></a>
+  <img src="images/case2.jpg" alt="Ejemplo de la superficie del disco" height="300">
 </p>
 
 ---
@@ -68,7 +68,7 @@ Elige CD, DVD o Blu-ray en la página de inicio, indica una ubicación de salida
 
 ### 3. Calibra los parámetros o elige unos existentes
 
-Para el primer uso, sigue el [tutorial de calibración](docs/CALIBRATION_TUTORIAL.en.md) para fotografiar el disco y calibrar los radios interior y exterior y el paso de pista; también puedes elegir un preajuste integrado que coincida con tu disco.
+Para el primer uso, sigue el [tutorial de calibración](CALIBRATION_TUTORIAL.en.md) para fotografiar el disco y calibrar los radios interior y exterior y el paso de pista; también puedes elegir un preajuste integrado que coincida con tu disco.
 
 ### 4. Diseña, previsualiza y graba
 
@@ -81,8 +81,8 @@ Linux y macOS ofrecen una versión de línea de comandos experimental; extráela
 ## Vista de la interfaz
 
 <p align="center">
-  <img src="docs/images/ui-design.png" width="49%" alt="Diseño: capas, lienzo y tono">
-  <img src="docs/images/ui-export.png" width="49%" alt="Exportar: imagen de salida o grabación directa">
+  <img src="images/ui-design.png" width="49%" alt="Diseño: capas, lienzo y tono">
+  <img src="images/ui-export.png" width="49%" alt="Exportar: imagen de salida o grabación directa">
 </p>
 
 ---
@@ -113,7 +113,7 @@ Los componentes comunes de codificación CD también toman como referencia [ECMA
 
 ## Licencia
 
-Este proyecto se distribuye bajo [GNU GPL v3.0 o posterior](LICENSE) (`GPL-3.0-or-later`). La implementación de intercalado CD incluye código portado y modificado de CDImage, y el proyecto completo se distribuye con una licencia GPL compatible. La distribución de binarios o versiones modificadas exige cumplir los requisitos relativos al código fuente correspondiente y los demás requisitos aplicables. Las fuentes y componentes de terceros conservan sus propias licencias; consulta el [aviso de licencia](LICENSE-NOTICE.md) y los [avisos de terceros](THIRD-PARTY-NOTICES.txt).
+Este proyecto se distribuye bajo [GNU GPL v3.0 o posterior](../LICENSE) (`GPL-3.0-or-later`). La implementación de intercalado CD incluye código portado y modificado de CDImage, y el proyecto completo se distribuye con una licencia GPL compatible. La distribución de binarios o versiones modificadas exige cumplir los requisitos relativos al código fuente correspondiente y los demás requisitos aplicables. Las fuentes y componentes de terceros conservan sus propias licencias; consulta el [aviso de licencia](../LICENSE-NOTICE.md) y los [avisos de terceros](../THIRD-PARTY-NOTICES.txt).
 
 ## Agradecimientos
 
@@ -121,18 +121,22 @@ Gracias al [proyecto CDImage de arduinocelentano](https://github.com/arduinocele
 
 Gracias a r-value y a los colaboradores de RayInk por publicar su método e implementación para el dibujo por difracción en color en Blu-ray. El módulo de color Blu-ray de Disc Image Studio adapta el cálculo inverso LDC/EDC, la mezcla de áreas y el tramado por pistas de RayInk, y DVD RGBK adapta su mezcla de áreas y selección de tramas. Los derechos de autor originales y los términos MIT se distribuyen con el programa. [Proyecto RayInk](https://github.com/r-value/RayInk)
 
-[Avisos de terceros](THIRD-PARTY-NOTICES.txt)
+[Avisos de terceros](../THIRD-PARTY-NOTICES.txt)
 
 ---
 
 ## Proyectos derivados de la comunidad
 
 <p align="center">
-  <a href="https://github.com/Ashley-QwQ/disc-probe"><img src="docs/images/community-disc-probe.png" width="32%" alt="disc-probe"></a>&nbsp;
-  <a href="https://github.com/Neo-626/DiscColorStudio"><img src="docs/images/community-disc-color.png" width="32%" alt="Disc Color Studio"></a>&nbsp;
-  <a href="https://github.com/Neo-626/DiscDiffractStudio"><img src="docs/images/community-disc-diffract.png" width="32%" alt="Disc Diffraction Studio"></a>
+  <a href="https://github.com/Ashley-QwQ/disc-probe"><img src="images/community-disc-probe.png" width="32%" alt="disc-probe"></a>&nbsp;
+  <a href="https://github.com/Neo-626/DiscColorStudio"><img src="images/community-disc-color.png" width="32%" alt="Disc Color Studio"></a>&nbsp;
+  <a href="https://github.com/Neo-626/DiscDiffractStudio"><img src="images/community-disc-diffract.png" width="32%" alt="Disc Diffraction Studio"></a>
   <br>
-  <a href="https://github.com/r-value/RayInk"><img src="docs/images/community-rayink.png" width="32%" alt="RayInk"></a>
+  <a href="https://github.com/POPCORNBOOM/Discratcher"><img src="images/community-discratcher.png" width="32%" alt="Discratcher"></a>&nbsp;
+  <a href="https://github.com/drewmedina55-ux/HoloStudio3D"><img src="images/community-holostudio3d.png" width="32%" alt="HoloStudio3D"></a>&nbsp;
+  <a href="https://github.com/TNAUser/optical-litho"><img src="images/community-optical-litho.png" width="32%" alt="optical-litho"></a>
+  <br>
+  <a href="https://github.com/r-value/RayInk"><img src="images/community-rayink.png" width="32%" alt="RayInk"></a>
 </p>
 
 ---

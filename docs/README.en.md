@@ -1,17 +1,17 @@
 <div align="center">
 
 <p align="center">
-  <a href="README.md" title="简体中文" aria-label="简体中文">🇨🇳</a> ·
-  <a href="README.zh-TW.md" title="繁體中文" aria-label="繁體中文">🇹🇼</a> ·
-  <strong title="English" aria-label="English">🇬🇧</strong> ·
-  <a href="README.ja.md" title="日本語" aria-label="日本語">🇯🇵</a> ·
-  <a href="README.tr.md" title="Türkçe" aria-label="Türkçe">🇹🇷</a> ·
-  <a href="README.es.md" title="Español" aria-label="Español">🇪🇸</a> ·
-  <a href="README.cs.md" title="Čeština" aria-label="Čeština">🇨🇿</a> ·
-  <a href="README.pt-BR.md" title="Português (Brasil)" aria-label="Português (Brasil)">🇧🇷</a>
+  <a href="../README.md" title="简体中文" aria-label="简体中文">简</a> ·
+  <a href="README.zh-TW.md" title="繁體中文" aria-label="繁體中文">繁</a> ·
+  <strong title="English" aria-label="English">EN</strong> ·
+  <a href="README.ja.md" title="日本語" aria-label="日本語">JA</a> ·
+  <a href="README.tr.md" title="Türkçe" aria-label="Türkçe">TR</a> ·
+  <a href="README.es.md" title="Español" aria-label="Español">ES</a> ·
+  <a href="README.cs.md" title="Čeština" aria-label="Čeština">CS</a> ·
+  <a href="README.pt-BR.md" title="Português (Brasil)" aria-label="Português (Brasil)">PT</a>
 </p>
 
-![Banner](docs/images/DiscImageStudio_Banner_2.png)
+![Banner](images/DiscImageStudio_Banner_2.png)
 
 <h2>An all-in-one tool for generating and burning visible images onto optical discs</h2>
 
@@ -22,7 +22,7 @@ Disc Image Studio is a multi-platform disc-surface image generation and burning 
 ![Language](https://img.shields.io/badge/Language-C%23-68217A?style=flat-square)
 ![GitHub Repo size](https://img.shields.io/github/repo-size/JiaFeiMiao-K-Cat/DiscImageStudio?style=flat-square&color=3cb371)
 ![Contributions welcome](https://img.shields.io/badge/PRs-Welcome-brightgreen?style=flat-square)
-[![License: GPL-3.0-or-later](https://img.shields.io/badge/License-GPL--3.0--or--later-blue?style=flat-square)](LICENSE)
+[![License: GPL-3.0-or-later](https://img.shields.io/badge/License-GPL--3.0--or--later-blue?style=flat-square)](../LICENSE)
 
 <a href="https://trendshift.io/repositories/332271?utm_source=repository-badge&amp;utm_medium=badge&amp;utm_campaign=badge-repository-332271" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/repositories/332271" alt="JiaFeiMiao-K-Cat%2FDiscImageStudio | Trendshift" width="250" height="55"/></a>
 
@@ -35,9 +35,9 @@ Disc Image Studio is a multi-platform disc-surface image generation and burning 
 ## Results
 
 <p align="center">
-  <img src="docs/images/case1.jpg" alt="Disc artwork example" height="300">
-  <a href="https://github.com/JiaFeiMiao-K-Cat/DiscImageStudio/issues/61"><img src="docs/images/case-community-61.jpg" alt="Community artwork example (Issue #61)" height="300"></a>
-  <img src="docs/images/case2.jpg" alt="Disc artwork example" height="300">
+  <img src="images/case1.jpg" alt="Disc artwork example" height="300">
+  <a href="https://github.com/JiaFeiMiao-K-Cat/DiscImageStudio/issues/61"><img src="images/case-community-61.jpg" alt="Community artwork example (Issue #61)" height="300"></a>
+  <img src="images/case2.jpg" alt="Disc artwork example" height="300">
 </p>
 
 ---
@@ -66,7 +66,7 @@ Choose CD, DVD, or Blu-ray on the home page, specify an output location, and con
 
 ### 3. Calibrate Parameters or Pick a Preset
 
-For first use, follow the [calibration tutorial](docs/CALIBRATION_TUTORIAL.en.md) to photograph the disc and calibrate its inner and outer radii and track pitch; you can also select a built-in preset that matches your disc.
+For first use, follow the [calibration tutorial](CALIBRATION_TUTORIAL.en.md) to photograph the disc and calibrate its inner and outer radii and track pitch; you can also select a built-in preset that matches your disc.
 
 ### 4. Design, Preview, Burn
 
@@ -79,8 +79,8 @@ Linux and macOS offer an experimental command-line version; extract it and run `
 ## Interface Preview
 
 <p align="center">
-  <img src="docs/images/ui-design.png" width="49%" alt="Design page: layers, canvas, and tone">
-  <img src="docs/images/ui-export.png" width="49%" alt="Export page: output an image or burn directly">
+  <img src="images/ui-design.png" width="49%" alt="Design page: layers, canvas, and tone">
+  <img src="images/ui-export.png" width="49%" alt="Export page: output an image or burn directly">
 </p>
 
 ---
@@ -111,7 +111,7 @@ The common CD encoding components also reference [ECMA-130, 2nd edition (CD-ROM,
 
 ## License
 
-This project is licensed under [GNU GPL v3.0 or later](LICENSE) (`GPL-3.0-or-later`). The CD interleaving implementation includes code ported and modified from CDImage, and the project as a whole is distributed under a compatible GPL license. Distributing binaries or modified versions requires compliance with the corresponding-source and other applicable requirements. Third-party fonts and components retain their own licenses; see the [license notice](LICENSE-NOTICE.md) and [third-party notices](THIRD-PARTY-NOTICES.txt).
+This project is licensed under [GNU GPL v3.0 or later](../LICENSE) (`GPL-3.0-or-later`). The CD interleaving implementation includes code ported and modified from CDImage, and the project as a whole is distributed under a compatible GPL license. Distributing binaries or modified versions requires compliance with the corresponding-source and other applicable requirements. Third-party fonts and components retain their own licenses; see the [license notice](../LICENSE-NOTICE.md) and [third-party notices](../THIRD-PARTY-NOTICES.txt).
 
 ## Acknowledgments
 
@@ -119,18 +119,22 @@ Thanks to [arduinocelentano’s CDImage project](https://github.com/arduinocelen
 
 Thanks to r-value and the RayInk contributors for sharing their method and implementation for color diffraction artwork on Blu-ray. Disc Image Studio adapts RayInk’s inverse LDC/EDC construction, area mixing, and track-based dithering for Blu-ray, as well as its area mixing and frame selection for DVD RGBK. The original copyright and MIT terms ship with the program. [RayInk project](https://github.com/r-value/RayInk)
 
-[Third-party notices](THIRD-PARTY-NOTICES.txt)
+[Third-party notices](../THIRD-PARTY-NOTICES.txt)
 
 ---
 
 ## Community Projects
 
 <p align="center">
-  <a href="https://github.com/Ashley-QwQ/disc-probe"><img src="docs/images/community-disc-probe.png" width="32%" alt="disc-probe"></a>&nbsp;
-  <a href="https://github.com/Neo-626/DiscColorStudio"><img src="docs/images/community-disc-color.png" width="32%" alt="Disc Color Studio"></a>&nbsp;
-  <a href="https://github.com/Neo-626/DiscDiffractStudio"><img src="docs/images/community-disc-diffract.png" width="32%" alt="Disc Diffraction Studio"></a>
+  <a href="https://github.com/Ashley-QwQ/disc-probe"><img src="images/community-disc-probe.png" width="32%" alt="disc-probe"></a>&nbsp;
+  <a href="https://github.com/Neo-626/DiscColorStudio"><img src="images/community-disc-color.png" width="32%" alt="Disc Color Studio"></a>&nbsp;
+  <a href="https://github.com/Neo-626/DiscDiffractStudio"><img src="images/community-disc-diffract.png" width="32%" alt="Disc Diffraction Studio"></a>
   <br>
-  <a href="https://github.com/r-value/RayInk"><img src="docs/images/community-rayink.png" width="32%" alt="RayInk"></a>
+  <a href="https://github.com/POPCORNBOOM/Discratcher"><img src="images/community-discratcher.png" width="32%" alt="Discratcher"></a>&nbsp;
+  <a href="https://github.com/drewmedina55-ux/HoloStudio3D"><img src="images/community-holostudio3d.png" width="32%" alt="HoloStudio3D"></a>&nbsp;
+  <a href="https://github.com/TNAUser/optical-litho"><img src="images/community-optical-litho.png" width="32%" alt="optical-litho"></a>
+  <br>
+  <a href="https://github.com/r-value/RayInk"><img src="images/community-rayink.png" width="32%" alt="RayInk"></a>
 </p>
 
 ---

@@ -1,17 +1,17 @@
 <div align="center">
 
 <p align="center">
-  <a href="README.md" title="简体中文" aria-label="简体中文">🇨🇳</a> ·
-  <a href="README.zh-TW.md" title="繁體中文" aria-label="繁體中文">🇹🇼</a> ·
-  <a href="README.en.md" title="English" aria-label="English">🇬🇧</a> ·
-  <strong title="日本語" aria-label="日本語">🇯🇵</strong> ·
-  <a href="README.tr.md" title="Türkçe" aria-label="Türkçe">🇹🇷</a> ·
-  <a href="README.es.md" title="Español" aria-label="Español">🇪🇸</a> ·
-  <a href="README.cs.md" title="Čeština" aria-label="Čeština">🇨🇿</a> ·
-  <a href="README.pt-BR.md" title="Português (Brasil)" aria-label="Português (Brasil)">🇧🇷</a>
+  <a href="../README.md" title="简体中文" aria-label="简体中文">简</a> ·
+  <a href="README.zh-TW.md" title="繁體中文" aria-label="繁體中文">繁</a> ·
+  <a href="README.en.md" title="English" aria-label="English">EN</a> ·
+  <strong title="日本語" aria-label="日本語">JA</strong> ·
+  <a href="README.tr.md" title="Türkçe" aria-label="Türkçe">TR</a> ·
+  <a href="README.es.md" title="Español" aria-label="Español">ES</a> ·
+  <a href="README.cs.md" title="Čeština" aria-label="Čeština">CS</a> ·
+  <a href="README.pt-BR.md" title="Português (Brasil)" aria-label="Português (Brasil)">PT</a>
 </p>
 
-![Banner](docs/images/DiscImageStudio_Banner_2.png)
+![Banner](images/DiscImageStudio_Banner_2.png)
 
 <h2>光ディスクの記録面に可視画像を生成・書き込みするオールインワンツール</h2>
 
@@ -22,7 +22,7 @@ Disc Image Studio は、対応する DVD / CD / 単層 Blu-ray ディスクの�
 ![開発言語](https://img.shields.io/badge/Language-C%23-68217A?style=flat-square)
 ![GitHub リポジトリサイズ](https://img.shields.io/github/repo-size/JiaFeiMiao-K-Cat/DiscImageStudio?style=flat-square&color=3cb371)
 ![コントリビューション歓迎](https://img.shields.io/badge/PRs-Welcome-brightgreen?style=flat-square)
-[![ライセンス：GPL-3.0-or-later](https://img.shields.io/badge/License-GPL--3.0--or--later-blue?style=flat-square)](LICENSE)
+[![ライセンス：GPL-3.0-or-later](https://img.shields.io/badge/License-GPL--3.0--or--later-blue?style=flat-square)](../LICENSE)
 
 <a href="https://trendshift.io/repositories/332271?utm_source=repository-badge&amp;utm_medium=badge&amp;utm_campaign=badge-repository-332271" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/repositories/332271" alt="JiaFeiMiao-K-Cat%2FDiscImageStudio | Trendshift" width="250" height="55"/></a>
 
@@ -35,9 +35,9 @@ Disc Image Studio は、対応する DVD / CD / 単層 Blu-ray ディスクの�
 ## 作例
 
 <p align="center">
-  <img src="docs/images/case1.jpg" alt="盤面の作例" height="300">
-  <a href="https://github.com/JiaFeiMiao-K-Cat/DiscImageStudio/issues/61"><img src="docs/images/case-community-61.jpg" alt="コミュニティ提供の盤面作例（Issue #61）" height="300"></a>
-  <img src="docs/images/case2.jpg" alt="盤面の作例" height="300">
+  <img src="images/case1.jpg" alt="盤面の作例" height="300">
+  <a href="https://github.com/JiaFeiMiao-K-Cat/DiscImageStudio/issues/61"><img src="images/case-community-61.jpg" alt="コミュニティ提供の盤面作例（Issue #61）" height="300"></a>
+  <img src="images/case2.jpg" alt="盤面の作例" height="300">
 </p>
 
 ---
@@ -66,7 +66,7 @@ Windows 10 / 11 では `win-x64.exe`（ARM64 は `win-arm64.exe`）を選び、�
 
 ### 3. パラメーターをキャリブレーションするか既存のパラメーターを選択
 
-初めて使用する場合は、[キャリブレーションのチュートリアル](docs/CALIBRATION_TUTORIAL.en.md)に従ってディスクを撮影し、内外半径とトラックピッチをキャリブレーションすることをおすすめします。ディスクに合った内蔵プリセットを選ぶこともできます。
+初めて使用する場合は、[キャリブレーションのチュートリアル](CALIBRATION_TUTORIAL.en.md)に従ってディスクを撮影し、内外半径とトラックピッチをキャリブレーションすることをおすすめします。ディスクに合った内蔵プリセットを選ぶこともできます。
 
 ### 4. デザイン、プレビュー、書き込み
 
@@ -79,8 +79,8 @@ Linux と macOS では実験的なコマンドライン版を提供していま�
 ## 画面プレビュー
 
 <p align="center">
-  <img src="docs/images/ui-design.png" width="49%" alt="デザインページ：レイヤー、キャンバス、トーン">
-  <img src="docs/images/ui-export.png" width="49%" alt="エクスポートページ：イメージ出力または直接書き込み">
+  <img src="images/ui-design.png" width="49%" alt="デザインページ：レイヤー、キャンバス、トーン">
+  <img src="images/ui-export.png" width="49%" alt="エクスポートページ：イメージ出力または直接書き込み">
 </p>
 
 ---
@@ -111,7 +111,7 @@ CD の共通エンコード部分については、[ECMA-130、第 2 版（CD-RO
 
 ## ライセンス
 
-本プロジェクトは [GNU GPL v3.0 or later](LICENSE)（`GPL-3.0-or-later`）の下で公開されています。CD インターリーブの実装には CDImage から移植・改変したコードが含まれており、全体として互換性のある GPL ライセンスで配布されます。バイナリや改変版を配布する際は、対応するソースコードの提供などの要件を遵守する必要があります。サードパーティのフォントとコンポーネントはそれぞれのライセンスに従います。詳しくは[ライセンスに関する説明](LICENSE-NOTICE.md)および[サードパーティに関する表示](THIRD-PARTY-NOTICES.txt)をご覧ください。
+本プロジェクトは [GNU GPL v3.0 or later](../LICENSE)（`GPL-3.0-or-later`）の下で公開されています。CD インターリーブの実装には CDImage から移植・改変したコードが含まれており、全体として互換性のある GPL ライセンスで配布されます。バイナリや改変版を配布する際は、対応するソースコードの提供などの要件を遵守する必要があります。サードパーティのフォントとコンポーネントはそれぞれのライセンスに従います。詳しくは[ライセンスに関する説明](../LICENSE-NOTICE.md)および[サードパーティに関する表示](../THIRD-PARTY-NOTICES.txt)をご覧ください。
 
 ## 謝辞
 
@@ -119,18 +119,22 @@ CD の共通エンコード部分については、[ECMA-130、第 2 版（CD-RO
 
 Blu-ray のカラー回折描画の方法と実装を公開してくださった r-value 氏と RayInk のコントリビューターの皆さまに感謝します。Disc Image Studio の Blu-ray カラーモジュールは、RayInk の LDC/EDC 逆算、面積混色、トラックベースのディザリングを参考にしており、DVD RGBK は面積混色とフレーム割り当ての実装を参考にしています。原作者の著作権と MIT 条項はプログラムとともに配布されます。[RayInk プロジェクト](https://github.com/r-value/RayInk)
 
-[サードパーティに関する表示](THIRD-PARTY-NOTICES.txt)
+[サードパーティに関する表示](../THIRD-PARTY-NOTICES.txt)
 
 ---
 
 ## コミュニティの派生プロジェクト
 
 <p align="center">
-  <a href="https://github.com/Ashley-QwQ/disc-probe"><img src="docs/images/community-disc-probe.png" width="32%" alt="disc-probe"></a>&nbsp;
-  <a href="https://github.com/Neo-626/DiscColorStudio"><img src="docs/images/community-disc-color.png" width="32%" alt="Disc Color Studio"></a>&nbsp;
-  <a href="https://github.com/Neo-626/DiscDiffractStudio"><img src="docs/images/community-disc-diffract.png" width="32%" alt="Disc Diffraction Studio"></a>
+  <a href="https://github.com/Ashley-QwQ/disc-probe"><img src="images/community-disc-probe.png" width="32%" alt="disc-probe"></a>&nbsp;
+  <a href="https://github.com/Neo-626/DiscColorStudio"><img src="images/community-disc-color.png" width="32%" alt="Disc Color Studio"></a>&nbsp;
+  <a href="https://github.com/Neo-626/DiscDiffractStudio"><img src="images/community-disc-diffract.png" width="32%" alt="Disc Diffraction Studio"></a>
   <br>
-  <a href="https://github.com/r-value/RayInk"><img src="docs/images/community-rayink.png" width="32%" alt="RayInk"></a>
+  <a href="https://github.com/POPCORNBOOM/Discratcher"><img src="images/community-discratcher.png" width="32%" alt="Discratcher"></a>&nbsp;
+  <a href="https://github.com/drewmedina55-ux/HoloStudio3D"><img src="images/community-holostudio3d.png" width="32%" alt="HoloStudio3D"></a>&nbsp;
+  <a href="https://github.com/TNAUser/optical-litho"><img src="images/community-optical-litho.png" width="32%" alt="optical-litho"></a>
+  <br>
+  <a href="https://github.com/r-value/RayInk"><img src="images/community-rayink.png" width="32%" alt="RayInk"></a>
 </p>
 
 ---

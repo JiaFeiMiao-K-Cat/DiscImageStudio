@@ -188,7 +188,7 @@ jobs:
             '从本页的 Source code (zip / tar.gz) 下载完整对应源代码；构建说明见下方 README 链接。'
             'Download the complete corresponding source from Source code (zip / tar.gz) on this page. Build instructions are in the README linked below.'
             ''
-            "构建说明 / Build instructions: [简体中文 README]($env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/blob/$env:RELEASE_COMMIT/README.md) | [English README]($env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/blob/$env:RELEASE_COMMIT/README.en.md)"
+            "构建说明 / Build instructions: [简体中文 README]($env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/blob/$env:RELEASE_COMMIT/README.md) | [English README]($env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/blob/$env:RELEASE_COMMIT/docs/README.en.md)"
             ''
             "源码提交 / Source commit: $env:RELEASE_COMMIT"
           ) -join "`n"
