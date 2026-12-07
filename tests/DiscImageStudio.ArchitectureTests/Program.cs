@@ -428,9 +428,9 @@ static void RunStreamingGenerationTests()
 static void TestDiscPresets()
 {
     DiscPresetJsonDocument builtIn = DiscPresetJsonStore.LoadBuiltIn();
-    Equal(5, builtIn.CdPresets.Count, "built-in CD preset count");
-    Equal(11, builtIn.DvdPresets.Count, "built-in DVD preset count");
-    Equal(6, builtIn.BluRayPresets!.Count, "built-in Blu-ray preset count");
+    Equal(9, builtIn.CdPresets.Count, "built-in CD preset count");
+    Equal(23, builtIn.DvdPresets.Count, "built-in DVD preset count");
+    Equal(8, builtIn.BluRayPresets!.Count, "built-in Blu-ray preset count");
     Equal("zh-CN", builtIn.FallbackLanguage!, "built-in preset fallback language");
     True(
         builtIn.CdPresets.All(value =>
@@ -609,7 +609,7 @@ static void TestDiscPresets()
     True(ritekDvdRw.Contributor == "FanJZSS", "Ritek DVD+RW 4x contributor is recorded");
     BluRayDiscPresetDefinition ritekBd12x = builtIn.BluRayPresets!.Single(
         value => value.Id == "bd-r-ritek-12x");
-    Equal("铼德 BD-R 12x（实测）", ritekBd12x.DisplayName, "Ritek BD-R 12x preset name");
+    Equal("铼德 BD-R 12x", ritekBd12x.DisplayName, "Ritek BD-R 12x preset name");
     Equal(12_219_392U, ritekBd12x.TotalSectors, "Ritek BD-R 12x sectors");
     Equal(23.98795, ritekBd12x.InnerRadiusMm, "Ritek BD-R 12x inner radius");
     Equal(58.02236, ritekBd12x.OuterRadiusMm, "Ritek BD-R 12x outer radius");
@@ -627,7 +627,7 @@ static void TestDiscPresets()
         "standard Blu-ray preset announces its standard nature");
     BluRayDiscPresetDefinition verbatimBd = builtIn.BluRayPresets!.Single(
         value => value.Id == "bd-r-verbatim-64099");
-    Equal("威宝 BD-R (64099)（实测）", verbatimBd.DisplayName, "Verbatim BD-R 64099 preset name");
+    Equal("威宝 BD-R (64099)", verbatimBd.DisplayName, "Verbatim BD-R 64099 preset name");
     Equal(12_219_392U, verbatimBd.TotalSectors, "Verbatim BD-R 64099 sectors");
     Equal(23.987042157339335, verbatimBd.InnerRadiusMm, "Verbatim BD-R 64099 saved inner radius");
     Equal(57.987960341783236, verbatimBd.OuterRadiusMm, "Verbatim BD-R 64099 saved outer radius");
@@ -638,7 +638,7 @@ static void TestDiscPresets()
     Equal(verbatimBd.InvertMapping, cliVerbatim.InvertMapping, "GUI JSON and CLI Verbatim polarity agree");
     BluRayDiscPresetDefinition verbatimBd64293 = builtIn.BluRayPresets!.Single(
         value => value.Id == "bd-r-verbatim-64293");
-    Equal("威宝 BD-R (64293)（实测）", verbatimBd64293.DisplayName, "Verbatim BD-R 64293 preset name");
+    Equal("威宝 BD-R (64293)", verbatimBd64293.DisplayName, "Verbatim BD-R 64293 preset name");
     Equal(verbatimBd.TotalSectors, verbatimBd64293.TotalSectors, "Verbatim BD-R 64293 sectors match 64099");
     Equal(verbatimBd.InnerRadiusMm, verbatimBd64293.InnerRadiusMm, "Verbatim BD-R 64293 inner radius matches 64099");
     Equal(verbatimBd.OuterRadiusMm, verbatimBd64293.OuterRadiusMm, "Verbatim BD-R 64293 outer radius matches 64099");
@@ -661,6 +661,119 @@ static void TestDiscPresets()
             PitchCubic: verbatimBdRe.PitchCubic, UsableSectors: verbatimBdRe.UsableSectors),
         cliVerbatimBdRe.CreateParameters(), "GUI and CLI Verbatim BD-RE 43614 geometry and pitch agree exactly");
     True(!verbatimBdRe.InvertMapping && !cliVerbatimBdRe.InvertMapping, "Verbatim BD-RE 43614 normal polarity");
+
+    True(
+        builtIn.CdPresets.All(value => !value.DisplayName.Contains("（实测）", StringComparison.Ordinal)),
+        "built-in CD preset names omit the measured qualifier");
+    True(
+        builtIn.DvdPresets.All(value => !value.DisplayName.Contains("（实测）", StringComparison.Ordinal)),
+        "built-in DVD preset names omit the measured qualifier");
+    True(
+        builtIn.BluRayPresets!.All(value => !value.DisplayName.Contains("（实测）", StringComparison.Ordinal)),
+        "built-in Blu-ray preset names omit the measured qualifier");
+
+    string[] contributedPresetIds =
+    [
+        "verbatim-cd-r-cmc-43437", "verbatim-cd-r-cmc-97-26-66", "verbatim-cd-rw-95161",
+        "ritek-cd-rw-excellent-x", "mrd-data-dvd-r-cmcmag-ae1", "ronever-dvd-r-cmcmag-am3",
+        "vpl-dvd-r-mcc-03rg20", "philips-dvd-plus-r-6849", "arita-dvd-plus-r-f16",
+        "verbatim-dvd-plus-r-ze4302", "hp-dvd-plus-r-cmcmag-m01-5001", "banana-dvd-plus-r-16x",
+        "sony-dvd-plus-r-16x", "lenovo-thinkplus-dvd-plus-r-1239", "verbatim-dvd-plus-rw-ze5852",
+        "verbatim-dvd-plus-rw-ze5152",
+    ];
+    foreach (string id in contributedPresetIds)
+    {
+        bool found = builtIn.CdPresets.Any(value => value.Id == id && !string.IsNullOrWhiteSpace(value.Contributor))
+            || builtIn.DvdPresets.Any(value => value.Id == id && !string.IsNullOrWhiteSpace(value.Contributor));
+        True(found, $"contributed preset {id} records its contributor");
+    }
+
+    CdDiscPresetDefinition verbatimCmc = builtIn.CdPresets.Single(
+        value => value.Id == "verbatim-cd-r-cmc-97-26-66");
+    Equal(359_844L, verbatimCmc.Sectors, "Verbatim CD-R CMC total sectors");
+    Equal(359_842L, verbatimCmc.UsableSectors!.Value, "Verbatim CD-R CMC usable sectors");
+    Equal(25.279875, verbatimCmc.InnerRadiusMm, "Verbatim CD-R CMC inner radius");
+    Equal(58.284625, verbatimCmc.OuterRadiusMm, "Verbatim CD-R CMC outer radius");
+    True(verbatimCmc.Contributor == "sn41lz", "Verbatim CD-R CMC contributor is recorded");
+    True(verbatimCmc.Description.Contains("97m26s66f", StringComparison.Ordinal)
+        && verbatimCmc.Description.Contains("CWLHT-1744 DL14", StringComparison.Ordinal),
+        "Verbatim CD-R CMC preserves the measured disc's ATIP and ring code");
+
+    CdDiscPresetDefinition verbatimCmc43437 = builtIn.CdPresets.Single(
+        value => value.Id == "verbatim-cd-r-cmc-43437");
+    True(verbatimCmc43437.Contributor == "suedexlee", "Verbatim CD-R 43437 contributor is recorded");
+    True(verbatimCmc43437.Description.Contains("CWLHT-1579 A034", StringComparison.Ordinal),
+        "Verbatim CD-R 43437 preserves the measured disc's ring code");
+
+    DvdDiscPresetDefinition hpDvd = builtIn.DvdPresets.Single(
+        value => value.Id == "hp-dvd-plus-r-cmcmag-m01-5001");
+    Equal(23.906486694372042, hpDvd.InnerRadiusMm, "HP DVD+R CMC MAG-M01-00 inner radius");
+    Equal(57.961782720315824, hpDvd.OuterRadiusMm, "HP DVD+R CMC MAG-M01-00 outer radius");
+    True(hpDvd.Contributor == "LinkBarley-1", "HP DVD+R CMC MAG-M01-00 contributor is recorded");
+
+    DvdDiscPresetDefinition lenovoDvd = builtIn.DvdPresets.Single(
+        value => value.Id == "lenovo-thinkplus-dvd-plus-r-1239");
+    True(lenovoDvd.Contributor == "x2ydl", "Lenovo thinkplus DVD+R contributor is recorded");
+    True(lenovoDvd.Description.Contains("CPDR47G-CSMWP03-1239 393T1511", StringComparison.Ordinal),
+        "Lenovo thinkplus DVD+R preserves the measured disc's ring code");
+
+    DvdDiscPresetDefinition philips6849 = builtIn.DvdPresets.Single(
+        value => value.Id == "philips-dvd-plus-r-6849");
+    Equal(23.908301803322303, philips6849.InnerRadiusMm, "PHILIPS DVD+R second batch inner radius");
+    True(philips6849.Contributor == "DBPolp", "PHILIPS DVD+R second batch contributor is recorded");
+    DvdDiscPresetDefinition philipsFirst = builtIn.DvdPresets.Single(
+        value => value.Id == "philips-dvd-plus-r");
+    True(philipsFirst.Description.Contains("CPDR47G-CSMWP03-1239 L304", StringComparison.Ordinal),
+        "PHILIPS DVD+R first batch records its MID and ring code");
+
+    DvdDiscPresetDefinition ronever = builtIn.DvdPresets.Single(
+        value => value.Id == "ronever-dvd-r-cmcmag-am3");
+    Equal(0.0011325572, ronever.PitchLinear, "RONEVER DVD-R linear pitch");
+    Equal(-0.0024193841, ronever.PitchQuadratic, "RONEVER DVD-R quadratic pitch");
+    Equal(0.0015954637, ronever.PitchCubic, "RONEVER DVD-R cubic pitch");
+    True(ronever.Contributor == "jiajia729", "RONEVER DVD-R contributor is recorded");
+
+    DvdDiscPresetDefinition vpl = builtIn.DvdPresets.Single(
+        value => value.Id == "vpl-dvd-r-mcc-03rg20");
+    Equal(24.012425302231147, vpl.InnerRadiusMm, "VPL DVD-R inner radius");
+    True(vpl.Contributor == "Doctor-shengru", "VPL DVD-R contributor is recorded");
+
+    DvdDiscPresetDefinition verbatimRwZe5852 = builtIn.DvdPresets.Single(
+        value => value.Id == "verbatim-dvd-plus-rw-ze5852");
+    True(verbatimRwZe5852.Contributor == "bczhc", "Verbatim DVD+RW ZE5852 contributor is recorded");
+    True(verbatimRwZe5852.Description.Contains("ZE5852-DVRW-Q47G", StringComparison.Ordinal),
+        "Verbatim DVD+RW ZE5852 preserves the measured disc's ring code");
+    DvdDiscPresetDefinition verbatimRwZe5152 = builtIn.DvdPresets.Single(
+        value => value.Id == "verbatim-dvd-plus-rw-ze5152");
+    True(verbatimRwZe5152.Contributor == "00160530", "Verbatim DVD+RW ZE5152 contributor is recorded");
+    True(verbatimRwZe5152.Description.Contains("ZE5152-DVDRW-Q47G", StringComparison.Ordinal),
+        "Verbatim DVD+RW ZE5152 preserves the measured disc's ring code");
+
+    BluRayDiscPresetDefinition ritekPro = builtIn.BluRayPresets!.Single(
+        value => value.Id == "ritek-pro-bd-r-br3");
+    Equal(23.988051132988176, ritekPro.InnerRadiusMm, "RITEK Pro BD-R inner radius");
+    Equal(58.02240348485193, ritekPro.OuterRadiusMm, "RITEK Pro BD-R outer radius");
+    True(ritekPro.Contributor == "bczhc", "RITEK Pro BD-R contributor is recorded");
+    True(ritekPro.Description.Contains("RBD6R027 010", StringComparison.Ordinal),
+        "RITEK Pro BD-R preserves the measured disc's ring code");
+    BluRayDiscPreset cliRitekPro = BluRayDiscPreset.Find(ritekPro.Id);
+    Equal(new BluRayDiscParameters(ritekPro.TotalSectors, 1, ritekPro.InnerRadiusMm, ritekPro.OuterRadiusMm,
+            PitchLinear: ritekPro.PitchLinear, PitchQuadratic: ritekPro.PitchQuadratic,
+            PitchCubic: ritekPro.PitchCubic, UsableSectors: ritekPro.UsableSectors),
+        cliRitekPro.CreateParameters(), "GUI and CLI RITEK Pro BD-R geometry and pitch agree exactly");
+
+    BluRayDiscPresetDefinition mkmBd = builtIn.BluRayPresets!.Single(
+        value => value.Id == "mkm-bd-r-verbatim-ime");
+    Equal(23.962489434873689, mkmBd.InnerRadiusMm, "MKM BD-R inner radius");
+    Equal(57.932193309676293, mkmBd.OuterRadiusMm, "MKM BD-R outer radius");
+    True(mkmBd.Contributor == "lancelkl", "MKM BD-R contributor is recorded");
+    True(mkmBd.Description.Contains("63A00000", StringComparison.Ordinal),
+        "MKM BD-R preserves the measured disc's ring code");
+    BluRayDiscPreset cliMkmBd = BluRayDiscPreset.Find(mkmBd.Id);
+    Equal(new BluRayDiscParameters(mkmBd.TotalSectors, 1, mkmBd.InnerRadiusMm, mkmBd.OuterRadiusMm,
+            PitchLinear: mkmBd.PitchLinear, PitchQuadratic: mkmBd.PitchQuadratic,
+            PitchCubic: mkmBd.PitchCubic, UsableSectors: mkmBd.UsableSectors),
+        cliMkmBd.CreateParameters(), "GUI and CLI MKM BD-R geometry and pitch agree exactly");
 }
 
 static void TestDiscPresetJson()
@@ -695,9 +808,9 @@ static void TestDiscPresetJson()
             "user preset JSON keeps the fixed speed and channel-bit fields");
 
         DiscPresetJsonDocument merged = DiscPresetJsonStore.Merge(builtIn, created);
-        Equal(6, merged.CdPresets.Count, "merged CD preset count");
-        Equal(12, merged.DvdPresets.Count, "merged DVD preset count");
-        Equal(7, merged.BluRayPresets!.Count, "merged Blu-ray preset count");
+        Equal(10, merged.CdPresets.Count, "merged CD preset count");
+        Equal(24, merged.DvdPresets.Count, "merged DVD preset count");
+        Equal(9, merged.BluRayPresets!.Count, "merged Blu-ray preset count");
         DvdDiscPresetDefinition verbatim = merged.DvdPresets.Single(
             value => value.Id == "verbatim-dvd-r-azo-43533");
         Equal(2_297_888U, verbatim.TotalSectors, "merged Verbatim DVD sectors");

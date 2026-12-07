@@ -2,6 +2,7 @@ using System.Globalization;
 using System.IO;
 using System.Text;
 using System.Text.RegularExpressions;
+using DiscImageStudio.Core;
 using DiscImageStudio.Localization;
 using DiscImageStudio.Services;
 using DiscImageStudio.ViewModels;
@@ -198,13 +199,20 @@ internal static class LocalizationTests
     {
         Regex chinese = new(@"[\p{IsCJKUnifiedIdeographs}\p{IsCJKSymbolsandPunctuation}\p{IsHalfwidthandFullwidthForms}]");
         Regex looseOneLetterWord = new(@"(?<![\w\-./\\{])[kKsSvVzZoOuUaAiI] (?=\S)");
+        DiscPresetJsonDocument presets = DiscPresetJsonStore.LoadBuiltIn();
+        HashSet<string> presetNames = new(
+            presets.CdPresets.Select(value => value.DisplayName)
+                .Concat(presets.DvdPresets.Select(value => value.DisplayName))
+                .Concat((presets.BluRayPresets ?? []).Select(value => value.DisplayName)),
+            StringComparer.Ordinal);
         foreach ((string key, Dictionary<string, string> translations) in L.Entries)
         {
             if (!translations.TryGetValue(L.Czech, out string? czech) || string.IsNullOrWhiteSpace(czech)) continue;
             translations.TryGetValue(L.English, out string? english);
             bool hasEnglish = !string.IsNullOrWhiteSpace(english);
             string name = key + " (cs)";
-            Require(!hasEnglish || czech != english || !english!.Contains(' '), name + " is translated, not copied from English");
+            Require(!hasEnglish || czech != english || !english!.Contains(' ') || presetNames.Contains(key),
+                name + " is translated, not copied from English");
             Require(!chinese.IsMatch(czech) || czech == english, name + " contains no untranslated Chinese");
             Require(!czech.Contains("...") && !czech.Contains('\u2014') && !czech.Contains('"') && !czech.Contains('\u201D'),
                 name + " uses Czech typography");

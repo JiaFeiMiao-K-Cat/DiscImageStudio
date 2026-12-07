@@ -33,7 +33,7 @@ CD、DVD、BD 预设都支持可选的 `pitchLinear`、`pitchQuadratic`、`pitch
 ```json
 {
   "id": "verbatim-dvd-r-azo-43533",
-  "displayName": "威宝 DVD-R AZO (43533)（实测）",
+  "displayName": "威宝 DVD-R AZO (43533)",
   "description": "威宝 DVD-R AZO 43533 已验证标定参数：23.9914606277–57.9648936579 mm，共 2,297,888 个扇区；采用三次轨距分布。",
   "totalSectors": 2297888,
   "innerRadiusMm": 23.991460627731737,
@@ -54,8 +54,8 @@ DVD 的 `totalSectors` 必须大于 0 且是 16 的倍数，以满足 ECC Block 
 ```json
 {
   "id": "philips-dvd-plus-r",
-  "displayName": "PHILIPS DVD+R（实测）",
-  "description": "PHILIPS DVD+R 实测标定参数：24.157724–57.881039 mm，共 2,295,104 个扇区；采用三次轨距分布。",
+  "displayName": "PHILIPS DVD+R",
+  "description": "PHILIPS DVD+R 实测标定参数：24.157724–57.881039 mm，共 2,295,104 个扇区；采用三次轨距分布。MID 为 CMC MAG-M01-00，圈码为 CPDR47G-CSMWP03-1239 L304。",
   "totalSectors": 2295104,
   "innerRadiusMm": 24.157723798864616,
   "outerRadiusMm": 57.881039159257099,
@@ -72,6 +72,16 @@ DVD 的 `totalSectors` 必须大于 0 且是 16 的倍数，以满足 ECC Block 
 内置 DVD 实测预设还包括 `verbatim-dvd-plus-r-azo-43498`（威宝 DVD+R AZO (43498)，贡献者 `Disappear9`）、`ritek-dvd-plus-r-e-series`（铼德 DVD+R E时代系列，贡献者 `EternalEve`）和 `ritek-dvd-r-e-series`（铼德 DVD-R E时代系列，贡献者 `bczhc`）。
 
 `verbatim-dvd-plus-r-azo-43498` 的参数为：内半径 `23.954070288547207` mm、外半径 `57.981456053451275` mm、`2,295,104` 扇区，三次项系数 `-1.1055153059816393E-05`、`-1.7233535436312236E-06`、`5.55123860136712E-06`。`ritek-dvd-r-e-series` 的参数为：内半径 `24.063109184084034` mm、外半径 `58.23373375457525` mm、`2,298,496` 扇区，三次项系数 `-3.2229430281730407E-06`、`1.0507210681810583E-05`、`-8.562064227346657E-06`。两者均保留来源数值的完整精度。
+
+## 内置预设目录
+
+内置预设按盘型分组，12 cm 标准盘排在最前，小尺寸标准盘（`cd-74`、`dvd-5-80mm`）置于末尾；实测预设按介质类型排列（CD-R、CD-RW、DVD-R、DVD+R、DVD-RW、DVD+RW、BD-R、BD-RE），同组内按收录顺序排列。贡献者记录在 `contributor` 字段，名称不再附加「（实测）」后缀。
+
+- CD：标准 `cd-80`、`cd-74`；CD-R `ritek-medical-aqua`、`verbatim-azo-43438`、`verbatim-cd-r-cmc-43437`、`verbatim-cd-r-cmc-97-26-66`；CD-RW `verbatim-cd-rw-43480`、`verbatim-cd-rw-95161`、`ritek-cd-rw-excellent-x`。
+- DVD：标准 `dvd-5-120mm`、`dvd-5-80mm`；DVD-R `verbatim-dvd-r-azo-43533`、`verbatim-dvd-r-azo-43523`、`ritek-dvd-r-e-series`、`mrd-data-dvd-r-cmcmag-ae1`、`ronever-dvd-r-cmcmag-am3`、`vpl-dvd-r-mcc-03rg20`；DVD+R `philips-dvd-plus-r`、`ritek-dvd-plus-r-e-series`、`verbatim-dvd-plus-r-azo-43498`、`arita-dvd-plus-r-f16`、`verbatim-dvd-plus-r-ze4302`、`philips-dvd-plus-r-6849`、`hp-dvd-plus-r-cmcmag-m01-5001`、`banana-dvd-plus-r-16x`、`sony-dvd-plus-r-16x`、`lenovo-thinkplus-dvd-plus-r-1239`；DVD-RW `verbatim-dvd-rw-43284-43285`；DVD+RW `verbatim-dvd-plus-rw-94520-95043`、`ritek-dvd-plus-rw-4x`、`verbatim-dvd-plus-rw-ze5852`、`verbatim-dvd-plus-rw-ze5152`。
+- 蓝光：标准 `bd-r-sl-25gb`；BD-R `bd-r-ritek-10x`、`bd-r-ritek-12x`、`bd-r-verbatim-64099`、`bd-r-verbatim-64293`、`ritek-pro-bd-r-br3`、`mkm-bd-r-verbatim-ime`；BD-RE `bd-re-verbatim-43614`。
+
+收录自上游「贡献参数」区的预设均同时提供 MID 与圈码，两者写入说明文本。MID 与圈码完全相同但标定参数不同的贡献暂不收录，避免同一批次出现互相矛盾的预设。
 
 ## 添加 CD 预设
 
@@ -96,7 +106,7 @@ DVD 的 `totalSectors` 必须大于 0 且是 16 的倍数，以满足 ECC Block 
 ```json
 {
   "id": "bd-r-ritek-10x",
-  "displayName": "铼德 BD-R 10x（实测）",
+  "displayName": "铼德 BD-R 10x",
   "description": "实测参数：内半径 23.988221 mm、外半径 58.023235 mm、12,219,392 扇区。",
   "totalSectors": 12219392,
   "innerRadiusMm": 23.98822105616562,

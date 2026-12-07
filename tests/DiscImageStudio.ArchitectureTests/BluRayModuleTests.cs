@@ -98,7 +98,7 @@ internal static class BluRayModuleTests
     {
         BluRayDiscParameters disc = new();
         disc.Validate();
-        Equal(6, BluRayDiscPreset.BuiltIn.Count, "generic and calibrated single-layer presets");
+        Equal(8, BluRayDiscPreset.BuiltIn.Count, "generic and calibrated single-layer presets");
         True(BluRayDiscPreset.BuiltIn.All(preset => preset.LayerCount == 1), "all builtins retain single-layer support");
         Equal(new BluRayDiscParameters(UsableSectors: BluRayDiscParameters.SectorsPerLayer), BluRayDiscPreset.BuiltIn[0].CreateParameters(), "generic geometry remains the first builtin");
         BluRayDiscPreset ritek = BluRayDiscPreset.Find(RitekPresetId);
@@ -126,6 +126,20 @@ internal static class BluRayModuleTests
         True(!ritek12x.InvertMapping && !ritek12x.IsCustom && !ritek12x.IsUserPreset,
             "Ritek BD-R 12x is a normal-polarity builtin");
         True(ritek12x.Contributor == "DeepAQ", "Ritek BD-R 12x contributor is recorded");
+        BluRayDiscPreset ritekPro = BluRayDiscPreset.Find("ritek-pro-bd-r-br3");
+        Equal("铼德 Pro BD-R Excellent (RITEK-BR3-000)", ritekPro.DisplayName, "RITEK Pro BD-R calibrated builtin name");
+        Equal(new BluRayDiscParameters(12_219_392, 1, 23.988051132988176, 58.02240348485193,
+                PitchLinear: -6.703172206112702E-7, PitchQuadratic: -9.70986858204855E-7,
+                PitchCubic: 1.4918398638176533E-6, UsableSectors: 12_219_392),
+            ritekPro.CreateParameters(), "RITEK Pro BD-R geometry and pitch are preserved");
+        True(ritekPro.Contributor == "bczhc", "RITEK Pro BD-R contributor is recorded");
+        BluRayDiscPreset mkmBd = BluRayDiscPreset.Find("mkm-bd-r-verbatim-ime");
+        Equal("三菱 MKM BD-R 金色 (VERBAT-IMe-000)", mkmBd.DisplayName, "MKM BD-R calibrated builtin name");
+        Equal(new BluRayDiscParameters(12_219_392, 1, 23.962489434873689, 57.932193309676293,
+                PitchLinear: 4.2254279084763928E-06, PitchQuadratic: -1.1183050639163096E-05,
+                PitchCubic: 8.5768572531786611E-06, UsableSectors: 12_219_392),
+            mkmBd.CreateParameters(), "MKM BD-R geometry and pitch are preserved");
+        True(mkmBd.Contributor == "lancelkl", "MKM BD-R contributor is recorded");
         BluRayDiscParameters explicitGeometry = new(2048, UsableSectors: 1024);
         BluRayDiscPreset explicitPreset = new("bounded", "Bounded", 1, explicitGeometry);
         Equal(explicitGeometry, explicitPreset.CreateParameters(), "explicit usable capacity is inherited without another deduction");

@@ -1061,15 +1061,6 @@
     "es": "Velocidad de exploración estándar ECMA-130 / ISO/IEC 10149: 1200 mm/s; disco de 120 mm, unos 80 minutos, 359.849 sectores (24,5–56,8 mm).",
     "cs": "ECMA-130 / ISO/IEC 10149, standardní lineární rychlost 1200 mm/s; disk 120 mm, asi 80 minut, 359 849 sektorů (24,5–56,8 mm)."
   },
-  "铼德医疗水蓝盘（实测）": {
-    "zh-CN": "铼德医疗水蓝盘（实测）",
-    "en": "Ritek Medical Aqua (measured)",
-    "zh-TW": "Ritek 醫療水藍盤（實測）",
-    "ja": "Ritek メディカル アクアブルー (実測)",
-    "tr": "Ritek Medical Aqua (ölçülen)",
-    "es": "Ritek Medical Aqua (medido)",
-    "cs": "Ritek Medical Aqua (naměřeno)"
-  },
   "实测参数：内半径 24.911275 mm、外半径 57.931155 mm、359,845 扇区；扫描速度采用 1200 mm/s。MID 为 97m15s17f，圈码为 RSD80M-00009 80。": {
     "zh-CN": "实测参数：内半径 24.911275 mm、外半径 57.931155 mm、359,845 扇区；扫描速度采用 1200 mm/s。MID 为 97m15s17f，圈码为 RSD80M-00009 80。",
     "en": "Measured parameters: inner radius 24.911275 mm, outer radius 57.931155 mm, 359,845 sectors; scanning speed 1200 mm/s. MID: 97m15s17f. Ring code: RSD80M-00009 80.",
@@ -1079,15 +1070,6 @@
     "es": "Parámetros medidos: radio interior 24,911275 mm, radio exterior 57,931155 mm, 359.845 sectores; velocidad de exploración 1200 mm/s. MID: 97m15s17f. Código del anillo: RSD80M-00009 80.",
     "cs": "Naměřené parametry: vnitřní poloměr 24,911275 mm, vnější poloměr 57,931155 mm, 359 845 sektorů; lineární rychlost 1200 mm/s. MID: 97m15s17f. Kód vnitřního prstence: RSD80M-00009 80."
   },
-  "威宝 CD-R AZO (43438)（实测）": {
-    "zh-CN": "威宝 CD-R AZO (43438)（实测）",
-    "en": "Verbatim CD-R AZO (43438) (measured)",
-    "zh-TW": "Verbatim CD-R AZO (43438)（實測）",
-    "ja": "Verbatim CD-R AZO (43438) (実測)",
-    "tr": "Verbatim CD-R AZO (43438) (ölçülen)",
-    "es": "Verbatim CD-R AZO (43438) (medido)",
-    "cs": "Verbatim CD-R AZO (43438) (měřeno)"
-  },
   "实测参数：内半径 24.837775 mm、外半径 58.020875 mm、359,848 扇区；扫描速度采用 1200 mm/s。MID 为 97m34s23f，圈码为 ZE6778-CDR-A80A AZO。": {
     "zh-CN": "实测参数：内半径 24.837775 mm、外半径 58.020875 mm、359,848 扇区；扫描速度采用 1200 mm/s。MID 为 97m34s23f，圈码为 ZE6778-CDR-A80A AZO。",
     "en": "Measured parameters: inner radius 24.837775 mm, outer radius 58.020875 mm, 359,848 sectors; scanning speed 1200 mm/s. MID: 97m34s23f. Ring code: ZE6778-CDR-A80A AZO.",
@@ -1096,15 +1078,6 @@
     "tr": "Ölçülen parametreler: iç yarıçap 24,837775 mm, dış yarıçap 58,020875 mm, 359.848 sektör; tarama hızı 1200 mm/s. MID: 97m34s23f. Halka kodu: ZE6778-CDR-A80A AZO.",
     "es": "Parámetros medidos: radio interior 24,837775 mm, radio exterior 58,020875 mm, 359.848 sectores; velocidad de exploración 1200 mm/s. MID: 97m34s23f. Código del anillo: ZE6778-CDR-A80A AZO.",
     "cs": "Naměřené parametry: vnitřní poloměr 24,837775 mm, vnější poloměr 58,020875 mm, 359 848 sektorů; lineární rychlost 1200 mm/s. MID: 97m34s23f. Kód vnitřního prstence: ZE6778-CDR-A80A AZO."
-  },
-  "威宝 CD-RW (43480)（实测）": {
-    "zh-CN": "威宝 CD-RW (43480)（实测）",
-    "en": "Verbatim CD-RW (43480) (measured)",
-    "zh-TW": "Verbatim CD-RW (43480)（實測）",
-    "ja": "Verbatim CD-RW (43480) (実測)",
-    "tr": "Verbatim CD-RW (43480) (ölçülen)",
-    "es": "Verbatim CD-RW (43480) (medido)",
-    "cs": "Verbatim CD-RW (43480) (měřeno)"
   },
   "实测参数为内半径 24.848240 mm、外半径 58.041084 mm，共 359,849 扇区，其中 359,847 扇区可写。采用三次轨距分布，ATIP 为 97m34s23f，圈码为 31CA0203。": {
     "zh-CN": "实测参数为内半径 24.848240 mm、外半径 58.041084 mm，共 359,849 扇区，其中 359,847 扇区可写。采用三次轨距分布，ATIP 为 97m34s23f，圈码为 31CA0203。",
@@ -1151,15 +1124,6 @@
     "es": "Zona de datos de DVD de 120 mm y una capa (DVD-5) estándar ISO/IEC 16448: 24–58 mm, 2.295.104 sectores.",
     "cs": "Datová oblast standardního jednovrstvého DVD 120 mm (DVD-5) podle ISO/IEC 16448: 24–58 mm, celkem 2 295 104 sektorů."
   },
-  "威宝 DVD-R AZO (43533)（实测）": {
-    "zh-CN": "威宝 DVD-R AZO (43533)（实测）",
-    "en": "Verbatim DVD-R AZO (43533) (measured)",
-    "zh-TW": "Verbatim DVD-R AZO (43533)（實測）",
-    "ja": "Verbatim DVD-R AZO (43533) (実測)",
-    "tr": "Verbatim DVD-R AZO (43533) (ölçülen)",
-    "es": "Verbatim DVD-R AZO (43533) (medido)",
-    "cs": "Verbatim DVD-R AZO (43533) (měřeno)"
-  },
   "威宝 DVD-R AZO 43533 已验证标定参数：23.9914606277–57.9648936579 mm，共 2,297,888 个扇区；采用三次轨距分布。MID 为 MCC 03RG20，圈码为 ZE5788-DVR-J47F4。": {
     "zh-CN": "威宝 DVD-R AZO 43533 已验证标定参数：23.9914606277–57.9648936579 mm，共 2,297,888 个扇区；采用三次轨距分布。MID 为 MCC 03RG20，圈码为 ZE5788-DVR-J47F4。",
     "en": "Verified Verbatim DVD-R AZO 43533 calibration: 23.9914606277–57.9648936579 mm, 2,297,888 sectors; cubic track pitch distribution. MID is MCC 03RG20 and the ring code is ZE5788-DVR-J47F4.",
@@ -1168,15 +1132,6 @@
     "tr": "Doğrulanmış Verbatim DVD-R AZO 43533 kalibrasyonu: 23,9914606277–57,9648936579 mm, 2.297.888 sektör; üçüncü dereceden iz aralığı dağılımı. MID değeri MCC 03RG20, halka kodu ZE5788-DVR-J47F4.",
     "es": "Calibración verificada de Verbatim DVD-R AZO 43533: 23,9914606277–57,9648936579 mm, 2.297.888 sectores; distribución cúbica del paso de pista. El MID es MCC 03RG20 y el código del anillo es ZE5788-DVR-J47F4.",
     "cs": "Ověřená kalibrace Verbatim DVD-R AZO 43533: 23,9914606277–57,9648936579 mm, celkem 2 297 888 sektorů; kubické rozložení rozteče stop. MID je MCC 03RG20 a kód vnitřního prstence je ZE5788-DVR-J47F4."
-  },
-  "威宝 DVD-R AZO (43523)（实测）": {
-    "zh-CN": "威宝 DVD-R AZO (43523)（实测）",
-    "en": "Verbatim DVD-R AZO (43523) (measured)",
-    "zh-TW": "Verbatim DVD-R AZO (43523)（實測）",
-    "ja": "Verbatim DVD-R AZO (43523) (実測)",
-    "tr": "Verbatim DVD-R AZO (43523) (ölçülen)",
-    "es": "Verbatim DVD-R AZO (43523) (medido)",
-    "cs": "Verbatim DVD-R AZO (43523) (měřeno)"
   },
   "威宝 DVD-R AZO 43523 实测标定参数：23.9914606277–57.9648936579 mm，共 2,297,888 个扇区；采用三次轨距分布；参数与 43533 一致。": {
     "zh-CN": "威宝 DVD-R AZO 43523 实测标定参数：23.9914606277–57.9648936579 mm，共 2,297,888 个扇区；采用三次轨距分布；参数与 43533 一致。",
@@ -1187,15 +1142,6 @@
     "es": "Calibración medida de Verbatim DVD-R AZO 43523: 23,9914606277–57,9648936579 mm, 2.297.888 sectores; distribución cúbica del paso de pista; parámetros coinciden con 43533.",
     "cs": "Naměřená kalibrace Verbatim DVD-R AZO 43523: 23,9914606277–57,9648936579 mm, celkem 2 297 888 sektorů; kubické rozložení rozteče stop; parametry odpovídají 43533."
   },
-  "威宝 DVD+R AZO (43498)（实测）": {
-    "zh-CN": "威宝 DVD+R AZO (43498)（实测）",
-    "en": "Verbatim DVD+R AZO (43498) (measured)",
-    "zh-TW": "Verbatim DVD+R AZO (43498)（實測）",
-    "ja": "Verbatim DVD+R AZO (43498) (実測)",
-    "tr": "Verbatim DVD+R AZO (43498) (ölçülen)",
-    "es": "Verbatim DVD+R AZO (43498) (medido)",
-    "cs": "Verbatim DVD+R AZO (43498) (měřeno)"
-  },
   "威宝 DVD+R AZO (43498) 实测标定参数：23.954070–57.981456 mm，共 2,295,104 个扇区；采用三次轨距分布。": {
     "zh-CN": "威宝 DVD+R AZO (43498) 实测标定参数：23.954070–57.981456 mm，共 2,295,104 个扇区；采用三次轨距分布。",
     "en": "Measured Verbatim DVD+R AZO (43498) calibration: 23.954070–57.981456 mm, 2,295,104 sectors; cubic track pitch distribution.",
@@ -1204,15 +1150,6 @@
     "tr": "Ölçülen Verbatim DVD+R AZO (43498) kalibrasyonu: 23,954070–57,981456 mm, 2.295.104 sektör; üçüncü dereceden iz aralığı dağılımı.",
     "es": "Calibración medida de Verbatim DVD+R AZO (43498): 23,954070–57,981456 mm, 2.295.104 sectores; distribución cúbica del paso de pista.",
     "cs": "Naměřená kalibrace Verbatim DVD+R AZO (43498): 23,954070–57,981456 mm, celkem 2 295 104 sektorů; kubické rozložení rozteče stop."
-  },
-  "威宝 DVD+RW (94520 / 95043)（实测）": {
-    "zh-CN": "威宝 DVD+RW (94520 / 95043)（实测）",
-    "en": "Verbatim DVD+RW (94520 / 95043) (measured)",
-    "zh-TW": "Verbatim DVD+RW (94520 / 95043)（實測）",
-    "ja": "Verbatim DVD+RW (94520 / 95043) (実測)",
-    "tr": "Verbatim DVD+RW (94520 / 95043) (ölçülen)",
-    "es": "Verbatim DVD+RW (94520 / 95043) (medido)",
-    "cs": "Verbatim DVD+RW (94520 / 95043) (měřeno)"
   },
   "威宝 DVD+RW 94520 / 95043 实测标定参数：23.980218–57.992243 mm，共 2,295,104 个扇区；采用三次轨距分布。MID 为 MKM A02，圈码为 CC5410-DVRW-Q47H。": {
     "zh-CN": "威宝 DVD+RW 94520 / 95043 实测标定参数：23.980218–57.992243 mm，共 2,295,104 个扇区；采用三次轨距分布。MID 为 MKM A02，圈码为 CC5410-DVRW-Q47H。",
@@ -1223,15 +1160,6 @@
     "es": "Calibración medida de Verbatim DVD+RW 94520 / 95043: 23,980218–57,992243 mm, 2.295.104 sectores, distribución cúbica del paso de pista. MID: MKM A02. Código del anillo: CC5410-DVRW-Q47H.",
     "cs": "Naměřená kalibrace Verbatim DVD+RW 94520 / 95043: 23,980218–57,992243 mm, celkem 2 295 104 sektorů, kubické rozložení rozteče stop. MID: MKM A02. Kód vnitřního prstence: CC5410-DVRW-Q47H."
   },
-  "威宝 DVD-RW (43284 / 43285)（实测）": {
-    "zh-CN": "威宝 DVD-RW (43284 / 43285)（实测）",
-    "en": "Verbatim DVD-RW (43284 / 43285) (measured)",
-    "zh-TW": "Verbatim DVD-RW (43284 / 43285)（實測）",
-    "ja": "Verbatim DVD-RW (43284 / 43285) (実測)",
-    "tr": "Verbatim DVD-RW (43284 / 43285) (ölçülen)",
-    "es": "Verbatim DVD-RW (43284 / 43285) (medido)",
-    "cs": "Verbatim DVD-RW (43284 / 43285) (měřeno)"
-  },
   "威宝 DVD-RW 43284 / 43285 实测标定范围为 23.987195–57.961475 mm，共 2,297,888 个扇区。采用三次轨距分布，MID 为 MCC 01RW4X，圈码为 CD2260-DVRW-E47B2。": {
     "zh-CN": "威宝 DVD-RW 43284 / 43285 实测标定范围为 23.987195–57.961475 mm，共 2,297,888 个扇区。采用三次轨距分布，MID 为 MCC 01RW4X，圈码为 CD2260-DVRW-E47B2。",
     "en": "Measured calibration for Verbatim DVD-RW 43284 / 43285 spans 23.987195–57.961475 mm across 2,297,888 sectors. It uses a cubic track pitch distribution. The MID is MCC 01RW4X and the ring code is CD2260-DVRW-E47B2.",
@@ -1240,33 +1168,6 @@
     "tr": "Verbatim DVD-RW 43284 / 43285 için ölçülen kalibrasyon aralığı 23,987195–57,961475 mm olup toplam 2.297.888 sektörü kapsar. Üçüncü dereceden iz aralığı dağılımı kullanılır. MID değeri MCC 01RW4X, halka kodu CD2260-DVRW-E47B2’dir.",
     "es": "El intervalo de calibración medido de Verbatim DVD-RW 43284 / 43285 es de 23,987195 a 57,961475 mm, con 2.297.888 sectores. Usa una distribución cúbica del paso de pista. El MID es MCC 01RW4X y el código del anillo es CD2260-DVRW-E47B2.",
     "cs": "Naměřený rozsah kalibrace pro Verbatim DVD-RW 43284 / 43285 je 23,987195–57,961475 mm při celkovém počtu 2 297 888 sektorů. Používá se kubické rozložení rozteče stop. MID je MCC 01RW4X a kód vnitřního prstence je CD2260-DVRW-E47B2."
-  },
-  "PHILIPS DVD+R（实测）": {
-    "zh-CN": "PHILIPS DVD+R（实测）",
-    "en": "PHILIPS DVD+R (measured)",
-    "zh-TW": "PHILIPS DVD+R（實測）",
-    "ja": "PHILIPS DVD+R (実測)",
-    "tr": "PHILIPS DVD+R (ölçülen)",
-    "es": "PHILIPS DVD+R (medido)",
-    "cs": "PHILIPS DVD+R (měřeno)"
-  },
-  "PHILIPS DVD+R 实测标定参数：24.157724–57.881039 mm，共 2,295,104 个扇区；采用三次轨距分布。": {
-    "zh-CN": "PHILIPS DVD+R 实测标定参数：24.157724–57.881039 mm，共 2,295,104 个扇区；采用三次轨距分布。",
-    "en": "Measured PHILIPS DVD+R calibration: 24.157724–57.881039 mm, 2,295,104 sectors; cubic track pitch distribution.",
-    "zh-TW": "PHILIPS DVD+R 實測校準參數：24.157724–57.881039 mm，共 2,295,104 個磁區；採用三次軌距分布。",
-    "ja": "PHILIPS DVD+R の実測キャリブレーション: 24.157724–57.881039 mm、2,295,104 セクター。3 次のトラック ピッチ分布を使用。",
-    "tr": "Ölçülen PHILIPS DVD+R kalibrasyonu: 24,157724–57,881039 mm, 2.295.104 sektör; üçüncü dereceden iz aralığı dağılımı.",
-    "es": "Calibración medida de PHILIPS DVD+R: 24,157724–57,881039 mm, 2.295.104 sectores; distribución cúbica del paso de pista.",
-    "cs": "Naměřená kalibrace PHILIPS DVD+R: 24,157724–57,881039 mm, celkem 2 295 104 sektorů; kubické rozložení rozteče stop."
-  },
-  "铼德 DVD+R E时代系列（实测）": {
-    "zh-CN": "铼德 DVD+R E时代系列（实测）",
-    "en": "Ritek DVD+R E-Series (measured)",
-    "zh-TW": "Ritek DVD+R E時代系列（實測）",
-    "ja": "Ritek DVD+R E シリーズ (実測)",
-    "tr": "Ritek DVD+R E Serisi (ölçülen)",
-    "es": "Ritek DVD+R E-Series (medido)",
-    "cs": "Ritek DVD+R E-Series (měřeno)"
   },
   "铼德 DVD+R E时代系列实测标定参数：24.0482013258–58.0264881612 mm，共 2,295,104 个扇区；采用三次轨距分布。": {
     "zh-CN": "铼德 DVD+R E时代系列实测标定参数：24.0482013258–58.0264881612 mm，共 2,295,104 个扇区；采用三次轨距分布。",
@@ -1277,15 +1178,6 @@
     "es": "Calibración medida de Ritek DVD+R E-Series: 24,0482013258–58,0264881612 mm, 2.295.104 sectores; distribución cúbica del paso de pista.",
     "cs": "Naměřená kalibrace Ritek DVD+R E-Series: 24,0482013258–58,0264881612 mm, celkem 2 295 104 sektorů; kubické rozložení rozteče stop."
   },
-  "铼德 Excellent X DVD+RW 4×（实测）": {
-    "zh-CN": "铼德 Excellent X DVD+RW 4×（实测）",
-    "en": "RiTEK Excellent X DVD+RW 4× (measured)",
-    "zh-TW": "錸德 Excellent X DVD+RW 4×（實測）",
-    "ja": "RiTEK Excellent X DVD+RW 4× (実測)",
-    "tr": "RiTEK Excellent X DVD+RW 4× (ölçülen)",
-    "es": "RiTEK Excellent X DVD+RW 4× (medido)",
-    "cs": "RiTEK Excellent X DVD+RW 4× (měřeno)"
-  },
   "铼德 Excellent X DVD+RW 4× 实测标定参数（MID RITEK-004-48，圈码 VW47H-01062，见 Discussions #191）：23.941751–58.143818 mm，共 2,295,104 个扇区；采用三次轨距分布。已在该盘片的 DVD+RW 覆写刻录中整盘写入。": {
     "zh-CN": "铼德 Excellent X DVD+RW 4× 实测标定参数（MID RITEK-004-48，圈码 VW47H-01062，见 Discussions #191）：23.941751–58.143818 mm，共 2,295,104 个扇区；采用三次轨距分布。已在该盘片的 DVD+RW 覆写刻录中整盘写入。",
     "en": "Measured RiTEK Excellent X DVD+RW 4× calibration (MID RITEK-004-48, ring code VW47H-01062, see Discussion #191): 23.941751–58.143818 mm, 2,295,104 sectors, cubic track pitch distribution. A full-disc DVD+RW overwrite burn was completed on this disc.",
@@ -1294,24 +1186,6 @@
     "tr": "Ölçülen RiTEK Excellent X DVD+RW 4× kalibrasyonu (MID RITEK-004-48, halka kodu VW47H-01062, bkz. Discussion #191): 23,941751–58,143818 mm, 2.295.104 sektör, üçüncü dereceden iz aralığı dağılımı. Bu diskin tamamına DVD+RW üzerine yazma işlemi tamamlandı.",
     "es": "Calibración medida de RiTEK Excellent X DVD+RW 4× (MID RITEK-004-48, código del anillo VW47H-01062, véase Discussion #191): 23,941751–58,143818 mm, 2.295.104 sectores, distribución cúbica del paso de pista. Se completó una sobrescritura DVD+RW de todo este disco.",
     "cs": "Naměřená kalibrace RiTEK Excellent X DVD+RW 4× (MID RITEK-004-48, kód vnitřního prstence VW47H-01062, viz Discussion #191): 23,941751–58,143818 mm, celkem 2 295 104 sektorů, kubické rozložení rozteče stop. Bylo dokončeno vypalování s přepsáním celého disku DVD+RW."
-  },
-  "铼德 DVD-R E时代系列（实测）": {
-    "zh-CN": "铼德 DVD-R E时代系列（实测）",
-    "en": "Ritek DVD-R E-Series (measured)",
-    "zh-TW": "Ritek DVD-R E時代系列（實測）",
-    "ja": "Ritek DVD-R E シリーズ (実測)",
-    "tr": "Ritek DVD-R E Serisi (ölçülen)",
-    "es": "Ritek DVD-R E-Series (medido)",
-    "cs": "Ritek DVD-R E-Series (měřeno)"
-  },
-  "铼德 DVD-R E时代系列实测标定参数：24.0631091841–58.2337337546 mm，共 2,298,496 个扇区；采用三次轨距分布。": {
-    "zh-CN": "铼德 DVD-R E时代系列实测标定参数：24.0631091841–58.2337337546 mm，共 2,298,496 个扇区；采用三次轨距分布。",
-    "en": "Measured Ritek DVD-R E-Series calibration: 24.0631091841–58.2337337546 mm, 2,298,496 sectors; cubic track pitch distribution.",
-    "zh-TW": "Ritek DVD-R E時代系列實測校準參數：24.0631091841–58.2337337546 mm，共 2,298,496 個磁區；採用三次軌距分布。",
-    "ja": "Ritek DVD-R E シリーズの実測キャリブレーション: 24.0631091841–58.2337337546 mm、2,298,496 セクター。3 次のトラック ピッチ分布を使用。",
-    "tr": "Ölçülen Ritek DVD-R E Serisi kalibrasyonu: 24,0631091841–58,2337337546 mm, 2.298.496 sektör; üçüncü dereceden iz aralığı dağılımı.",
-    "es": "Calibración medida de Ritek DVD-R E-Series: 24,0631091841–58,2337337546 mm, 2.298.496 sectores; distribución cúbica del paso de pista.",
-    "cs": "Naměřená kalibrace Ritek DVD-R E-Series: 24,0631091841–58,2337337546 mm, celkem 2 298 496 sektorů; kubické rozložení rozteče stop."
   },
   "标准 8cm 单层 DVD": {
     "zh-CN": "标准 8cm 单层 DVD",
@@ -1349,15 +1223,6 @@
     "es": "Zona de datos de BD-R de una capa estándar ISO/IEC 30190: 24–58 mm, 12.219.392 sectores.",
     "cs": "Datová oblast standardního jednovrstvého BD-R podle ISO/IEC 30190: 24–58 mm, celkem 12 219 392 sektorů."
   },
-  "铼德 BD-R 10x（实测）": {
-    "zh-CN": "铼德 BD-R 10x（实测）",
-    "en": "Ritek BD-R 10x (measured)",
-    "zh-TW": "Ritek BD-R 10x（實測）",
-    "ja": "Ritek BD-R 10x (実測)",
-    "tr": "Ritek BD-R 10x (ölçülen)",
-    "es": "Ritek BD-R 10x (medido)",
-    "cs": "Ritek BD-R 10x (naměřeno)"
-  },
   "实测参数：内半径 23.988221 mm、外半径 58.023235 mm、12,219,392 扇区。MID 为 RITEK-BR2，圈码为 RBD4R015D 001。": {
     "zh-CN": "实测参数：内半径 23.988221 mm、外半径 58.023235 mm、12,219,392 扇区。MID 为 RITEK-BR2，圈码为 RBD4R015D 001。",
     "en": "Measured parameters: inner radius 23.988221 mm, outer radius 58.023235 mm, 12,219,392 sectors. MID: RITEK-BR2. Ring code: RBD4R015D 001.",
@@ -1366,33 +1231,6 @@
     "tr": "Ölçülen parametreler: iç yarıçap 23,988221 mm, dış yarıçap 58,023235 mm, 12.219.392 sektör. MID: RITEK-BR2. Halka kodu: RBD4R015D 001.",
     "es": "Parámetros medidos: radio interior 23,988221 mm, radio exterior 58,023235 mm, 12.219.392 sectores. MID: RITEK-BR2. Código del anillo: RBD4R015D 001.",
     "cs": "Naměřené parametry: vnitřní poloměr 23,988221 mm, vnější poloměr 58,023235 mm, 12 219 392 sektorů. MID: RITEK-BR2. Kód vnitřního prstence: RBD4R015D 001."
-  },
-  "铼德 BD-R 12x（实测）": {
-    "zh-CN": "铼德 BD-R 12x（实测）",
-    "en": "Ritek BD-R 12x (measured)",
-    "zh-TW": "Ritek BD-R 12x（實測）",
-    "ja": "Ritek BD-R 12x (実測)",
-    "tr": "Ritek BD-R 12x (ölçülen)",
-    "es": "Ritek BD-R 12x (medido)",
-    "cs": "Ritek BD-R 12x (měřeno)"
-  },
-  "实测参数：内半径 23.987950 mm、外半径 58.022360 mm、12,219,392 扇区。": {
-    "zh-CN": "实测参数：内半径 23.987950 mm、外半径 58.022360 mm、12,219,392 扇区。",
-    "en": "Measured parameters: inner radius 23.987950 mm, outer radius 58.022360 mm, 12,219,392 sectors.",
-    "zh-TW": "實測參數：內半徑 23.987950 mm、外半徑 58.022360 mm、12,219,392 磁區。",
-    "ja": "実測パラメーター: 内半径 23.987950 mm、外半径 58.022360 mm、12,219,392 セクター。",
-    "tr": "Ölçülen parametreler: iç yarıçap 23,987950 mm, dış yarıçap 58,022360 mm, 12.219.392 sektör.",
-    "es": "Parámetros medidos: radio interior 23,987950 mm, radio exterior 58,022360 mm, 12.219.392 sectores.",
-    "cs": "Naměřené parametry: vnitřní poloměr 23,987950 mm, vnější poloměr 58,022360 mm, 12 219 392 sektorů."
-  },
-  "威宝 BD-R (64099)（实测）": {
-    "zh-CN": "威宝 BD-R (64099)（实测）",
-    "en": "Verbatim BD-R (64099) (measured)",
-    "zh-TW": "Verbatim BD-R (64099)（實測）",
-    "ja": "Verbatim BD-R (64099) (実測)",
-    "tr": "Verbatim BD-R (64099) (ölçülen)",
-    "es": "Verbatim BD-R (64099) (medido)",
-    "cs": "Verbatim BD-R (64099) (měřeno)"
   },
   "实测参数：内半径 23.987042 mm、外半径 57.987960 mm、12,219,392 扇区。MID 为 CMCMAG-BA5，圈码为 CMBR6DV5.3 S-0525 002。": {
     "zh-CN": "实测参数：内半径 23.987042 mm、外半径 57.987960 mm、12,219,392 扇区。MID 为 CMCMAG-BA5，圈码为 CMBR6DV5.3 S-0525 002。",
@@ -1403,15 +1241,6 @@
     "es": "Parámetros medidos: radio interior 23,987042 mm, radio exterior 57,987960 mm, 12.219.392 sectores. MID: CMCMAG-BA5. Código del anillo: CMBR6DV5.3 S-0525 002.",
     "cs": "Naměřené parametry: vnitřní poloměr 23,987042 mm, vnější poloměr 57,987960 mm, 12 219 392 sektorů. MID: CMCMAG-BA5. Kód vnitřního prstence: CMBR6DV5.3 S-0525 002."
   },
-  "威宝 BD-R (64293)（实测）": {
-    "zh-CN": "威宝 BD-R (64293)（实测）",
-    "en": "Verbatim BD-R (64293) (measured)",
-    "zh-TW": "Verbatim BD-R (64293)（實測）",
-    "ja": "Verbatim BD-R (64293) (実測)",
-    "tr": "Verbatim BD-R (64293) (ölçülen)",
-    "es": "Verbatim BD-R (64293) (medido)",
-    "cs": "Verbatim BD-R (64293) (měřeno)"
-  },
   "实测参数：内半径 23.987042 mm、外半径 57.987960 mm、12,219,392 扇区；参数与 64099 一致。": {
     "zh-CN": "实测参数：内半径 23.987042 mm、外半径 57.987960 mm、12,219,392 扇区；参数与 64099 一致。",
     "en": "Measured parameters: inner radius 23.987042 mm, outer radius 57.987960 mm, 12,219,392 sectors; parameters match 64099.",
@@ -1420,15 +1249,6 @@
     "tr": "Ölçülen parametreler: iç yarıçap 23,987042 mm, dış yarıçap 57,987960 mm, 12.219.392 sektör; parametreler 64099 ile aynı.",
     "es": "Parámetros medidos: radio interior 23,987042 mm, radio exterior 57,987960 mm, 12.219.392 sectores; parámetros coinciden con 64099.",
     "cs": "Naměřené parametry: vnitřní poloměr 23,987042 mm, vnější poloměr 57,987960 mm, 12 219 392 sektorů; parametry odpovídají 64099."
-  },
-  "威宝 BD-RE (43614)（实测）": {
-    "zh-CN": "威宝 BD-RE (43614)（实测）",
-    "en": "Verbatim BD-RE (43614) (measured)",
-    "zh-TW": "Verbatim BD-RE (43614)（實測）",
-    "ja": "Verbatim BD-RE (43614) (実測)",
-    "tr": "Verbatim BD-RE (43614) (ölçülen)",
-    "es": "Verbatim BD-RE (43614) (medido)",
-    "cs": "Verbatim BD-RE (43614) (měřeno)"
   },
   "实测内半径 23.987216 mm、外半径 57.988779 mm，共 12,219,392 扇区。MID 为 CMCMAG-CN2，圈码为 CSBE2DV10 S-0525 003。": {
     "zh-CN": "实测内半径 23.987216 mm、外半径 57.988779 mm，共 12,219,392 扇区。MID 为 CMCMAG-CN2，圈码为 CSBE2DV10 S-0525 003。",
@@ -1456,5 +1276,509 @@
     "tr": "Oluşturma parametreleri arayüzde el ile ayarlandı. Kalıcı olarak saklamak için kullanıcı önayar JSON'ına kaydedin.",
     "es": "Los parámetros de generación se han ajustado manualmente. Guárdalos como preajuste de usuario para conservarlos.",
     "cs": "Parametry generování jste upravili ručně. Chcete-li je zachovat, uložte je jako uživatelskou předvolbu."
+  },
+  "铼德医疗水蓝盘": {
+    "zh-CN": "铼德医疗水蓝盘",
+    "en": "Ritek Medical Aqua",
+    "zh-TW": "Ritek 醫療水藍盤",
+    "ja": "Ritek メディカル アクアブルー",
+    "tr": "Ritek Medical Aqua",
+    "es": "Ritek Medical Aqua",
+    "cs": "Ritek Medical Aqua"
+  },
+  "威宝 CD-R AZO (43438)": {
+    "zh-CN": "威宝 CD-R AZO (43438)",
+    "en": "Verbatim CD-R AZO (43438)",
+    "zh-TW": "Verbatim CD-R AZO (43438)",
+    "ja": "Verbatim CD-R AZO (43438)",
+    "tr": "Verbatim CD-R AZO (43438)",
+    "es": "Verbatim CD-R AZO (43438)",
+    "cs": "Verbatim CD-R AZO (43438)"
+  },
+  "威宝 CD-RW (43480)": {
+    "zh-CN": "威宝 CD-RW (43480)",
+    "en": "Verbatim CD-RW (43480)",
+    "zh-TW": "Verbatim CD-RW (43480)",
+    "ja": "Verbatim CD-RW (43480)",
+    "tr": "Verbatim CD-RW (43480)",
+    "es": "Verbatim CD-RW (43480)",
+    "cs": "Verbatim CD-RW (43480)"
+  },
+  "威宝 DVD-R AZO (43533)": {
+    "zh-CN": "威宝 DVD-R AZO (43533)",
+    "en": "Verbatim DVD-R AZO (43533)",
+    "zh-TW": "Verbatim DVD-R AZO (43533)",
+    "ja": "Verbatim DVD-R AZO (43533)",
+    "tr": "Verbatim DVD-R AZO (43533)",
+    "es": "Verbatim DVD-R AZO (43533)",
+    "cs": "Verbatim DVD-R AZO (43533)"
+  },
+  "威宝 DVD-R AZO (43523)": {
+    "zh-CN": "威宝 DVD-R AZO (43523)",
+    "en": "Verbatim DVD-R AZO (43523)",
+    "zh-TW": "Verbatim DVD-R AZO (43523)",
+    "ja": "Verbatim DVD-R AZO (43523)",
+    "tr": "Verbatim DVD-R AZO (43523)",
+    "es": "Verbatim DVD-R AZO (43523)",
+    "cs": "Verbatim DVD-R AZO (43523)"
+  },
+  "威宝 DVD+R AZO (43498)": {
+    "zh-CN": "威宝 DVD+R AZO (43498)",
+    "en": "Verbatim DVD+R AZO (43498)",
+    "zh-TW": "Verbatim DVD+R AZO (43498)",
+    "ja": "Verbatim DVD+R AZO (43498)",
+    "tr": "Verbatim DVD+R AZO (43498)",
+    "es": "Verbatim DVD+R AZO (43498)",
+    "cs": "Verbatim DVD+R AZO (43498)"
+  },
+  "威宝 DVD+RW (94520 / 95043)": {
+    "zh-CN": "威宝 DVD+RW (94520 / 95043)",
+    "en": "Verbatim DVD+RW (94520 / 95043)",
+    "zh-TW": "Verbatim DVD+RW (94520 / 95043)",
+    "ja": "Verbatim DVD+RW (94520 / 95043)",
+    "tr": "Verbatim DVD+RW (94520 / 95043)",
+    "es": "Verbatim DVD+RW (94520 / 95043)",
+    "cs": "Verbatim DVD+RW (94520 / 95043)"
+  },
+  "威宝 DVD-RW (43284 / 43285)": {
+    "zh-CN": "威宝 DVD-RW (43284 / 43285)",
+    "en": "Verbatim DVD-RW (43284 / 43285)",
+    "zh-TW": "Verbatim DVD-RW (43284 / 43285)",
+    "ja": "Verbatim DVD-RW (43284 / 43285)",
+    "tr": "Verbatim DVD-RW (43284 / 43285)",
+    "es": "Verbatim DVD-RW (43284 / 43285)",
+    "cs": "Verbatim DVD-RW (43284 / 43285)"
+  },
+  "PHILIPS DVD+R": {
+    "zh-CN": "PHILIPS DVD+R",
+    "en": "PHILIPS DVD+R",
+    "zh-TW": "PHILIPS DVD+R",
+    "ja": "PHILIPS DVD+R",
+    "tr": "PHILIPS DVD+R",
+    "es": "PHILIPS DVD+R",
+    "cs": "PHILIPS DVD+R"
+  },
+  "铼德 DVD+R E时代系列": {
+    "zh-CN": "铼德 DVD+R E时代系列",
+    "en": "Ritek DVD+R E-Series",
+    "zh-TW": "Ritek DVD+R E時代系列",
+    "ja": "Ritek DVD+R E シリーズ",
+    "tr": "Ritek DVD+R E Serisi",
+    "es": "Ritek DVD+R E-Series",
+    "cs": "Ritek DVD+R E-Series"
+  },
+  "铼德 Excellent X DVD+RW 4×": {
+    "zh-CN": "铼德 Excellent X DVD+RW 4×",
+    "en": "RiTEK Excellent X DVD+RW 4×",
+    "zh-TW": "錸德 Excellent X DVD+RW 4×",
+    "ja": "RiTEK Excellent X DVD+RW 4×",
+    "tr": "RiTEK Excellent X DVD+RW 4×",
+    "es": "RiTEK Excellent X DVD+RW 4×",
+    "cs": "RiTEK Excellent X DVD+RW 4×"
+  },
+  "铼德 DVD-R E时代系列": {
+    "zh-CN": "铼德 DVD-R E时代系列",
+    "en": "Ritek DVD-R E-Series",
+    "zh-TW": "Ritek DVD-R E時代系列",
+    "ja": "Ritek DVD-R E シリーズ",
+    "tr": "Ritek DVD-R E Serisi",
+    "es": "Ritek DVD-R E-Series",
+    "cs": "Ritek DVD-R E-Series"
+  },
+  "铼德 BD-R 10x": {
+    "zh-CN": "铼德 BD-R 10x",
+    "en": "Ritek BD-R 10x",
+    "zh-TW": "Ritek BD-R 10x",
+    "ja": "Ritek BD-R 10x",
+    "tr": "Ritek BD-R 10x",
+    "es": "Ritek BD-R 10x",
+    "cs": "Ritek BD-R 10x"
+  },
+  "铼德 BD-R 12x": {
+    "zh-CN": "铼德 BD-R 12x",
+    "en": "Ritek BD-R 12x",
+    "zh-TW": "Ritek BD-R 12x",
+    "ja": "Ritek BD-R 12x",
+    "tr": "Ritek BD-R 12x",
+    "es": "Ritek BD-R 12x",
+    "cs": "Ritek BD-R 12x"
+  },
+  "威宝 BD-R (64099)": {
+    "zh-CN": "威宝 BD-R (64099)",
+    "en": "Verbatim BD-R (64099)",
+    "zh-TW": "Verbatim BD-R (64099)",
+    "ja": "Verbatim BD-R (64099)",
+    "tr": "Verbatim BD-R (64099)",
+    "es": "Verbatim BD-R (64099)",
+    "cs": "Verbatim BD-R (64099)"
+  },
+  "威宝 BD-R (64293)": {
+    "zh-CN": "威宝 BD-R (64293)",
+    "en": "Verbatim BD-R (64293)",
+    "zh-TW": "Verbatim BD-R (64293)",
+    "ja": "Verbatim BD-R (64293)",
+    "tr": "Verbatim BD-R (64293)",
+    "es": "Verbatim BD-R (64293)",
+    "cs": "Verbatim BD-R (64293)"
+  },
+  "威宝 BD-RE (43614)": {
+    "zh-CN": "威宝 BD-RE (43614)",
+    "en": "Verbatim BD-RE (43614)",
+    "zh-TW": "Verbatim BD-RE (43614)",
+    "ja": "Verbatim BD-RE (43614)",
+    "tr": "Verbatim BD-RE (43614)",
+    "es": "Verbatim BD-RE (43614)",
+    "cs": "Verbatim BD-RE (43614)"
+  },
+  "PHILIPS DVD+R 实测标定参数：24.157724–57.881039 mm，共 2,295,104 个扇区；采用三次轨距分布。MID 为 CMC MAG-M01-00，圈码为 CPDR47G-CSMWP03-1239 L304。": {
+    "zh-CN": "PHILIPS DVD+R 实测标定参数：24.157724–57.881039 mm，共 2,295,104 个扇区；采用三次轨距分布。MID 为 CMC MAG-M01-00，圈码为 CPDR47G-CSMWP03-1239 L304。",
+    "en": "Measured PHILIPS DVD+R calibration: 24.157724–57.881039 mm, 2,295,104 sectors; cubic track pitch distribution. MID: CMC MAG-M01-00. Ring code: CPDR47G-CSMWP03-1239 L304.",
+    "zh-TW": "PHILIPS DVD+R 實測校準參數：24.157724–57.881039 mm，共 2,295,104 個磁區；採用三次軌距分布。MID 為 CMC MAG-M01-00，圈碼為 CPDR47G-CSMWP03-1239 L304。",
+    "ja": "PHILIPS DVD+R の実測キャリブレーション: 24.157724–57.881039 mm、2,295,104 セクター。3 次のトラック ピッチ分布を使用。MID は CMC MAG-M01-00、リングコードは CPDR47G-CSMWP03-1239 L304。",
+    "tr": "Ölçülen PHILIPS DVD+R kalibrasyonu: 24,157724–57,881039 mm, 2.295.104 sektör; üçüncü dereceden iz aralığı dağılımı. MID: CMC MAG-M01-00. Halka kodu: CPDR47G-CSMWP03-1239 L304.",
+    "es": "Calibración medida de PHILIPS DVD+R: 24,157724–57,881039 mm, 2.295.104 sectores; distribución cúbica del paso de pista. MID: CMC MAG-M01-00. Código del anillo: CPDR47G-CSMWP03-1239 L304.",
+    "cs": "Naměřená kalibrace PHILIPS DVD+R: 24,157724–57,881039 mm, celkem 2 295 104 sektorů; kubické rozložení rozteče stop. MID: CMC MAG-M01-00. Kód vnitřního prstence: CPDR47G-CSMWP03-1239 L304."
+  },
+  "铼德 DVD-R E时代系列实测标定参数：24.0631091841–58.2337337546 mm，共 2,298,496 个扇区；采用三次轨距分布。MID 为 RITEKF1，圈码为 DR5F6O-PW104。": {
+    "zh-CN": "铼德 DVD-R E时代系列实测标定参数：24.0631091841–58.2337337546 mm，共 2,298,496 个扇区；采用三次轨距分布。MID 为 RITEKF1，圈码为 DR5F6O-PW104。",
+    "en": "Measured Ritek DVD-R E-Series calibration: 24.0631091841–58.2337337546 mm, 2,298,496 sectors; cubic track pitch distribution. MID: RITEKF1. Ring code: DR5F6O-PW104.",
+    "zh-TW": "Ritek DVD-R E時代系列實測校準參數：24.0631091841–58.2337337546 mm，共 2,298,496 個磁區；採用三次軌距分布。MID 為 RITEKF1，圈碼為 DR5F6O-PW104。",
+    "ja": "Ritek DVD-R E シリーズの実測キャリブレーション: 24.0631091841–58.2337337546 mm、2,298,496 セクター。3 次のトラック ピッチ分布を使用。MID は RITEKF1、リングコードは DR5F6O-PW104。",
+    "tr": "Ölçülen Ritek DVD-R E Serisi kalibrasyonu: 24,0631091841–58,2337337546 mm, 2.298.496 sektör; üçüncü dereceden iz aralığı dağılımı. MID: RITEKF1. Halka kodu: DR5F6O-PW104.",
+    "es": "Calibración medida de Ritek DVD-R E-Series: 24,0631091841–58,2337337546 mm, 2.298.496 sectores; distribución cúbica del paso de pista. MID: RITEKF1. Código del anillo: DR5F6O-PW104.",
+    "cs": "Naměřená kalibrace Ritek DVD-R E-Series: 24,0631091841–58,2337337546 mm, celkem 2 298 496 sektorů; kubické rozložení rozteče stop. MID: RITEKF1. Kód vnitřního prstence: DR5F6O-PW104."
+  },
+  "实测参数：内半径 23.987950 mm、外半径 58.022360 mm、12,219,392 扇区。MID 为 RITEK-BR3-000，圈码为 RBD6R027 009。": {
+    "zh-CN": "实测参数：内半径 23.987950 mm、外半径 58.022360 mm、12,219,392 扇区。MID 为 RITEK-BR3-000，圈码为 RBD6R027 009。",
+    "en": "Measured parameters: inner radius 23.987950 mm, outer radius 58.022360 mm, 12,219,392 sectors. MID: RITEK-BR3-000. Ring code: RBD6R027 009.",
+    "zh-TW": "實測參數：內半徑 23.987950 mm、外半徑 58.022360 mm、12,219,392 磁區。MID 為 RITEK-BR3-000，圈碼為 RBD6R027 009。",
+    "ja": "実測パラメーター: 内半径 23.987950 mm、外半径 58.022360 mm、12,219,392 セクター。MID は RITEK-BR3-000、リングコードは RBD6R027 009。",
+    "tr": "Ölçülen parametreler: iç yarıçap 23,987950 mm, dış yarıçap 58,022360 mm, 12.219.392 sektör. MID: RITEK-BR3-000. Halka kodu: RBD6R027 009.",
+    "es": "Parámetros medidos: radio interior 23,987950 mm, radio exterior 58,022360 mm, 12.219.392 sectores. MID: RITEK-BR3-000. Código del anillo: RBD6R027 009.",
+    "cs": "Naměřené parametry: vnitřní poloměr 23,987950 mm, vnější poloměr 58,022360 mm, 12 219 392 sektorů. MID: RITEK-BR3-000. Kód vnitřního prstence: RBD6R027 009."
+  },
+  "铼德 Excellent X CD-RW 4-12x": {
+    "zh-CN": "铼德 Excellent X CD-RW 4-12x",
+    "en": "RiTEK Excellent X CD-RW 4-12x",
+    "zh-TW": "錸德 Excellent X CD-RW 4-12x",
+    "ja": "RiTEK Excellent X CD-RW 4-12x",
+    "tr": "RiTEK Excellent X CD-RW 4-12x",
+    "es": "RiTEK Excellent X CD-RW 4-12x",
+    "cs": "RiTEK Excellent X CD-RW 4-12x"
+  },
+  "实测参数：内半径 25.139422 mm、外半径 58.097242 mm，共 359,849 扇区，其中 359,847 扇区可写；采用三次轨距分布。MID 为 97m10s00f，圈码为 RWD80A-02044。": {
+    "zh-CN": "实测参数：内半径 25.139422 mm、外半径 58.097242 mm，共 359,849 扇区，其中 359,847 扇区可写；采用三次轨距分布。MID 为 97m10s00f，圈码为 RWD80A-02044。",
+    "en": "Measured parameters: inner radius 25.139422 mm, outer radius 58.097242 mm, 359,849 sectors (359,847 writable); cubic track pitch distribution. MID: 97m10s00f. Ring code: RWD80A-02044.",
+    "zh-TW": "實測參數：內半徑 25.139422 mm、外半徑 58.097242 mm，共 359,849 磁區，其中 359,847 磁區可寫入；採用三次軌距分布。MID 為 97m10s00f，圈碼為 RWD80A-02044。",
+    "ja": "実測パラメーター: 内半径 25.139422 mm、外半径 58.097242 mm、359,849 セクター（うち 359,847 セクター書き込み可能）。3 次のトラックピッチ分布を使用。MID は 97m10s00f、リングコードは RWD80A-02044。",
+    "tr": "Ölçülen parametreler: iç yarıçap 25,139422 mm, dış yarıçap 58,097242 mm, 359.849 sektör (359.847 sektör yazılabilir); üçüncü dereceden iz aralığı dağılımı. MID: 97m10s00f. Halka kodu: RWD80A-02044.",
+    "es": "Parámetros medidos: radio interior 25,139422 mm, radio exterior 58,097242 mm, 359.849 sectores (359.847 escribibles); distribución cúbica del paso de pista. MID: 97m10s00f. Código del anillo: RWD80A-02044.",
+    "cs": "Naměřené parametry: vnitřní poloměr 25,139422 mm, vnější poloměr 58,097242 mm, 359 849 sektorů (359 847 zapisovatelných); kubické rozložení rozteče stop. MID: 97m10s00f. Kód vnitřního prstence: RWD80A-02044."
+  },
+  "威宝 CD-RW (95161)": {
+    "zh-CN": "威宝 CD-RW (95161)",
+    "en": "Verbatim CD-RW (95161)",
+    "zh-TW": "Verbatim CD-RW (95161)",
+    "ja": "Verbatim CD-RW (95161)",
+    "tr": "Verbatim CD-RW (95161)",
+    "es": "Verbatim CD-RW (95161)",
+    "cs": "Verbatim CD-RW (95161)"
+  },
+  "实测参数：内半径 24.848579 mm、外半径 58.041114 mm，共 359,849 扇区，其中 359,847 扇区可写；等轨距。MID 为 97m34s23f，圈码为 ZE6236-CDRW-Q80D。": {
+    "zh-CN": "实测参数：内半径 24.848579 mm、外半径 58.041114 mm，共 359,849 扇区，其中 359,847 扇区可写；等轨距。MID 为 97m34s23f，圈码为 ZE6236-CDRW-Q80D。",
+    "en": "Measured parameters: inner radius 24.848579 mm, outer radius 58.041114 mm, 359,849 sectors (359,847 writable); constant track pitch. MID: 97m34s23f. Ring code: ZE6236-CDRW-Q80D.",
+    "zh-TW": "實測參數：內半徑 24.848579 mm、外半徑 58.041114 mm，共 359,849 磁區，其中 359,847 磁區可寫入；等軌距。MID 為 97m34s23f，圈碼為 ZE6236-CDRW-Q80D。",
+    "ja": "実測パラメーター: 内半径 24.848579 mm、外半径 58.041114 mm、359,849 セクター（うち 359,847 セクター書き込み可能）。一定トラックピッチ。MID は 97m34s23f、リングコードは ZE6236-CDRW-Q80D。",
+    "tr": "Ölçülen parametreler: iç yarıçap 24,848579 mm, dış yarıçap 58,041114 mm, 359.849 sektör (359.847 sektör yazılabilir); sabit iz aralığı. MID: 97m34s23f. Halka kodu: ZE6236-CDRW-Q80D.",
+    "es": "Parámetros medidos: radio interior 24,848579 mm, radio exterior 58,041114 mm, 359.849 sectores (359.847 escribibles); paso de pista constante. MID: 97m34s23f. Código del anillo: ZE6236-CDRW-Q80D.",
+    "cs": "Naměřené parametry: vnitřní poloměr 24,848579 mm, vnější poloměr 58,041114 mm, 359 849 sektorů (359 847 zapisovatelných); konstantní rozteč stop. MID: 97m34s23f. Kód vnitřního prstence: ZE6236-CDRW-Q80D."
+  },
+  "威宝 CD-R (43437)": {
+    "zh-CN": "威宝 CD-R (43437)",
+    "en": "Verbatim CD-R (43437)",
+    "zh-TW": "Verbatim CD-R (43437)",
+    "ja": "Verbatim CD-R (43437)",
+    "tr": "Verbatim CD-R (43437)",
+    "es": "Verbatim CD-R (43437)",
+    "cs": "Verbatim CD-R (43437)"
+  },
+  "实测参数：内半径 25.276695 mm、外半径 58.283311 mm，共 359,844 扇区，其中 359,842 扇区可写；采用三次轨距分布。MID 为 97m26s66f，圈码为 CD-R 80 CWLHT-1579 A034。": {
+    "zh-CN": "实测参数：内半径 25.276695 mm、外半径 58.283311 mm，共 359,844 扇区，其中 359,842 扇区可写；采用三次轨距分布。MID 为 97m26s66f，圈码为 CD-R 80 CWLHT-1579 A034。",
+    "en": "Measured parameters: inner radius 25.276695 mm, outer radius 58.283311 mm, 359,844 sectors (359,842 writable); cubic track pitch distribution. MID: 97m26s66f. Ring code: CD-R 80 CWLHT-1579 A034.",
+    "zh-TW": "實測參數：內半徑 25.276695 mm、外半徑 58.283311 mm，共 359,844 磁區，其中 359,842 磁區可寫入；採用三次軌距分布。MID 為 97m26s66f，圈碼為 CD-R 80 CWLHT-1579 A034。",
+    "ja": "実測パラメーター: 内半径 25.276695 mm、外半径 58.283311 mm、359,844 セクター（うち 359,842 セクター書き込み可能）。3 次のトラックピッチ分布を使用。MID は 97m26s66f、リングコードは CD-R 80 CWLHT-1579 A034。",
+    "tr": "Ölçülen parametreler: iç yarıçap 25,276695 mm, dış yarıçap 58,283311 mm, 359.844 sektör (359.842 sektör yazılabilir); üçüncü dereceden iz aralığı dağılımı. MID: 97m26s66f. Halka kodu: CD-R 80 CWLHT-1579 A034.",
+    "es": "Parámetros medidos: radio interior 25,276695 mm, radio exterior 58,283311 mm, 359.844 sectores (359.842 escribibles); distribución cúbica del paso de pista. MID: 97m26s66f. Código del anillo: CD-R 80 CWLHT-1579 A034.",
+    "cs": "Naměřené parametry: vnitřní poloměr 25,276695 mm, vnější poloměr 58,283311 mm, 359 844 sektorů (359 842 zapisovatelných); kubické rozložení rozteče stop. MID: 97m26s66f. Kód vnitřního prstence: CD-R 80 CWLHT-1579 A034."
+  },
+  "威宝 CD-R CMC (97m26s66f)": {
+    "zh-CN": "威宝 CD-R CMC (97m26s66f)",
+    "en": "Verbatim CD-R CMC (97m26s66f)",
+    "zh-TW": "Verbatim CD-R CMC (97m26s66f)",
+    "ja": "Verbatim CD-R CMC (97m26s66f)",
+    "tr": "Verbatim CD-R CMC (97m26s66f)",
+    "es": "Verbatim CD-R CMC (97m26s66f)",
+    "cs": "Verbatim CD-R CMC (97m26s66f)"
+  },
+  "实测参数：内半径 25.279875 mm、外半径 58.284625 mm，共 359,844 扇区，其中 359,842 扇区可写；等轨距。MID 为 97m26s66f（CMC Magnetics 浅色染料批次），圈码为 CD-R 80 CWLHT-1744 DL14。": {
+    "zh-CN": "实测参数：内半径 25.279875 mm、外半径 58.284625 mm，共 359,844 扇区，其中 359,842 扇区可写；等轨距。MID 为 97m26s66f（CMC Magnetics 浅色染料批次），圈码为 CD-R 80 CWLHT-1744 DL14。",
+    "en": "Measured parameters: inner radius 25.279875 mm, outer radius 58.284625 mm, 359,844 sectors (359,842 writable); constant track pitch. MID: 97m26s66f (CMC Magnetics light-dye batch). Ring code: CD-R 80 CWLHT-1744 DL14.",
+    "zh-TW": "實測參數：內半徑 25.279875 mm、外半徑 58.284625 mm，共 359,844 磁區，其中 359,842 磁區可寫入；等軌距。MID 為 97m26s66f（CMC Magnetics 淺色染料批次），圈碼為 CD-R 80 CWLHT-1744 DL14。",
+    "ja": "実測パラメーター: 内半径 25.279875 mm、外半径 58.284625 mm、359,844 セクター（うち 359,842 セクター書き込み可能）。一定トラックピッチ。MID は 97m26s66f（CMC Magnetics 淡色染料バッチ）、リングコードは CD-R 80 CWLHT-1744 DL14。",
+    "tr": "Ölçülen parametreler: iç yarıçap 25,279875 mm, dış yarıçap 58,284625 mm, 359.844 sektör (359.842 sektör yazılabilir); sabit iz aralığı. MID: 97m26s66f (CMC Magnetics açık renkli boya partisi). Halka kodu: CD-R 80 CWLHT-1744 DL14.",
+    "es": "Parámetros medidos: radio interior 25,279875 mm, radio exterior 58,284625 mm, 359.844 sectores (359.842 escribibles); paso de pista constante. MID: 97m26s66f (lote de tinte claro de CMC Magnetics). Código del anillo: CD-R 80 CWLHT-1744 DL14.",
+    "cs": "Naměřené parametry: vnitřní poloměr 25,279875 mm, vnější poloměr 58,284625 mm, 359 844 sektorů (359 842 zapisovatelných); konstantní rozteč stop. MID: 97m26s66f (šarže se světlým barvivem CMC Magnetics). Kód vnitřního prstence: CD-R 80 CWLHT-1744 DL14."
+  },
+  "Mr.DATA DVD-R 8X (CMC MAG. AE1)": {
+    "zh-CN": "Mr.DATA DVD-R 8X (CMC MAG. AE1)",
+    "en": "Mr.DATA DVD-R 8X (CMC MAG. AE1)",
+    "zh-TW": "Mr.DATA DVD-R 8X (CMC MAG. AE1)",
+    "ja": "Mr.DATA DVD-R 8X (CMC MAG. AE1)",
+    "tr": "Mr.DATA DVD-R 8X (CMC MAG. AE1)",
+    "es": "Mr.DATA DVD-R 8X (CMC MAG. AE1)",
+    "cs": "Mr.DATA DVD-R 8X (CMC MAG. AE1)"
+  },
+  "实测参数：内半径 23.986161 mm、外半径 57.961045 mm，共 2,297,888 个扇区；等轨距。MID 为 CMC MAG. AE1，圈码为 CMDR47G-CAEMM07-002。": {
+    "zh-CN": "实测参数：内半径 23.986161 mm、外半径 57.961045 mm，共 2,297,888 个扇区；等轨距。MID 为 CMC MAG. AE1，圈码为 CMDR47G-CAEMM07-002。",
+    "en": "Measured parameters: inner radius 23.986161 mm, outer radius 57.961045 mm, 2,297,888 sectors; constant track pitch. MID: CMC MAG. AE1. Ring code: CMDR47G-CAEMM07-002.",
+    "zh-TW": "實測參數：內半徑 23.986161 mm、外半徑 57.961045 mm，共 2,297,888 個磁區；等軌距。MID 為 CMC MAG. AE1，圈碼為 CMDR47G-CAEMM07-002。",
+    "ja": "実測パラメーター: 内半径 23.986161 mm、外半径 57.961045 mm、2,297,888 セクター。一定トラックピッチ。MID は CMC MAG. AE1、リングコードは CMDR47G-CAEMM07-002。",
+    "tr": "Ölçülen parametreler: iç yarıçap 23,986161 mm, dış yarıçap 57,961045 mm, 2.297.888 sektör; sabit iz aralığı. MID: CMC MAG. AE1. Halka kodu: CMDR47G-CAEMM07-002.",
+    "es": "Parámetros medidos: radio interior 23,986161 mm, radio exterior 57,961045 mm, 2.297.888 sectores; paso de pista constante. MID: CMC MAG. AE1. Código del anillo: CMDR47G-CAEMM07-002.",
+    "cs": "Naměřené parametry: vnitřní poloměr 23,986161 mm, vnější poloměr 57,961045 mm, 2 297 888 sektorů; konstantní rozteč stop. MID: CMC MAG. AE1. Kód vnitřního prstence: CMDR47G-CAEMM07-002."
+  },
+  "RONEVER DVD-R 16X (CMC MAG. AM3)": {
+    "zh-CN": "RONEVER DVD-R 16X (CMC MAG. AM3)",
+    "en": "RONEVER DVD-R 16X (CMC MAG. AM3)",
+    "zh-TW": "RONEVER DVD-R 16X (CMC MAG. AM3)",
+    "ja": "RONEVER DVD-R 16X (CMC MAG. AM3)",
+    "tr": "RONEVER DVD-R 16X (CMC MAG. AM3)",
+    "es": "RONEVER DVD-R 16X (CMC MAG. AM3)",
+    "cs": "RONEVER DVD-R 16X (CMC MAG. AM3)"
+  },
+  "实测参数：内半径 23.966791 mm、外半径 57.955004 mm，共 2,297,888 个扇区；采用三次轨距分布。MID 为 CMC MAG. AM3，圈码为 CMDR47G-CFMWM03-6865 65GR1817。": {
+    "zh-CN": "实测参数：内半径 23.966791 mm、外半径 57.955004 mm，共 2,297,888 个扇区；采用三次轨距分布。MID 为 CMC MAG. AM3，圈码为 CMDR47G-CFMWM03-6865 65GR1817。",
+    "en": "Measured parameters: inner radius 23.966791 mm, outer radius 57.955004 mm, 2,297,888 sectors; cubic track pitch distribution. MID: CMC MAG. AM3. Ring code: CMDR47G-CFMWM03-6865 65GR1817.",
+    "zh-TW": "實測參數：內半徑 23.966791 mm、外半徑 57.955004 mm，共 2,297,888 個磁區；採用三次軌距分布。MID 為 CMC MAG. AM3，圈碼為 CMDR47G-CFMWM03-6865 65GR1817。",
+    "ja": "実測パラメーター: 内半径 23.966791 mm、外半径 57.955004 mm、2,297,888 セクター。3 次のトラックピッチ分布を使用。MID は CMC MAG. AM3、リングコードは CMDR47G-CFMWM03-6865 65GR1817。",
+    "tr": "Ölçülen parametreler: iç yarıçap 23,966791 mm, dış yarıçap 57,955004 mm, 2.297.888 sektör; üçüncü dereceden iz aralığı dağılımı. MID: CMC MAG. AM3. Halka kodu: CMDR47G-CFMWM03-6865 65GR1817.",
+    "es": "Parámetros medidos: radio interior 23,966791 mm, radio exterior 57,955004 mm, 2.297.888 sectores; distribución cúbica del paso de pista. MID: CMC MAG. AM3. Código del anillo: CMDR47G-CFMWM03-6865 65GR1817.",
+    "cs": "Naměřené parametry: vnitřní poloměr 23,966791 mm, vnější poloměr 57,955004 mm, 2 297 888 sektorů; kubické rozložení rozteče stop. MID: CMC MAG. AM3. Kód vnitřního prstence: CMDR47G-CFMWM03-6865 65GR1817."
+  },
+  "VPL 魏派乐 DVD-R 白梅花 (MCC 03RG20)": {
+    "zh-CN": "VPL 魏派乐 DVD-R 白梅花 (MCC 03RG20)",
+    "en": "VPL DVD-R White Plum (MCC 03RG20)",
+    "zh-TW": "VPL 魏派樂 DVD-R 白梅花 (MCC 03RG20)",
+    "ja": "VPL DVD-R 白梅 (MCC 03RG20)",
+    "tr": "VPL DVD-R Beyaz Erik Çiçeği (MCC 03RG20)",
+    "es": "VPL DVD-R Flor de Ciruelo Blanca (MCC 03RG20)",
+    "cs": "VPL DVD-R Bílý květ švestky (MCC 03RG20)"
+  },
+  "实测参数：内半径 24.012425 mm、外半径 58.075151 mm，共 2,297,888 个扇区；采用三次轨距分布。MID 为 MCC 03RG20，圈码为 0190929091502B。": {
+    "zh-CN": "实测参数：内半径 24.012425 mm、外半径 58.075151 mm，共 2,297,888 个扇区；采用三次轨距分布。MID 为 MCC 03RG20，圈码为 0190929091502B。",
+    "en": "Measured parameters: inner radius 24.012425 mm, outer radius 58.075151 mm, 2,297,888 sectors; cubic track pitch distribution. MID: MCC 03RG20. Ring code: 0190929091502B.",
+    "zh-TW": "實測參數：內半徑 24.012425 mm、外半徑 58.075151 mm，共 2,297,888 個磁區；採用三次軌距分布。MID 為 MCC 03RG20，圈碼為 0190929091502B。",
+    "ja": "実測パラメーター: 内半径 24.012425 mm、外半径 58.075151 mm、2,297,888 セクター。3 次のトラックピッチ分布を使用。MID は MCC 03RG20、リングコードは 0190929091502B。",
+    "tr": "Ölçülen parametreler: iç yarıçap 24,012425 mm, dış yarıçap 58,075151 mm, 2.297.888 sektör; üçüncü dereceden iz aralığı dağılımı. MID: MCC 03RG20. Halka kodu: 0190929091502B.",
+    "es": "Parámetros medidos: radio interior 24,012425 mm, radio exterior 58,075151 mm, 2.297.888 sectores; distribución cúbica del paso de pista. MID: MCC 03RG20. Código del anillo: 0190929091502B.",
+    "cs": "Naměřené parametry: vnitřní poloměr 24,012425 mm, vnější poloměr 58,075151 mm, 2 297 888 sektorů; kubické rozložení rozteče stop. MID: MCC 03RG20. Kód vnitřního prstence: 0190929091502B."
+  },
+  "PHILIPS DVD+R (CSMWP03-6849)": {
+    "zh-CN": "PHILIPS DVD+R (CSMWP03-6849)",
+    "en": "PHILIPS DVD+R (CSMWP03-6849)",
+    "zh-TW": "PHILIPS DVD+R (CSMWP03-6849)",
+    "ja": "PHILIPS DVD+R (CSMWP03-6849)",
+    "tr": "PHILIPS DVD+R (CSMWP03-6849)",
+    "es": "PHILIPS DVD+R (CSMWP03-6849)",
+    "cs": "PHILIPS DVD+R (CSMWP03-6849)"
+  },
+  "实测参数：内半径 23.908302 mm、外半径 57.962540 mm，共 2,295,104 个扇区；采用三次轨距分布。MID 为 CMC MAG-M01-00，圈码为 CPDR47G-CSMWP03-6849 49CA0316。": {
+    "zh-CN": "实测参数：内半径 23.908302 mm、外半径 57.962540 mm，共 2,295,104 个扇区；采用三次轨距分布。MID 为 CMC MAG-M01-00，圈码为 CPDR47G-CSMWP03-6849 49CA0316。",
+    "en": "Measured parameters: inner radius 23.908302 mm, outer radius 57.962540 mm, 2,295,104 sectors; cubic track pitch distribution. MID: CMC MAG-M01-00. Ring code: CPDR47G-CSMWP03-6849 49CA0316.",
+    "zh-TW": "實測參數：內半徑 23.908302 mm、外半徑 57.962540 mm，共 2,295,104 個磁區；採用三次軌距分布。MID 為 CMC MAG-M01-00，圈碼為 CPDR47G-CSMWP03-6849 49CA0316。",
+    "ja": "実測パラメーター: 内半径 23.908302 mm、外半径 57.962540 mm、2,295,104 セクター。3 次のトラックピッチ分布を使用。MID は CMC MAG-M01-00、リングコードは CPDR47G-CSMWP03-6849 49CA0316。",
+    "tr": "Ölçülen parametreler: iç yarıçap 23,908302 mm, dış yarıçap 57,962540 mm, 2.295.104 sektör; üçüncü dereceden iz aralığı dağılımı. MID: CMC MAG-M01-00. Halka kodu: CPDR47G-CSMWP03-6849 49CA0316.",
+    "es": "Parámetros medidos: radio interior 23,908302 mm, radio exterior 57,962540 mm, 2.295.104 sectores; distribución cúbica del paso de pista. MID: CMC MAG-M01-00. Código del anillo: CPDR47G-CSMWP03-6849 49CA0316.",
+    "cs": "Naměřené parametry: vnitřní poloměr 23,908302 mm, vnější poloměr 57,962540 mm, 2 295 104 sektorů; kubické rozložení rozteče stop. MID: CMC MAG-M01-00. Kód vnitřního prstence: CPDR47G-CSMWP03-6849 49CA0316."
+  },
+  "徕德 ARITA DVD+R (RITEK-F16-01)": {
+    "zh-CN": "徕德 ARITA DVD+R (RITEK-F16-01)",
+    "en": "ARITA DVD+R (RITEK-F16-01)",
+    "zh-TW": "徠德 ARITA DVD+R (RITEK-F16-01)",
+    "ja": "ARITA DVD+R (RITEK-F16-01)",
+    "tr": "ARITA DVD+R (RITEK-F16-01)",
+    "es": "ARITA DVD+R (RITEK-F16-01)",
+    "cs": "ARITA DVD+R (RITEK-F16-01)"
+  },
+  "实测参数：内半径 23.961391 mm、外半径 58.055959 mm，共 2,295,104 个扇区；采用三次轨距分布。MID 为 RITEK-F16-01，圈码为 UL0505100。": {
+    "zh-CN": "实测参数：内半径 23.961391 mm、外半径 58.055959 mm，共 2,295,104 个扇区；采用三次轨距分布。MID 为 RITEK-F16-01，圈码为 UL0505100。",
+    "en": "Measured parameters: inner radius 23.961391 mm, outer radius 58.055959 mm, 2,295,104 sectors; cubic track pitch distribution. MID: RITEK-F16-01. Ring code: UL0505100.",
+    "zh-TW": "實測參數：內半徑 23.961391 mm、外半徑 58.055959 mm，共 2,295,104 個磁區；採用三次軌距分布。MID 為 RITEK-F16-01，圈碼為 UL0505100。",
+    "ja": "実測パラメーター: 内半径 23.961391 mm、外半径 58.055959 mm、2,295,104 セクター。3 次のトラックピッチ分布を使用。MID は RITEK-F16-01、リングコードは UL0505100。",
+    "tr": "Ölçülen parametreler: iç yarıçap 23,961391 mm, dış yarıçap 58,055959 mm, 2.295.104 sektör; üçüncü dereceden iz aralığı dağılımı. MID: RITEK-F16-01. Halka kodu: UL0505100.",
+    "es": "Parámetros medidos: radio interior 23,961391 mm, radio exterior 58,055959 mm, 2.295.104 sectores; distribución cúbica del paso de pista. MID: RITEK-F16-01. Código del anillo: UL0505100.",
+    "cs": "Naměřené parametry: vnitřní poloměr 23,961391 mm, vnější poloměr 58,055959 mm, 2 295 104 sektorů; kubické rozložení rozteče stop. MID: RITEK-F16-01. Kód vnitřního prstence: UL0505100."
+  },
+  "威宝 DVD+R 紫盒 (MCC-004-00)": {
+    "zh-CN": "威宝 DVD+R 紫盒 (MCC-004-00)",
+    "en": "Verbatim DVD+R Purple Box (MCC-004-00)",
+    "zh-TW": "Verbatim DVD+R 紫盒 (MCC-004-00)",
+    "ja": "Verbatim DVD+R 紫箱 (MCC-004-00)",
+    "tr": "Verbatim DVD+R Mor Kutu (MCC-004-00)",
+    "es": "Verbatim DVD+R Caja Morada (MCC-004-00)",
+    "cs": "Verbatim DVD+R Fialová krabice (MCC-004-00)"
+  },
+  "实测参数：内半径 23.951609 mm、外半径 57.978773 mm，共 2,295,104 个扇区；采用三次轨距分布。MID 为 MCC-004-00，圈码为 ZE4302-DVR-T47D。": {
+    "zh-CN": "实测参数：内半径 23.951609 mm、外半径 57.978773 mm，共 2,295,104 个扇区；采用三次轨距分布。MID 为 MCC-004-00，圈码为 ZE4302-DVR-T47D。",
+    "en": "Measured parameters: inner radius 23.951609 mm, outer radius 57.978773 mm, 2,295,104 sectors; cubic track pitch distribution. MID: MCC-004-00. Ring code: ZE4302-DVR-T47D.",
+    "zh-TW": "實測參數：內半徑 23.951609 mm、外半徑 57.978773 mm，共 2,295,104 個磁區；採用三次軌距分布。MID 為 MCC-004-00，圈碼為 ZE4302-DVR-T47D。",
+    "ja": "実測パラメーター: 内半径 23.951609 mm、外半径 57.978773 mm、2,295,104 セクター。3 次のトラックピッチ分布を使用。MID は MCC-004-00、リングコードは ZE4302-DVR-T47D。",
+    "tr": "Ölçülen parametreler: iç yarıçap 23,951609 mm, dış yarıçap 57,978773 mm, 2.295.104 sektör; üçüncü dereceden iz aralığı dağılımı. MID: MCC-004-00. Halka kodu: ZE4302-DVR-T47D.",
+    "es": "Parámetros medidos: radio interior 23,951609 mm, radio exterior 57,978773 mm, 2.295.104 sectores; distribución cúbica del paso de pista. MID: MCC-004-00. Código del anillo: ZE4302-DVR-T47D.",
+    "cs": "Naměřené parametry: vnitřní poloměr 23,951609 mm, vnější poloměr 57,978773 mm, 2 295 104 sektorů; kubické rozložení rozteče stop. MID: MCC-004-00. Kód vnitřního prstence: ZE4302-DVR-T47D."
+  },
+  "惠普 DVD+R 16x (CMC MAG-M01-00 / 5001)": {
+    "zh-CN": "惠普 DVD+R 16x (CMC MAG-M01-00 / 5001)",
+    "en": "HP DVD+R 16x (CMC MAG-M01-00 / 5001)",
+    "zh-TW": "HP DVD+R 16x (CMC MAG-M01-00 / 5001)",
+    "ja": "HP DVD+R 16x (CMC MAG-M01-00 / 5001)",
+    "tr": "HP DVD+R 16x (CMC MAG-M01-00 / 5001)",
+    "es": "HP DVD+R 16x (CMC MAG-M01-00 / 5001)",
+    "cs": "HP DVD+R 16x (CMC MAG-M01-00 / 5001)"
+  },
+  "实测参数：内半径 23.906487 mm、外半径 57.961783 mm，共 2,295,104 个扇区；采用三次轨距分布。MID 为 CMC MAG-M01-00，圈码为 CPDR47G-CSMWP03-5001 13AA0206。": {
+    "zh-CN": "实测参数：内半径 23.906487 mm、外半径 57.961783 mm，共 2,295,104 个扇区；采用三次轨距分布。MID 为 CMC MAG-M01-00，圈码为 CPDR47G-CSMWP03-5001 13AA0206。",
+    "en": "Measured parameters: inner radius 23.906487 mm, outer radius 57.961783 mm, 2,295,104 sectors; cubic track pitch distribution. MID: CMC MAG-M01-00. Ring code: CPDR47G-CSMWP03-5001 13AA0206.",
+    "zh-TW": "實測參數：內半徑 23.906487 mm、外半徑 57.961783 mm，共 2,295,104 個磁區；採用三次軌距分布。MID 為 CMC MAG-M01-00，圈碼為 CPDR47G-CSMWP03-5001 13AA0206。",
+    "ja": "実測パラメーター: 内半径 23.906487 mm、外半径 57.961783 mm、2,295,104 セクター。3 次のトラックピッチ分布を使用。MID は CMC MAG-M01-00、リングコードは CPDR47G-CSMWP03-5001 13AA0206。",
+    "tr": "Ölçülen parametreler: iç yarıçap 23,906487 mm, dış yarıçap 57,961783 mm, 2.295.104 sektör; üçüncü dereceden iz aralığı dağılımı. MID: CMC MAG-M01-00. Halka kodu: CPDR47G-CSMWP03-5001 13AA0206.",
+    "es": "Parámetros medidos: radio interior 23,906487 mm, radio exterior 57,961783 mm, 2.295.104 sectores; distribución cúbica del paso de pista. MID: CMC MAG-M01-00. Código del anillo: CPDR47G-CSMWP03-5001 13AA0206.",
+    "cs": "Naměřené parametry: vnitřní poloměr 23,906487 mm, vnější poloměr 57,961783 mm, 2 295 104 sektorů; kubické rozložení rozteče stop. MID: CMC MAG-M01-00. Kód vnitřního prstence: CPDR47G-CSMWP03-5001 13AA0206."
+  },
+  "香蕉 DVD+R 16x (MCC 004-00)": {
+    "zh-CN": "香蕉 DVD+R 16x (MCC 004-00)",
+    "en": "Banana DVD+R 16x (MCC 004-00)",
+    "zh-TW": "香蕉 DVD+R 16x (MCC 004-00)",
+    "ja": "バナナ DVD+R 16x (MCC 004-00)",
+    "tr": "Muz DVD+R 16x (MCC 004-00)",
+    "es": "Plátano DVD+R 16x (MCC 004-00)",
+    "cs": "Banán DVD+R 16x (MCC 004-00)"
+  },
+  "实测参数：内半径 24.098022 mm、外半径 58.025617 mm，共 2,295,104 个扇区；采用三次轨距分布。MID 为 MCC 004-00，圈码为 PR25014-P16。": {
+    "zh-CN": "实测参数：内半径 24.098022 mm、外半径 58.025617 mm，共 2,295,104 个扇区；采用三次轨距分布。MID 为 MCC 004-00，圈码为 PR25014-P16。",
+    "en": "Measured parameters: inner radius 24.098022 mm, outer radius 58.025617 mm, 2,295,104 sectors; cubic track pitch distribution. MID: MCC 004-00. Ring code: PR25014-P16.",
+    "zh-TW": "實測參數：內半徑 24.098022 mm、外半徑 58.025617 mm，共 2,295,104 個磁區；採用三次軌距分布。MID 為 MCC 004-00，圈碼為 PR25014-P16。",
+    "ja": "実測パラメーター: 内半径 24.098022 mm、外半径 58.025617 mm、2,295,104 セクター。3 次のトラックピッチ分布を使用。MID は MCC 004-00、リングコードは PR25014-P16。",
+    "tr": "Ölçülen parametreler: iç yarıçap 24,098022 mm, dış yarıçap 58,025617 mm, 2.295.104 sektör; üçüncü dereceden iz aralığı dağılımı. MID: MCC 004-00. Halka kodu: PR25014-P16.",
+    "es": "Parámetros medidos: radio interior 24,098022 mm, radio exterior 58,025617 mm, 2.295.104 sectores; distribución cúbica del paso de pista. MID: MCC 004-00. Código del anillo: PR25014-P16.",
+    "cs": "Naměřené parametry: vnitřní poloměr 24,098022 mm, vnější poloměr 58,025617 mm, 2 295 104 sektorů; kubické rozložení rozteče stop. MID: MCC 004-00. Kód vnitřního prstence: PR25014-P16."
+  },
+  "SONY DVD+R 16X (SONY-D21-00)": {
+    "zh-CN": "SONY DVD+R 16X (SONY-D21-00)",
+    "en": "SONY DVD+R 16X (SONY-D21-00)",
+    "zh-TW": "SONY DVD+R 16X (SONY-D21-00)",
+    "ja": "SONY DVD+R 16X (SONY-D21-00)",
+    "tr": "SONY DVD+R 16X (SONY-D21-00)",
+    "es": "SONY DVD+R 16X (SONY-D21-00)",
+    "cs": "SONY DVD+R 16X (SONY-D21-00)"
+  },
+  "联想 thinkplus DVD+R (CMC MAG-M01-00)": {
+    "zh-CN": "联想 thinkplus DVD+R (CMC MAG-M01-00)",
+    "en": "Lenovo thinkplus DVD+R (CMC MAG-M01-00)",
+    "zh-TW": "聯想 thinkplus DVD+R (CMC MAG-M01-00)",
+    "ja": "Lenovo thinkplus DVD+R (CMC MAG-M01-00)",
+    "tr": "Lenovo thinkplus DVD+R (CMC MAG-M01-00)",
+    "es": "Lenovo thinkplus DVD+R (CMC MAG-M01-00)",
+    "cs": "Lenovo thinkplus DVD+R (CMC MAG-M01-00)"
+  },
+  "实测参数：内半径 24.157783 mm、外半径 57.881046 mm，共 2,295,104 个扇区；采用三次轨距分布。MID 为 CMC MAG-M01-00，圈码为 CPDR47G-CSMWP03-1239 393T1511。": {
+    "zh-CN": "实测参数：内半径 24.157783 mm、外半径 57.881046 mm，共 2,295,104 个扇区；采用三次轨距分布。MID 为 CMC MAG-M01-00，圈码为 CPDR47G-CSMWP03-1239 393T1511。",
+    "en": "Measured parameters: inner radius 24.157783 mm, outer radius 57.881046 mm, 2,295,104 sectors; cubic track pitch distribution. MID: CMC MAG-M01-00. Ring code: CPDR47G-CSMWP03-1239 393T1511.",
+    "zh-TW": "實測參數：內半徑 24.157783 mm、外半徑 57.881046 mm，共 2,295,104 個磁區；採用三次軌距分布。MID 為 CMC MAG-M01-00，圈碼為 CPDR47G-CSMWP03-1239 393T1511。",
+    "ja": "実測パラメーター: 内半径 24.157783 mm、外半径 57.881046 mm、2,295,104 セクター。3 次のトラックピッチ分布を使用。MID は CMC MAG-M01-00、リングコードは CPDR47G-CSMWP03-1239 393T1511。",
+    "tr": "Ölçülen parametreler: iç yarıçap 24,157783 mm, dış yarıçap 57,881046 mm, 2.295.104 sektör; üçüncü dereceden iz aralığı dağılımı. MID: CMC MAG-M01-00. Halka kodu: CPDR47G-CSMWP03-1239 393T1511.",
+    "es": "Parámetros medidos: radio interior 24,157783 mm, radio exterior 57,881046 mm, 2.295.104 sectores; distribución cúbica del paso de pista. MID: CMC MAG-M01-00. Código del anillo: CPDR47G-CSMWP03-1239 393T1511.",
+    "cs": "Naměřené parametry: vnitřní poloměr 24,157783 mm, vnější poloměr 57,881046 mm, 2 295 104 sektorů; kubické rozložení rozteče stop. MID: CMC MAG-M01-00. Kód vnitřního prstence: CPDR47G-CSMWP03-1239 393T1511."
+  },
+  "威宝 DVD+RW 94520 (ZE5852-DVRW-Q47G)": {
+    "zh-CN": "威宝 DVD+RW 94520 (ZE5852-DVRW-Q47G)",
+    "en": "Verbatim DVD+RW 94520 (ZE5852-DVRW-Q47G)",
+    "zh-TW": "Verbatim DVD+RW 94520 (ZE5852-DVRW-Q47G)",
+    "ja": "Verbatim DVD+RW 94520 (ZE5852-DVRW-Q47G)",
+    "tr": "Verbatim DVD+RW 94520 (ZE5852-DVRW-Q47G)",
+    "es": "Verbatim DVD+RW 94520 (ZE5852-DVRW-Q47G)",
+    "cs": "Verbatim DVD+RW 94520 (ZE5852-DVRW-Q47G)"
+  },
+  "实测参数：内半径 23.981349 mm、外半径 57.992701 mm，共 2,295,104 个扇区；采用三次轨距分布。MID 为 MKM A02，圈码为 ZE5852-DVRW-Q47G。": {
+    "zh-CN": "实测参数：内半径 23.981349 mm、外半径 57.992701 mm，共 2,295,104 个扇区；采用三次轨距分布。MID 为 MKM A02，圈码为 ZE5852-DVRW-Q47G。",
+    "en": "Measured parameters: inner radius 23.981349 mm, outer radius 57.992701 mm, 2,295,104 sectors; cubic track pitch distribution. MID: MKM A02. Ring code: ZE5852-DVRW-Q47G.",
+    "zh-TW": "實測參數：內半徑 23.981349 mm、外半徑 57.992701 mm，共 2,295,104 個磁區；採用三次軌距分布。MID 為 MKM A02，圈碼為 ZE5852-DVRW-Q47G。",
+    "ja": "実測パラメーター: 内半径 23.981349 mm、外半径 57.992701 mm、2,295,104 セクター。3 次のトラックピッチ分布を使用。MID は MKM A02、リングコードは ZE5852-DVRW-Q47G。",
+    "tr": "Ölçülen parametreler: iç yarıçap 23,981349 mm, dış yarıçap 57,992701 mm, 2.295.104 sektör; üçüncü dereceden iz aralığı dağılımı. MID: MKM A02. Halka kodu: ZE5852-DVRW-Q47G.",
+    "es": "Parámetros medidos: radio interior 23,981349 mm, radio exterior 57,992701 mm, 2.295.104 sectores; distribución cúbica del paso de pista. MID: MKM A02. Código del anillo: ZE5852-DVRW-Q47G.",
+    "cs": "Naměřené parametry: vnitřní poloměr 23,981349 mm, vnější poloměr 57,992701 mm, 2 295 104 sektorů; kubické rozložení rozteče stop. MID: MKM A02. Kód vnitřního prstence: ZE5852-DVRW-Q47G."
+  },
+  "三菱威宝 DVD+RW (ZE5152-DVDRW-Q47G)": {
+    "zh-CN": "三菱威宝 DVD+RW (ZE5152-DVDRW-Q47G)",
+    "en": "Mitsubishi Verbatim DVD+RW (ZE5152-DVDRW-Q47G)",
+    "zh-TW": "三菱 Verbatim DVD+RW (ZE5152-DVDRW-Q47G)",
+    "ja": "三菱 Verbatim DVD+RW (ZE5152-DVDRW-Q47G)",
+    "tr": "Mitsubishi Verbatim DVD+RW (ZE5152-DVDRW-Q47G)",
+    "es": "Mitsubishi Verbatim DVD+RW (ZE5152-DVDRW-Q47G)",
+    "cs": "Mitsubishi Verbatim DVD+RW (ZE5152-DVDRW-Q47G)"
+  },
+  "实测参数：内半径 23.980040 mm、外半径 57.992082 mm，共 2,295,104 个扇区；采用三次轨距分布。MID 为 MKM A02，圈码为 ZE5152-DVDRW-Q47G。": {
+    "zh-CN": "实测参数：内半径 23.980040 mm、外半径 57.992082 mm，共 2,295,104 个扇区；采用三次轨距分布。MID 为 MKM A02，圈码为 ZE5152-DVDRW-Q47G。",
+    "en": "Measured parameters: inner radius 23.980040 mm, outer radius 57.992082 mm, 2,295,104 sectors; cubic track pitch distribution. MID: MKM A02. Ring code: ZE5152-DVDRW-Q47G.",
+    "zh-TW": "實測參數：內半徑 23.980040 mm、外半徑 57.992082 mm，共 2,295,104 個磁區；採用三次軌距分布。MID 為 MKM A02，圈碼為 ZE5152-DVDRW-Q47G。",
+    "ja": "実測パラメーター: 内半径 23.980040 mm、外半径 57.992082 mm、2,295,104 セクター。3 次のトラックピッチ分布を使用。MID は MKM A02、リングコードは ZE5152-DVDRW-Q47G。",
+    "tr": "Ölçülen parametreler: iç yarıçap 23,980040 mm, dış yarıçap 57,992082 mm, 2.295.104 sektör; üçüncü dereceden iz aralığı dağılımı. MID: MKM A02. Halka kodu: ZE5152-DVDRW-Q47G.",
+    "es": "Parámetros medidos: radio interior 23,980040 mm, radio exterior 57,992082 mm, 2.295.104 sectores; distribución cúbica del paso de pista. MID: MKM A02. Código del anillo: ZE5152-DVDRW-Q47G.",
+    "cs": "Naměřené parametry: vnitřní poloměr 23,980040 mm, vnější poloměr 57,992082 mm, 2 295 104 sektorů; kubické rozložení rozteče stop. MID: MKM A02. Kód vnitřního prstence: ZE5152-DVDRW-Q47G."
+  },
+  "铼德 Pro BD-R Excellent (RITEK-BR3-000)": {
+    "zh-CN": "铼德 Pro BD-R Excellent (RITEK-BR3-000)",
+    "en": "RiTEK Pro BD-R Excellent (RITEK-BR3-000)",
+    "zh-TW": "錸德 Pro BD-R Excellent (RITEK-BR3-000)",
+    "ja": "RiTEK Pro BD-R Excellent (RITEK-BR3-000)",
+    "tr": "RiTEK Pro BD-R Excellent (RITEK-BR3-000)",
+    "es": "RiTEK Pro BD-R Excellent (RITEK-BR3-000)",
+    "cs": "RiTEK Pro BD-R Excellent (RITEK-BR3-000)"
+  },
+  "实测参数：内半径 23.988051 mm、外半径 58.022403 mm、12,219,392 扇区；采用三次轨距分布。MID 为 RITEK-BR3-000，圈码为 RBD6R027 010。": {
+    "zh-CN": "实测参数：内半径 23.988051 mm、外半径 58.022403 mm、12,219,392 扇区；采用三次轨距分布。MID 为 RITEK-BR3-000，圈码为 RBD6R027 010。",
+    "en": "Measured parameters: inner radius 23.988051 mm, outer radius 58.022403 mm, 12,219,392 sectors; cubic track pitch distribution. MID: RITEK-BR3-000. Ring code: RBD6R027 010.",
+    "zh-TW": "實測參數：內半徑 23.988051 mm、外半徑 58.022403 mm、12,219,392 磁區；採用三次軌距分布。MID 為 RITEK-BR3-000，圈碼為 RBD6R027 010。",
+    "ja": "実測パラメーター: 内半径 23.988051 mm、外半径 58.022403 mm、12,219,392 セクター。3 次のトラックピッチ分布を使用。MID は RITEK-BR3-000、リングコードは RBD6R027 010。",
+    "tr": "Ölçülen parametreler: iç yarıçap 23,988051 mm, dış yarıçap 58,022403 mm, 12.219.392 sektör; üçüncü dereceden iz aralığı dağılımı. MID: RITEK-BR3-000. Halka kodu: RBD6R027 010.",
+    "es": "Parámetros medidos: radio interior 23,988051 mm, radio exterior 58,022403 mm, 12.219.392 sectores; distribución cúbica del paso de pista. MID: RITEK-BR3-000. Código del anillo: RBD6R027 010.",
+    "cs": "Naměřené parametry: vnitřní poloměr 23,988051 mm, vnější poloměr 58,022403 mm, 12 219 392 sektorů; kubické rozložení rozteče stop. MID: RITEK-BR3-000. Kód vnitřního prstence: RBD6R027 010."
+  },
+  "三菱 MKM BD-R 金色 (VERBAT-IMe-000)": {
+    "zh-CN": "三菱 MKM BD-R 金色 (VERBAT-IMe-000)",
+    "en": "Mitsubishi MKM BD-R Gold (VERBAT-IMe-000)",
+    "zh-TW": "三菱 MKM BD-R 金色 (VERBAT-IMe-000)",
+    "ja": "三菱 MKM BD-R ゴールド (VERBAT-IMe-000)",
+    "tr": "Mitsubishi MKM BD-R Altın (VERBAT-IMe-000)",
+    "es": "Mitsubishi MKM BD-R Dorado (VERBAT-IMe-000)",
+    "cs": "Mitsubishi MKM BD-R Zlatý (VERBAT-IMe-000)"
+  },
+  "实测参数：内半径 23.962489 mm、外半径 57.932193 mm、12,219,392 扇区；采用三次轨距分布。MID 为 VERBAT-IMe-000，圈码为 63A00000。": {
+    "zh-CN": "实测参数：内半径 23.962489 mm、外半径 57.932193 mm、12,219,392 扇区；采用三次轨距分布。MID 为 VERBAT-IMe-000，圈码为 63A00000。",
+    "en": "Measured parameters: inner radius 23.962489 mm, outer radius 57.932193 mm, 12,219,392 sectors; cubic track pitch distribution. MID: VERBAT-IMe-000. Ring code: 63A00000.",
+    "zh-TW": "實測參數：內半徑 23.962489 mm、外半徑 57.932193 mm、12,219,392 磁區；採用三次軌距分布。MID 為 VERBAT-IMe-000，圈碼為 63A00000。",
+    "ja": "実測パラメーター: 内半径 23.962489 mm、外半径 57.932193 mm、12,219,392 セクター。3 次のトラックピッチ分布を使用。MID は VERBAT-IMe-000、リングコードは 63A00000。",
+    "tr": "Ölçülen parametreler: iç yarıçap 23,962489 mm, dış yarıçap 57,932193 mm, 12.219.392 sektör; üçüncü dereceden iz aralığı dağılımı. MID: VERBAT-IMe-000. Halka kodu: 63A00000.",
+    "es": "Parámetros medidos: radio interior 23,962489 mm, radio exterior 57,932193 mm, 12.219.392 sectores; distribución cúbica del paso de pista. MID: VERBAT-IMe-000. Código del anillo: 63A00000.",
+    "cs": "Naměřené parametry: vnitřní poloměr 23,962489 mm, vnější poloměr 57,932193 mm, 12 219 392 sektorů; kubické rozložení rozteče stop. MID: VERBAT-IMe-000. Kód vnitřního prstence: 63A00000."
+  },
+  "实测参数：内半径 23.933880 mm、外半径 57.957884 mm，共 2,295,104 个扇区；采用三次轨距分布。MID 为 SONY-D21-00，圈码为 DRP5GG0001。": {
+    "zh-CN": "实测参数：内半径 23.933880 mm、外半径 57.957884 mm，共 2,295,104 个扇区；采用三次轨距分布。MID 为 SONY-D21-00，圈码为 DRP5GG0001。",
+    "en": "Measured parameters: inner radius 23.933880 mm, outer radius 57.957884 mm, 2,295,104 sectors; cubic track pitch distribution. MID: SONY-D21-00. Ring code: DRP5GG0001.",
+    "zh-TW": "實測參數：內半徑 23.933880 mm、外半徑 57.957884 mm，共 2,295,104 個磁區；採用三次軌距分布。MID 為 SONY-D21-00，圈碼為 DRP5GG0001。",
+    "ja": "実測パラメーター: 内半径 23.933880 mm、外半径 57.957884 mm、2,295,104 セクター。3 次のトラックピッチ分布を使用。MID は SONY-D21-00、リングコードは DRP5GG0001。",
+    "tr": "Ölçülen parametreler: iç yarıçap 23,933880 mm, dış yarıçap 57,957884 mm, 2.295.104 sektör; üçüncü dereceden iz aralığı dağılımı. MID: SONY-D21-00. Halka kodu: DRP5GG0001.",
+    "es": "Parámetros medidos: radio interior 23,933880 mm, radio exterior 57,957884 mm, 2.295.104 sectores; distribución cúbica del paso de pista. MID: SONY-D21-00. Código del anillo: DRP5GG0001.",
+    "cs": "Naměřené parametry: vnitřní poloměr 23,933880 mm, vnější poloměr 57,957884 mm, 2 295 104 sektorů; kubické rozložení rozteče stop. MID: SONY-D21-00. Kód vnitřního prstence: DRP5GG0001."
   }
 }
