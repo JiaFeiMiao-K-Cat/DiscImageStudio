@@ -6,7 +6,7 @@
 #include <IOKit/IOBSD.h>
 #include <IOKit/IOCFPlugIn.h>
 #include <IOKit/IOKitLib.h>
-#include <IOKit/scsi-commands/SCSITaskLib.h>
+#include <IOKit/scsi/SCSITaskLib.h>
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
