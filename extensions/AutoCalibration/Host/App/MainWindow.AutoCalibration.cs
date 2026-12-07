@@ -1,6 +1,5 @@
 using System.Windows;
 using System.Windows.Automation;
-using System.Windows.Controls;
 using DiscImageStudio.AutoCalibration;
 using DiscImageStudio.Controls;
 using DiscImageStudio.Localization;
@@ -38,14 +37,12 @@ public partial class MainWindow
         bool projectMode = _shell.IsProjectMode;
         Workspace workspace = _shell.CurrentWorkspace;
         bool calibrationNavigation = AutoCalibrationService.IsAvailable &&
-            workspace is Workspace.Home or Workspace.Calibration or Workspace.CalibrationBurn or Workspace.AutoCalibration;
+            workspace is Workspace.Calibration or Workspace.CalibrationBurn or Workspace.AutoCalibration;
         SidebarBorder.Visibility = projectMode || calibrationNavigation ? Visibility.Visible : Visibility.Collapsed;
         _autoCalibrationNav.Visibility = AutoCalibrationService.IsAvailable ? Visibility.Visible : Visibility.Collapsed;
 
         Visibility projectVisibility = projectMode ? Visibility.Visible : Visibility.Collapsed;
         ProjectHeaderHost.Visibility = projectVisibility;
-        if (ProjectHeaderHost.Parent is Grid header)
-            header.Visibility = workspace == Workspace.Home ? Visibility.Collapsed : Visibility.Visible;
         DiscMakingGroupHeader.Visibility = projectVisibility;
         NavDesign.Visibility = projectVisibility;
         NavExport.Visibility = projectVisibility;

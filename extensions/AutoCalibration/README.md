@@ -22,6 +22,8 @@
 
 第一条生成 artifacts/enabled/win-x64/DiscImageStudio.exe。第二条生成 artifacts/stock/win-x64/DiscImageStudio.exe。也可以移除整个 extensions/AutoCalibration 目录，再用原工程的 dotnet publish 命令生成原版。
 
+打开或新建工程后，可从侧栏进入「自动标定（实验性）」。可以在首页按 Ctrl+6 直接进入自动标定。
+
 可在 IDE 打开仓库根目录的 DiscImageStudio.slnx。模拟测试命令如下。
 
     dotnet run --project extensions/AutoCalibration/Tests/DiscImageStudio.AutoCalibrationTests.csproj -c Release
