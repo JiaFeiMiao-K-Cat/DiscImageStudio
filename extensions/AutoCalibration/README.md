@@ -39,7 +39,7 @@
     ./disc-image-studio auto-calibrate --device /dev/sr0 --quality standard --name MyDVD --output my-dvd.json
     ./disc-image-studio auto-calibrate --device /dev/disk4 --quality standard --name MyDVD --output my-dvd.json
 
-Linux 通过 SG_IO 读取，需要账户已有光驱设备权限。macOS 通过 IOKit 的 MMC/SCSI 接口获取独占访问，盘片仍挂载时可先执行 `diskutil unmountDisk /dev/disk4` 并保留盘片。macOS 从源码构建时使用 Xcode Command Line Tools，发布包内置本机架构的桥接库。
+Linux 内核要求对光驱设备有读写权限，才能通过 SG_IO 锁定托盘和设置读速。标定命令只读取盘片数据。若系统无法以所需权限打开 /dev/srN，可以使用同一光驱对应的 /dev/sgN。macOS 通过 IOKit 的 MMC/SCSI 接口获取独占访问，盘片仍挂载时可先执行 `diskutil unmountDisk /dev/disk4` 并保留盘片。macOS 从源码构建时使用 Xcode Command Line Tools，发布包内置本机架构的桥接库。
 
 `auto-calibrate` 只读取光盘数据，将结果写入独立的 Disc Image Studio 预设 JSON。若已有用户预设库，把生成文件中的对应 `dvdPresets` 或 `cdPresets` 条目添加到原列表。CLI 保留已有同名输出文件。CD 使用数据盘镜像，绝对沿轨角度仍依赖照片精调。
 

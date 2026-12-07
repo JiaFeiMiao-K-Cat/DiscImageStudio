@@ -6,16 +6,16 @@ namespace DiscImageStudio.AutoCalibration.Cli;
 
 internal sealed class LinuxOpticalTransport : IOpticalTransport
 {
+    private const int ReadWrite = 2;
     private const int NonBlocking = 0x800;
     private const int CloseOnExec = 0x80000;
     private readonly SafeFileHandle _handle;
 
     internal LinuxOpticalTransport(string device)
     {
-        int fd = Open(device, NonBlocking | CloseOnExec | 2);
-        if (fd < 0 && Marshal.GetLastPInvokeError() is 1 or 13 or 30)
-            fd = Open(device, NonBlocking | CloseOnExec);
-        if (fd < 0) throw NativeError($"Cannot open {device}");
+        // Linux requires a read/write descriptor for media locking and speed selection.
+        int fd = Open(device, ReadWrite | NonBlocking | CloseOnExec);
+        if (fd < 0) throw NativeError($"Cannot open {device} with read/write device access for speed selection");
         _handle = new SafeFileHandle((IntPtr)fd, ownsHandle: true);
     }
 
@@ -23,6 +23,9 @@ internal sealed class LinuxOpticalTransport : IOpticalTransport
 
     public unsafe int ReadCommand(ReadOnlySpan<byte> command, Span<byte> data, Span<byte> sense)
     {
+        if (command.IsEmpty || command[0] is not (0x12 or 0x1e or 0x25 or 0x46 or 0xa8 or 0xbb))
+            throw new ArgumentException("Unsupported optical calibration command.", nameof(command));
+
         fixed (byte* cdb = command, buffer = data, senseBuffer = sense)
         {
             var request = new SgHeader
