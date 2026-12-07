@@ -54,8 +54,12 @@ jobs:
             -c Release -r "$RID" --self-contained true -o "$RUNNER_TEMP/publish" \
             -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
           mkdir -p artifacts/cli
+          notices=(LICENSE THIRD-PARTY-NOTICES.txt)
+          if [ -f extensions/AutoCalibration/Core/NOTICE ]; then
+            notices+=(extensions/AutoCalibration/Core/{LICENSE,NOTICE})
+          fi
           tar -czf "artifacts/cli/$archive" -C "$RUNNER_TEMP/publish" disc-image-studio \
-            -C "$GITHUB_WORKSPACE" LICENSE THIRD-PARTY-NOTICES.txt
+            -C "$GITHUB_WORKSPACE" "${notices[@]}"
           (cd artifacts/cli && shasum -a 256 "$archive" > "$archive.sha256")
 
       - name: Test the extracted CLI on the target platform
@@ -64,11 +68,13 @@ jobs:
           mkdir "$RUNNER_TEMP/cli-smoke"
           tar -xzf "artifacts/cli/DiscImageStudio-CLI-$PACKAGE_TAG-$RID.tar.gz" -C "$RUNNER_TEMP/cli-smoke"
           python3 tests/test_cli_package.py "$RUNNER_TEMP/cli-smoke/disc-image-studio"
+          if [ -f extensions/AutoCalibration/Tests/test_cli.py ]; then
+            python3 extensions/AutoCalibration/Tests/test_cli.py "$RUNNER_TEMP/cli-smoke/disc-image-studio"
+          fi
 
       - uses: actions/upload-artifact@v4
-        if: inputs.release_tag != ''
         with:
-          name: cli-${{ inputs.release_tag }}-${{ matrix.rid }}
+          name: cli-${{ inputs.release_tag || 'ci' }}-${{ matrix.rid }}
           path: artifacts/cli/
           compression-level: 0
           if-no-files-found: error

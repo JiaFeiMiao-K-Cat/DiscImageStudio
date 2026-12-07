@@ -1,6 +1,6 @@
 # Disc Image Studio 自动标定源码工程
 
-基线是 DiscImageStudio 1.8.0。仓库根目录的 Directory.Build.targets 在构建时发现本扩展目录，并将标定代码链接到 Windows 应用。
+基线是 DiscImageStudio 1.8.0。仓库根目录的 Directory.Build.targets 在构建时发现本扩展目录。Windows 桌面版通过 WPF 使用标定。Linux 和 macOS 通过便携 CLI 使用标定。
 
     DiscImageStudio/
     ├── DiscImageStudio.slnx
@@ -27,6 +27,23 @@
 可在 IDE 打开仓库根目录的 DiscImageStudio.slnx。模拟测试命令如下。
 
     dotnet run --project extensions/AutoCalibration/Tests/DiscImageStudio.AutoCalibrationTests.csproj -c Release
+
+## Linux 和 macOS CLI
+
+从同一批盘中选一张制作标定盘。`--sectors` 填入刻录软件报告的可写数据扇区数。DVD 以 16 扇区对齐。以下 DVD 扇区数是示例，实际值以盘片可写容量为准。
+
+    ./disc-image-studio calibration-image --media dvd --sectors 2295104 --output calibration.iso
+
+用系统或外部刻录软件将 ISO **作为镜像**写入单区段数据盘并封盘。已有卷标为 DISCPROBE_RANDOM 的标定盘可以直接复测。Linux 可用 `ls /dev/sr*` 找设备，macOS 可用 `diskutil list` 找整盘的 `diskN`。
+
+    ./disc-image-studio auto-calibrate --device /dev/sr0 --quality standard --name MyDVD --output my-dvd.json
+    ./disc-image-studio auto-calibrate --device /dev/disk4 --quality standard --name MyDVD --output my-dvd.json
+
+Linux 通过 SG_IO 读取，需要账户已有光驱设备权限。macOS 通过 IOKit 的 MMC/SCSI 接口获取独占访问，盘片仍挂载时可先执行 `diskutil unmountDisk /dev/disk4` 并保留盘片。macOS 从源码构建时使用 Xcode Command Line Tools，发布包内置本机架构的桥接库。
+
+`auto-calibrate` 只读取光盘数据，将结果写入独立的 Disc Image Studio 预设 JSON。若已有用户预设库，把生成文件中的对应 `dvdPresets` 或 `cdPresets` 条目添加到原列表。CLI 保留已有同名输出文件。CD 使用数据盘镜像，绝对沿轨角度仍依赖照片精调。
+
+Linux/macOS CI 用解包后的 CLI 检查命令路由、ISO 生成、现有文件保护以及无设备时的诊断。CI 机器没有实体光驱。
 
 ## 构建输入
 

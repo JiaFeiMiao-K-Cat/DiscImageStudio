@@ -54,6 +54,9 @@ https://github.com/POPCORNBOOM/Discratcher
 C# adaptation
 -------------
 
+The optional macOS CLI bridge follows the MMC/SCSITask setup in tools/mac/discprobe-spt.c
+from NaiveTomcat/discprobe-macos (GPL-3.0-or-later). The Linux CLI uses the Linux SG_IO ABI.
+
 Disc Image Studio's managed calibration uses the optical timing approach from
 disc-probe (Ashley-QwQ and contributors, GPL-3.0), including cache qualification,
 multi-zone CAV checks and the phase ladder. It retains the Discratcher v0.3.6

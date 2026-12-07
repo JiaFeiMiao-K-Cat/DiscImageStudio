@@ -29,6 +29,9 @@
     <Compile Include="$(MSBuildThisFileDirectory)Host\Burning\OpticalTimingSession.cs" Link="AutoCalibration\OpticalTimingSession.cs" />
   </ItemGroup>
 
+  <Import Project="$(MSBuildThisFileDirectory)Host/Cli/CalibrationCli.targets"
+          Condition="'$(MSBuildProjectName)' == 'DiscImageStudio.Cli'" />
+
   <Target Name="VerifyAutoCalibrationHostInputs" BeforeTargets="PrepareForBuild" Condition="'@(AutoCalibrationHostInput)' != ''">
     <VerifyFileHash File="%(AutoCalibrationHostInput.FullPath)" Hash="%(AutoCalibrationHostInput.Sha256)" Algorithm="SHA256" />
   </Target>
