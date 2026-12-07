@@ -1,0 +1,35 @@
+<Project>
+  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'DiscImageStudio.App' or '$(MSBuildProjectName)' == 'DiscImageStudio.Burning'">
+    <DiscImageStudioAutoCalibrationEnabled>true</DiscImageStudioAutoCalibrationEnabled>
+  </PropertyGroup>
+
+  <!-- WPF also compiles the App C# sources in a temporary project with the same assembly name. -->
+  <ItemGroup Condition="'$(AssemblyName)' == 'DiscImageStudio' and '$(UseWPF)' == 'true'">
+    <AutoCalibrationHostInput Include="MainWindow.xaml.cs" Sha256="C91B917B216C309231295156EA808E8E5692EB4A32E7B2975974447743423517" Overlay="true" />
+    <AutoCalibrationHostInput Include="ViewModels\ShellViewModel.cs" Sha256="9A26E754A56AE6F9B390493B680B607D623185EB2E2D3166CF6748D6FF7BBFF6" Overlay="true" />
+    <AutoCalibrationHostInput Include="ViewModels\Workspace.cs" Sha256="6496AAE69B2A541A80E6CAD9EC4298DA06A601EC418C6763163BC5DB4DF901E7" Overlay="true" />
+    <AutoCalibrationHostInput Include="UnifiedCommandRunner.cs" Sha256="4410686658882A2022B2F0DC37B6E0A8302778F612E154343A99D20241D6D110" Overlay="true" />
+    <AutoCalibrationHostInput Include="MainWindow.xaml" Sha256="60CA3C42E08C5CD3E16204B23CEBB5B8CE475DD80898341B4264066C6E21B147" />
+
+    <Compile Remove="MainWindow.xaml.cs;ViewModels\ShellViewModel.cs;ViewModels\Workspace.cs;UnifiedCommandRunner.cs" />
+    <Compile Include="@(AutoCalibrationHostInput->WithMetadataValue('Overlay','true')->'$(MSBuildThisFileDirectory)Host\Overlay\%(Identity)')" />
+    <Compile Include="$(MSBuildThisFileDirectory)Host\App\*.cs" Link="AutoCalibration\%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'DiscImageStudio.App'">
+    <Page Include="$(MSBuildThisFileDirectory)Host\App\AutoCalibrationView.xaml" Link="AutoCalibration\AutoCalibrationView.xaml" />
+    <EmbeddedResource Include="$(MSBuildThisFileDirectory)Host\App\AutoCalibration.json"
+                      LogicalName="DiscImageStudio.Localization.Catalogs.AutoCalibration.json" />
+    <EmbeddedResource Include="$(MSBuildThisFileDirectory)Core\NOTICE" LogicalName="DiscImageStudio.Licenses.AutoCalibration" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)Core\DiscImageStudio.AutoCalibration.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'DiscImageStudio.Burning'">
+    <AutoCalibrationHostInput Include="BluRayMmcCommands.cs" Sha256="F5FE9CA7BF2236090AA497487B37D0391474BB1D688AF19CC8D1A91AAD47FC95" />
+    <Compile Include="$(MSBuildThisFileDirectory)Host\Burning\OpticalTimingSession.cs" Link="AutoCalibration\OpticalTimingSession.cs" />
+  </ItemGroup>
+
+  <Target Name="VerifyAutoCalibrationHostInputs" BeforeTargets="PrepareForBuild" Condition="'@(AutoCalibrationHostInput)' != ''">
+    <VerifyFileHash File="%(AutoCalibrationHostInput.FullPath)" Hash="%(AutoCalibrationHostInput.Sha256)" Algorithm="SHA256" />
+  </Target>
+</Project>

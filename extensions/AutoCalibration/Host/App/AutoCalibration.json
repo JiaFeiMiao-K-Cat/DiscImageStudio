@@ -1,0 +1,332 @@
+{
+  "AutoCalibration.Title": {
+    "zh-CN": "自动标定（实验性）",
+    "zh-TW": "自動標定（實驗性）",
+    "en": "Automatic calibration (experimental)"
+  },
+  "AutoCalibration.Hint": {
+    "zh-CN": "使用光驱自动刻录标定盘、验证数据并测定盘片几何，无需拍照。支持单层 DVD 和 CD-R。",
+    "zh-TW": "使用光碟機自動燒錄標定片、驗證資料並測量光碟幾何，無需拍照。支援單層 DVD 和 CD-R。",
+    "en": "Use a recorder to burn and verify a calibration disc, then measure its geometry without taking photos. Supports single-layer DVDs and CD-R."
+  },
+  "AutoCalibration.Start": {
+    "zh-CN": "开始自动标定",
+    "zh-TW": "開始自動標定",
+    "en": "Start calibration"
+  },
+  "AutoCalibration.Media": {
+    "zh-CN": "{0} · {1}",
+    "zh-TW": "{0} · {1}",
+    "en": "{0} · {1}"
+  },
+  "AutoCalibration.Media.Ready": {
+    "zh-CN": "已识别标定盘，可以直接测量",
+    "zh-TW": "已辨識標定片，可以直接測量",
+    "en": "Calibration disc ready to measure"
+  },
+  "AutoCalibration.Media.Blank": {
+    "zh-CN": "空白盘片，将刻录标定数据",
+    "zh-TW": "空白光碟，將燒錄標定資料",
+    "en": "Blank disc ready to burn"
+  },
+  "AutoCalibration.Media.Erase": {
+    "zh-CN": "盘片已有数据，需要擦除后刻录",
+    "zh-TW": "光碟已有資料，需要清除後燒錄",
+    "en": "Rewritable disc with existing data"
+  },
+  "AutoCalibration.Media.Empty": {
+    "zh-CN": "请插入空白盘片或已刻录的标定盘，然后刷新。",
+    "zh-TW": "請插入空白光碟或已燒錄的標定片，然後重新整理。",
+    "en": "Insert a blank disc or an existing calibration disc, then refresh."
+  },
+  "AutoCalibration.Media.Unsupported": {
+    "zh-CN": "自动标定暂不支持此盘型",
+    "zh-TW": "自動標定暫不支援此光碟類型",
+    "en": "Media type unsupported for automatic calibration"
+  },
+  "AutoCalibration.Media.Written": {
+    "zh-CN": "这是已刻录的数据盘，请更换盘片",
+    "zh-TW": "這是已燒錄的資料光碟，請更換光碟",
+    "en": "Recorded data disc. Insert a different disc."
+  },
+  "AutoCalibration.Media.Unreadable": {
+    "zh-CN": "暂时无法读取盘片。请检查盘面后刷新。",
+    "zh-TW": "暫時無法讀取光碟。請檢查光碟表面後重新整理。",
+    "en": "The disc could not be read. Check its surface and refresh."
+  },
+  "AutoCalibration.ConfirmBurn": {
+    "zh-CN": "我同意使用这张空白盘片刻录标定数据。",
+    "zh-TW": "我同意使用這張空白光碟燒錄標定資料。",
+    "en": "I agree to use this blank disc for calibration."
+  },
+  "AutoCalibration.ConfirmErase": {
+    "zh-CN": "我确认擦除这张盘片上的全部数据并刻录标定数据。",
+    "zh-TW": "我確認清除這張光碟上的所有資料並燒錄標定資料。",
+    "en": "Erase all data on this disc and burn calibration data."
+  },
+  "AutoCalibration.NoDrives": {
+    "zh-CN": "未检测到可访问的刻录机。请连接刻录机后刷新，或以管理员身份重新启动应用。",
+    "zh-TW": "未偵測到可存取的燒錄機。請連接燒錄機後重新整理，或以系統管理員身分重新啟動應用程式。",
+    "en": "No accessible recorder found. Connect a recorder and refresh, or restart the app as administrator."
+  },
+  "AutoCalibration.Stage.Probe": {
+    "zh-CN": "正在检测光驱和盘片…",
+    "zh-TW": "正在偵測光碟機和光碟…",
+    "en": "Detecting recorders and media…"
+  },
+  "AutoCalibration.Stage.Start": {
+    "zh-CN": "正在检查所选盘片…",
+    "zh-TW": "正在檢查所選光碟…",
+    "en": "Checking the selected disc…"
+  },
+  "AutoCalibration.Stage.Image": {
+    "zh-CN": "正在生成标定镜像…",
+    "zh-TW": "正在產生標定映像…",
+    "en": "Generating the calibration image…"
+  },
+  "AutoCalibration.Stage.Erase": {
+    "zh-CN": "正在擦除盘片…",
+    "zh-TW": "正在清除光碟…",
+    "en": "Erasing the disc…"
+  },
+  "AutoCalibration.Stage.Burn": {
+    "zh-CN": "正在刻录标定数据…",
+    "zh-TW": "正在燒錄標定資料…",
+    "en": "Burning calibration data…"
+  },
+  "AutoCalibration.Stage.Wait": {
+    "zh-CN": "正在等待读取刻好的盘片…",
+    "zh-TW": "正在等候讀取燒錄好的光碟…",
+    "en": "Waiting for the recorder to read the burned disc…"
+  },
+  "AutoCalibration.Stage.Reinsert": {
+    "zh-CN": "正在等待读取标定盘。如果托盘已弹出，请将原盘放回同一光驱。",
+    "zh-TW": "正在等候讀取標定片。如果托盤已退出，請將原光碟放回同一光碟機。",
+    "en": "Waiting for the calibration disc. If it was ejected, reinsert it in the same recorder."
+  },
+  "AutoCalibration.Stage.Verify": {
+    "zh-CN": "正在抽查标定盘上的扇区…",
+    "zh-TW": "正在抽查標定片上的磁區…",
+    "en": "Verifying sectors on the calibration disc…"
+  },
+  "AutoCalibration.Stage.Measure": {
+    "zh-CN": "正在稳定光驱转速并采集读取时序…",
+    "zh-TW": "正在穩定光碟機轉速並收集讀取時序…",
+    "en": "Stabilizing the spindle and measuring read timing…"
+  },
+  "AutoCalibration.Stage.Fit": {
+    "zh-CN": "正在拟合轨距和半径…",
+    "zh-TW": "正在擬合軌距和半徑…",
+    "en": "Fitting track pitch and radii…"
+  },
+  "AutoCalibration.Completed": {
+    "zh-CN": "标定完成，可以保存为盘片预设。",
+    "zh-TW": "標定完成，可以儲存為光碟預設。",
+    "en": "Calibration complete. Save the geometry as a disc preset."
+  },
+  "AutoCalibration.Geometry": {
+    "zh-CN": "内半径 {0:F4} mm，外半径 {1:F4} mm，共 {2:N0} 扇区。拟合 RMS {3:F2}°。",
+    "zh-TW": "內半徑 {0:F4} mm，外半徑 {1:F4} mm，共 {2:N0} 磁區。擬合 RMS {3:F2}°。",
+    "en": "Inner radius {0:F4} mm, outer radius {1:F4} mm, {2:N0} sectors. Fit RMS {3:F2}°."
+  },
+  "AutoCalibration.ExperimentalCd": {
+    "zh-CN": "这是 CD-R 的初始几何预设。用照片精细标定可修正计时无法分辨的沿轨偏移。",
+    "zh-TW": "這是 CD-R 的初始幾何預設。可用照片進行精細標定，以修正計時無法分辨的沿軌偏移。",
+    "en": "This is an initial CD-R geometry preset. Use fine photo calibration to refine the along-track offset."
+  },
+  "AutoCalibration.Saved": {
+    "zh-CN": "已保存预设「{0}」。",
+    "zh-TW": "已儲存預設「{0}」。",
+    "en": "Saved preset “{0}”."
+  },
+  "AutoCalibration.Cancelling": {
+    "zh-CN": "正在取消。请等待光驱完成当前操作。",
+    "zh-TW": "正在取消。請等候光碟機完成目前的操作。",
+    "en": "Cancelling. Wait for the recorder to finish its current operation."
+  },
+  "AutoCalibration.Cancelled": {
+    "zh-CN": "已取消自动标定。",
+    "zh-TW": "已取消自動標定。",
+    "en": "Automatic calibration canceled."
+  },
+  "AutoCalibration.DriveNotFound": {
+    "zh-CN": "选定的光驱已不可用。请重新连接并刷新。",
+    "zh-TW": "選定的光碟機已無法使用。請重新連接後重新整理。",
+    "en": "The selected recorder is unavailable. Reconnect it and refresh."
+  },
+  "AutoCalibration.MediaChanged": {
+    "zh-CN": "盘片状态已更改。请刷新并重新确认。",
+    "zh-TW": "光碟狀態已變更。請重新整理並重新確認。",
+    "en": "The disc or its state changed. Refresh and confirm again."
+  },
+  "AutoCalibration.WrongDisc": {
+    "zh-CN": "请插入与本次标定匹配的盘片。",
+    "zh-TW": "請插入與本次標定相符的光碟。",
+    "en": "Insert the disc for this calibration."
+  },
+  "AutoCalibration.DiscTimeout": {
+    "zh-CN": "等待标定盘超时。请确认原盘已放回光驱，然后刷新重试。",
+    "zh-TW": "等候標定片逾時。請確認原光碟已放回光碟機，然後重新整理再試一次。",
+    "en": "Timed out waiting for the calibration disc. Reinsert it and refresh to retry."
+  },
+  "AutoCalibration.EraseTimeout": {
+    "zh-CN": "刻录机未报告盘片已擦除。请刷新并检查盘片状态。",
+    "zh-TW": "燒錄機未回報光碟已清除。請重新整理並檢查光碟狀態。",
+    "en": "The recorder did not report a blank disc after erasing. Refresh to check its state."
+  },
+  "AutoCalibration.EraseUnsupported": {
+    "zh-CN": "这台刻录机无法擦除当前盘片。请换用空白盘片。",
+    "zh-TW": "這台燒錄機無法清除目前的光碟。請換用空白光碟。",
+    "en": "This recorder cannot erase the current disc. Insert a blank one."
+  },
+  "AutoCalibration.SuspectFit": {
+    "zh-CN": "本次测量不稳定，未得到可保存的几何参数。请刷新后重新测量标定盘。",
+    "zh-TW": "本次測量不穩定，未取得可儲存的幾何參數。請重新整理後再次測量標定片。",
+    "en": "Timing was too unstable to save the fit. Refresh and measure the calibration disc again."
+  },
+  "AutoCalibration.ManualTitle": {
+    "zh-CN": "手动标定",
+    "zh-TW": "手動標定",
+    "en": "Manual calibration"
+  },
+  "AutoCalibration.NavTitle": {
+    "zh-CN": "自动标定（实验性）",
+    "zh-TW": "自動標定（實驗性）",
+    "en": "Automatic calibration\n(experimental)"
+  },
+  "AutoCalibration.DiscStatus": {
+    "zh-CN": "盘片标定状态",
+    "zh-TW": "光碟標定狀態",
+    "en": "Disc calibration status"
+  },
+  "AutoCalibration.Settings": {
+    "zh-CN": "标定设置",
+    "zh-TW": "標定設定",
+    "en": "Calibration settings"
+  },
+  "AutoCalibration.TotalProgress": {
+    "zh-CN": "总进度",
+    "zh-TW": "總進度",
+    "en": "Overall progress"
+  },
+  "AutoCalibration.Idle": {
+    "zh-CN": "选择刻录机和测量精度，然后开始标定。",
+    "zh-TW": "選擇燒錄機和測量精度，然後開始標定。",
+    "en": "Choose a recorder and measurement level to start calibration."
+  },
+  "AutoCalibration.SelectDrive": {
+    "zh-CN": "请选择刻录机",
+    "zh-TW": "請選擇燒錄機",
+    "en": "Select a recorder"
+  },
+  "AutoCalibration.RefreshBeforeRetry": {
+    "zh-CN": "请刷新后重新检查盘片。",
+    "zh-TW": "請重新整理後再次檢查光碟。",
+    "en": "Refresh to check the disc again."
+  },
+  "AutoCalibration.Quality": {
+    "zh-CN": "测量精度",
+    "zh-TW": "測量精度",
+    "en": "Measurement level"
+  },
+  "AutoCalibration.Quality.Fast": {
+    "zh-CN": "快速",
+    "zh-TW": "快速",
+    "en": "Fast"
+  },
+  "AutoCalibration.Quality.Standard": {
+    "zh-CN": "标准",
+    "zh-TW": "標準",
+    "en": "Standard"
+  },
+  "AutoCalibration.Quality.Fine": {
+    "zh-CN": "精细",
+    "zh-TW": "精細",
+    "en": "Fine"
+  },
+  "AutoCalibration.ResultTitle": {
+    "zh-CN": "标定完成，请命名并保存预设",
+    "zh-TW": "標定完成，請命名並儲存預設",
+    "en": "Calibration complete. Name and save the preset"
+  },
+  "AutoCalibration.PresetSaved": {
+    "zh-CN": "预设已保存",
+    "zh-TW": "預設已儲存",
+    "en": "Preset saved"
+  },
+  "AutoCalibration.NewDesign": {
+    "zh-CN": "以此预设新建设计",
+    "zh-TW": "使用此預設建立新設計",
+    "en": "Create design with preset"
+  },
+  "AutoCalibration.CreateDesign": {
+    "zh-CN": "新建设计",
+    "zh-TW": "建立新設計",
+    "en": "Create design"
+  },
+  "AutoCalibration.DesignPrompt": {
+    "zh-CN": "已保存「{0}」。要使用这套盘片参数新建设计吗？",
+    "zh-TW": "已儲存「{0}」。要使用這組光碟參數建立新設計嗎？",
+    "en": "“{0}” was saved. Create a new design using its disc geometry?"
+  },
+  "AutoCalibration.Stage.Timing": {
+    "zh-CN": "正在检查内、中、外圈转速并选择读速…",
+    "zh-TW": "正在檢查內、中、外圈轉速並選擇讀速…",
+    "en": "Checking spindle speed across the disc and selecting a read speed…"
+  },
+  "AutoCalibration.Stage.RepeatCheck": {
+    "zh-CN": "正在复测独立扇区，验证拟合结果…",
+    "zh-TW": "正在複測獨立磁區，驗證擬合結果…",
+    "en": "Measuring independent sectors to validate the fit…"
+  },
+  "AutoCalibration.Rotation": {
+    "zh-CN": "{0:N0} kB/s · {1:N0} RPM · {2} · 圈间转速差 {3:F2}%",
+    "zh-TW": "{0:N0} kB/s · {1:N0} RPM · {2} · 圈間轉速差 {3:F2}%",
+    "en": "{0:N0} kB/s · {1:N0} RPM · {2} · zone spread {3:F2}%"
+  },
+  "AutoCalibration.Holdout": {
+    "zh-CN": "独立复测 RMS {0:F2}°，覆盖半径 {1:F2}–{2:F2} mm。",
+    "zh-TW": "獨立複測 RMS {0:F2}°，涵蓋半徑 {1:F2}–{2:F2} mm。",
+    "en": "Independent RMS {0:F2}°, measured radii {1:F2}–{2:F2} mm."
+  },
+  "AutoCalibration.MeasurementLog": {
+    "zh-CN": "自动标定计时：{0}，{1} kB/s，{2:F0} RPM，{3}，{4} 个采样点。拟合 RMS {5:F2}°，独立复测 RMS {6:F2}°。",
+    "zh-TW": "自動標定計時：{0}，{1} kB/s，{2:F0} RPM，{3}，{4} 個取樣點。擬合 RMS {5:F2}°，獨立複測 RMS {6:F2}°。",
+    "en": "Automatic calibration timing: {0}, {1} kB/s, {2:F0} RPM, {3}, {4} samples. Fit RMS {5:F2}°, independent RMS {6:F2}°."
+  },
+  "AutoCalibration.InvalidLength": {
+    "zh-CN": "标定镜像的扇区数与盘片不匹配。",
+    "zh-TW": "標定映像的磁區數與光碟不符。",
+    "en": "The calibration image has an invalid sector count for this disc."
+  },
+  "AutoCalibration.IncompleteImage": {
+    "zh-CN": "没有读到完整的标定镜像。请检查盘片或更换标定盘。",
+    "zh-TW": "未讀到完整的標定映像。請檢查或更換標定片。",
+    "en": "The calibration image could not be read in full. Check or replace the calibration disc."
+  },
+  "AutoCalibration.UnstableRead": {
+    "zh-CN": "扇区读取时序波动过大。",
+    "zh-TW": "磁區讀取時序波動過大。",
+    "en": "Sector read timing is too unstable."
+  },
+  "AutoCalibration.NoStableRotation": {
+    "zh-CN": "尝试的读速下，光驱无法稳定地以恒定转速读取全盘。",
+    "zh-TW": "在嘗試的讀速下，光碟機無法穩定地以恆定轉速讀取全片。",
+    "en": "The recorder could not maintain a stable rotation rate across the disc at the tested speeds."
+  },
+  "AutoCalibration.RotationChanged": {
+    "zh-CN": "测量期间光驱转速发生变化，请重新测量。",
+    "zh-TW": "測量期間光碟機轉速發生變化，請重新測量。",
+    "en": "The spindle speed changed during measurement. Measure the disc again."
+  },
+  "AutoCalibration.IncompleteSpan": {
+    "zh-CN": "可靠采样未覆盖盘片内外圈，本次结果无法保存。",
+    "zh-TW": "可靠取樣未涵蓋光碟內外圈，本次結果無法儲存。",
+    "en": "Reliable samples did not cover both the inner and outer disc."
+  },
+  "AutoCalibration.InvalidGeometry": {
+    "zh-CN": "拟合的半径或轨距超出该盘型的合理范围。",
+    "zh-TW": "擬合的半徑或軌距超出該光碟類型的合理範圍。",
+    "en": "The fitted radii or track pitch are outside this medium’s plausible range."
+  }
+}
