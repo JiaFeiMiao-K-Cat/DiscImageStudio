@@ -52,6 +52,36 @@ Linux 内核要求对光驱设备有读写权限，才能通过 SG_IO 锁定托�
 
 `auto-calibrate` 只读取光盘数据，将结果写入独立的 Disc Image Studio 预设 JSON。若已有用户预设库，把生成文件中的对应 `dvdPresets` 或 `cdPresets` 条目添加到原列表。CLI 保留已有同名输出文件。CD 使用数据盘镜像，绝对沿轨角度仍依赖照片精调。
 
+### CLI 的 DVD 读取偏移修正
+
+使用 `--measurement` 保存 DVD 测量记录。Windows 自动标定页与 CLI 读写相同的 `.dvd-offset.json` 格式。若已知光驱的偏移，可在测量命令加 `--completion-sectors +16`。支持 `0`、`±16`、`±32`，默认是 `0`。
+
+    ./disc-image-studio auto-calibrate --device /dev/sr0 --output initial.json --measurement sample.dvd-offset.json
+    ./disc-image-studio calibration-refit --measurement sample.dvd-offset.json --completion-sectors +16 --output corrected.json
+
+macOS 将 `/dev/sr0` 换成对应的 `/dev/diskN`。重拟合仅使用记录，输出新预设。无需重新插入数据标定盘。
+
+偏移未知时可生成十字检查盘 ISO 和配套记录。用刻录软件将 ISO 作为镜像写入光盘。如果已有 Windows 手动标定保存的照片和描点记录，可直接用它比较偏移。
+
+    ./disc-image-studio calibration-check --measurement sample.dvd-offset.json --output check.calibration.json --iso check.iso
+    ./disc-image-studio calibration-refit --measurement sample.dvd-offset.json --check traced.calibration.json --output corrected.json
+
+也可以在 Linux 或 macOS 上用图像查看器记录检查盘照片的像素坐标，再交给 CLI 矫正透视并比较候选。
+
+    ./disc-image-studio calibration-refit --measurement sample.dvd-offset.json --check check.calibration.json --trace points.json --output corrected.json
+
+`points.json` 包含以下字段。坐标以同一张照片的左上角为原点，x 向右，y 向下。使用包含完整盘边和中心孔的照片，长边不超过 8192 像素。
+
+| 字段 | 内容 |
+| --- | --- |
+| `targetId` | 生成检查盘时输出的 Target ID，也可从检查盘记录中的 `target.id` 获取 |
+| `physicalOuterRadiusMm` | 12 cm 盘填 `60`，8 cm 盘填 `40` |
+| `outerBoundary` | 实体外缘上的点数组，至少 5 点，均匀分布一圈 |
+| `holeBoundary` | 中心孔边缘上的点数组，至少 5 点，均匀分布一圈 |
+| `armPixels` | 同一条十字臂的点数组，内、中、外圈各至少两个分开的位置 |
+
+数组中的每个点形如 `{"x": 312, "y": 419}`。当照片无法可靠区分偏移时，命令会报错并保留测量和检查盘记录。
+
 Linux/macOS CI 用解包后的 CLI 检查命令路由、ISO 生成、现有文件保护以及无设备时的诊断。CI 机器没有实体光驱。
 
 ## 构建输入

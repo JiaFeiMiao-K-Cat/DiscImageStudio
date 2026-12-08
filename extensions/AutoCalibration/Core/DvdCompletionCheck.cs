@@ -16,21 +16,30 @@ public static class DvdCompletionCheck
         new(CalibrationDiscKind.Dvd, geometry.InnerRadiusMm, geometry.OuterRadiusMm, geometry.TotalSectors,
             133.3, geometry.PitchLinear, geometry.PitchQuadratic, geometry.PitchCubic, UsableSectors: usableSectors);
 
+    public static CalibrationTarget CreateTarget(DvdOffsetRecord record) =>
+        CalibrationTarget.Create(Parameters(record.Measurement.Geometry, record.UsableSectors),
+            artwork: CalibrationArtwork.ReferenceCross);
+
     public static DvdCompletionMatch? Match(TimingMeasurement measurement, uint? usableSectors,
         CalibrationSession checkDisc, CancellationToken cancellationToken = default)
     {
+        if (checkDisc.Photo is not { RectificationConfirmed: true, Traces.Count: 1 } photo)
+            throw new TimingCalibrationException("OffsetNeedTrace");
+        return Match(measurement, usableSectors, checkDisc.Target, photo.Traces[0].Points, cancellationToken);
+    }
+
+    public static DvdCompletionMatch? Match(TimingMeasurement measurement, uint? usableSectors,
+        CalibrationTarget target, IReadOnlyList<CalibrationPoint> trace, CancellationToken cancellationToken = default)
+    {
         measurement.ValidateDvd();
-        var target = checkDisc.Target;
         if (target.Artwork != CalibrationArtwork.ReferenceCross
             || target.Parameters != Parameters(measurement.Geometry, usableSectors))
             throw new TimingCalibrationException("OffsetWrongTarget");
-        if (checkDisc.Photo is not { RectificationConfirmed: true, Traces.Count: 1 } photo)
-            throw new TimingCalibrationException("OffsetNeedTrace");
 
         // Give the inner, middle and outer bands equal weight even if one part has more clicks.
         double start = target.DrawingInnerRadiusMm;
         double width = target.DrawingOuterRadiusMm - start;
-        var bands = photo.Traces[0].Points.Select(point =>
+        var bands = trace.Select(point =>
                 (Point: point, Position: (Math.Sqrt(point.X * point.X + point.Y * point.Y) - start) / width))
             .Where(sample => sample.Position is >= 0.02 and <= 0.98)
             .GroupBy(sample => (int)(sample.Position * 3))

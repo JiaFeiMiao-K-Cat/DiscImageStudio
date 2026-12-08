@@ -88,8 +88,7 @@ public partial class AutoCalibrationView
         if (path is null) return;
         try
         {
-            var target = CalibrationTarget.Create(DvdCompletionCheck.Parameters(record.Measurement.Geometry, record.UsableSectors),
-                artwork: CalibrationArtwork.ReferenceCross);
+            var target = DvdCompletionCheck.CreateTarget(record);
             CalibrationSessionJson.Save(path, new CalibrationSession(target, []));
             OffsetStatusText.Text = L.T("AutoCalibration.OffsetCheckInstructions");
         }

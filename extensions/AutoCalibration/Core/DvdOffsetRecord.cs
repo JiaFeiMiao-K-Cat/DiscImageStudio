@@ -1,14 +1,14 @@
-using System.IO;
+// SPDX-License-Identifier: GPL-3.0-or-later
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using DiscImageStudio.Core;
 
 namespace DiscImageStudio.AutoCalibration;
 
-internal sealed record DvdOffsetRecord(int Version, Guid Id, DateTimeOffset CapturedAt, string DriveName,
+public sealed record DvdOffsetRecord(int Version, Guid Id, DateTimeOffset CapturedAt, string DriveName,
     string Transport, uint? UsableSectors, TimingMeasurement Measurement)
 {
-    internal const string Extension = ".dvd-offset.json";
+    public const string Extension = ".dvd-offset.json";
     private const int MaximumFileBytes = 128 * 1024;
 
     private static readonly JsonSerializerOptions JsonOptions = new()
@@ -18,15 +18,19 @@ internal sealed record DvdOffsetRecord(int Version, Guid Id, DateTimeOffset Capt
         WriteIndented = true,
     };
 
-    internal static string DirectoryPath =>
+    public static string DirectoryPath =>
         Path.Combine(Path.GetDirectoryName(DiscPresetJsonStore.GetDefaultPath())!, "AutomaticCalibration");
 
-    internal void Save()
+    public void Save()
+    {
+        Directory.CreateDirectory(DirectoryPath);
+        Save(Path.Combine(DirectoryPath, $"{CapturedAt:yyyyMMdd-HHmmss}-{Id:N}{Extension}"));
+    }
+
+    public void Save(string path)
     {
         Validate();
-        Directory.CreateDirectory(DirectoryPath);
-        string path = Path.Combine(DirectoryPath, $"{CapturedAt:yyyyMMdd-HHmmss}-{Id:N}{Extension}");
-        string temporary = path + ".tmp";
+        string temporary = path + $".{Guid.NewGuid():N}.tmp";
         try
         {
             using (var stream = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write))
@@ -39,7 +43,7 @@ internal sealed record DvdOffsetRecord(int Version, Guid Id, DateTimeOffset Capt
         }
     }
 
-    internal static DvdOffsetRecord Load(string path)
+    public static DvdOffsetRecord Load(string path)
     {
         try
         {
