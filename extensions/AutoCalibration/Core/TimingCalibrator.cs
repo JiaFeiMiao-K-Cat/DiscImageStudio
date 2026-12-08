@@ -2,13 +2,18 @@
 // See Ashley-QwQ/disc-probe: timing preflight, CAV check, and phase ladder.
 namespace DiscImageStudio.AutoCalibration;
 
-public static class TimingCalibrator
+public static partial class TimingCalibrator
 {
     public static TimedGeometry Measure(ITimedDisc drive, TimedDiscLayout layout, CalibrationQuality quality,
         Action<TimingProgress>? progress, CancellationToken cancellationToken)
+        => MeasureWithRecord(drive, layout, quality, progress, cancellationToken).Geometry;
+
+    public static TimingMeasurement MeasureWithRecord(ITimedDisc drive, TimedDiscLayout layout,
+        CalibrationQuality quality, Action<TimingProgress>? progress, CancellationToken cancellationToken)
     {
         if (layout.Sectors < layout.MinimumSectors || layout.Sectors % layout.Block != 0)
             throw new TimingCalibrationException("InvalidLength");
+        layout.ValidateCompletionOffset();
         return new Measurement(drive, layout, progress, cancellationToken).Run(quality);
     }
 
@@ -26,7 +31,7 @@ public static class TimingCalibrator
         private CacheStrategy _cacheStrategy;
         private double _cacheHitThreshold;
 
-        internal TimedGeometry Run(CalibrationQuality quality)
+        internal TimingMeasurement Run(CalibrationQuality quality)
         {
             RotationCheck rotation = QualifyRotation();
             (int targetRungs, int pairs) = layout.Plan(quality);
@@ -90,33 +95,11 @@ public static class TimingCalibrator
             }
 
             report?.Invoke(new("Fit", null, rotation));
-            GeometryCandidate selected = GeometryFit.Fit(points, layout, reference, model, 0);
-            double holdout = HoldoutError(selected), rms = selected.Rms(points);
-            foreach (int degree in new[] { 2, 3 })
-            {
-                cancel.ThrowIfCancellationRequested();
-                GeometryCandidate candidate = GeometryFit.Fit(points, layout, reference, model, degree);
-                double candidateRms = candidate.Rms(points);
-                double candidateHoldout = HoldoutError(candidate);
-                // Choose the simplest model whose independent reads improve.
-                if (candidateHoldout + 0.06 < holdout && candidateRms <= rms + 0.10)
-                {
-                    selected = candidate;
-                    holdout = candidateHoldout;
-                    rms = candidateRms;
-                }
-            }
+            TimedGeometry geometry = FitGeometry(layout, reference, points, heldOut, model, rotation, cancel);
+            return new(layout.Family, layout.CompletionOffsetSectors, _reference, geometry,
+                points.Select(ToPhasePoint).ToArray(), heldOut.Select(ToPhasePoint).ToArray());
 
-            double noise = points.Average(point => point.Sigma);
-            double tolerance = Math.Clamp(4 * noise + 0.4, 1.2, 3.0);
-            if (rms > tolerance || holdout > tolerance + 0.5)
-                throw new TimingCalibrationException("SuspectFit", $"RMS {rms:F2}°, independent {holdout:F2}°.");
-            DvdTrackBounds(selected);
-            double measuredMin = selected.Geometry.RadiusAtArcLength(points.Min(point => point.Arc));
-            double measuredMax = selected.Geometry.RadiusAtArcLength(points.Max(point => point.Arc));
-            return new(layout.Sectors, selected.Geometry.InnerRadiusMm, selected.Geometry.OuterRadiusMm,
-                selected.Linear, selected.Quadratic, selected.Cubic, rms, holdout, measuredMin, measuredMax,
-                points.Count, rotation);
+            static TimingPhasePoint ToPhasePoint(GeometrySample point) => new(point.Sector, point.Angle, point.Sigma);
 
             void Add(uint sector)
             {
@@ -166,9 +149,6 @@ public static class TimingCalibrator
                 && points.Min(point => point.Sector) <= At(0.06)
                 && points.Max(point => point.Sector) >= At(0.92);
 
-            double HoldoutError(GeometryCandidate candidate) =>
-                Math.Sqrt(heldOut.Average(point =>
-                    Math.Pow(PhaseTiming.Wrap(candidate.Predict(point.Arc) - point.Angle), 2)));
         }
 
         private RotationCheck QualifyRotation()
@@ -374,14 +354,5 @@ public static class TimingCalibrator
 
         private static uint Distance(uint a, uint b) => a >= b ? a - b : b - a;
 
-        private void DvdTrackBounds(GeometryCandidate model)
-        {
-            double ri = model.Geometry.InnerRadiusMm;
-            double pitch = 2 * Math.PI * model.Geometry.RadialGrowthPerRadianMm;
-            bool plausible = layout.Family == TimedDiscFamily.Dvd
-                ? ri is >= 23.6 and <= 24.6 && pitch is >= 0.00071 and <= 0.00077
-                : ri is >= 22.5 and <= 27 && pitch is >= 0.0013 and <= 0.0018;
-            if (!plausible) throw new TimingCalibrationException("InvalidGeometry");
-        }
     }
 }

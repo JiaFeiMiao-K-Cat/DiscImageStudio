@@ -328,5 +328,95 @@
     "zh-CN": "拟合的半径或轨距超出该盘型的合理范围。",
     "zh-TW": "擬合的半徑或軌距超出該光碟類型的合理範圍。",
     "en": "The fitted radii or track pitch are outside this medium’s plausible range."
+  },
+  "AutoCalibration.OffsetTitle": {
+    "zh-CN": "DVD 读取偏移修正",
+    "zh-TW": "DVD 讀取偏移修正",
+    "en": "DVD read-completion correction"
+  },
+  "AutoCalibration.OffsetHint": {
+    "zh-CN": "少数光驱会让刻出的 DVD 图案从内圈到外圈逐渐扭曲。遇到这种情况，可展开「DVD 读取偏移修正」。",
+    "zh-TW": "少數光碟機會讓燒錄的 DVD 圖案從內圈到外圈逐漸扭曲。遇到這種情況，可展開「DVD 讀取偏移修正」。",
+    "en": "Some optical drives cause DVD artwork to twist from the inner edge to the outer edge. Open DVD read-completion correction if this happens."
+  },
+  "AutoCalibration.OffsetOpen": {
+    "zh-CN": "打开 DVD 测量记录",
+    "zh-TW": "開啟 DVD 測量記錄",
+    "en": "Open DVD measurement"
+  },
+  "AutoCalibration.OffsetRecordFilter": {
+    "zh-CN": "DVD 测量记录|*.dvd-offset.json",
+    "zh-TW": "DVD 測量記錄|*.dvd-offset.json",
+    "en": "DVD measurements|*.dvd-offset.json"
+  },
+  "AutoCalibration.OffsetSectors": {
+    "zh-CN": "额外的读取完成偏移（扇区）",
+    "zh-TW": "額外的讀取完成偏移（磁區）",
+    "en": "Additional read-completion offset (sectors)"
+  },
+  "AutoCalibration.OffsetRefit": {
+    "zh-CN": "用所选偏移重新拟合",
+    "zh-TW": "用所選偏移重新擬合",
+    "en": "Refit with selected offset"
+  },
+  "AutoCalibration.OffsetCreateCheck": {
+    "zh-CN": "生成十字检查盘记录",
+    "zh-TW": "產生十字檢查片記錄",
+    "en": "Create crosshair check record"
+  },
+  "AutoCalibration.OffsetCompare": {
+    "zh-CN": "比较已描线的检查盘记录",
+    "zh-TW": "比較已描線的檢查片記錄",
+    "en": "Compare a traced check record"
+  },
+  "AutoCalibration.OffsetTargetFilter": {
+    "zh-CN": "十字标定记录|*.calibration.json",
+    "zh-TW": "十字標定記錄|*.calibration.json",
+    "en": "Crosshair calibration records|*.calibration.json"
+  },
+  "AutoCalibration.OffsetCheckInstructions": {
+    "zh-CN": "在「手动标定」打开此记录并刻录检查盘。导入实盘照片，校正照片后沿同一条十字臂从内圈到外圈描点。保存记录，再回这里比较偏移。",
+    "zh-TW": "在「手動標定」開啟此記錄並燒錄檢查片。匯入實片照片，校正後沿同一條十字臂從內圈到外圈描點。儲存記錄，再回這裡比較偏移。",
+    "en": "Open this record in Manual calibration and burn the check disc. Import and rectify its photo, trace one crosshair arm from the inner to the outer region, then save the record and compare it here."
+  },
+  "AutoCalibration.OffsetRecordWriteFailed": {
+    "zh-CN": "测量记录未能保存到本机。关闭程序前仍可用本次结果修正。",
+    "zh-TW": "測量記錄未能儲存到本機。關閉程式前仍可用本次結果修正。",
+    "en": "The measurement could not be saved locally. It remains available for correction until the app closes."
+  },
+  "AutoCalibration.OffsetRefitReady": {
+    "zh-CN": "已按 {0:+0;-0;0} 扇区重新拟合。请命名并另存预设。",
+    "zh-TW": "已按 {0:+0;-0;0} 磁區重新擬合。請命名並另存預設。",
+    "en": "Fit recalculated at {0:+0;-0;0} sectors. Name and save the result as a new preset."
+  },
+  "AutoCalibration.OffsetMatch": {
+    "zh-CN": "建议 {0:+0;-0;0} 扇区。照片角度 RMS {1:F2}°。选择「重新拟合」应用。",
+    "zh-TW": "建議 {0:+0;-0;0} 磁區。照片角度 RMS {1:F2}°。選擇「重新擬合」套用。",
+    "en": "Suggested offset: {0:+0;-0;0} sectors. Photo angular RMS {1:F2}°. Select Refit to apply."
+  },
+  "AutoCalibration.OffsetAmbiguous": {
+    "zh-CN": "照片无法可靠区分偏移。请复核同一条十字臂的描点，或使用「手动标定」的精细标定。",
+    "zh-TW": "照片無法可靠區分偏移。請確認同一條十字臂的描點，或使用「手動標定」的精細標定。",
+    "en": "The photo did not distinguish the offsets reliably. Check the points on one crosshair arm, or use Fine calibration in Manual calibration."
+  },
+  "AutoCalibration.OffsetNeedTrace": {
+    "zh-CN": "请导入已校正照片且包含同一条十字臂描点的记录。内圈、中圈、外圈各至少描两个分开的位置。",
+    "zh-TW": "請匯入已校正照片且包含同一條十字臂描點的記錄。內圈、中圈、外圈各至少描兩個分開的位置。",
+    "en": "Import a record with a rectified photo and points on a single crosshair arm. Trace at least two separated points in each of the inner, middle and outer regions."
+  },
+  "AutoCalibration.OffsetWrongTarget": {
+    "zh-CN": "检查盘记录与当前测量的生成参数不匹配。请选择对应的测量记录和检查盘。",
+    "zh-TW": "檢查片記錄與目前測量的產生參數不符。請選擇對應的測量記錄和檢查片。",
+    "en": "This check target was generated with different parameters. Select the matching measurement and check record."
+  },
+  "AutoCalibration.InvalidTimingRecord": {
+    "zh-CN": "DVD 测量记录无效或不完整。",
+    "zh-TW": "DVD 測量記錄無效或不完整。",
+    "en": "The DVD measurement record is invalid or incomplete."
+  },
+  "AutoCalibration.InvalidCompletionOffset": {
+    "zh-CN": "DVD 偏移必须为 0、±16 或 ±32 扇区。",
+    "zh-TW": "DVD 偏移必須為 0、±16 或 ±32 磁區。",
+    "en": "The DVD offset must be 0, ±16 or ±32 sectors."
   }
 }

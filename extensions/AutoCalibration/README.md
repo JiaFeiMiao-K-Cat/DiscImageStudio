@@ -24,6 +24,15 @@
 
 打开或新建工程后，可从侧栏进入「自动标定（实验性）」。可以在首页按 Ctrl+6 直接进入自动标定。
 
+### DVD 读取偏移修正
+
+普通标定使用默认读取位置。标定完成后可以直接保存预设和新建设计。部分光驱会晚一个 ECC 块报告 DVD 读取完成，计时拟合和复测仍可能正常，成品图案却从内圈到外圈扭曲。此时可展开自动标定页的「DVD 读取偏移修正」。 [实盘案例](https://github.com/Ashley-QwQ/disc-probe/issues/33)
+
+- DVD 测量记录自动存入用户预设目录下的 `AutomaticCalibration` 文件夹。重启后可用「打开 DVD 测量记录」选回对应记录。
+- 已知偏移时直接选择额外扇区数，点击「用所选偏移重新拟合」并另存预设。可选 `0`、`±16`、`±32`。正在读盘的地址和原盘容量保持原值。
+- 偏移未知时先「生成十字检查盘记录」，在「手动标定」打开该记录，生成 ISO 或直接刻录检查盘。导入实盘照片，校正圆盘轮廓，沿同一条十字臂在内圈、中圈和外圈分别描点，然后保存包含照片和描点的标定记录。
+- 回到自动标定页用「比较已描线的检查盘记录」选中该文件。软件用同一组描点比较多个整块偏移并给出建议。匹配不明确时，可以继续用原项目的「精细标定」修正几何。 [上游整块搜索说明](https://github.com/Ashley-QwQ/disc-probe/releases/tag/v1.0.0.0-alpha.12052)
+
 可在 IDE 打开仓库根目录的 DiscImageStudio.slnx。模拟测试命令如下。
 
     dotnet run --project extensions/AutoCalibration/Tests/DiscImageStudio.AutoCalibrationTests.csproj -c Release

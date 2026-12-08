@@ -121,6 +121,7 @@ public partial class AutoCalibrationView : UserControl
                 if (_operation?.Token == token) ReportProgress(message);
             });
             _result = await _calibration.CalibrateAsync(disc, quality, progress.Report, token);
+            RememberDvdMeasurement(_result, disc.DisplayName);
             _shell.AppendLog(L.Format("AutoCalibration.MeasurementLog", _result.Transport,
                 _result.Geometry.Rotation.SpeedKbps, _result.Geometry.Rotation.Rpm, _result.Geometry.Rotation.CacheMode,
                 _result.Geometry.Points, _result.Geometry.FitRmsDeg, _result.Geometry.RepeatErrorDeg) + "\n");
@@ -218,7 +219,8 @@ public partial class AutoCalibrationView : UserControl
     private void SetError(Exception ex)
     {
         if (_result is null && _savedPreset is null) _stage = CalibrationStage.Stopped;
-        _error = L.Error(ex);
+        _error = ex is TimingCalibrationException timing
+            ? L.T($"AutoCalibration.{timing.Reason}") : L.Error(ex);
         UpdateStatus();
     }
 
@@ -317,6 +319,8 @@ public partial class AutoCalibrationView : UserControl
         ResultCard.Margin = _savedPreset is not null ? new Thickness(0, 12, 0, 0) : new Thickness(0);
         NamePanel.Visibility = _result is not null ? Visibility.Visible : Visibility.Collapsed;
         DesignButton.Visibility = _savedPreset is not null ? Visibility.Visible : Visibility.Collapsed;
+        DvdOffsetHint.Visibility = _result?.Family == TimedDiscFamily.Dvd || _savedPreset?.Family == OpticalDiscFamily.Dvd
+            ? Visibility.Visible : Visibility.Collapsed;
         if (_result is { } result)
         {
             var preset = result.Geometry;
@@ -364,6 +368,7 @@ public partial class AutoCalibrationView : UserControl
         CancelButton.IsEnabled = _operation?.IsCancellationRequested == false;
         SaveButton.IsEnabled = idle && !string.IsNullOrWhiteSpace(PresetName.Text);
         DesignButton.IsEnabled = idle;
+        UpdateOffsetControls(idle);
     }
 
     private void OnSizeChanged(object sender, SizeChangedEventArgs e)

@@ -16,9 +16,11 @@ public interface ITimedDisc
 
 public readonly record struct TimedSectorRead(double CompletedSeconds, double DurationSeconds);
 
-public sealed record TimedDiscLayout(TimedDiscFamily Family, uint Sectors)
+public sealed record TimedDiscLayout(TimedDiscFamily Family, uint Sectors, int CompletionOffsetSectors = 0)
 {
-    public int Block => Family == TimedDiscFamily.Dvd ? 16 : 1;
+    public const int DvdEccBlockSectors = 16;
+    public const int MaximumCompletionOffset = 32;
+    public int Block => Family == TimedDiscFamily.Dvd ? DvdEccBlockSectors : 1;
     public double MillimetresPerSector => Family == TimedDiscFamily.Dvd ? 38_688 * 133.3e-6 : 16.0;
     public double NominalInnerRadius => Family == TimedDiscFamily.Dvd ? 24.1 : 24.9;
     public double NominalPitch => Family == TimedDiscFamily.Dvd ? 0.00074 : 0.00150;
@@ -30,9 +32,17 @@ public sealed record TimedDiscLayout(TimedDiscFamily Family, uint Sectors)
     {
         // A DVD read completes after its ECC block. CD data has the additional
         // 108-frame CIRC delay assumed by disc-probe's timing model.
-        double endSector = Align(sector) + (double)Block;
+        double endSector = Align(sector) + (double)Block + CompletionOffsetSectors;
         if (Family == TimedDiscFamily.Cd) endSector += 108.0 / 98;
         return endSector * MillimetresPerSector;
+    }
+
+    internal void ValidateCompletionOffset()
+    {
+        if (CompletionOffsetSectors == 0) return;
+        if (Family != TimedDiscFamily.Dvd || CompletionOffsetSectors % DvdEccBlockSectors != 0
+            || CompletionOffsetSectors is < -MaximumCompletionOffset or > MaximumCompletionOffset)
+            throw new TimingCalibrationException("InvalidCompletionOffset");
     }
 
     internal (double Low, double High) PeriodRange => Family == TimedDiscFamily.Dvd

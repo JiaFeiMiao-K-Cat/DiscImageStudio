@@ -16,7 +16,7 @@ internal sealed record AutoCalibrationDisc(OpticalBurnDevice Device, OpticalDriv
 }
 
 internal sealed record AutoCalibrationResult(TimedDiscFamily Family, TimedGeometry Geometry, uint? UsableSectors,
-    string Transport);
+    string Transport, TimingMeasurement? Measurement = null);
 
 internal sealed class AutoCalibrationService(IOpticalDiscBurner burner)
 {
@@ -66,9 +66,10 @@ internal sealed class AutoCalibrationService(IOpticalDiscBurner burner)
             {
                 session.LockTray();
                 uint count = Verify(session, current.ImageSectors, family, report, token);
-                TimedGeometry geometry = TimingCalibrator.Measure(new TimingDrive(session), new(family, count),
+                TimingMeasurement measurement = TimingCalibrator.MeasureWithRecord(new TimingDrive(session), new(family, count),
                     quality, report, token);
-                return new AutoCalibrationResult(family, geometry, writtenSectors, session.Transport);
+                return new AutoCalibrationResult(family, measurement.Geometry, writtenSectors, session.Transport,
+                    family == TimedDiscFamily.Dvd ? measurement : null);
             }, token);
         }
         catch (TimingCalibrationException ex)

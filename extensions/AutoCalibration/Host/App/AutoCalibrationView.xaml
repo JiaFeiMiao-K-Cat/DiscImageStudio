@@ -97,6 +97,8 @@
                             <TextBlock x:Name="ResultTitle" Style="{StaticResource CompactText}" TextWrapping="Wrap"
                                        FontWeight="SemiBold" Foreground="{DynamicResource SuccessBrush}" />
                             <TextBlock x:Name="ResultText" Style="{StaticResource CompactHint}" TextWrapping="Wrap" Margin="0,8,0,12" />
+                            <TextBlock x:Name="DvdOffsetHint" Text="{loc:Text AutoCalibration.OffsetHint}"
+                                       Style="{StaticResource CompactHint}" TextWrapping="Wrap" Visibility="Collapsed" Margin="0,0,0,12" />
                             <StackPanel x:Name="NamePanel">
                                 <TextBlock Text="{loc:Text Xaml.PresetName}" Style="{StaticResource FieldLabel}" />
                                 <TextBox x:Name="PresetName" MaxLength="80" TextChanged="OnNameChanged"
@@ -107,6 +109,32 @@
                             <Button x:Name="DesignButton" Style="{StaticResource PrimaryButton}" Margin="0,4,0,0"
                                     Content="{loc:Text AutoCalibration.NewDesign}" Click="OnNewDesign" Visibility="Collapsed" />
                         </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource CardStyle}" Margin="0,12,0,0">
+                        <Expander Header="{loc:Text AutoCalibration.OffsetTitle}">
+                            <StackPanel Margin="0,10,0,0">
+                                <StackPanel x:Name="OffsetControls">
+                                    <Button x:Name="OpenOffsetButton" Style="{StaticResource CompactButton}" Content="{loc:Text AutoCalibration.OffsetOpen}"
+                                            Click="OnOpenOffsetRecord" />
+                                    <StackPanel x:Name="OffsetRecordControls" Visibility="Collapsed">
+                                        <TextBlock x:Name="OffsetRecordText" Style="{StaticResource CompactHint}" TextWrapping="Wrap" Margin="0,8,0,8" />
+                                        <TextBlock Text="{loc:Text AutoCalibration.OffsetSectors}" Style="{StaticResource FieldLabel}" />
+                                        <ComboBox x:Name="DvdOffsetBox" Style="{StaticResource CompactComboBox}"
+                                                  AutomationProperties.Name="{loc:Text AutoCalibration.OffsetSectors}" />
+                                        <Button Style="{StaticResource CompactButton}" Margin="0,6,0,0"
+                                                Content="{loc:Text AutoCalibration.OffsetRefit}" Click="OnRefitOffset" />
+                                        <Button Style="{StaticResource CompactButton}" Margin="0,6,0,0"
+                                                Content="{loc:Text AutoCalibration.OffsetCreateCheck}" Click="OnCreateOffsetCheck" />
+                                        <Button Style="{StaticResource CompactButton}" Margin="0,6,0,0"
+                                                Content="{loc:Text AutoCalibration.OffsetCompare}" Click="OnCompareOffsetCheck" />
+                                    </StackPanel>
+                                </StackPanel>
+                                <Button x:Name="OffsetCancelButton" Style="{StaticResource SecondaryButton}" Margin="0,8,0,0"
+                                        Content="{loc:Text Xaml.Cancel}" Click="OnCancel" Visibility="Collapsed" />
+                                <TextBlock x:Name="OffsetStatusText" Style="{StaticResource CompactHint}" TextWrapping="Wrap"
+                                           Margin="0,8,0,0" AutomationProperties.LiveSetting="Polite" />
+                            </StackPanel>
+                        </Expander>
                     </Border>
                 </StackPanel>
             </Grid>

@@ -1,5 +1,6 @@
 using DiscImageStudio.AutoCalibration;
 using DiscImageStudio.Core;
+using DiscImageStudio.Core.Calibration;
 
 CheckIso();
 Run(TimedDiscFamily.Dvd, "FUA", requireHigherSpeed: false, CalibrationQuality.Standard);
@@ -7,6 +8,7 @@ Run(TimedDiscFamily.Dvd, "Flush", requireHigherSpeed: false, CalibrationQuality.
 Run(TimedDiscFamily.Dvd, "Far seek", requireHigherSpeed: true, CalibrationQuality.Standard);
 Run(TimedDiscFamily.Cd, "FUA", requireHigherSpeed: true, CalibrationQuality.Standard);
 CheckRefusals();
+foreach (int offset in new[] { 0, 16, -16, 32 }) CheckDvdCompletion(offset);
 Console.WriteLine("C# automatic calibration tests passed.");
 
 static void Run(TimedDiscFamily family, string cache, bool requireHigherSpeed, CalibrationQuality quality)
@@ -90,6 +92,70 @@ static void CheckRefusals()
 static TimedDiscLayout Layout(TimedDiscFamily family)
     => new(family, family == TimedDiscFamily.Dvd ? 2_295_104u : 359_779u);
 
+static void CheckDvdCompletion(int actualOffset)
+{
+    TimedDiscLayout layout = Layout(TimedDiscFamily.Dvd);
+    var simulator = new OpticalSimulator(layout, fua: true, firstClv: false, completionOffset: actualOffset);
+    TimingMeasurement record = TimingCalibrator.MeasureWithRecord(simulator, layout, CalibrationQuality.Standard,
+        null, CancellationToken.None);
+    Check(record.Geometry.RepeatErrorDeg < 0.6, "repeat RMS does not identify a completion offset");
+    var roundTrip = System.Text.Json.JsonSerializer.Deserialize<TimingMeasurement>(
+        System.Text.Json.JsonSerializer.Serialize(record))!;
+    TimedGeometry corrected = TimingCalibrator.RefitDvd(roundTrip, actualOffset);
+    Check(corrected.TotalSectors == layout.Sectors && corrected.RepeatErrorDeg < 0.6, "offline corrected geometry");
+
+    var source = DvdCompletionCheck.Parameters(record.Geometry, null);
+    var truth = source with
+    {
+        InnerRadiusMm = simulator.Truth.InnerRadiusMm,
+        OuterRadiusMm = simulator.Truth.OuterRadiusMm,
+        PitchLinear = OpticalSimulator.TrueLinear,
+        PitchQuadratic = OpticalSimulator.TrueQuadratic,
+        PitchCubic = OpticalSimulator.TrueCubic,
+    };
+    var target = CalibrationTarget.Create(source, artwork: CalibrationArtwork.ReferenceCross);
+    var map = target.CreateMapping(truth, rotationRadians: 0.73);
+    CalibrationPoint[] trace = Enumerable.Range(0, 16).Select(index =>
+    {
+        double radius = source.InnerRadiusMm + (source.OuterRadiusMm - source.InnerRadiusMm) * (0.08 + index * 0.056);
+        return map(new CalibrationPoint(radius, 0));
+    }).ToArray();
+    var photo = new CalibrationPhotoSession("AA==", Rim(500), Rim(62.5), 60, true, [new(0, trace)]);
+    var session = CalibrationSessionJson.Deserialize(CalibrationSessionJson.Serialize(
+        new CalibrationSession(target, [], Photo: photo)));
+    DvdCompletionMatch? match = DvdCompletionCheck.Match(roundTrip, null, session);
+    Check(match?.OffsetSectors == actualOffset && match.RmsDegrees < 1,
+        $"offset {actualOffset:+0;-0;0}: expected a photo match, got {match}");
+    Console.WriteLine($"DVD completion offset {actualOffset:+0;-0;0}: photo RMS {match!.RmsDegrees:F3}°.");
+
+    if (actualOffset != 16) return;
+    CalibrationPoint[] distorted = trace.Select((point, index) =>
+    {
+        double angle = index % 2 == 0 ? 0.13 : -0.13;
+        return new CalibrationPoint(point.X * Math.Cos(angle) - point.Y * Math.Sin(angle),
+            point.X * Math.Sin(angle) + point.Y * Math.Cos(angle));
+    }).ToArray();
+    Check(DvdCompletionCheck.Match(roundTrip, null, session with { Photo = photo with { Traces = [new(0, distorted)] } }) is null,
+        "a high-error photo should not select an offset");
+    try
+    {
+        DvdCompletionCheck.Match(roundTrip, null, session with { Photo = photo with { Traces = [new(0, trace[..3])] } });
+        throw new InvalidOperationException("short photo trace should be refused");
+    }
+    catch (TimingCalibrationException ex) when (ex.Reason == "OffsetNeedTrace") { }
+    try
+    {
+        var other = CalibrationTarget.Create(source with { InnerRadiusMm = source.InnerRadiusMm + 0.01 },
+            artwork: CalibrationArtwork.ReferenceCross);
+        DvdCompletionCheck.Match(roundTrip, null, session with { Target = other });
+        throw new InvalidOperationException("mismatched check disc should be refused");
+    }
+    catch (TimingCalibrationException ex) when (ex.Reason == "OffsetWrongTarget") { }
+
+    static CalibrationPoint[] Rim(double radius) => Enumerable.Range(0, 8).Select(i =>
+        new CalibrationPoint(600 + radius * Math.Cos(i * Math.PI / 4), 600 + radius * Math.Sin(i * Math.PI / 4))).ToArray();
+}
+
 static void Check(bool condition, string description)
 {
     if (!condition) throw new InvalidOperationException(description);
@@ -97,14 +163,16 @@ static void Check(bool condition, string description)
 
 internal sealed class OpticalSimulator : ITimedDisc
 {
+    internal const double TrueLinear = -0.0000185716, TrueQuadratic = 0.0001191945, TrueCubic = -0.0001373621;
     private readonly TimedDiscLayout _layout;
     private readonly bool _fua, _firstClv, _alwaysClv, _flush, _timerOnly;
+    private readonly int _completionOffset;
     private readonly Random _noise = new(539);
     private double _now;
     private uint? _cached;
 
     internal OpticalSimulator(TimedDiscLayout layout, bool fua, bool firstClv, bool alwaysClv = false,
-        bool flush = false, bool timerOnly = false)
+        bool flush = false, bool timerOnly = false, int completionOffset = 0)
     {
         _layout = layout;
         _fua = fua;
@@ -112,10 +180,11 @@ internal sealed class OpticalSimulator : ITimedDisc
         _alwaysClv = alwaysClv;
         _flush = flush;
         _timerOnly = timerOnly;
+        _completionOffset = completionOffset;
         double inner = layout.Family == TimedDiscFamily.Dvd ? 24.173325346 : 24.9;
         double outer = layout.Family == TimedDiscFamily.Dvd ? 57.878686008 : 58.1;
         Truth = DvdTrackGeometry.Create(inner, outer, layout.Sectors * layout.MillimetresPerSector,
-            -0.0000185716, 0.0001191945, -0.0001373621);
+            TrueLinear, TrueQuadratic, TrueCubic);
     }
 
     internal DvdTrackGeometry Truth { get; }
@@ -154,7 +223,8 @@ internal sealed class OpticalSimulator : ITimedDisc
         _cached = sector;
         double period = _alwaysClv || _firstClv && Changes == 1
             ? 0.019 + 0.009 * sector / _layout.Sectors : 0.028;
-        double cycles = Truth.AngleAtArcLength(_layout.ReadEndMillimetres(sector)) / (2 * Math.PI);
+        double endpoint = _layout.ReadEndMillimetres(sector) + _completionOffset * _layout.MillimetresPerSector;
+        double cycles = Truth.AngleAtArcLength(endpoint) / (2 * Math.PI);
         double phase = cycles - Math.Floor(cycles);
         double arrival = _now + 0.014;
         _now = (Math.Ceiling(arrival / period - phase) + phase) * period
