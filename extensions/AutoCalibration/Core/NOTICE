@@ -1,0 +1,64 @@
+Discratcher
+Copyright (C) 2026 Yigu Wang
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later
+version. See LICENSE for the full text.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE. See the GNU General Public License for more details.
+
+
+Derived work
+------------
+
+Parts of the calibration code draw on these GPL projects, including the
+ladder search and spindle settling in crates/disc-core/src/calib/ and values such
+as the spiral grid size and the calibration volume label. File headers and
+"Source:" comments mark the main places:
+
+- disc-probe: https://github.com/Ashley-QwQ/disc-probe
+- discprobe-macos: https://github.com/NaiveTomcat/discprobe-macos
+
+The spiral model and encoding for data-side images draw on DiscImageStudio
+(GPL-3.0-or-later): https://github.com/JiaFeiMiao-K-Cat/DiscImageStudio
+
+CD support follows disc-probe's CD notes (docs/CD_PHYSICAL_MODEL.md and
+docs/research/CD_GEOMETRY_INVESTIGATION.md): the point where a timed read ends,
+the ladder's starting values, the CIRC delay table used as a test vector and the
+along-track constant. The dark and light bytes for CD are DiscImageStudio's.
+
+The experimental hologram (crates/disc-core/src/holo/) follows Hans Chiu's public
+posts on choosing byte sequences per sync frame so that a DVD diffracts a picture.
+His "Blue" sequence is transcribed from one of those posts as a test reference.
+
+The colour-picture rework (the colour cell solver, the colour test charts and
+bench, the extra dark and low-frequency codebook entries and the frame
+allocation) was written from the ideas of these projects only, with no code
+taken from them; its numbers are published standards or come from this
+project's own model, searches and sweeps:
+
+- RayInk (MIT): area mixing of a few patterns, and a low-discrepancy allocation
+  of patterns to frames. https://github.com/r-value/RayInk
+- DiscColorStudio (GPL-3.0): judging colour over several nearby views, in a
+  perceptual colour space, and covering the band with carriers spaced evenly in
+  log frequency. https://github.com/Neo-626/DiscColorStudio
+- DiscDiffractStudio (GPL-3.0-or-later): a darker run for the background.
+  https://github.com/Neo-626/DiscDiffractStudio
+
+The source code of Discratcher and of these changes is available at
+https://github.com/POPCORNBOOM/Discratcher
+
+C# adaptation
+-------------
+
+The optional macOS CLI bridge follows the MMC/SCSITask setup in tools/mac/discprobe-spt.c
+from NaiveTomcat/discprobe-macos (GPL-3.0-or-later). The Linux CLI uses the Linux SG_IO ABI.
+
+Disc Image Studio's managed calibration uses the optical timing approach from
+disc-probe (Ashley-QwQ and contributors, GPL-3.0), including cache qualification,
+multi-zone CAV checks and the phase ladder. It retains the Discratcher v0.3.6
+calibration ISO layout and sector data generator for compatibility. The notice
+above also covers parts of upstream Discratcher outside this adaptation.

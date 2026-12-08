@@ -1,0 +1,27 @@
+<Project>
+  <PropertyGroup>
+    <DefineConstants>$(DefineConstants);DISCIMAGESTUDIO_AUTO_CALIBRATION_CLI</DefineConstants>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)*.cs" Link="AutoCalibration/%(Filename)%(Extension)" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)../../Core/DiscImageStudio.AutoCalibration.csproj" />
+  </ItemGroup>
+  <Target Name="AddMacOpticalBridge" BeforeTargets="AssignTargetPaths"
+          Condition="$([MSBuild]::IsOSPlatform('OSX'))">
+    <PropertyGroup>
+      <MacBridgePath>$(IntermediateOutputPath)libdiscimagestudio-optical.dylib</MacBridgePath>
+      <MacBridgeArch Condition="'$(RuntimeIdentifier)' == 'osx-arm64'">-arch arm64</MacBridgeArch>
+      <MacBridgeArch Condition="'$(RuntimeIdentifier)' == 'osx-x64'">-arch x86_64</MacBridgeArch>
+    </PropertyGroup>
+    <MakeDir Directories="$(IntermediateOutputPath)" />
+    <Exec Command="xcrun clang $(MacBridgeArch) -mmacosx-version-min=15.0 -std=c11 -O2 -Wall -Wextra -dynamiclib -framework IOKit -framework CoreFoundation &quot;$(MSBuildThisFileDirectory)MacOpticalBridge.c&quot; -o &quot;$(MacBridgePath)&quot;" />
+    <ItemGroup>
+      <EmbeddedResource Include="$(MacBridgePath)" LogicalName="DiscImageStudio.AutoCalibration.MacOpticalBridge" />
+    </ItemGroup>
+  </Target>
+  <Target Name="RequireMacOpticalBridgeHost" BeforeTargets="PrepareForBuild"
+          Condition="$([System.String]::Copy('$(RuntimeIdentifier)').StartsWith('osx-')) and !$([MSBuild]::IsOSPlatform('OSX'))">
+    <Error Text="Publish the macOS calibration-enabled CLI on macOS with the Xcode Command Line Tools, or set EnableExperimentalAutoCalibration=false." />
+  </Target>
+</Project>
