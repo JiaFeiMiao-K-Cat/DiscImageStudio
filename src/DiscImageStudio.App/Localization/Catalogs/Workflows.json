@@ -280,7 +280,12 @@
   },
   "DvdRgbk.OutputInsideFileFolder": {
     "zh-CN": "请选择随盘文件目录之外的镜像输出路径。",
-    "en": "Choose an image output path outside the disc's data folder."
+    "en": "Choose an image output path outside the disc's data folder.",
+    "zh-TW": "請選擇隨碟檔案資料夾之外的映像輸出位置。",
+    "ja": "イメージの出力先には、ディスクのデータフォルダー外の場所を選択してください。",
+    "tr": "Diskin veri klasörü dışında bir kalıp çıktı yolu seçin.",
+    "es": "Selecciona una ruta de salida de la imagen fuera de la carpeta de datos del disco.",
+    "cs": "Vyberte výstupní cestu obrazu mimo datovou složku disku."
   },
   "DvdRgbk.RawOutput": {
     "zh-CN": "输出原始扇区镜像（.iso）",
