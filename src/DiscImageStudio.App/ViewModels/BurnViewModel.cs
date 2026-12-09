@@ -35,6 +35,15 @@ public partial class BurnViewModel : ObservableObject
     private string? _speedStatusError;
     private bool _isRefreshingDevices;
     private bool _isRefreshingSpeeds;
+    // An empty or spinning-up drive is a state, not a speed failure: it blocks the burn and
+    // replaces the fallback warning until a refresh reaches a disc.
+    private OpticalMediaUnavailableReason? _mediaUnavailable;
+    private int _mediaReadyRetries;
+    private const int MaxMediaReadyRetries = 10;
+
+    /// <summary>How long to wait before re-reading speeds from a drive that is still
+    /// spinning up a disc. Tests shorten it.</summary>
+    internal TimeSpan MediaReadyRetryDelay { get; set; } = TimeSpan.FromSeconds(2);
 
     [ObservableProperty]
     private IReadOnlyList<OpticalBurnDevice>? _devices;
@@ -262,6 +271,7 @@ public partial class BurnViewModel : ObservableObject
         => !_shell.IsBusy
             && !_isPreparingBurn
             && SelectedDevice is not null
+            && _mediaUnavailable is null
             && (!IsCdRgbk || IsCdRgbkAvailable)
             && (!IsDvdRgbk || IsDvdRgbkAvailable)
             && ConfirmChecked;
@@ -275,6 +285,7 @@ public partial class BurnViewModel : ObservableObject
             if (_shell.IsBusy) return L.T("已有任务正在运行。");
             if (_isPreparingBurn) return L.T("正在准备刻录…");
             if (SelectedDevice is null) return L.T("请先选择刻录机。");
+            if (_mediaUnavailable is { } unavailable) return GetMediaUnavailableText(unavailable);
             if (IsCdRgbk && !IsCdRgbkAvailable)
                 return CdRgbkProject.UnavailableReason(_state);
             if (IsDvdRgbk && !IsDvdRgbkAvailable)
@@ -484,6 +495,10 @@ public partial class BurnViewModel : ObservableObject
                 : L.F($"当前盘片报告 {supported.Count} 种写入配置；自动模式将使用最低值 ")
                     + L.F($"{FormatBurnWriteSpeed(supported[0], mediaKind)}，最终以刻录机采用值为准。");
         }
+        else if (_mediaUnavailable is { } unavailable)
+        {
+            SpeedStatusText = GetMediaUnavailableText(unavailable);
+        }
         else if (_speedStatusError is { } speedError)
         {
             SpeedStatusText =
@@ -534,11 +549,33 @@ public partial class BurnViewModel : ObservableObject
         }
     }
 
-    internal async Task RefreshWriteSpeedsAsync()
+    /// <summary>The drive card saw the disc in <paramref name="deviceId"/> appear, disappear or
+    /// change. Re-read speeds when that is this page's drive and nothing owns the recorder.</summary>
+    internal void OnDriveMediaChanged(string deviceId)
+    {
+        if (_shell.IsBusy || _isPreparingBurn || IsBurnRunning
+            || !string.Equals(SelectedDevice?.Id, deviceId, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        // A different disc needs its own confirmation.
+        InvalidateConfirmation();
+        _ = RefreshWriteSpeedsAsync();
+    }
+
+    internal Task RefreshWriteSpeedsAsync() => RefreshWriteSpeedsAsync(isMediaReadyRetry: false);
+
+    private async Task RefreshWriteSpeedsAsync(bool isMediaReadyRetry)
     {
         if (_shell.IsBusy)
         {
             return;
+        }
+
+        if (!isMediaReadyRetry)
+        {
+            _mediaReadyRetries = 0;
         }
 
         int revision = ++_burnWriteSpeedRefreshRevision;
@@ -547,6 +584,8 @@ public partial class BurnViewModel : ObservableObject
         SelectedSpeed = BurnWriteSpeedOption.Automatic;
         _supportedSpeeds = null;
         _speedStatusError = null;
+        _mediaUnavailable = null;
+        UpdateActionState();
 
         if (SelectedDevice is not OpticalBurnDevice device)
         {
@@ -590,6 +629,20 @@ public partial class BurnViewModel : ObservableObject
                 : L.F($"当前盘片报告 {speeds.Count} 种写入配置；自动模式将使用最低值 ")
                     + L.F($"{FormatBurnWriteSpeed(speeds[0], mediaKind)}，最终以刻录机采用值为准。");
         }
+        catch (OpticalMediaUnavailableException unavailable)
+        {
+            if (revision == _burnWriteSpeedRefreshRevision)
+            {
+                _mediaUnavailable = unavailable.Reason;
+                SpeedStatusText = GetMediaUnavailableText(unavailable.Reason);
+                if (unavailable.Reason == OpticalMediaUnavailableReason.BecomingReady
+                    && _mediaReadyRetries < MaxMediaReadyRetries)
+                {
+                    _mediaReadyRetries++;
+                    _ = RetryWhenMediaReadyAsync(revision);
+                }
+            }
+        }
         catch (Exception exception)
         {
             if (revision == _burnWriteSpeedRefreshRevision)
@@ -604,11 +657,29 @@ public partial class BurnViewModel : ObservableObject
             if (revision == _burnWriteSpeedRefreshRevision)
             {
                 _isRefreshingSpeeds = false;
-                IsSpeedComboEnabled = true;
+                // Without a disc there is nothing to choose; refresh stays available.
+                IsSpeedComboEnabled = _mediaUnavailable is null;
                 IsSpeedRefreshEnabled = true;
+                UpdateActionState();
             }
         }
     }
+
+    private async Task RetryWhenMediaReadyAsync(int revision)
+    {
+        await Task.Delay(MediaReadyRetryDelay);
+        // Any newer refresh (device, family, manual, drive card) supersedes this retry.
+        if (revision == _burnWriteSpeedRefreshRevision
+            && _mediaUnavailable == OpticalMediaUnavailableReason.BecomingReady)
+        {
+            await RefreshWriteSpeedsAsync(isMediaReadyRetry: true);
+        }
+    }
+
+    private static string GetMediaUnavailableText(OpticalMediaUnavailableReason reason)
+        => reason == OpticalMediaUnavailableReason.NoMedia
+            ? L.T("Burn.InsertBlankDisc")
+            : L.T("Burn.MediaBecomingReady");
 
     private static string GetUnavailableSpeedText(OpticalBurnMediaKind mediaKind)
         => mediaKind == OpticalBurnMediaKind.DvdData

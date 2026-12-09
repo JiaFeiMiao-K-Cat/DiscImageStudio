@@ -143,6 +143,24 @@
     "es": "BD-R · {0} sectores",
     "cs": "BD-R · {0} sektorů"
   },
+  "Burn.InsertBlankDisc": {
+    "zh-CN": "请放入空白盘片以检测可用的刻录速度。",
+    "en": "Insert a blank disc to detect available write speeds.",
+    "zh-TW": "請放入空白光碟片以偵測可用的燒錄速度。",
+    "ja": "使用可能な書き込み速度を検出するには、空のディスクを挿入してください。",
+    "tr": "Kullanılabilir yazma hızlarını algılamak için boş bir disk takın.",
+    "es": "Inserta un disco en blanco para detectar las velocidades de grabación disponibles.",
+    "cs": "Vložte prázdný disk, aby bylo možné zjistit dostupné rychlosti zápisu."
+  },
+  "Burn.MediaBecomingReady": {
+    "zh-CN": "光驱正在准备盘片，就绪后会自动读取刻录速度。",
+    "en": "The drive is getting the disc ready. Write speeds will be read once it is ready.",
+    "zh-TW": "光碟機正在準備光碟片，就緒後會自動讀取燒錄速度。",
+    "ja": "ドライブがディスクを準備しています。準備ができると書き込み速度を自動的に読み取ります。",
+    "tr": "Sürücü diski hazırlıyor. Disk hazır olduğunda yazma hızları okunacak.",
+    "es": "La unidad está preparando el disco. Las velocidades de grabación se leerán cuando esté listo.",
+    "cs": "Mechanika připravuje disk. Rychlosti zápisu se načtou, jakmile bude připraven."
+  },
   "Burn.BdReSectors": {
     "zh-CN": "BD-RE · {0} 扇区",
     "en": "BD-RE · {0} sectors",

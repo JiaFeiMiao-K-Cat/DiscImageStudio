@@ -15,6 +15,7 @@ if (args is ["--test-media-identification"])
     MediaIdentificationTests.Run();
     MediaSectorCountTests.Run();
     BurnWriteSpeedSelectionTests.Run();
+    BurnMediaPresenceTests.Run();
     BluRayRewritableBurnTests.Run();
     return;
 }
@@ -372,6 +373,7 @@ UpdateTests.Run();
 RelocalizationTests.Run();
 CalibrationReturnButtonTests.Run();
 BurnWriteSpeedSelectionTests.Run();
+BurnMediaPresenceTests.Run();
 
 Console.WriteLine("architecture-selftest: all checks passed");
 return;
