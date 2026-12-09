@@ -19,26 +19,56 @@
   },
   "CdRgbk.MediaRequired": {
     "zh-CN": "请装入与实测预设匹配的 CD-R 或 CD-RW。开始刻录前会核对 ATIP 和盘片容量。",
-    "en": "Insert the CD-R or CD-RW that matches the measured preset. ATIP and media capacity are checked before burning."
+    "en": "Insert the CD-R or CD-RW that matches the measured preset. ATIP and media capacity are checked before burning.",
+    "zh-TW": "請裝入與實測預設相符的 CD-R 或 CD-RW。開始燒錄前會核對 ATIP 和光碟容量。",
+    "ja": "実測プリセットに一致する CD-R または CD-RW を挿入してください。書き込み前に ATIP とディスク容量を確認します。",
+    "tr": "Ölçülmüş ön ayarla eşleşen CD-R veya CD-RW diski takın. Yazmadan önce ATIP ve disk kapasitesi denetlenir.",
+    "es": "Inserta el CD-R o CD-RW que coincide con el ajuste medido. Antes de grabar se comprueban el ATIP y la capacidad del disco.",
+    "cs": "Vložte CD-R nebo CD-RW, které odpovídá naměřené předvolbě. Před vypalováním se kontroluje ATIP a kapacita disku."
   },
   "CdRgbk.WaveLabel": {
     "zh-CN": "输出 CD-DA 音轨（.wav）",
-    "en": "Output CD-DA track (.wav)"
+    "en": "Output CD-DA track (.wav)",
+    "zh-TW": "輸出 CD-DA 音軌（.wav）",
+    "ja": "CD-DA トラックの出力（.wav）",
+    "tr": "CD-DA parçası çıktısı (.wav)",
+    "es": "Pista CD-DA de salida (.wav)",
+    "cs": "Výstupní stopa CD-DA (.wav)"
   },
   "CdRgbk.WaveFilter": {
     "zh-CN": "CD-DA 音轨|*.wav",
-    "en": "CD-DA track|*.wav"
+    "en": "CD-DA track|*.wav",
+    "zh-TW": "CD-DA 音軌|*.wav",
+    "ja": "CD-DA トラック|*.wav",
+    "tr": "CD-DA parçası|*.wav",
+    "es": "Pista CD-DA|*.wav",
+    "cs": "Stopa CD-DA|*.wav"
   },
   "CdRgbk.WaveRequired": {
     "zh-CN": "请选择 .wav 音轨的输出位置。",
-    "en": "Choose a .wav output path for the CD-DA track."
+    "en": "Choose a .wav output path for the CD-DA track.",
+    "zh-TW": "請選擇 .wav 音軌的輸出位置。",
+    "ja": "CD-DA トラックの出力先に .wav ファイルを指定してください。",
+    "tr": "CD-DA parçası için .wav uzantılı bir çıktı yolu seçin.",
+    "es": "Selecciona un archivo .wav para la salida de la pista CD-DA.",
+    "cs": "Vyberte soubor .wav pro výstup stopy CD-DA."
   },
   "CdRgbk.ExportAction": {
     "zh-CN": "生成彩色音轨",
-    "en": "Generate color track"
+    "en": "Generate color track",
+    "zh-TW": "產生彩色音軌",
+    "ja": "カラートラックを生成",
+    "tr": "Renkli parçayı oluştur",
+    "es": "Generar pista en color",
+    "cs": "Vytvořit barevnou stopu"
   },
   "CdRgbk.Generating": {
     "zh-CN": "正在生成彩色音轨…",
-    "en": "Generating the color track…"
+    "en": "Generating the color track…",
+    "zh-TW": "正在產生彩色音軌…",
+    "ja": "カラートラックを生成中…",
+    "tr": "Renkli parça oluşturuluyor…",
+    "es": "Generando la pista en color…",
+    "cs": "Vytváří se barevná stopa…"
   }
 }
