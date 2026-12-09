@@ -13,6 +13,18 @@ public sealed record DriveOption(string Id, string DisplayName);
 
 public sealed record DriveDetailRow(string Label, string Value);
 
+/// <summary>What identifies the disc in a drive between polls. Capacity and speed fields are
+/// left out so a stable disc never looks changed.</summary>
+internal sealed record DriveMediaFingerprint(
+    string DriveId, bool HasMedia, int Profile, string? MediaId, OpticalDiscState? State)
+{
+    internal static DriveMediaFingerprint? From(OpticalDriveProbeResult result)
+        => result.Drive is not { } drive
+            ? null
+            : new(drive.Id, result.Media is not null, result.Media?.Profile ?? 0,
+                result.Media?.MediaId, result.Media?.State);
+}
+
 /// <summary>
 /// Polls the optical drives for the sidebar card. The card is presentation only: every
 /// probe is read-only, polling pauses while a burn owns the recorder, and a missing drive
@@ -27,6 +39,7 @@ public partial class OpticalDriveViewModel : ObservableObject
     private CancellationTokenSource? _probeCancellation;
     private OpticalDriveInfo? _drive;
     private OpticalDriveMediaInfo? _media;
+    private DriveMediaFingerprint? _mediaFingerprint;
     private bool _isRefreshing;
     private bool _refreshQueued;
     private bool _isClosing;
@@ -155,7 +168,7 @@ public partial class OpticalDriveViewModel : ObservableObject
         _ = RefreshAsync();
     }
 
-    private async Task RefreshAsync()
+    internal async Task RefreshAsync()
     {
         if (_isClosing)
         {
@@ -246,6 +259,16 @@ public partial class OpticalDriveViewModel : ObservableObject
         _probeFailureReported = false;
         _drive = result.Drive;
         _media = result.Media;
+        DriveMediaFingerprint? previous = _mediaFingerprint;
+        _mediaFingerprint = DriveMediaFingerprint.From(result);
+        if (previous is not null && _mediaFingerprint is { } current
+            && previous.DriveId == current.DriveId && previous != current)
+        {
+            // Insert, eject or a different disc in the same drive: the burn pages re-read speeds
+            // instead of keeping what the old disc (or the empty tray) reported.
+            _shell.Burn.OnDriveMediaChanged(current.DriveId);
+            _shell.CalibrationBurn.OnDriveMediaChanged(current.DriveId);
+        }
         if (_drive is null)
         {
             HasDrive = false;

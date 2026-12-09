@@ -6,11 +6,13 @@
 
 - 从上游 Issue 与 Discussions「贡献参数」区收录 18 套同时提供 MID 与圈码的参数：4 套 CD、12 套 DVD 与 2 套蓝光，包括惠普、联想、PHILIPS、SONY、香蕉、RONEVER、VPL、Mr.DATA、徕德、威宝、三菱与铼德等盘片。
 - 内置预设按盘型分组排序：12 cm 标准盘在前、小尺寸标准盘在末尾，CD 按 CD-R/CD-RW、DVD 按 DVD-R/DVD+R/DVD-RW/DVD+RW、蓝光按 BD-R/BD-RE 排列，同组内按收录顺序排列。
+- 刻录页在光驱无盘时提示放入空白盘片，停用速度选择和刻录按钮，不再显示误导性的保守回退警告；光驱正在准备盘片时单独提示并自动重试。插入、取出或更换盘片后会自动重新读取刻录速度。有盘时读取速度失败仍沿用原有回退。
 
 ### English
 
 - Collected 18 measured parameter sets from the upstream Issues and Discussions "Contribute parameters" area that provide both MID and inner ring code: 4 CD, 12 DVD, and 2 Blu-ray presets covering HP, Lenovo, PHILIPS, SONY, Banana, RONEVER, VPL, Mr.DATA, ARITA, Verbatim, Mitsubishi, and RITEK media.
 - Built-in presets are now grouped and ordered by disc type: 12 cm standard presets first, small standard presets last; CD by CD-R/CD-RW, DVD by DVD-R/DVD+R/DVD-RW/DVD+RW, and Blu-ray by BD-R/BD-RE, preserving contribution order within each group.
+- With no disc in the drive, the Burn page now asks for a blank disc, disables the write-speed selector and Burn button, and no longer shows a misleading conservative-fallback warning. A drive that is still getting the disc ready gets its own message and an automatic retry. Inserting, ejecting or swapping a disc re-reads the write speeds automatically. Genuine speed-read failures with a disc present keep the existing fallback.
 
 ## [1.8.0] - 2026-12-02
 
