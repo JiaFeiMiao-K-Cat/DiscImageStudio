@@ -71,11 +71,13 @@ public partial class MainWindow : Window
             new BurnView(_shell.Burn),
             new CalibrationView(_shell.Calibration),
             new BurnView(_shell.CalibrationBurn),
+            new DvdDataReplacementView(_shell.DataReplacement),
         ];
         _navItems =
         [
             (NavDesign, Workspace.Design),
             (NavExport, Workspace.Export),
+            (NavDataReplacement, Workspace.DataReplacement),
             (NavBurn, Workspace.Burn),
             (NavPreview, Workspace.Preview),
             (NavCalibration, Workspace.Calibration),
@@ -502,6 +504,7 @@ public partial class MainWindow : Window
                 Key.D3 or Key.NumPad3 => Workspace.Burn,
                 Key.D4 or Key.NumPad4 => Workspace.Preview,
                 Key.D5 or Key.NumPad5 => Workspace.Calibration,
+                Key.D6 or Key.NumPad6 => Workspace.DataReplacement,
                 _ => null,
             };
             if (target is { } workspace)

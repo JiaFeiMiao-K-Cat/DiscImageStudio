@@ -29,17 +29,7 @@ internal sealed class FileDialogService
     }
 
     /// <summary>Multi-select image picker for the design page's import action.</summary>
-    internal string[]? PickImages()
-    {
-        OpenFileDialog dialog = new()
-        {
-            Title = L.T("导入图片"),
-            Filter = L.T(ArtworkImageFilterKey),
-            CheckFileExists = true,
-            Multiselect = true,
-        };
-        return dialog.ShowDialog(_ownerProvider()) == true ? dialog.FileNames : null;
-    }
+    internal string[]? PickImages() => PickFiles(L.T("导入图片"), L.T(ArtworkImageFilterKey));
 
     internal string? PickOpen(string title, string filter)
     {
@@ -50,6 +40,12 @@ internal sealed class FileDialogService
             CheckFileExists = true,
         };
         return dialog.ShowDialog(_ownerProvider()) == true ? dialog.FileName : null;
+    }
+
+    internal string[]? PickFiles(string title, string filter)
+    {
+        OpenFileDialog dialog = new() { Title = title, Filter = filter, CheckFileExists = true, Multiselect = true };
+        return dialog.ShowDialog(_ownerProvider()) == true ? dialog.FileNames : null;
     }
 
     internal string? PickSave(string filter, string extension, string fileName)

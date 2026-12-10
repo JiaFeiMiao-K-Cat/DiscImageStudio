@@ -1,4 +1,5 @@
 using DiscImageStudio.Core;
+using DiscImageStudio.Dvd.PostProcessing;
 using DvdImageSolver;
 
 namespace DiscImageStudio.Dvd;
@@ -63,6 +64,20 @@ public sealed class DvdDiscModule : IOpticalDiscModule
                 "Runs the DVD engine's deterministic regression suite.",
                 DiscModuleCapabilities.None,
                 []),
+            new("dvd-pack", "Data replacement post-processing", DiscPack.Usage,
+                DiscModuleCapabilities.DataImageGeneration,
+                [
+                    new("placement", "Placement", DiscOptionValueType.Choice, DefaultValue: "texture",
+                        Choices: ["texture", "random", "white"]),
+                    new("fragment-bytes", "Matching granularity", DiscOptionValueType.Integer, DefaultValue: "2048", Unit: "bytes"),
+                    new("cross-sector", "Allow fragments to cross sector boundaries", DiscOptionValueType.Boolean, DefaultValue: "false"),
+                    new("reader", "On-disc reader", DiscOptionValueType.InputFile),
+                    new("add", "Additional file", DiscOptionValueType.InputFile),
+                    new("protection", "DVD read protection", DiscOptionValueType.Choice, DefaultValue: "off",
+                        Choices: ["off", "periodic", "bridge"]),
+                ]),
+            new("dvd-pack-preview", "Compare post-processed DVD images", DiscPreview.Usage,
+                DiscModuleCapabilities.EncodedOutputPreview, []),
         ]);
 
     public DiscModuleDescriptor Descriptor => ModuleDescriptor;
@@ -86,6 +101,23 @@ public sealed class DvdDiscModule : IOpticalDiscModule
             ModuleId,
             "execute",
             $"Running DVD command {request.Command}…"));
+        if (request.Command == "dvd-pack")
+        {
+            if (request.Arguments.Count < 3 || (request.Arguments.Count - 3) % 2 != 0)
+                throw new ArgumentException(DiscPack.Usage);
+            DiscPack.RunCommand(request.Arguments,
+                message => progress?.Report(new DiscJobProgress(ModuleId, request.Command, message)), cancellationToken);
+            return Task.FromResult(new DiscJobResult(ModuleId, request.Command, 0,
+                OutputPath: Path.GetFullPath(request.Arguments[2])));
+        }
+        if (request.Command == "dvd-pack-preview")
+        {
+            if (request.Arguments.Count is < 2 or > 3)
+                throw new ArgumentException(DiscPreview.Usage);
+            DvdDataReadback result = DvdDataReplacement.Readback(request.Arguments[0], request.Arguments[1],
+                request.Arguments.Count == 3 ? request.Arguments[2] : null, cancellationToken);
+            return Task.FromResult(new DiscJobResult(ModuleId, request.Command, 0, result.AfterPath, result.AfterPath));
+        }
         IReadOnlyList<string> normalizedArguments = NormalizeArguments(
             request.Command,
             request.Arguments);

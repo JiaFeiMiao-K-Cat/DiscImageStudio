@@ -74,6 +74,12 @@ if (args is ["--test-dvd-read-compatibility"])
     return;
 }
 
+if (args is ["--test-dvd-data-replacement"])
+{
+    DvdDataReplacementViewTests.Run();
+    return;
+}
+
 if (args is ["--test-capacity-ui"])
 {
     DvdReadCompatibilityUiTests.Run();
@@ -204,6 +210,8 @@ DiscModuleCatalog catalog = new(
 Equal(3, catalog.Modules.Count, "module count");
 Equal(OpticalDiscFamily.CompactDisc, catalog.Resolve("cd-generate").Descriptor.Family, "CD routing");
 Equal(OpticalDiscFamily.Dvd, catalog.Resolve("solve").Descriptor.Family, "DVD routing");
+Equal(OpticalDiscFamily.Dvd, catalog.Resolve("dvd-pack").Descriptor.Family, "DVD data replacement routing");
+Equal(OpticalDiscFamily.Dvd, catalog.Resolve("dvd-pack-preview").Descriptor.Family, "DVD data replacement preview routing");
 Equal(OpticalDiscFamily.BluRay, catalog.Resolve("bd-generate").Descriptor.Family, "Blu-ray routing");
 Equal(OpticalDiscFamily.BluRay, catalog.Resolve("bd-probe").Descriptor.Family, "Blu-ray probe routing");
 True(
@@ -223,6 +231,7 @@ Throws<ArgumentException>(
     "duplicate command rejection");
 Throws<ArgumentException>(() => catalog.Resolve("unknown-command"), "unknown command rejection");
 MaximizedWindowBoundsTests.Run();
+DvdDataReplacementViewTests.Run();
 WindowWorkAreaNativeTests.Run();
 BluRayModuleTests.Run();
 BluRayEncodingTests.Run();

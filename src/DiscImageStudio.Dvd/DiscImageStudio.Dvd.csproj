@@ -10,6 +10,9 @@
   <ItemGroup>
     <ProjectReference Include="..\DiscImageStudio.Core\DiscImageStudio.Core.csproj" />
     <ProjectReference Include="..\DiscImageStudio.ImageIO\DiscImageStudio.ImageIO.csproj" />
+    <ProjectReference Include="../../tools/GameDisc/Reader/GameDisc.Reader.csproj" ReferenceOutputAssembly="false"
+                      SkipGetTargetFrameworkProperties="true"
+                      GlobalPropertiesToRemove="TargetFramework;RuntimeIdentifier;SelfContained;PublishSingleFile;PublishAot;PlatformTarget" />
   </ItemGroup>
   <ItemGroup Condition="'$(TargetFramework)' == 'net10.0-windows'">
     <ProjectReference Include="..\DvdImageSolver\DvdImageSolver.csproj" />
@@ -22,4 +25,14 @@
              LinkBase="Engine" />
     <ProjectReference Include="../DiscImageStudio.Iso/DiscImageStudio.Iso.csproj" />
   </ItemGroup>
+  <Target Name="EmbedDvdPostProcessReader" BeforeTargets="AssignTargetPaths">
+    <MSBuild Projects="../../tools/GameDisc/Reader/GameDisc.Reader.csproj" Targets="GetTargetPath"
+             Properties="Configuration=$(Configuration)"
+             RemoveProperties="RuntimeIdentifier;SelfContained;PublishSingleFile;PublishAot;PlatformTarget;TargetFramework">
+      <Output TaskParameter="TargetOutputs" ItemName="_DvdPostProcessReader" />
+    </MSBuild>
+    <ItemGroup>
+      <EmbeddedResource Include="@(_DvdPostProcessReader)" LogicalName="DiscImageStudio.Dvd.Setup.exe" />
+    </ItemGroup>
+  </Target>
 </Project>

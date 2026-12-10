@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
+    <AssemblyName>Setup</AssemblyName>
+    <RootNamespace>DiscImageStudio.Dvd.PostProcessing</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.IO.Compression" />
+    <Compile Include="../../../src/DiscImageStudio.Dvd/PostProcessing/DiscLayout.cs" Link="DiscLayout.cs" />
+    <Compile Include="../../../src/DiscImageStudio.Dvd/PostProcessing/WhiteCodec.cs" Link="WhiteCodec.cs" />
+    <Compile Include="../../../src/DiscImageStudio.Dvd/PostProcessing/SectorFragmentLayout.cs" Link="SectorFragmentLayout.cs" />
+  </ItemGroup>
+</Project>

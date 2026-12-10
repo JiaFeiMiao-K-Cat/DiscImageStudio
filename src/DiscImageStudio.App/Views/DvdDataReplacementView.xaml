@@ -1,0 +1,146 @@
+<UserControl x:Class="DiscImageStudio.Views.DvdDataReplacementView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:DiscImageStudio.Controls"
+             xmlns:loc="clr-namespace:DiscImageStudio.Localization"
+             xmlns:vm="clr-namespace:DiscImageStudio.ViewModels">
+    <ScrollViewer controls:ScrollMaskBehavior.Enabled="True">
+        <StackPanel Margin="{StaticResource PagePadding}">
+            <controls:PageHeader Title="{loc:Text DvdReplace.Title}" Badge="DVD" ShowStages="False"
+                                 Workspace="{x:Static vm:Workspace.DataReplacement}" />
+
+            <controls:SectionCard Header="{loc:Text DvdReplace.Images}" IconKind="Disc" Margin="0,0,0,18">
+                <Grid IsEnabled="{Binding CanEdit}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="16" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <controls:PathField Compact="True" Label="{loc:Text DvdReplace.Source}" Text="{Binding SourceIso}"
+                                            ButtonLabel="{loc:Text Xaml.Select}" Command="{Binding BrowseSourceCommand}" />
+                        <Button Style="{StaticResource CompactButton}" Content="{loc:Text DvdReplace.LastExport}"
+                                Command="{Binding UseLastExportCommand}" HorizontalAlignment="Left" Margin="0,8,0,0" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <controls:PathField Compact="True" Label="{loc:Text DvdReplace.Output}" Text="{Binding OutputIso}"
+                                            ButtonLabel="{loc:Text DvdReplace.OutputPath}" Command="{Binding BrowseOutputCommand}" />
+                        <Button Style="{StaticResource CompactButton}" Content="{loc:Text DvdReplace.OpenCompleted}"
+                                Command="{Binding BrowseCompletedCommand}" HorizontalAlignment="Left" Margin="0,8,0,0" />
+                    </StackPanel>
+                </Grid>
+            </controls:SectionCard>
+
+            <controls:SectionCard Header="{loc:Text DvdReplace.Payload}" IconKind="Folder" Margin="0,0,0,18">
+                <StackPanel IsEnabled="{Binding CanEdit}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="16" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <controls:PathField Compact="True" Label="{loc:Text DvdReplace.FileOrFolder}" Text="{Binding Payload}"
+                                                ButtonLabel="{loc:Text DvdReplace.SelectFile}" Command="{Binding BrowsePayloadCommand}" />
+                            <WrapPanel Margin="0,8,0,0">
+                                <Button Style="{StaticResource CompactButton}" Content="{loc:Text DvdReplace.SelectFolder}"
+                                        Command="{Binding BrowseFolderCommand}" Margin="0,0,8,6" />
+                                <Button Style="{StaticResource CompactButton}" Content="{loc:Text DvdReplace.AddFiles}"
+                                        Command="{Binding AddFilesCommand}" Margin="0,0,8,6" />
+                                <Button Style="{StaticResource CompactButton}" Content="{loc:Text DvdReplace.ClearFiles}"
+                                        Command="{Binding ClearFilesCommand}" Margin="0,0,0,6" />
+                            </WrapPanel>
+                            <ItemsControl ItemsSource="{Binding AdditionalFileNames}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate><TextBlock Style="{StaticResource HintText}" Text="{Binding}" /></DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                        <controls:PathField Grid.Column="2" Compact="True" Label="{loc:Text DvdReplace.Reader}"
+                                            Placeholder="{loc:Text DvdReplace.DefaultReader}" Text="{Binding ReaderPath}"
+                                            ButtonLabel="{loc:Text Xaml.Select}" Command="{Binding BrowseReaderCommand}" />
+                    </Grid>
+
+                    <WrapPanel Margin="0,14,0,0">
+                        <StackPanel Margin="0,0,16,8">
+                            <TextBlock Text="{loc:Text DvdReplace.Placement}" Style="{StaticResource FieldLabel}" Margin="0,0,0,6" />
+                            <ComboBox Style="{StaticResource CompactComboBox}" MinWidth="146" SelectedIndex="{Binding PlacementIndex}"
+                                      AutomationProperties.Name="{loc:Text DvdReplace.Placement}">
+                                <ComboBoxItem Content="{loc:Text DvdReplace.Texture}" />
+                                <ComboBoxItem Content="{loc:Text DvdReplace.Random}" />
+                                <ComboBoxItem Content="{loc:Text DvdReplace.White}" />
+                            </ComboBox>
+                        </StackPanel>
+                        <StackPanel IsEnabled="{Binding UsesCustomGranularity}" Margin="0,0,16,8">
+                            <TextBlock Text="{loc:Text DvdReplace.Granularity}" Style="{StaticResource FieldLabel}" Margin="0,0,0,6" />
+                            <TextBox Width="110" Height="{StaticResource CompactHeight}" MaxLength="4" HorizontalAlignment="Left"
+                                     AutomationProperties.Name="{loc:Text DvdReplace.Granularity}"
+                                     Text="{Binding FragmentSize, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+                        <StackPanel IsEnabled="{Binding UsesCustomGranularity}" Margin="0,0,16,8">
+                            <TextBlock Text="{loc:Text DvdReplace.Protection}" Style="{StaticResource FieldLabel}" Margin="0,0,0,6" />
+                            <ComboBox Style="{StaticResource CompactComboBox}" MinWidth="132" SelectedIndex="{Binding ReadProtectionIndex}"
+                                      AutomationProperties.Name="{loc:Text DvdReplace.Protection}">
+                                <ComboBoxItem Content="{loc:Text DvdReplace.Off}" />
+                                <ComboBoxItem Content="{loc:Text DvdReplace.Periodic}" />
+                                <ComboBoxItem Content="{loc:Text DvdReplace.Bridge}" />
+                            </ComboBox>
+                        </StackPanel>
+                        <CheckBox Content="{loc:Text DvdReplace.CrossSector}" IsChecked="{Binding CrossSector}"
+                                  IsEnabled="{Binding UsesCustomGranularity}" Style="{StaticResource CompactCheckBox}"
+                                  VerticalAlignment="Bottom" Margin="0,0,0,8" />
+                    </WrapPanel>
+                    <Button Style="{StaticResource PrimaryButton}" Content="{loc:Text DvdReplace.Pack}"
+                            HorizontalAlignment="Left" Command="{Binding PackCommand}" Margin="0,6,0,0" />
+                </StackPanel>
+            </controls:SectionCard>
+
+            <controls:MonitorCard Title="{loc:Text DvdReplace.Compare}" IconKind="Eye">
+                <StackPanel Margin="16">
+                    <WrapPanel Margin="0,0,0,12" IsEnabled="{Binding CanEdit}">
+                        <Button Style="{StaticResource CompactButton}" Content="{loc:Text DvdReplace.Readback}"
+                                Command="{Binding ReadbackCommand}" Margin="0,0,12,0" />
+                        <CheckBox Content="{loc:Text DvdReplace.Difference}" IsChecked="{Binding ShowDifference}"
+                                  IsEnabled="{Binding HasDifference}" Style="{StaticResource CompactCheckBox}"
+                                  Margin="0,0,12,0" />
+                        <Slider Width="130" Minimum="300" Maximum="1200" Value="{Binding ComparisonSize}"
+                                TickFrequency="150" IsSnapToTickEnabled="True" IsEnabled="{Binding HasComparison}"
+                                AutomationProperties.Name="{loc:Text DvdReplace.Zoom}"
+                                ToolTip="{loc:Text DvdReplace.Zoom}" VerticalAlignment="Center" />
+                    </WrapPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="12" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <controls:MonitorCard Title="{loc:Text DvdReplace.Before}" IconKind="Disc">
+                            <ScrollViewer x:Name="BeforeScroll" Height="300" HorizontalScrollBarVisibility="Auto"
+                                          VerticalScrollBarVisibility="Auto" ScrollChanged="ComparisonScrollChanged">
+                                <Image Width="{Binding ComparisonSize}" Height="{Binding ComparisonSize}"
+                                       Source="{Binding BeforeImage}" Stretch="Uniform" />
+                            </ScrollViewer>
+                        </controls:MonitorCard>
+                        <controls:MonitorCard Grid.Column="2" IconKind="Disc">
+                            <controls:MonitorCard.Style>
+                                <Style TargetType="controls:MonitorCard" BasedOn="{StaticResource {x:Type controls:MonitorCard}}">
+                                    <Setter Property="Title" Value="{loc:Text DvdReplace.After}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding ShowDifference}" Value="True">
+                                            <Setter Property="Title" Value="{loc:Text DvdReplace.DifferenceImage}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </controls:MonitorCard.Style>
+                            <ScrollViewer x:Name="AfterScroll" Height="300" HorizontalScrollBarVisibility="Auto"
+                                          VerticalScrollBarVisibility="Auto" ScrollChanged="ComparisonScrollChanged">
+                                <Image Width="{Binding ComparisonSize}" Height="{Binding ComparisonSize}"
+                                       Source="{Binding ComparedImage}" Stretch="Uniform" />
+                            </ScrollViewer>
+                        </controls:MonitorCard>
+                    </Grid>
+                </StackPanel>
+            </controls:MonitorCard>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

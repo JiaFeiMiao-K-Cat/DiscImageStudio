@@ -160,6 +160,9 @@
                         <controls:SideNavItem x:Name="NavExport" LabelText="{loc:Text Xaml.Export}"
                                               IconKind="FileDown"
                                               AutomationProperties.AcceleratorKey="Ctrl+2" />
+                        <controls:SideNavItem x:Name="NavDataReplacement" LabelText="{loc:Text DvdReplace.Title}"
+                                              IconKind="SlidersHorizontal"
+                                              AutomationProperties.AcceleratorKey="Ctrl+6" />
                         <controls:SideNavItem x:Name="NavBurn" LabelText="{loc:Text Xaml.Burn}"
                                               IconKind="Flame"
                                               AutomationProperties.AcceleratorKey="Ctrl+3" />

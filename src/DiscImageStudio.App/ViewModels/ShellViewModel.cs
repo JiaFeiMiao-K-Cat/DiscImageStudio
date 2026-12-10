@@ -65,6 +65,7 @@ public partial class ShellViewModel : ObservableObject
         CalibrationBurn = new BurnViewModel(this, calibrationState, Design, opticalDiscBurner, useCalibrationPattern: true);
         Drive = new OpticalDriveViewModel(this, _dispatcher, driveProbe ?? new ImapiOpticalDriveProbe());
         Export = new ExportViewModel(this, State, Design);
+        DataReplacement = new DvdDataReplacementViewModel(this);
         Design.CompositeRendered += Design_CompositeRendered;
         Design.DesignEdited += () => MarkProjectDirty();
         OpenOutputCommand = new RelayCommand(OpenOutput, () => OpenOutputEnabled);
@@ -105,6 +106,7 @@ public partial class ShellViewModel : ObservableObject
     /// <summary>The export workspace: writes the design composite to a file. Its only job is
     /// the file destination; disc writing lives in the burn workspace next door.</summary>
     public ExportViewModel Export { get; }
+    public DvdDataReplacementViewModel DataReplacement { get; }
 
     /// <summary>Streams the active project's composite using its project geometry.</summary>
     public BurnViewModel Burn { get; }
@@ -249,7 +251,7 @@ public partial class ShellViewModel : ObservableObject
         SaveProjectAsCommand.NotifyCanExecuteChanged();
     }
 
-    public bool IsProjectMode => CurrentWorkspace is Workspace.Design or Workspace.Preview or Workspace.Export or Workspace.Burn
+    public bool IsProjectMode => CurrentWorkspace is Workspace.Design or Workspace.Preview or Workspace.Export or Workspace.Burn or Workspace.DataReplacement
         || IsProjectOpen && CurrentWorkspace is Workspace.Calibration or Workspace.CalibrationBurn;
 
     public bool IsJobDockVisible => CurrentWorkspace != Workspace.Home || IsJobRunning;
