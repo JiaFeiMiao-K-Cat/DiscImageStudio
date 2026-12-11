@@ -1,3 +1,4 @@
+using System.Globalization;
 using DiscImageStudio.Core;
 using DvdImageSolver;
 
@@ -6,6 +7,12 @@ namespace DiscImageStudio.Dvd;
 public sealed class DvdDiscModule : IOpticalDiscModule
 {
     public const string ModuleId = "dvd-data";
+
+    private static readonly IReadOnlyList<DvdDiscPresetDefinition> Presets = DiscPresetJsonStore.LoadBuiltIn().DvdPresets;
+
+    private static readonly DiscOptionDefinition PresetOption = new(
+        "preset", "Built-in DVD preset", DiscOptionValueType.Choice,
+        Choices: Presets.Select(preset => preset.Id).ToArray());
 
     private static readonly DiscModuleDescriptor ModuleDescriptor = new(
         ModuleId,
@@ -25,6 +32,7 @@ public sealed class DvdDiscModule : IOpticalDiscModule
                 [
                     new("image", "Source image", DiscOptionValueType.InputFile),
                     new("iso-output", "Output ISO", DiscOptionValueType.OutputFile),
+                    PresetOption,
                     new("data-dir", "Hybrid data folder", DiscOptionValueType.InputFolder),
                     new("file-position", "File placement", DiscOptionValueType.Choice, DefaultValue: "inner", Choices: ["inner", "outer"]),
                     new("read-compatibility", "DVD write compatibility (experimental)", DiscOptionValueType.Boolean, DefaultValue: "false"),
@@ -45,6 +53,7 @@ public sealed class DvdDiscModule : IOpticalDiscModule
                 "Renders generated geometry through measured disc radii.",
                 DiscModuleCapabilities.GeometryPreview,
                 [
+                    PresetOption,
                     new("image", "Source image", DiscOptionValueType.InputFile, Required: true),
                     new("output", "Preview PNG", DiscOptionValueType.OutputFile, Required: true),
                 ]),
@@ -54,6 +63,7 @@ public sealed class DvdDiscModule : IOpticalDiscModule
                 "Renders a generated ISO's payload sectors under measured disc radii.",
                 DiscModuleCapabilities.EncodedOutputPreview,
                 [
+                    PresetOption,
                     new("iso", "Generated ISO image", DiscOptionValueType.InputFile, Required: true),
                     new("output", "Preview PNG", DiscOptionValueType.OutputFile, Required: true),
                 ]),
@@ -88,7 +98,7 @@ public sealed class DvdDiscModule : IOpticalDiscModule
             $"Running DVD command {request.Command}…"));
         IReadOnlyList<string> normalizedArguments = NormalizeArguments(
             request.Command,
-            request.Arguments);
+            ApplyPreset(request.Command, request.Arguments));
         string[] commandLine = [request.Command, .. normalizedArguments];
         int exitCode = DvdCommandRunner.Run(commandLine);
         string? outputPath = FindOutputPath(request.Arguments);
@@ -107,6 +117,68 @@ public sealed class DvdDiscModule : IOpticalDiscModule
     {
         string? output = FindOption(arguments, "iso-output") ?? FindOption(arguments, "output");
         return string.IsNullOrWhiteSpace(output) ? null : Path.GetFullPath(output);
+    }
+
+    /// <summary>Replaces --preset with the geometry options it stands for. Options the caller
+    /// already gave are left alone, so explicit values override the preset.</summary>
+    private static IReadOnlyList<string> ApplyPreset(string command, IReadOnlyList<string> arguments)
+    {
+        command = command.ToLowerInvariant();
+        if (command is not ("solve" or "calibrate" or "simulate")) return arguments;
+
+        List<string> expanded = [];
+        HashSet<string> given = new(StringComparer.OrdinalIgnoreCase);
+        string? id = null;
+        for (int index = 0; index < arguments.Count; index++)
+        {
+            string argument = arguments[index];
+            bool named = TryReadOptionName(argument, out string name);
+            bool inline = argument.Contains('=', StringComparison.Ordinal);
+            if (!named || !name.Equals("preset", StringComparison.OrdinalIgnoreCase))
+            {
+                expanded.Add(argument);
+                if (named)
+                {
+                    given.Add(name);
+                    if (!inline && index + 1 < arguments.Count) expanded.Add(arguments[++index]);
+                }
+                continue;
+            }
+
+            if (id is not null) throw new ArgumentException("Option --preset was specified more than once.");
+            id = inline ? argument[(argument.IndexOf('=') + 1)..]
+                : ++index < arguments.Count ? arguments[index]
+                : throw new ArgumentException("Missing value for --preset.");
+        }
+
+        if (id is null) return arguments;
+        DvdDiscPresetDefinition preset = Presets.FirstOrDefault(
+                value => value.Id.Equals(id, StringComparison.OrdinalIgnoreCase))
+            ?? throw new ArgumentException(
+                $"Unknown DVD preset '{id}'. Available presets: {string.Join(", ", Presets.Select(value => value.Id))}.");
+
+        string prefix = command == "calibrate" ? "generated-" : string.Empty;
+        // Radii have the generated- prefix in calibrate; its pitch options accept either name.
+        Add(prefix + "inner-radius-mm", Format(preset.InnerRadiusMm));
+        Add(prefix + "outer-radius-mm", Format(preset.OuterRadiusMm));
+        Add("pitch-linear", Format(preset.PitchLinear), "generated-pitch-linear");
+        Add("pitch-quadratic", Format(preset.PitchQuadratic), "generated-pitch-quadratic");
+        Add("pitch-cubic", Format(preset.PitchCubic), "generated-pitch-cubic");
+        // A partial or hybrid image sets its own range; otherwise draw all usable sectors of the preset.
+        if (command == "solve" && !given.Overlaps(["lba", "data-dir", "target", "total-sectors", "total-blocks"]))
+            Add("fill-sectors", DvdDiscPreset.ResolveUsableSectors(preset.TotalSectors, preset.UsableSectors)
+                .ToString(CultureInfo.InvariantCulture));
+        Add("total-sectors", preset.TotalSectors.ToString(CultureInfo.InvariantCulture), "total-blocks");
+        return expanded;
+
+        void Add(string key, string value, string? alias = null)
+        {
+            if (given.Contains(key) || alias is not null && given.Contains(alias)) return;
+            expanded.Add("--" + key);
+            expanded.Add(value);
+        }
+
+        static string Format(double value) => value.ToString("R", CultureInfo.InvariantCulture);
     }
 
     private static IReadOnlyList<string> NormalizeArguments(
