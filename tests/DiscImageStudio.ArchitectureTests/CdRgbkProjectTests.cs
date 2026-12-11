@@ -29,6 +29,7 @@ internal static class CdRgbkProjectTests
                 PitchLinear: 0.001, PitchQuadratic: -0.0004, PitchCubic: 0.0002, UsableSectors: 320_000),
                 directory.FullName);
             WpfTestHost.Run(() => CheckCustomWorkflow(custom, directory.FullName));
+            RgbkNativeSamplingTests.Run(directory.FullName);
             Console.WriteLine($"cd-rgbk-project: passed ({presets.Count} built-in presets and custom project workflow)");
         }
         finally

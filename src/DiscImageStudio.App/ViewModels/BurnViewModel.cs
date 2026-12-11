@@ -992,7 +992,7 @@ public partial class BurnViewModel : ObservableObject
     {
         void Write(Stream output, BluRayIsoPlan writePlan, CancellationToken token)
         {
-            BluRayGray8Raster raster = BluRayImageLoader.Load(imagePath, tone, token);
+            BluRayGray8Raster raster = BluRayCompositeLoader.Load(imagePath, tone, token);
             BluRayImagePayloadMapping mapping = new(
                 writePlan.Disc, raster, new BluRayRunLengthMapping(invert), imageOuterRadiusMm);
             BluRayIsoGenerator.GenerateToStream(output, writePlan, mapping, cancellationToken: token);
@@ -1014,7 +1014,7 @@ public partial class BurnViewModel : ObservableObject
     {
         void Write(Stream output, BluRayIsoPlan writePlan, CancellationToken token)
         {
-            BluRayDiffractionArtwork artwork = BluRayImageLoader.LoadDiffraction(imagePath, writePlan.Disc, imageOuterRadiusMm, token);
+            BluRayDiffractionArtwork artwork = BluRayCompositeLoader.LoadDiffraction(imagePath, writePlan.Disc, imageOuterRadiusMm, token);
             BluRayIsoGenerator.GenerateDiffractionToStream(output, writePlan, artwork, cancellationToken: token);
         }
 

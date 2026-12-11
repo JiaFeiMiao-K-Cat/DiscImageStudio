@@ -111,6 +111,28 @@ public sealed class BluRayDiffractionArtwork
         }, allowParallelSampling: true);
     }
 
+    /// <summary>The caller owns the thread-safe straight-alpha BGRA source during generation.</summary>
+    public static BluRayDiffractionArtwork FromPixelSource(BluRayDiscParameters disc, int width, int height,
+        Func<int, int, uint> readPixel, double imageOuterRadiusMm)
+    {
+        ArgumentNullException.ThrowIfNull(disc);
+        ArgumentNullException.ThrowIfNull(readPixel);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(width);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(height);
+        double scale = RasterScale(disc, width, height, imageOuterRadiusMm);
+        return new(disc, (xMm, yMm) =>
+        {
+            double x = width / 2.0 + xMm * scale;
+            double y = height / 2.0 - yMm * scale;
+            if (!(x >= 0 && y >= 0 && x < width && y < height)) return default;
+            uint pixel = readPixel((int)x, (int)y);
+            byte alpha = (byte)(pixel >> 24);
+            byte red = (byte)(pixel >> 16), green = (byte)(pixel >> 8), blue = (byte)pixel;
+            if (alpha == 255) return (red, green, blue);
+            return (OverWhite(red, alpha), OverWhite(green, alpha), OverWhite(blue, alpha));
+        }, allowParallelSampling: true);
+    }
+
     /// <summary>Uses a Gray8 source as neutral sRGB artwork with the same disc fit as the color raster.</summary>
     public static BluRayDiffractionArtwork FromGray8(BluRayDiscParameters disc,
         BluRayGray8Raster raster, double? imageOuterRadiusMm = null)

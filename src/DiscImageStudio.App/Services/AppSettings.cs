@@ -1,4 +1,5 @@
 using System.IO;
+using DiscImageStudio.Imaging;
 using DiscImageStudio.Localization;
 
 namespace DiscImageStudio.Services;
@@ -23,6 +24,9 @@ public sealed record AppSettings
     /// <summary>UI language: zh-CN, zh-TW, en, ja, tr, es, cs, or system. Unset preferences follow the system.</summary>
     public string Language { get; init; } = L.SystemLanguage;
 
+    /// <summary>Square artwork canvas used for export and burning, in pixels per side.</summary>
+    public int GenerationCanvasSize { get; init; } = RingImageQuality.GenerationSize;
+
     /// <summary>Default folder for the new-project dialog; empty means the system Documents
     /// folder (see <see cref="Core.ProjectJsonStore.GetDefaultProjectsDirectory"/>).</summary>
     public string DefaultProjectDirectory { get; init; } = string.Empty;
@@ -39,6 +43,8 @@ public sealed record AppSettings
         SchemaVersion = CurrentSchemaVersion,
         Theme = Enum.IsDefined(Theme) ? Theme : AppTheme.System,
         Language = L.NormalizeLanguage(Language),
+        GenerationCanvasSize = GenerationCanvasSize == RingImageQuality.HighResolutionGenerationSize
+            ? RingImageQuality.HighResolutionGenerationSize : RingImageQuality.GenerationSize,
         DefaultProjectDirectory = NormalizeDirectory(DefaultProjectDirectory),
         CacheDirectory = NormalizeDirectory(CacheDirectory),
     };

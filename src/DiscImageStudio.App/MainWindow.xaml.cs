@@ -43,7 +43,7 @@ public partial class MainWindow : Window
     internal MainWindow(AppSettings settings, AppSettingsStore settingsStore,
         IOpticalDriveProbe? driveProbe = null)
     {
-        _settings = settings;
+        _settings = settings.Normalize();
         _settingsStore = settingsStore;
         InitializeComponent();
         _workArea = new WindowWorkArea(this);
@@ -51,6 +51,7 @@ public partial class MainWindow : Window
         {
             Dialogs = new FileDialogService(() => this),
         };
+        _shell.State.GenerationCanvasSize = _settings.GenerationCanvasSize;
         _shell.ConfirmHandler = (title, message, confirmLabel)
             => BurnConfirmModal.ShowAsync(title, message, confirmLabel);
         _shell.SaveConfirmationHandler = (title, message, confirmLabel, neutralLabel)
@@ -665,12 +666,11 @@ public partial class MainWindow : Window
         string? updatePath = null;
         try
         {
-            bool? result = window.ShowDialog();
+            window.ShowDialog();
             updateRequested = window.UpdateRequested;
             updatePath = window.PendingUpdatePath;
-            // The update request persists valid pending edits before closing, so they must be
-            // applied even though the dialog result is Cancel rather than Save.
-            if ((result == true || updateRequested) && viewModel.SavedSettings is { } settings)
+            // The Save button, close confirmation and update flow can all persist edits.
+            if (viewModel.SavedSettings is { } settings)
             {
                 ApplySettings(settings);
             }
@@ -768,6 +768,7 @@ public partial class MainWindow : Window
     private void ApplySettings(AppSettings settings)
     {
         bool languageChanged = _settings.Language != settings.Language;
+        _shell.State.GenerationCanvasSize = settings.GenerationCanvasSize;
         _settings = settings;
         if (Application.Current is { } application)
         {

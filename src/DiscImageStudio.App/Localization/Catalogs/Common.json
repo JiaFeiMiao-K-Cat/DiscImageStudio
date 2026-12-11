@@ -1223,14 +1223,41 @@
     "es": "Almacenamiento",
     "cs": "Úložiště"
   },
-  "Settings.AppearanceAndLanguagePreferences": {
-    "zh-CN": "界面外观与语言偏好。",
-    "en": "Appearance and language preferences.",
-    "zh-TW": "介面外觀與語言偏好。",
-    "ja": "外観と言語の設定。",
-    "tr": "Görünüm ve dil tercihleri.",
-    "es": "Preferencias de apariencia e idioma.",
-    "cs": "Nastavení vzhledu a jazyka."
+  "Settings.GeneralPreferences": {
+    "zh-CN": "设置界面外观、语言和盘面分辨率。",
+    "en": "Choose the appearance, language and disc artwork resolution.",
+    "zh-TW": "設定介面外觀、語言和盤面解析度。",
+    "ja": "外観、言語、ディスク面の解像度を設定します。",
+    "tr": "Görünümü, dili ve disk yüzeyi çözünürlüğünü ayarlayın.",
+    "es": "Elige la apariencia, el idioma y la resolución del diseño del disco.",
+    "cs": "Nastavte vzhled, jazyk a rozlišení kresby na disku."
+  },
+  "Settings.DiscResolution": {
+    "zh-CN": "盘面分辨率",
+    "en": "Disc artwork resolution",
+    "zh-TW": "盤面解析度",
+    "ja": "ディスク面の解像度",
+    "tr": "Disk yüzeyi çözünürlüğü",
+    "es": "Resolución del diseño del disco",
+    "cs": "Rozlišení kresby na disku"
+  },
+  "Settings.DefaultDiscResolution": {
+    "zh-CN": "8192 × 8192（默认）",
+    "en": "8192 × 8192 (default)",
+    "zh-TW": "8192 × 8192（預設）",
+    "ja": "8192 × 8192（既定）",
+    "tr": "8192 × 8192 (varsayılan)",
+    "es": "8192 × 8192 (predeterminada)",
+    "cs": "8192 × 8192 (výchozí)"
+  },
+  "Settings.DiscResolutionHint": {
+    "zh-CN": "用于导出和刻录时合成盘面图像。选择 16384 × 16384 会占用更多内存。",
+    "en": "Sets the artwork size for export and burning. 16384 × 16384 uses more memory.",
+    "zh-TW": "用於匯出和燒錄時合成盤面影像。選擇 16384 × 16384 會使用更多記憶體。",
+    "ja": "書き出しと書き込み時の画像サイズです。16384 × 16384 ではメモリ使用量が増えます。",
+    "tr": "Dışa aktarma ve diske yazma sırasında kullanılır. 16384 × 16384 daha fazla bellek kullanır.",
+    "es": "Se aplica al exportar y grabar. La opción de 16384 × 16384 usa más memoria.",
+    "cs": "Určuje velikost obrazu při exportu a vypalování. Rozlišení 16384 × 16384 vyžaduje více paměti."
   },
   "Settings.Appearance": {
     "zh-CN": "外观",

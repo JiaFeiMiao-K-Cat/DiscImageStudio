@@ -1,6 +1,8 @@
 using System.IO;
 using System.Text.Json;
+using DiscImageStudio.Imaging;
 using DiscImageStudio.Services;
+using DiscImageStudio.ViewModels;
 
 /// <summary>Covers the workstation preference file: forgiving load (missing, corrupt, newer
 /// schema), camelCase JSON with string enums, sanitizing of hand-edited paths, and the
@@ -19,6 +21,7 @@ internal static class AppSettingsTests
             TestSparsePreferences(directory);
             TestSystemDefaultsRoundTrip(directory);
             TestRoundTrip(directory);
+            TestDiscResolution(directory);
             TestLanguagePreferences(directory);
             TestInvalidLanguagesPreservePreferences(directory);
             TestCorruptFile(directory);
@@ -40,6 +43,7 @@ internal static class AppSettingsTests
         AppSettings settings = new AppSettingsStore(path).Load();
         Require(settings.Theme == AppTheme.System, "missing file follows the system theme");
         Require(settings.Language == "system", "missing file follows the system language");
+        Require(settings.GenerationCanvasSize == 8192, "the default artwork size is 8192 pixels per side");
         Require(settings.DefaultProjectDirectory.Length == 0, "missing file has no project directory");
         Require(settings.CacheDirectory.Length == 0, "missing file has no cache directory");
     }
@@ -68,6 +72,7 @@ internal static class AppSettingsTests
         AppSettings explicitLegacy = store.Load();
         Require(explicitLegacy.Theme == AppTheme.Dark && explicitLegacy.Language == "zh-CN",
             "explicit legacy dark and Simplified Chinese preferences are not migrated to system");
+        Require(explicitLegacy.GenerationCanvasSize == 8192, "older settings use the standard artwork size");
     }
 
     private static void TestSystemDefaultsRoundTrip(string directory)
@@ -105,6 +110,30 @@ internal static class AppSettingsTests
         Require(loaded.Language == "en", "language survives a round trip");
         Require(loaded.DefaultProjectDirectory == directory, "project directory survives a round trip");
         Require(loaded.CacheDirectory == Path.Combine(directory, "cache"), "cache directory survives a round trip");
+    }
+
+    private static void TestDiscResolution(string directory)
+    {
+        AppSettingsStore store = new(Path.Combine(directory, "disc-resolution.json"));
+        File.WriteAllText(store.FilePath, """{ "theme": "light", "generationCanvasSize": 32768 }""");
+        AppSettings settings = store.Load();
+        Require(settings.GenerationCanvasSize == RingImageQuality.GenerationSize && settings.Theme == AppTheme.Light,
+            "an unsupported canvas size falls back to 8K while preserving other preferences");
+
+        SettingsViewModel dialog = new(settings, store);
+        Require(!dialog.IsDirty && dialog.GenerationCanvasSize == 8192, "the resolution picker opens at 8K");
+        dialog.GenerationCanvasSize = RingImageQuality.HighResolutionGenerationSize;
+        Require(dialog.IsDirty && dialog.SavedSettings is null && store.Load().GenerationCanvasSize == 8192,
+            "editing the resolution triggers close confirmation and leaves saved settings intact");
+        Require(dialog.TrySave() && !dialog.IsDirty && dialog.SavedSettings?.GenerationCanvasSize == 16384,
+            "saving 16K makes it available to the open window and refreshes the dialog snapshot");
+
+        SettingsViewModel reopened = new(store.Load(), store);
+        Require(reopened.GenerationCanvasSize == 16384 && !reopened.IsDirty,
+            "the resolution picker restores 16K from disk");
+        reopened.GenerationCanvasSize = RingImageQuality.GenerationSize;
+        Require(reopened.TrySave() && store.Load().GenerationCanvasSize == 8192,
+            "the resolution can be reset to 8K");
     }
 
     private static void TestLanguagePreferences(string directory)

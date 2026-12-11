@@ -1,4 +1,5 @@
 using DiscImageStudio.Core;
+using DiscImageStudio.Imaging;
 using DiscImageStudio.ViewModels;
 
 internal static class ProjectSessionTests
@@ -8,7 +9,28 @@ internal static class ProjectSessionTests
         TestBluRayRoundtrip();
         TestFamilyIsolation();
         TestCdAudioFormatPerProject();
-        Console.WriteLine("project-session: passed (BD apply/capture, tone normalization, polarity, family isolation, CD RAW/WAV per project)");
+        TestGlobalArtworkResolution();
+        Console.WriteLine("project-session: passed (BD apply/capture, tone normalization, polarity, family isolation, CD RAW/WAV per project, global artwork resolution)");
+    }
+
+    private static void TestGlobalArtworkResolution()
+    {
+        DiscParametersState state = new();
+        Require(state.GenerationCanvasSize == RingImageQuality.GenerationSize, "default to 8K");
+        state.GenerationCanvasSize = RingImageQuality.HighResolutionGenerationSize;
+        foreach (string family in new[] { ProjectDocument.CdFamily, ProjectDocument.DvdFamily, ProjectDocument.BluRayFamily })
+        {
+            var project = CdProject("design.iso", string.Empty) with { DiscFamily = family };
+            ProjectSession.ApplyToState(project, state);
+            Require(state.GenerationCanvasSize == RingImageQuality.HighResolutionGenerationSize,
+                $"opening a {family} project preserves the 16K preference");
+            var saved = project with { Outputs = ProjectSession.CaptureOutputs(project, state) };
+            state.GenerationCanvasSize = RingImageQuality.GenerationSize;
+            ProjectSession.ApplyToState(saved, state);
+            Require(state.GenerationCanvasSize == RingImageQuality.GenerationSize,
+                $"reopening a {family} project uses the current 8K preference");
+            state.GenerationCanvasSize = RingImageQuality.HighResolutionGenerationSize;
+        }
     }
 
     private static void TestBluRayRoundtrip()

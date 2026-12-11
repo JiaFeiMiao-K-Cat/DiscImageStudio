@@ -77,12 +77,73 @@ internal static class DesignComposerTests
             // The source layer is alpha 200; premultiplied output keeps that alpha inside
             // the rotated footprint.
             Require(Sample(rotatedBitmap!, 256, 216).A > 150, "rotation keeps the covered centre");
+            VerifyGenerationBitmapDecode(directory);
             VerifyUsableCapacityRoundtrip(directory, layerPath);
         }
         finally
         {
             try { Directory.Delete(directory, recursive: true); } catch (IOException) { }
         }
+    }
+
+    private static void VerifyGenerationBitmapDecode(string directory)
+    {
+        const double radiusMm = 64;
+        string wide = Path.Combine(directory, "wide-rgba.png");
+        string tall = Path.Combine(directory, "tall-rgba.png");
+        string small = Path.Combine(directory, "small-rgba.png");
+        string sixToOne = Path.Combine(directory, "wide-six-to-one.png");
+        WritePng(wide, 12288, 48, (x, _) => Color.FromArgb((byte)(x < 4096 ? 0 : x < 8192 ? 127 : 255), 0, 0, 0));
+        WritePng(tall, 48, 12288, (_, _) => Colors.Blue);
+        WritePng(small, 71, 5, (_, _) => Color.FromArgb(127, 0, 63, 0));
+        WritePng(sixToOne, 1500, 250, (_, _) => Colors.White);
+
+        var preview = (BitmapSource)DesignComposer.DecodeFrozenImage(wide)!;
+        Require(preview.PixelWidth == 4096, "the editor preview still uses its existing width");
+        DesignLayerRenderItem layer = new(preview, 64, 0.25, 0, 0, 0, 1) { OriginalPath = wide };
+
+        BitmapSource CheckSize(DesignLayerRenderItem item, int canvas, int width, int height)
+        {
+            var bitmap = (BitmapSource)DesignComposer.DecodeForOutput(item, radiusMm, canvas);
+            Require(bitmap.PixelWidth == width && bitmap.PixelHeight == height,
+                $"{Path.GetFileName(item.OriginalPath)} on {canvas}: expected {width}×{height}, got {bitmap.PixelWidth}×{bitmap.PixelHeight}");
+            Require(bitmap.IsFrozen, "generation decode is safe to share across threads");
+            return bitmap;
+        }
+
+        CheckSize(layer, 8192, 4096, 16);
+        var decoded = CheckSize(layer with { RotationDeg = 37.25, TranslateXMm = 3.5 }, 16384, 8192, 32);
+        using (File.Open(wide, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+        {
+            var rgba = new FormatConvertedBitmap(decoded, PixelFormats.Bgra32, null, 0);
+            Require(Sample(rgba, 100, 15).A == 0 && Sample(rgba, 4096, 15).A == 127
+                && Sample(rgba, 8100, 15).A == 255, "WIC retains transparent, translucent and opaque pixels after closing the file");
+        }
+
+        CheckSize(layer with { Scale = 0.25 }, 16384, 2048, 8);
+        CheckSize(layer with { BaseWidthMm = 32, BaseHeightMm = 0.375 }, 8192, 6144, 24);
+        CheckSize(layer with { Scale = 4096.25 / 4096 }, 8192, 4097, 16);
+        CheckSize(layer with { OriginalPath = sixToOne, BaseWidthMm = 7.828125, BaseHeightMm = 1.3046875 }, 16384, 1002, 167);
+        CheckSize(layer with { Scale = 1.0 / 8192 }, 8192, 1, 1);
+        CheckSize(layer with { BaseWidthMm = 0.25, BaseHeightMm = 64, OriginalPath = tall, RotationDeg = 90 },
+            16384, 32, 8192);
+        DesignLayerRenderItem smallLayer = layer with { OriginalPath = small, BaseWidthMm = 71, BaseHeightMm = 5 };
+        CheckSize(smallLayer, 8192, 71, 5);
+        CheckSize(smallLayer, 16384, 71, 5);
+        Require(ReferenceEquals(DesignComposer.DecodeForOutput(layer with { OriginalPath = null }, radiusMm, 16384), preview),
+            "an in-memory layer remains available without a source file");
+
+        string svg = Path.Combine(directory, "generation-vector.svg");
+        File.WriteAllText(svg, """<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><circle cx="16" cy="16" r="12" fill="red"/></svg>""");
+        var vector = DesignComposer.DecodeFrozenImage(svg);
+        Require(vector is DrawingImage && ReferenceEquals(vector, DesignComposer.DecodeForOutput(
+            layer with { Image = vector, OriginalPath = svg }, radiusMm, 16384)), "SVG stays vector through output preparation");
+
+        // Supply a preview with different pixels so skipping the original-file decode cannot pass.
+        string exported = Path.Combine(directory, "export-original.png");
+        DesignComposer.Render([smallLayer], radiusMm, 128, exported);
+        Color exportCenter = Sample(new FormatConvertedBitmap(Decode(exported)!, PixelFormats.Bgra32, null, 0), 64, 64);
+        Require(exportCenter.A == 127 && exportCenter.G > 100, "the composite uses the green source file");
     }
 
     private static void VerifyUsableCapacityRoundtrip(string directory, string widePath)

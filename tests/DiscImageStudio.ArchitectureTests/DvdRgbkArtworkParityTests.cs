@@ -15,11 +15,7 @@ internal static class DvdRgbkArtworkParityTests
     internal static void Run(string compositePath, string measurementPath)
     {
         ProjectStoreTests.TestDvdRgbkRoundtrip();
-        using (FileStream composite = File.OpenRead(compositePath))
-        {
-            if (Convert.ToHexStringLower(SHA256.HashData(composite)) != CompositeSha256)
-                throw new InvalidDataException("Expected the original composite PNG from the 43284 RGBK burn.");
-        }
+        using ArchivedRgbkComposite burnedSource = ArchivedRgbkComposite.Create(compositePath, CompositeSha256, outputSide: 2048);
 
         DvdDiscPresetDefinition preset = DiscPresetJsonStore.LoadBuiltIn().DvdPresets.Single(preset =>
             preset.Id == "verbatim-dvd-rw-43284-43285");
@@ -50,7 +46,7 @@ internal static class DvdRgbkArtworkParityTests
         }
 
         using var output = new ArtworkHashStream(samples);
-        DvdStreamingSummary summary = DvdRgbkStreamingGenerator.Generate(compositePath, output, options);
+        DvdStreamingSummary summary = DvdRgbkStreamingGenerator.Generate(burnedSource.PngPath, output, options);
         if (summary.Sectors != options.TotalSectors || summary.BytesWritten != options.ContentLength
             || output.Length != options.ContentLength || output.MatchedSamples != samples.Length
             || output.Finish() != BurnedPayloadSha256)

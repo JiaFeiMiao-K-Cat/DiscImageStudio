@@ -19,7 +19,10 @@ public sealed record DesignLayerRenderItem(
     double TranslateXMm,
     double TranslateYMm,
     double RotationDeg,
-    double Scale);
+    double Scale)
+{
+    public string? OriginalPath { get; init; }
+}
 
 /// <summary>Renders the layer stack into the square source picture the generation pipeline
 /// consumes: the square's centre is the disc centre and its side spans
@@ -27,8 +30,7 @@ public sealed record DesignLayerRenderItem(
 /// thread or a StaWorker thread) because DrawingVisual/RenderTargetBitmap require one.</summary>
 internal static class DesignComposer
 {
-    /// <summary>Upper bound on the decoded side of a layer image; anything larger is
-    /// downscaled once at load, which stays invisible at the 8192 export size.</summary>
+    /// <summary>Decode width used by the layer importer for the on-screen design.</summary>
     internal const int MaxDecodeWidth = 4096;
 
     /// <summary>Width of the decode used for the layer panel's thumbnails.</summary>
@@ -69,7 +71,8 @@ internal static class DesignComposer
                     center + item.TranslateXMm * pixelsPerMm - widthPixels / 2,
                     center + item.TranslateYMm * pixelsPerMm - heightPixels / 2));
                 context.PushTransform(transform);
-                context.DrawImage(item.Image, new Rect(0, 0, widthPixels, heightPixels));
+                ImageSource image = DecodeForOutput(item, canvasOuterRadiusMm, outputSize);
+                context.DrawImage(image, new Rect(0, 0, widthPixels, heightPixels));
                 context.Pop();
             }
         }
@@ -81,6 +84,48 @@ internal static class DesignComposer
         encoder.Frames.Add(BitmapFrame.Create(bitmap));
         using FileStream stream = File.Create(outputPath);
         encoder.Save(stream);
+    }
+
+    /// <summary>Reopens a file-backed raster at the density needed by its physical layer on the output canvas.</summary>
+    internal static ImageSource DecodeForOutput(DesignLayerRenderItem layer, double canvasOuterRadiusMm, int outputSize)
+    {
+        if (layer.Image is not BitmapSource || string.IsNullOrWhiteSpace(layer.OriginalPath))
+            return layer.Image;
+
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(canvasOuterRadiusMm);
+        double pixelsPerMm = outputSize / (2.0 * canvasOuterRadiusMm);
+        double width = layer.BaseWidthMm * layer.Scale * pixelsPerMm;
+        double height = layer.BaseHeightMm * layer.Scale * pixelsPerMm;
+        if (!(width > 0 && height > 0))
+            return layer.Image;
+
+        using FileStream stream = File.Open(layer.OriginalPath, FileMode.Open, FileAccess.Read, FileShare.Read);
+        BitmapFrame frame = BitmapDecoder.Create(stream,
+            BitmapCreateOptions.DelayCreation | BitmapCreateOptions.PreservePixelFormat,
+            BitmapCacheOption.OnDemand).Frames[0];
+        int sourceWidth = frame.PixelWidth;
+        int sourceHeight = frame.PixelHeight;
+        // Rotation and translation do not change the sample density along either source axis.
+        int longSide = Math.Max(sourceWidth, sourceHeight);
+        double targetLongSide = sourceWidth >= sourceHeight
+            ? Math.Max(width, height * sourceWidth / sourceHeight)
+            : Math.Max(height, width * sourceHeight / sourceWidth);
+        int decodeSide = (int)Math.Clamp(Math.Ceiling(targetLongSide), 1, longSide);
+
+        stream.Position = 0;
+        BitmapImage bitmap = new();
+        bitmap.BeginInit();
+        bitmap.CacheOption = BitmapCacheOption.OnLoad;
+        bitmap.StreamSource = stream;
+        if (decodeSide < longSide)
+        {
+            // Match WPF's aspect-ratio rounding, with a minimum of one sample on the short axis.
+            bitmap.DecodePixelWidth = Math.Max(1, (int)((long)sourceWidth * decodeSide / longSide));
+            bitmap.DecodePixelHeight = Math.Max(1, (int)((long)sourceHeight * decodeSide / longSide));
+        }
+        bitmap.EndInit();
+        bitmap.Freeze();
+        return bitmap;
     }
 
     /// <summary>Upper bound on imported SVG file size to guard XML parsing memory.</summary>

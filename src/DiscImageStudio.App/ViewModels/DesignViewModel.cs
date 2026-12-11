@@ -13,7 +13,6 @@ using DiscImageStudio.BluRay;
 using DiscImageStudio.Cd;
 using DiscImageStudio.Dvd;
 using DiscImageStudio.Core;
-using DiscImageStudio.Imaging;
 using DiscImageStudio.Services;
 
 namespace DiscImageStudio.ViewModels;
@@ -40,6 +39,7 @@ public partial class DesignViewModel : ObservableObject
     private long _compositeRevision;
     private long _previewRenderSequence;
     private long _exportRenderedRevision = -1;
+    private (string Path, long Length, DateTime ModifiedUtc)[] _exportBitmapFiles = [];
     private string? _lastPreviewCompositePath;
     private string? _previousPreviewCompositePath;
     private bool _suppressLayerEvents;
@@ -881,7 +881,7 @@ public partial class DesignViewModel : ObservableObject
         _compositeTimer.Start();
     }
 
-    private List<DesignLayerRenderItem> BuildRenderItems()
+    private List<DesignLayerRenderItem> BuildRenderItems(bool useOriginalBitmaps = false)
     {
         List<DesignLayerRenderItem> items = [];
         foreach (DesignLayerViewModel layer in Layers)
@@ -895,7 +895,10 @@ public partial class DesignViewModel : ObservableObject
                     layer.TranslateXMm,
                     layer.TranslateYMm,
                     layer.RotationDeg,
-                    layer.Scale));
+                    layer.Scale)
+                {
+                    OriginalPath = useOriginalBitmaps ? layer.ImagePath : null,
+                });
             }
         }
 
@@ -1017,20 +1020,31 @@ public partial class DesignViewModel : ObservableObject
             throw new ArgumentException(L.T("请先在设计页导入图片。"));
         }
 
-        if (_exportRenderedRevision == _compositeRevision && _lastExportPath is not null && File.Exists(_lastExportPath))
+        long revision = _compositeRevision;
+        int size = _state.GenerationCanvasSize;
+        string outputPath = TempFiles.GetCacheFilePath($"design-composite-{GetFamilyCacheTag(Family)}-export-{size}.png");
+        List<DesignLayerRenderItem> items = BuildRenderItems(useOriginalBitmaps: true);
+        // Linked bitmaps can be replaced on disk without editing the design.
+        var bitmapFiles = items
+            .Where(layer => layer.Image is BitmapSource && !string.IsNullOrWhiteSpace(layer.OriginalPath))
+            .Select(layer => new FileInfo(layer.OriginalPath!))
+            .Select(file => (file.FullName, file.Length, file.LastWriteTimeUtc))
+            .ToArray();
+        if (_exportRenderedRevision == revision && _lastExportPath == outputPath &&
+            _exportBitmapFiles.SequenceEqual(bitmapFiles) && File.Exists(outputPath))
         {
             return _lastExportPath;
         }
 
-        List<DesignLayerRenderItem> items = BuildRenderItems();
-        string outputPath = TempFiles.GetCacheFilePath($"design-composite-{GetFamilyCacheTag(Family)}-export.png");
+        double radius = CanvasOuterRadiusMm;
         await StaWorker.RunAsync(() =>
         {
-            DesignComposer.Render(items, CanvasOuterRadiusMm, RingImageQuality.GenerationSize, outputPath);
+            DesignComposer.Render(items, radius, size, outputPath);
             return 0;
         });
 
-        _exportRenderedRevision = _compositeRevision;
+        _exportRenderedRevision = revision;
+        _exportBitmapFiles = bitmapFiles;
         _lastExportPath = outputPath;
         return outputPath;
     }

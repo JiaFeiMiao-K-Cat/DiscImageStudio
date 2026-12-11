@@ -18,11 +18,7 @@ internal static class CdRgbkArtworkParityTests
 
     internal static void Run(string compositePath, string artifactDirectory, string? archivedDirectory = null)
     {
-        using (FileStream source = File.OpenRead(compositePath))
-        {
-            if (Convert.ToHexStringLower(SHA256.HashData(source)) != CompositeSha256)
-                throw new InvalidDataException("Expected the original composite PNG from the 43480 RGBK burn.");
-        }
+        using ArchivedRgbkComposite optimizedSource = ArchivedRgbkComposite.Create(compositePath, CompositeSha256, outputSide: 4096);
 
         CdDiscPresetDefinition preset = DiscPresetJsonStore.LoadBuiltIn().CdPresets.Single(preset =>
             preset.Id == "verbatim-cd-rw-43480");
@@ -54,9 +50,9 @@ internal static class CdRgbkArtworkParityTests
             throw new InvalidDataException("Expected nine sampled windows across the optimized 43480 burn.");
         PcmSample[] samples = ReadSamples(recording, "cdda-verified.json", options.TotalBytes, centers, centers.Length);
         using var output = new ArtworkPcmHashStream(samples);
-        CdGenerationSummary summary = CdRgbkStreamingGenerator.Generate(compositePath, output, options);
+        CdGenerationSummary summary = CdRgbkStreamingGenerator.Generate(optimizedSource.PngPath, output, options);
         VerifyStream(output, summary, options, samples.Length, OptimizedPcmSha256);
-        VerifyWaveAndPreview(compositePath, options);
+        VerifyWaveAndPreview(optimizedSource.PngPath, options);
 
         if (archivedDirectory is not null)
             VerifyArchivedPalette(compositePath, archivedDirectory, options);
