@@ -7,12 +7,14 @@
 - 设置页新增「盘面分辨率」。CD、DVD 和蓝光导出与刻录默认使用 8192 × 8192，可选 16384 × 16384（16K）。生成时按图层尺寸重新读取原图，CD 和 DVD 的 RGBK 彩色绘图按合成图原始分辨率采样。
 - 从上游 Issue 与 Discussions「贡献参数」区收录 18 套同时提供 MID 与圈码的参数：4 套 CD、12 套 DVD 与 2 套蓝光，包括惠普、联想、PHILIPS、SONY、香蕉、RONEVER、VPL、Mr.DATA、徕德、威宝、三菱与铼德等盘片。
 - 内置预设按盘型分组排序：12 cm 标准盘在前、小尺寸标准盘在末尾，CD 按 CD-R/CD-RW、DVD 按 DVD-R/DVD+R/DVD-RW/DVD+RW、蓝光按 BD-R/BD-RE 排列，同组内按收录顺序排列。
+- 优化蓝光 EDC 校验、扰码和 LDC/BIS 纠错编码，减少重复计算和临时内存分配。
 
 ### English
 
 - Added a disc artwork resolution setting for CD, DVD and Blu-ray export and burning. The default is 8192 × 8192, with an optional 16384 × 16384 (16K) canvas. Output uses the original bitmap at the layer’s target size, and CD and DVD RGBK artwork uses the full composite resolution.
 - Collected 18 measured parameter sets from the upstream Issues and Discussions "Contribute parameters" area that provide both MID and inner ring code: 4 CD, 12 DVD, and 2 Blu-ray presets covering HP, Lenovo, PHILIPS, SONY, Banana, RONEVER, VPL, Mr.DATA, ARITA, Verbatim, Mitsubishi, and RITEK media.
 - Built-in presets are now grouped and ordered by disc type: 12 cm standard presets first, small standard presets last; CD by CD-R/CD-RW, DVD by DVD-R/DVD+R/DVD-RW/DVD+RW, and Blu-ray by BD-R/BD-RE, preserving contribution order within each group.
+- Optimized Blu-ray EDC, scrambling and LDC/BIS error correction to reduce repeated work and temporary allocations.
 
 ## [1.8.0] - 2026-12-02
 

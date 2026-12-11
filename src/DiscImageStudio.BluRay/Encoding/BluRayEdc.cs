@@ -1,9 +1,10 @@
 using System.Buffers.Binary;
+using System.Runtime.Intrinsics.X86;
 
 namespace DiscImageStudio.BluRay.Encoding;
 
 /// <summary>BD-R data-frame EDC, ISO/IEC 30190:2021, 13.2 and 13.3.</summary>
-public static class BluRayEdc
+public static partial class BluRayEdc
 {
     public const int UserDataBytes = 2048;
     public const int DataFrameBytes = 2052;
@@ -15,7 +16,13 @@ public static class BluRayEdc
     /// <summary>MSB-first polynomial remainder; initial value and final xor are zero.</summary>
     public static uint Compute(ReadOnlySpan<byte> data)
     {
-        uint remainder = 0;
+        if (data.Length >= 128 && Pclmulqdq.IsSupported && Ssse3.IsSupported)
+            return ComputeFolded(data);
+        return ComputeByTable(data, 0);
+    }
+
+    private static uint ComputeByTable(ReadOnlySpan<byte> data, uint remainder)
+    {
         int i = 0;
         for (; i <= data.Length - ChunkBytes; i += ChunkBytes)
         {
