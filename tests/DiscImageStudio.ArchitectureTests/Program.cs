@@ -224,6 +224,7 @@ Throws<ArgumentException>(
 Throws<ArgumentException>(() => catalog.Resolve("unknown-command"), "unknown command rejection");
 MaximizedWindowBoundsTests.Run();
 WindowWorkAreaNativeTests.Run();
+DiscPresetCommandTests.Run();
 BluRayModuleTests.Run();
 BluRayEncodingTests.Run();
 BluRayDiffractionTests.Run();

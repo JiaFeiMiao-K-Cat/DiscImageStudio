@@ -6,11 +6,13 @@
 
 - 从上游 Issue 与 Discussions「贡献参数」区收录 18 套同时提供 MID 与圈码的参数：4 套 CD、12 套 DVD 与 2 套蓝光，包括惠普、联想、PHILIPS、SONY、香蕉、RONEVER、VPL、Mr.DATA、徕德、威宝、三菱与铼德等盘片。
 - 内置预设按盘型分组排序：12 cm 标准盘在前、小尺寸标准盘在末尾，CD 按 CD-R/CD-RW、DVD 按 DVD-R/DVD+R/DVD-RW/DVD+RW、蓝光按 BD-R/BD-RE 排列，同组内按收录顺序排列。
+- CLI 的 `cd-generate`、`cd-preview-warp`、`cd-preview-track`、`solve`、`calibrate` 与 `simulate` 新增 `--preset <id>`，可直接套用内置预设的几何参数。显式指定的参数优先；id 不存在时会列出全部可用 id。
 
 ### English
 
 - Collected 18 measured parameter sets from the upstream Issues and Discussions "Contribute parameters" area that provide both MID and inner ring code: 4 CD, 12 DVD, and 2 Blu-ray presets covering HP, Lenovo, PHILIPS, SONY, Banana, RONEVER, VPL, Mr.DATA, ARITA, Verbatim, Mitsubishi, and RITEK media.
 - Built-in presets are now grouped and ordered by disc type: 12 cm standard presets first, small standard presets last; CD by CD-R/CD-RW, DVD by DVD-R/DVD+R/DVD-RW/DVD+RW, and Blu-ray by BD-R/BD-RE, preserving contribution order within each group.
+- The CLI commands `cd-generate`, `cd-preview-warp`, `cd-preview-track`, `solve`, `calibrate`, and `simulate` accept `--preset <id>` to fill in the geometry of a built-in preset. Explicit options take precedence, and an unknown id lists the available ones.
 
 ## [1.8.0] - 2026-12-02
 

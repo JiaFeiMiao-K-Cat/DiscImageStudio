@@ -8,8 +8,12 @@ public sealed class CdDiscModule : IOpticalDiscModule
 {
     public const string ModuleId = "cd-da";
 
+    private static readonly IReadOnlyList<CdDiscPresetDefinition> Presets = DiscPresetJsonStore.LoadBuiltIn().CdPresets;
+
     private static readonly IReadOnlyList<DiscOptionDefinition> GeometryOptions =
     [
+        new("preset", "Built-in CD preset", DiscOptionValueType.Choice,
+            Choices: Presets.Select(preset => preset.Id).ToArray()),
         new("r0", "Inner radius", DiscOptionValueType.Decimal, DefaultValue: "24.5", Unit: "mm"),
         new("r1", "Outer radius", DiscOptionValueType.Decimal, DefaultValue: "56.8", Unit: "mm"),
         new("sectors", "Geometry sectors", DiscOptionValueType.Integer, DefaultValue: "359849"),
@@ -215,6 +219,7 @@ public sealed class CdDiscModule : IOpticalDiscModule
 
     private static CdDiscParameters ReadParameters(CdCommandOptions options, CdDiscParameters? fallback = null)
     {
+        fallback = ReadPreset(options) ?? fallback;
         double startAngleDegrees = options.GetDouble("theta0", (fallback?.StartAngleRadians ?? 0) * 180.0 / Math.PI);
         return new CdDiscParameters(
             options.GetDouble("r0", fallback?.InnerRadiusMm ?? 24.5),
@@ -229,6 +234,25 @@ public sealed class CdDiscModule : IOpticalDiscModule
             options.Contains("usable-sectors") ? options.GetLong("usable-sectors", 0)
                 : options.Contains("sectors") ? null : fallback?.UsableSectors,
             options.Contains("sectors") || options.Contains("usable-sectors") ? null : fallback?.SourceImageOuterRadiusMm);
+    }
+
+    /// <summary>Geometry of the requested built-in preset. Explicit options still override it.</summary>
+    private static CdDiscParameters? ReadPreset(CdCommandOptions options)
+    {
+        if (!options.Contains("preset")) return null;
+        string id = options.Require("preset");
+        CdDiscPresetDefinition preset = Presets.FirstOrDefault(
+                value => value.Id.Equals(id, StringComparison.OrdinalIgnoreCase))
+            ?? throw new ArgumentException(
+                $"Unknown CD preset '{id}'. Available presets: {string.Join(", ", Presets.Select(value => value.Id))}.");
+        return new CdDiscParameters(
+            preset.InnerRadiusMm,
+            preset.OuterRadiusMm,
+            preset.Sectors,
+            PitchLinear: preset.PitchLinear,
+            PitchQuadratic: preset.PitchQuadratic,
+            PitchCubic: preset.PitchCubic,
+            UsableSectors: CdDiscPreset.ResolveUsableSectors(preset.Sectors, preset.UsableSectors));
     }
 
     private static bool ReadFilePosition(CdCommandOptions options)
