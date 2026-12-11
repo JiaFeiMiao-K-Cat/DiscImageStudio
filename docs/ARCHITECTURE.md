@@ -87,7 +87,7 @@ flowchart LR
 
 ## 流式刻录层
 
-CD 的 `OpticalBurnRequest.ProduceContent` 明确要求无头的 44.1 kHz、16 位、双声道小端 PCM，`ContentLength` 只计音频数据。CD 生成器的默认无头流保留旧大端输出，调用 IMAPI 时由外壳显式选择 `CdAudioByteOrder.LittleEndian`；转换在延迟交织完成后的整扇区输出处进行。文件生成根据 `.wav` / `.raw` 后缀选择格式：WAV 使用同样的小端音频数据，额外写入 44 字节 RIFF 头和同名 WAVE CUE；旧 RAW 保持大端。Windows RAW 镜像构造器实测原样保留传入字节，不负责修正字节序。详见 [CD 刻录兼容说明](CD_AUDIO_COMPATIBILITY.md)。
+CD 的 `OpticalBurnRequest.ProduceContent` 明确要求无头的 44.1 kHz、16 位、双声道小端 PCM，`ContentLength` 只计音频数据。CD 生成器的默认无头流保留旧大端输出，调用 IMAPI 时由外壳显式选择 `CdAudioByteOrder.LittleEndian`；开启延迟交织时，交织器按输出字节序预计算扇区内的写入位置，以滑动窗口保留跨扇区的延迟数据。文件生成根据 `.wav` / `.raw` 后缀选择格式：WAV 使用同样的小端音频数据，额外写入 44 字节 RIFF 头和同名 WAVE CUE；旧 RAW 保持大端。Windows RAW 镜像构造器实测原样保留传入字节，不负责修正字节序。详见 [CD 刻录兼容说明](CD_AUDIO_COMPATIBILITY.md)。
 
 `IOpticalDiscBurner.GetMediaCapacityAsync` 同时返回几何容量和当前可写容量。生成前按预设可用数与设备可写数的较小值确定本次输出并向下对齐；画面尺度仍使用预设可用区域，设备容量较小时只截尾，文件布局则重新规划，布局完成后仍在写前重新检查介质状态与容量；设备 Free 不再扣固定预留。DVD 使用 IMAPI Free，CD 用 ATIP 几何减 2 的保守单轨上限并在 DAO 准备后严格检查 lead-out（移除原有 3 扇区隐式 overburn 容差），BD 保留全新未格式化 SRM、无备用区的完整布局检查。标定“从盘片读取”分别填入几何与对齐后的可用数；已录盘仍可读取几何，但无可写容量时可用字段留空并明确提示缺省估算。
 
