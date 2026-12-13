@@ -669,14 +669,18 @@ public partial class BurnViewModel : ObservableObject
             if (preparationRevision != _burnPreparationRevision || !ConfirmChecked)
                 return;
             CdAtipInfo? cdRgbkAtip = null;
+            string cdCapacityWarning = string.Empty;
             if (cdRgbkOptions is not null)
             {
-                cdRgbkAtip = CdRgbkProject.CalibratedAtip(cdRgbkOptions);
-                if (cdRgbkAtip is not null && (capacity.TotalSectors != cdRgbkAtip.LeadOutSectors
-                    || capacity.CdAtip is { } loaded && loaded != cdRgbkAtip))
-                    throw new ArgumentException(L.T("CdRgbk.MediaRequired"));
-                cdRgbkAtip ??= capacity.CdAtip;
+                CdAtipInfo? calibrated = CdRgbkProject.CalibratedAtip(cdRgbkOptions);
+                cdRgbkAtip = CdRgbkProject.ResolveBurnAtip(calibrated, capacity);
                 long writable = StreamBurnCapacity.Resolve(cdRgbkOptions.OutputSectors, capacity.WritableSectors, mediaKind);
+                if (calibrated is not null && capacity.TotalSectors != calibrated.LeadOutSectors)
+                {
+                    cdCapacityWarning = L.Format("CdRgbk.CapacityDifference", calibrated.LeadOutSectors, capacity.TotalSectors)
+                        + (writable < cdRgbkOptions.OutputSectors ? " " + L.T("CdRgbk.OuterEdgeClipped") : string.Empty)
+                        + Environment.NewLine;
+                }
                 if (writable < cdRgbkOptions.OutputSectors)
                 {
                     cdRgbkOptions = cdRgbkOptions with
@@ -686,8 +690,7 @@ public partial class BurnViewModel : ObservableObject
                     };
                 }
             }
-            if (rgbkOptions is not null && (capacity.TotalSectors != rgbkOptions.TotalSectors
-                || capacity.WritableSectors != rgbkOptions.OutputSectors))
+            if (rgbkOptions is not null && !capacity.SupportsDvdLayout(rgbkOptions.TotalSectors, rgbkOptions.OutputSectors))
                 throw new ArgumentException(L.T("DvdRgbk.MediaRequired"));
             BluRayRewritablePreparation? bluRayPreparation = capacity.BluRayRewritablePreparation;
             if (calibration)
@@ -861,6 +864,7 @@ public partial class BurnViewModel : ObservableObject
             bool confirmed = await _shell.ConfirmAsync(
                 L.T("确认开始流式刻录"),
                 L.F($"即将写入：{device.DisplayName}\n{contentDescription}\n")
+                    + cdCapacityWarning
                     + L.F($"请求速度：{selectedWriteSpeed.DisplayName}\n\n")
                     + (bluRayPreparation is not null
                         ? L.T("Burn.BdRePreflight")

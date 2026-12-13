@@ -7,6 +7,7 @@ using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Threading;
 using DiscImageStudio.Burning;
+using DiscImageStudio.Core;
 using DiscImageStudio.ImageIO;
 using DiscImageStudio.Localization;
 using DiscImageStudio.Services;
@@ -26,7 +27,7 @@ internal static class BurnJobDockTests
         thread.Start();
         thread.Join();
         if (error is not null) ExceptionDispatchInfo.Capture(error).Throw();
-        Console.WriteLine("burn-job-dock: passed (standalone telemetry, navigation, cancellation, failure, output isolation, late callbacks, artwork preparation, and CD-RW erase confirmation; no device access)");
+        Console.WriteLine("burn-job-dock: passed (standalone telemetry, navigation, cancellation, failure, output isolation, late callbacks, artwork preparation, CD/DVD color capacity and CD-RW erase confirmation; no device access)");
     }
 
     private static void RunOnSta()
@@ -290,6 +291,9 @@ internal static class BurnJobDockTests
             Wait(canceled);
             Require(prompts == 3 && sawArtwork && writes == 1 && !File.Exists(composite) && !shell.IsBusy && !shell.JobHasResult,
                 "canceling from the artwork preparation status prevents compositing and writing");
+
+            cancelArtwork = false;
+            TestColorBurnCapacity(shell, burner, directory);
         }
         finally
         {
@@ -299,6 +303,61 @@ internal static class BurnJobDockTests
             shell.Design.OnWindowClosed();
             Wait(shell.Design.WaitForPendingWorkAsync());
             TempFiles.TryConfigureCacheDirectory(previousCache);
+        }
+    }
+
+    private static void TestColorBurnCapacity(ShellViewModel shell, ControlledBurner burner, string directory)
+    {
+        string confirmation = string.Empty;
+        shell.ConfirmHandler = (_, message, _) => { confirmation = message; return Task.FromResult(true); };
+        var presets = DiscPresetJsonStore.LoadBuiltIn();
+        var dvd = presets.DvdPresets.Single(p => p.Id == "ritek-dvd-r-e-series");
+        UseProject(ProjectDocument.DvdFamily, new(dvd.InnerRadiusMm, dvd.OuterRadiusMm, dvd.TotalSectors,
+            dvd.PitchLinear, dvd.PitchQuadratic, dvd.PitchCubic, dvd.UsableSectors));
+        OpticalBurnRequest request = Record(new(2_298_496, 2_298_496));
+        Require(request is { MediaKind: OpticalBurnMediaKind.DvdData, RequiredDvdRecordableTotalSectors: 2_298_496 }
+            && request.ContentLength == 2_297_888L * 2048,
+            "extra DVD-R free sectors preserve the calibrated geometry and do not extend the RGBK payload");
+
+        var cd = presets.CdPresets.Single(p => p.Id == "verbatim-azo-43438");
+        UseProject(ProjectDocument.CdFamily, new(cd.InnerRadiusMm, cd.OuterRadiusMm, cd.Sectors,
+            cd.PitchLinear, cd.PitchQuadratic, cd.PitchCubic, cd.UsableSectors));
+        foreach (var (leadOut, total, output) in new[] { ("79m59s74f", 359_849, 359_846), ("79m59s72f", 359_847, 359_845) })
+        {
+            CdAtipInfo actual = new("97m34s23f", leadOut, total, IsRewritable: false);
+            request = Record(new(total, total - 2) { CdAtip = actual });
+            Require(request.MediaKind == OpticalBurnMediaKind.CdAudio && request.RequiredCdAtip == actual
+                && request.ContentLength == output * 2352L,
+                "CD RGBK locks the loaded ATIP and respects both the preset and medium limits");
+            Require(confirmation.Contains(L.Format("CdRgbk.CapacityDifference", cd.Sectors, total), StringComparison.Ordinal)
+                && confirmation.Contains(L.T("CdRgbk.OuterEdgeClipped"), StringComparison.Ordinal) == (output < cd.UsableSectors),
+                "the confirmation reports the capacity difference and warns of cropping only for shortened artwork");
+        }
+
+        void UseProject(string family, ProjectGeometry geometry)
+        {
+            bool cdProject = family == ProjectDocument.CdFamily;
+            ProjectDocument project = new(ProjectJsonStore.CurrentSchemaVersion, "RGBK", family, geometry, [],
+                new(Path.Combine(directory, cdProject ? "color.wav" : "color.iso"), cdProject, "", "RGBK", cdProject,
+                    DvdUseRgbk: !cdProject, CdUseRgbk: cdProject), null, null, DateTimeOffset.UnixEpoch, DateTimeOffset.UnixEpoch);
+            // Keep the existing tiny artwork and avoid adding the fixture to recent projects.
+            typeof(ShellViewModel).GetProperty(nameof(ShellViewModel.CurrentProject))!.SetValue(shell, project);
+            shell.IsProjectOpen = true;
+            shell.Design.SetDiscFamily(project.Family);
+            ProjectSession.ApplyToState(project, shell.State);
+        }
+
+        OpticalBurnRequest Record(OpticalMediaCapacity capacity)
+        {
+            confirmation = string.Empty;
+            OpticalBurnRequest previous = burner.Request;
+            burner.CapacityQuery = _ => Task.FromResult(capacity);
+            burner.WriteStarted = burner.Succeed;
+            Wait(Start(shell.Burn));
+            Require(!ReferenceEquals(previous, burner.Request) && shell.JobHasResult, "the memory recorder accepted the color request");
+            Require(ProjectSession.CaptureGeometry(shell.CurrentProject!, shell.State) == shell.CurrentProject!.Geometry,
+                "the loaded medium does not change project geometry or its saved output limit");
+            return burner.Request;
         }
     }
 

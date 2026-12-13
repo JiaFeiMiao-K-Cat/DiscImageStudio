@@ -12,6 +12,8 @@ internal static class StreamBurnCapacityTests
 {
     internal static void Run()
     {
+        CheckDvdColorCapacity();
+        CheckCdColorAtip();
         Require(StreamBurnCapacity.Resolve(2_297_888, 2_297_888, OpticalBurnMediaKind.DvdData) == 2_297_888,
             "an explicit DVD limit and reported free count are not reduced twice");
         Require(StreamBurnCapacity.Resolve(359_843, 359_843, OpticalBurnMediaKind.CdAudio) == 359_843,
@@ -33,6 +35,45 @@ internal static class StreamBurnCapacityTests
         CheckBdReDesignRequest();
         CheckBdReCalibrationRequest();
         Console.WriteLine("stream-burn-capacity: passed (limits, alignment, captured calibration, BD-RE mapped streams)");
+    }
+
+    private static void CheckDvdColorCapacity()
+    {
+        const long total = 2_298_496, output = 2_297_888;
+        Require(new OpticalMediaCapacity(total, total).SupportsDvdLayout(total, output)
+            && new OpticalMediaCapacity(total, output).SupportsDvdLayout(total, output),
+            "both DVD-R free-space reports in #452 cover the same fixed RGBK output");
+        Require(!new OpticalMediaCapacity(total, output - 1).SupportsDvdLayout(total, output)
+            && !new OpticalMediaCapacity(total, total + 1).SupportsDvdLayout(total, output)
+            && !new OpticalMediaCapacity(output, output).SupportsDvdLayout(total, output),
+            "DVD RGBK rejects insufficient space, invalid free counts and a different geometry");
+    }
+
+    private static void CheckCdColorAtip()
+    {
+        CdAtipInfo preset = new("97m34s23f", "79m59s74f", 359_849, IsRewritable: true);
+        CdAtipInfo loaded = preset with { LeadOutTime = "79m59s73f", LeadOutSectors = 359_848 };
+        OpticalMediaCapacity capacity = new(359_848, 359_846) { CdAtip = loaded };
+        Require(CdRgbkProject.ResolveBurnAtip(preset, capacity) == loaded
+            && CdRgbkProject.ResolveBurnAtip(null, capacity) == loaded,
+            "the locked check gets the actual CD-RW lead-out for measured and custom projects");
+        Require(CdRgbkProject.ResolveBurnAtip(preset, new(359_849, 359_847)) == preset,
+            "a partial probe keeps the measured ATIP guard when the reported total matches");
+        foreach (var incompatible in new[]
+        {
+            capacity with { CdAtip = loaded with { IsRewritable = false } },
+            capacity with { CdAtip = loaded with { LeadInTime = "97m34s24f" } },
+            capacity with { CdAtip = null },
+            capacity with { TotalSectors = 359_849 },
+        })
+        {
+            try
+            {
+                CdRgbkProject.ResolveBurnAtip(preset, incompatible);
+                throw new InvalidOperationException("Accepted a different CD type, lead-in or unverifiable capacity.");
+            }
+            catch (ArgumentException) { }
+        }
     }
 
     private static void CheckRequest(CalibrationParameters parameters, long deviceFree, long outputSectors, int sectorBytes)

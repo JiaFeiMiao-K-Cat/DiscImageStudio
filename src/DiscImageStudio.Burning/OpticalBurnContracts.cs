@@ -40,6 +40,11 @@ public enum BluRayRewritablePreparation
 /// </summary>
 public sealed record OpticalMediaCapacity(long TotalSectors, long WritableSectors)
 {
+    /// <summary>A calibrated DVD keeps its original geometry and fixed output length even when more space is free.</summary>
+    public bool SupportsDvdLayout(long geometrySectors, long outputSectors)
+        => TotalSectors == geometrySectors && outputSectors > 0
+            && WritableSectors >= outputSectors && WritableSectors <= TotalSectors;
+
     /// <summary>Writing this medium requires a separate erase confirmation.</summary>
     public bool RequiresErase { get; init; }
 
