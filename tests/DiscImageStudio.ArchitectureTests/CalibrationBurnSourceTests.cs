@@ -38,7 +38,7 @@ internal static class CalibrationBurnSourceTests
         try
         {
             RecordingBurner burner = new();
-            shell = new ShellViewModel(Dispatcher.CurrentDispatcher, burner);
+            shell = new ShellViewModel(Dispatcher.CurrentDispatcher, burner, new DiscImageStudio.SnapshotOpticalDriveProbe("none"));
             shell.NavigateTo(Workspace.Calibration);
             Require(!shell.IsProjectOpen && !shell.IsProjectMode && shell.IsJobDockVisible && shell.Calibration.Target is null,
                 "calibration opens directly from Home with an empty setup and the shared job dock");

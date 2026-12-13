@@ -626,7 +626,7 @@ public partial class BurnViewModel : ObservableObject
 
     private async Task StartStreamBurnAsync()
     {
-        if (_shell.IsBusy)
+        if (_shell.IsBusy || _isPreparingBurn)
         {
             _shell.ShowToast(L.T("操作未执行"), L.T("已有任务正在运行。"), ToastKind.Info);
             return;
@@ -658,6 +658,8 @@ public partial class BurnViewModel : ObservableObject
             string? dvdCompatibilitySummary = dvd && DvdReadCompatibility
                 ? DvdReadCompatibilityText.Summary(true, DvdReadCompatibilityMode) : null;
             int preparationRevision = _burnPreparationRevision;
+            long artworkRevision = _design.CompositeRevision;
+            string? expectedArtwork = null;
             OpticalBurnMediaKind mediaKind = CurrentMediaKind;
             BurnWriteSpeedOption selectedWriteSpeed = SelectedSpeed ?? BurnWriteSpeedOption.Automatic;
             bool ejectOnSuccess = EjectOnSuccess;
@@ -717,9 +719,10 @@ public partial class BurnViewModel : ObservableObject
             }
             else
             {
-                // Streaming burns the same export-quality composite the file path writes, so
-                // what the read-back preview verified is the material that lands on the disc.
-                string compositePath = await _design.EnsureExportCompositeAsync();
+                // Layout and capacity determine the confirmation text. Only the write
+                // callbacks need the pixels, so defer the full render until confirmed.
+                string compositePath = _design.GetExportCompositePath();
+                expectedArtwork = compositePath;
                 if (bluRay)
                 {
                     BluRayDiscParameters disc = BluRayDiffractionProject.ReadParameters(_state);
@@ -872,7 +875,8 @@ public partial class BurnViewModel : ObservableObject
                 return;
             }
 
-            if (_shell.IsBusy || preparationRevision != _burnPreparationRevision || !ConfirmChecked)
+            if (_shell.IsBusy || preparationRevision != _burnPreparationRevision || !ConfirmChecked
+                || (!calibration && artworkRevision != _design.CompositeRevision))
             {
                 _shell.ShowToast(L.T("操作未执行"), L.T("刻录来源或选项已变化，请重新确认后开始。"), ToastKind.Info);
                 return;
@@ -880,9 +884,25 @@ public partial class BurnViewModel : ObservableObject
 
             ownsBusyState = true;
             _shell.SetBusy(true);
-            IsBurnRunning = true;
             CancellationTokenSource burnCancellation = new();
             _burnCancellation = burnCancellation;
+            IsBurnRunning = true;
+            if (expectedArtwork is not null)
+            {
+                // SetBusy clears the checkbox and advances the revision on both burn pages.
+                int confirmedRevision = _burnPreparationRevision;
+                _shell.BeginDockJob(L.T("流式刻录"), determinate: false);
+                _shell.JobStatusText = L.T("Burn.PreparingArtwork");
+                await Dispatcher.Yield(DispatcherPriority.Background);
+                burnCancellation.Token.ThrowIfCancellationRequested();
+                string rendered = await _design.EnsureExportCompositeAsync();
+                burnCancellation.Token.ThrowIfCancellationRequested();
+                if (confirmedRevision != _burnPreparationRevision || artworkRevision != _design.CompositeRevision
+                    || !string.Equals(expectedArtwork, rendered, StringComparison.OrdinalIgnoreCase))
+                    throw new InvalidOperationException(L.T("刻录来源或选项已变化，请重新确认后开始。"));
+            }
+
+            _isPreparingBurn = false;
             if (bluRayPreparation is not null)
             {
                 Dispatcher dispatcher = Dispatcher.CurrentDispatcher;
@@ -932,6 +952,17 @@ public partial class BurnViewModel : ObservableObject
                     : L.F($"，实际速度={FormatBurnWriteSpeed(result.ActualWriteSpeed, mediaKind)}。\n")));
             ConfirmChecked = false;
             _shell.ShowToast(L.T("流式刻录完成"), L.T("流式刻录已经完成，可以取出光盘。"), ToastKind.Success);
+        }
+        catch (OperationCanceledException) when (_isPreparingBurn)
+        {
+            if (ownsBusyState) _shell.AbortDockJob(L.T("已取消"), expandLog: false);
+        }
+        catch (Exception exception) when (_isPreparingBurn)
+        {
+            string title = L.T("Burn.PreparationFailed");
+            if (ownsBusyState) _shell.AbortDockJob(title, expandLog: true);
+            _shell.AppendLog(JobDiagnostics.FormatLog(title, exception));
+            _shell.ShowLogToast(title, exception.Message, ToastKind.Error);
         }
         catch (OperationCanceledException exception)
         {
@@ -1118,7 +1149,7 @@ public partial class BurnViewModel : ObservableObject
     private void CancelStreamBurn()
     {
         CancelBurnCommand.NotifyCanExecuteChanged();
-        _shell.JobStatusText = L.T("正在请求停止刻录，请不要取出盘片…");
+        _shell.JobStatusText = _isPreparingBurn ? L.T("正在取消…") : L.T("正在请求停止刻录，请不要取出盘片…");
         _burnCancellation?.Cancel();
     }
 

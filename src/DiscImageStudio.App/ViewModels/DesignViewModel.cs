@@ -1011,18 +1011,24 @@ public partial class DesignViewModel : ObservableObject
         }
     }
 
-    /// <summary>Renders (or reuses) the export-quality composite for a generation job.
-    /// Throws when there is nothing to compose.</summary>
-    public async Task<string> EnsureExportCompositeAsync()
+    // A streaming request can capture its input path before the user authorizes rendering.
+    internal string GetExportCompositePath()
     {
         if (!HasLayers)
         {
             throw new ArgumentException(L.T("请先在设计页导入图片。"));
         }
 
+        return TempFiles.GetCacheFilePath($"design-composite-{GetFamilyCacheTag(Family)}-export-{_state.GenerationCanvasSize}.png");
+    }
+
+    /// <summary>Renders (or reuses) the export-quality composite for a generation job.
+    /// Throws when there is nothing to compose.</summary>
+    public async Task<string> EnsureExportCompositeAsync()
+    {
+        string outputPath = GetExportCompositePath();
         long revision = _compositeRevision;
         int size = _state.GenerationCanvasSize;
-        string outputPath = TempFiles.GetCacheFilePath($"design-composite-{GetFamilyCacheTag(Family)}-export-{size}.png");
         List<DesignLayerRenderItem> items = BuildRenderItems(useOriginalBitmaps: true);
         // Linked bitmaps can be replaced on disk without editing the design.
         var bitmapFiles = items
