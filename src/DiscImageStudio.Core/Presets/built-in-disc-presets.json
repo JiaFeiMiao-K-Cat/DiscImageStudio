@@ -390,6 +390,22 @@
       "contributor": "x2ydl"
     },
     {
+      "id": "tsinghua-siyu-dvd-plus-r-6849",
+      "displayName": "清华同方丝羽 DVD+R (CSMWP03-6849)",
+      "description": "实测参数：内半径 23.908303 mm、外半径 57.962540 mm，共 2,295,104 个扇区；采用三次轨距分布。MID 为 CMC MAG-M01-00，圈码为 CPDR47G-CSMWP03-6849 49B00026。",
+      "totalSectors": 2295104,
+      "usableSectors": 2295104,
+      "innerRadiusMm": 23.908303026749323,
+      "outerRadiusMm": 57.962540084369564,
+      "channelBitLengthNm": 133.3,
+      "pitchLinear": -0.00003209241927583418,
+      "pitchQuadratic": 0.0000309241816824692,
+      "pitchCubic": -0.000007829975978652599,
+      "displayNameResourceKey": "DiscPreset_TsinghuaSiyuDvdPlusR6849_DisplayName",
+      "descriptionResourceKey": "DiscPreset_TsinghuaSiyuDvdPlusR6849_Description",
+      "contributor": "limpidautumn"
+    },
+    {
       "id": "verbatim-dvd-rw-43284-43285",
       "displayName": "威宝 DVD-RW (43284 / 43285)",
       "description": "威宝 DVD-RW 43284 / 43285 实测标定范围为 23.987195–57.961475 mm，共 2,297,888 个扇区。采用三次轨距分布，MID 为 MCC 01RW4X，圈码为 CD2260-DVRW-E47B2。",
