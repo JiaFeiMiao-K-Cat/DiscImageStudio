@@ -91,6 +91,64 @@ latest.json
 Get-FileHash .\DiscImageStudio-vA.B.C-win-x64.exe -Algorithm SHA256
 ```
 
+## Release 附件的可选 PGP 签名
+
+Release 工作流支持可选的 OpenPGP 分离签名。只有在仓库的 GitHub Actions Secrets 中配置了 `RELEASE_SIGN_KEY`（值为用于签名的 PGP 私钥）时，签名步骤才会执行；未配置时，工作流会跳过 Sequoia SQ 的构建、签名和验签步骤，不影响原有发布流程。
+
+启用签名后，工作流使用 Sequoia PGP 为以下附件生成分离签名，签名文件以原文件名加 `.sig` 命名，并在上传草稿前使用导出的公钥执行验签：
+
+- Windows x64 与 ARM64 EXE；
+- Linux 与 macOS CLI 的 tar.gz 压缩包；
+- `SHA256SUMS.txt`；
+- 应用内更新清单 `latest.json`。
+
+公钥以 `public_key.asc` 随 Release 发布。工作流通过 `sq --batch key delete --cert-file "$key_file" --output release/public_key.asc` 从临时私钥文件导出公钥证书；该命令会从输出证书中移除私钥材料，并不意味着删除或吊销原始密钥。具体语义见 [Sequoia PGP 文档](https://book.sequoia-pgp.org/revocation.html#delete-a-key)。
+
+### 配置与构建
+
+在仓库 Settings → Secrets and variables → Actions 中创建名为 `RELEASE_SIGN_KEY` 的 Repository Secret，并将不受口令保护的 OpenPGP 发布签名私钥内容作为 Secret 值。
+
+应使用专门用于发布签名的密钥，并尽可能仅向 CI 提供签名所需的私钥材料。不要使用个人主密钥，不要把私钥提交到仓库、写入普通工作流变量，或上传为 Actions Artifact。
+
+签名步骤使用 Sequoia SQ 的 `--batch` 非交互模式。如果私钥需要交互式输入口令才能使用，签名步骤将失败。
+
+发布草稿 job 使用 Ubuntu 26.04，并通过 Cargo 从源码构建固定版本的 Sequoia SQ，显式启用 `crypto-openssl` 特性，以支持相应的后量子签名算法。
+
+Sequoia SQ 的版本由工作流中的 `SQ_VERSION` 环境变量指定。缓存键包含 SQ 版本、密码学后端、操作系统和 CPU 架构。更新 SQ 版本时将使用新的缓存。
+
+未配置 `RELEASE_SIGN_KEY` 时，不会安装或构建 Sequoia SQ。完整私钥仅作为签名步骤的环境变量传入，不会传入缓存、构建或验签步骤。
+
+### 验证签名
+
+下载对应附件、其 `.sig` 文件及 `public_key.asc` 后，可使用 Sequoia SQ 验证分离签名。例如：
+
+```bash
+sq verify \
+  --signer-file public_key.asc \
+  --signature-file "DiscImageStudio-vA.B.C-win-x64.exe.sig" \
+  "DiscImageStudio-vA.B.C-win-x64.exe"
+```
+
+将示例文件名替换为实际 Release 附件名称。验证签名时还必须确认公钥属于项目官方发布者。不能仅因为公钥与签名文件来自同一个 Release，就认为公钥可信；发布者应通过独立可信渠道公布公钥指纹，用户应通过该渠道核对指纹。
+
+可使用以下命令查看下载的公钥证书及其指纹：
+
+```bash
+sq inspect public_key.asc
+```
+
+OpenPGP 分离签名与 Windows Authenticode 代码签名是两种不同机制。提供 PGP 签名不会使 Windows EXE 成为 Authenticode 已签名文件。
+
+**应用内更新目前不执行上述 PGP 验签。** 更新器仍只根据 `latest.json` 中的文件长度和 SHA-256 检查下载的 EXE；它既不验证 EXE 的 `.sig`，也不验证 `latest.json` 的 PGP 签名。因此，这些校验不能抵御有权同时修改 Release 附件和清单的攻击者。
+
+### 发布签名密钥的管理
+
+- 维护者应在项目文档中公布当前发布签名公钥的完整指纹，并通过独立可信渠道公布或确认该指纹。
+- 发布签名密钥的备份及吊销证书应妥善离线保存，不应上传至 GitHub Actions。
+- 轮换密钥时，应公布新旧公钥的完整指纹及新密钥的启用时间。如果旧密钥仍然可信，可使用旧密钥签署轮换声明。
+- 如果签名私钥疑似泄露，应立即禁用对应的 GitHub Actions Secret，公布密钥吊销信息，并通过独立可信渠道公布新的发布签名公钥。
+- 历史发布签名应保留原有公钥，以便用户根据当时的密钥信任状态验证历史版本。
+
 ## 应用内更新
 
 Windows 便携 EXE 的关于页提供「检查更新」，请求固定地址：
@@ -107,7 +165,9 @@ https://github.com/JiaFeiMiao-K-Cat/DiscImageStudio/releases/latest/download/lat
 
 更新期间使用命名信号量阻止另一个实例同时下载或安装，同一路径的其他实例会被要求先关闭。检查更新可随时取消；关闭设置窗口会中止下载、释放确认对话框并删除未完成的临时文件。应用目录不可写、磁盘空间不足或文件与清单不符时，界面显示可读错误并建议手动下载，不会静默退出或留下交换用临时文件。
 
-更新包和清单未做代码签名，SHA-256 只能发现传输损坏或与清单不一致的文件；能够改写 Release 的维护者仍可发布任意二进制。不要把更新源改为未经核对的第三方镜像。
+Windows 便携 EXE 尚未进行 Authenticode 代码签名。Release 附件可提供可选的 OpenPGP 分离签名，但应用内更新器目前既不验证 EXE 的 OpenPGP 签名，也不验证 `latest.json` 的 OpenPGP 签名。
+
+因此，应用内更新器使用的 SHA-256 校验只能检查下载文件是否与清单一致，无法抵御能够同时替换 Release 附件和更新清单的攻击者。不要把更新源改为未经核对的第三方镜像。
 
 ### 失败重试与更正
 

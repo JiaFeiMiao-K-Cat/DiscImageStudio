@@ -163,11 +163,11 @@ jobs:
             '### 下载与运行 / Download and run'
             ''
             'Windows 桌面版请按处理器选择：Intel / AMD x64 使用 win-x64.exe（Windows 10 2004+ / Windows 11 x64）；ARM64 使用 win-arm64.exe（Windows 11 ARM64）。两个版本均内置 .NET 运行时，下载后可直接运行。'
-            '这些便携 EXE 未进行代码签名。即时流式刻录仍为实验性功能；硬件实测范围以仓库验证记录为准。'
+            '这些便携 EXE 未进行 Windows Authenticode 代码签名；启用可选 PGP 签名时，Release 会另行提供分离签名文件。即时流式刻录仍为实验性功能；硬件实测范围以仓库验证记录为准。'
             '**Linux 和 macOS 命令行版为实验性功能。** 按系统和处理器选择自包含的 tar.gz，解压后运行 `./disc-image-studio --help`。macOS 的 arm64 对应 Apple 芯片，x64 对应 Intel。'
             ''
             'Choose the Windows desktop package for your CPU: win-x64.exe for Intel / AMD x64 (Windows 10 2004+ / Windows 11 x64), or win-arm64.exe for ARM64 (Windows 11 ARM64). Both include the .NET runtime and run directly after download.'
-            'These portable EXEs are unsigned. Live streaming burn remains experimental; see the repository validation records for tested hardware coverage.'
+            'These portable EXEs are not Authenticode-signed. Optional detached PGP signatures may be provided as separate release assets. Live streaming burn remains experimental; see the repository validation records for tested hardware coverage.'
             '**The Linux and macOS CLIs are experimental.** Extract the self-contained tar.gz matching your OS and CPU, then run `./disc-image-studio --help` in that directory. On macOS, arm64 is Apple silicon and x64 is Intel.'
             ''
             '### SHA-256'
@@ -227,7 +227,7 @@ jobs:
   draft:
     needs: [metadata, package]
     runs-on: ubuntu-26.04
-    timeout-minutes: 10
+    timeout-minutes: 30
     permissions:
       contents: write
     env:
@@ -236,96 +236,118 @@ jobs:
       RELEASE_TAG: ${{ needs.metadata.outputs.tag }}
       RELEASE_COMMIT: ${{ needs.metadata.outputs.commit }}
       IS_PRERELEASE: ${{ needs.metadata.outputs.prerelease }}
+      SQ_VERSION: '1.5.1'
     steps:
       - uses: actions/download-artifact@v4
         with:
           name: release-${{ needs.metadata.outputs.tag }}
           path: release
 
+      - name: Check signing configuration
+        id: signing
+        shell: bash
+        env:
+          SIGNING_ENABLED: ${{ secrets.RELEASE_SIGN_KEY != '' }}
+        run:
+          echo "enabled=$SIGNING_ENABLED" >> "$GITHUB_OUTPUT"
       - name: Verify release attachments
         working-directory: release
         shell: bash
         run: sha256sum --strict --check SHA256SUMS.txt
 
-      - name: Cache sequoia sq
+      - name: Cache Sequoia SQ
         uses: actions/cache@v4
-        env:
-          SIGN_PRIVATE_KEY: ${{ secrets.RELEASE_SIGN_KEY }}
-        if: ${{ env.SIGN_PRIVATE_KEY != '' }}
+        if: ${{ steps.signing.outputs.enabled == 'true' }}
         id: cache_sq
         with:
           path: |
             ./sequoia/bin
-          key: sequoia-sq-binary-cache
+          key: sequoia-sq-${{ env.SQ_VERSION }}-openssl-ubuntu2604-${{ runner.arch }}
       - name: Build Sequoia SQ with OpenSSL
         shell: bash
-        env:
-          SIGN_PRIVATE_KEY: ${{ secrets.RELEASE_SIGN_KEY }}
-        if: ${{ env.SIGN_PRIVATE_KEY != '' && steps.cache_sq.outputs.cache-hit !='true'}}
+        if: ${{ steps.signing.outputs.enabled == 'true' && steps.cache_sq.outputs.cache-hit != 'true' }}
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang nettle-dev pkg-config libssl-dev capnproto libsqlite3-dev
+          sudo apt-get install -y clang pkg-config libssl-dev capnproto libsqlite3-dev
           cargo install sequoia-sq \
+            --version "=$SQ_VERSION" \
             --locked \
             --no-default-features \
             --features crypto-openssl \
             --root "./sequoia"
       - name: Append sequoia to path
         shell: bash
-        env:
-          SIGN_PRIVATE_KEY: ${{ secrets.RELEASE_SIGN_KEY }}
-        if: ${{ env.SIGN_PRIVATE_KEY != '' }}
+        if: ${{ steps.signing.outputs.enabled == 'true' }}
         run: echo "$PWD/sequoia/bin" >> "$GITHUB_PATH"
+      - name: Check Sequoia SQ version
+        shell: bash
+        if: ${{ steps.signing.outputs.enabled == 'true' }}
+        run: sq --version
       - name: Sign release artifacts
         shell: bash
+        if: ${{ steps.signing.outputs.enabled == 'true' }}
         env:
           SIGN_PRIVATE_KEY: ${{ secrets.RELEASE_SIGN_KEY }}
-        if: ${{ env.SIGN_PRIVATE_KEY != '' }}
         run: |
           set -euo pipefail
           shopt -s nullglob
-          trap 'shred -n 32 -u private_key.pgp; echo "Cleaned up private key."' EXIT
           umask 077
-          ## No PQC support
-          # sudo apt-get update
-          # sudo apt-get install -y sq
-          printf '%s\n' "$SIGN_PRIVATE_KEY" >private_key.pgp
-          files=(release/*.exe release/*.tar.gz release/SHA256SUMS.txt release/latest.json)
-          if [ ${#files[@]} -eq 0 ]; then
-            echo "No files found to sign"
+
+          key_file="$(mktemp "$RUNNER_TEMP/release-key.XXXXXXXX")"
+
+          trap 'shred -n 32 -u -- "$key_file" && echo "Cleaned up private key."' EXIT
+
+          printf '%s\n' "$SIGN_PRIVATE_KEY" > "$key_file"
+          unset SIGN_PRIVATE_KEY
+
+
+          files=(release/*.exe release/*.tar.gz)
+          if [[ ${#files[@]} -eq 0 ]]; then
+            echo "No release packages found."
             exit 1
           fi
-          
+          files+=(release/SHA256SUMS.txt release/latest.json)
+
           for file in "${files[@]}"; do
+            if [[ ! -f "$file" ]]; then
+              echo "Missing release artifact: $file"
+              exit 1
+            fi
+
             # Sign file with sequoia sq
-            sq sign --signer-file private_key.pgp --signature-file="${file}.sig" "${file}"
+            sq --batch sign \
+              --signer-file "$key_file" \
+              --signature-file="${file}.sig" \
+              "${file}"
           done
           # Export Public Key
-          sq key delete \
-            --cert-file private_key.pgp \
+          sq --batch key delete \
+            --cert-file "$key_file" \
             --output release/public_key.asc
       - name: Verify release artifacts with public key
         shell: bash
-        env:
-          SIGN_PRIVATE_KEY: ${{ secrets.RELEASE_SIGN_KEY }}
-        if: ${{ env.SIGN_PRIVATE_KEY != '' }}
+        if: ${{ steps.signing.outputs.enabled == 'true' }}
         run: |
           set -euo pipefail
           shopt -s nullglob
-          umask 077
-          files=(release/*.exe release/*.tar.gz release/SHA256SUMS.txt release/latest.json)
+
+          files=(release/*.exe release/*.tar.gz)
           if [ ${#files[@]} -eq 0 ]; then
-            echo "No files found to verify"
+            echo "No release packages found."
             exit 1
           fi
+          files+=(release/SHA256SUMS.txt release/latest.json)
           for file in "${files[@]}"; do
-            # Check if file exists 
-            if [ ! -f "${file}.sig" ]; then
-              echo "Signature file doesn't exist"
+            # Check if file exists
+            if [[ ! -f "$file" || ! -f "${file}.sig" ]]; then
+              echo "Missing artifact or signature: $file"
               exit 1
             fi
             # Verify file with sequoia sq
-            sq verify --signer-file release/public_key.asc --signature-file="${file}.sig" "${file}"
+            sq --batch verify \
+              --signer-file release/public_key.asc \
+              --signature-file="${file}.sig" \
+              "${file}"
           done
       - name: Create or refresh draft with all release attachments
         run: |
@@ -337,6 +359,16 @@ jobs:
           if ($existing.Count -gt 1) { throw 'Multiple releases have the requested tag.' }
           if ($existing.Count -eq 1 -and -not $existing[0].draft) {
             throw 'This release is already public. Publish fixes under a new version.'
+          }
+          if ($existing.Count -eq 1 -and -not (Test-Path 'release/public_key.asc')) {
+            $oldSigningAssets = @(
+              $existing[0].assets | Where-Object {
+                $_.name -like '*.sig' -or $_.name -ceq 'public_key.asc'
+              }
+            )
+            if ($oldSigningAssets.Count -gt 0) {
+              throw 'The draft contains old PGP signing assets. Remove them before retrying without signing.'
+            }
           }
 
           $refsJson = gh api "repos/$env:GH_REPO/git/matching-refs/tags/$env:RELEASE_TAG"
