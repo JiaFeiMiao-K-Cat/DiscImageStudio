@@ -18,8 +18,16 @@
     "cs": "Barevná kresba na CD používá zvukovou stopu CD-DA. V nastavení projektu ponechte datovou složku disku prázdnou."
   },
   "CdRgbk.MediaRequired": {
-    "zh-CN": "请装入与实测预设匹配的 CD-R 或 CD-RW。开始刻录前会核对 ATIP 和盘片容量。",
-    "en": "Insert the CD-R or CD-RW that matches the measured preset. ATIP and media capacity are checked before burning."
+    "zh-CN": "无法确认 CD 的盘种、ATIP 引入地址或容量。请检查盘片并选择匹配的实测预设。",
+    "en": "Could not verify the CD type, ATIP lead-in or capacity. Check the disc and select a matching measured preset."
+  },
+  "CdRgbk.CapacityDifference": {
+    "zh-CN": "预设总计 {0:N0} 扇区，实盘总计 {1:N0} 扇区。将保留预设几何，图案可能偏移。",
+    "en": "The preset has {0:N0} sectors and the disc has {1:N0}. Keeping the preset geometry may shift the artwork."
+  },
+  "CdRgbk.OuterEdgeClipped": {
+    "zh-CN": "可写空间较小，图案外圈将被裁切。",
+    "en": "The shorter write will crop the outer edge of the artwork."
   },
   "CdRgbk.WaveLabel": {
     "zh-CN": "输出 CD-DA 音轨（.wav）",

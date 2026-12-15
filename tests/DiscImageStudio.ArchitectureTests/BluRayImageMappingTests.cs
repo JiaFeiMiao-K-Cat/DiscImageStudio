@@ -3,6 +3,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using DiscImageStudio.BluRay;
 using DiscImageStudio.BluRay.Encoding;
+using DiscImageStudio.Core;
 using DiscImageStudio.Services;
 
 internal static class BluRayImageMappingTests
@@ -227,6 +228,8 @@ internal static class BluRayImageMappingTests
             canceled.Cancel();
             Throws<OperationCanceledException>(() => BluRayImageLoader.Load(path, canceled.Token));
             Throws<OperationCanceledException>(() => BluRayImageLoader.ValidateSource(path, canceled.Token));
+            Throws<OperationCanceledException>(() => BluRayCompositeLoader.Load(path, canceled.Token));
+            Throws<OperationCanceledException>(() => BluRayCompositeLoader.LoadDiffraction(path, new(), 60, canceled.Token));
             TestSourceLimits(path, directory);
             BluRayImagePayloadMapping mapping = BluRayImageLoader.CreateMapping(path, new(), new TestIntensityMapping());
             Require(mapping.GetPosition(0, 0).PhysicalSectorNumber == 0x100000, "file loader creates a ready mapping with supplied strategy");
@@ -239,10 +242,43 @@ internal static class BluRayImageMappingTests
 
     private static void TestSourceLimits(string validPngPath, string directory)
     {
+        string dimensionsPath = Path.Combine(directory, "oversized-dimensions.png");
+        WriteDimensions(validPngPath, dimensionsPath, 8193, 8192);
+        AssertSourceLimit(() => BluRayImageLoader.ValidateSource(dimensionsPath), "67,108,864 pixels");
+        AssertSourceLimit(() => BluRayImageLoader.Load(dimensionsPath), "67,108,864 pixels");
+        AssertSourceLimit(() => BluRayImageLoader.LoadDiffraction(dimensionsPath, new(), 60), "67,108,864 pixels");
+
+        WriteDimensions(validPngPath, dimensionsPath, 16385, 16384);
+        AssertSourceLimit(() => BluRayCompositeLoader.Load(dimensionsPath, default), "268,435,456 pixels");
+        AssertSourceLimit(() => BluRayCompositeLoader.LoadDiffraction(dimensionsPath, new(), 60, default), "268,435,456 pixels");
+
+        // Pad a real, tiny PNG past the external file budget without allocating a large raster.
+        string lengthPath = Path.Combine(directory, "oversized-file.png");
+        File.Copy(validPngPath, lengthPath);
+        using (FileStream stream = File.OpenWrite(lengthPath)) stream.SetLength(256L * 1024 * 1024 + 1);
+        AssertSourceLimit(() => BluRayImageLoader.ValidateSource(lengthPath), "256 MiB");
+        AssertSourceLimit(() => BluRayImageLoader.Load(lengthPath), "256 MiB");
+        AssertSourceLimit(() => BluRayImageLoader.LoadDiffraction(lengthPath, new(), 60), "256 MiB");
+
+        BluRayGray8Raster export = BluRayCompositeLoader.Load(lengthPath, default);
+        BluRayGray8Raster burn = BluRayCompositeLoader.Load(lengthPath, ToneProfile.Photo, default);
+        Require(export.Pixels.SequenceEqual(BluRayImageLoader.Load(validPngPath).Pixels)
+            && burn.Pixels.SequenceEqual(BluRayToneMapping.Apply(export, ToneProfile.Photo).Pixels),
+            "composite exports and burns apply the same alpha and tone conversion");
+        BluRayDiffractionArtwork expected = BluRayImageLoader.LoadDiffraction(validPngPath, new(), 60);
+        BluRayDiffractionArtwork actual = BluRayCompositeLoader.LoadDiffraction(lengthPath, new(), 60, default);
+        foreach (int x in new[] { -40, 0, 40, 60 })
+        foreach (int y in new[] { -20, 20, 60 })
+            Require(actual.PreviewColorAt(x, y) == expected.PreviewColorAt(x, y),
+                "composite sampling preserves color, transparency, fit and the dark border");
+    }
+
+    private static void WriteDimensions(string validPngPath, string dimensionsPath, int width, int height)
+    {
         // Metadata is enough to reject this image; no large pixel buffer is required.
         byte[] oversized = File.ReadAllBytes(validPngPath);
-        System.Buffers.Binary.BinaryPrimitives.WriteInt32BigEndian(oversized.AsSpan(16, 4), 8193);
-        System.Buffers.Binary.BinaryPrimitives.WriteInt32BigEndian(oversized.AsSpan(20, 4), 8192);
+        System.Buffers.Binary.BinaryPrimitives.WriteInt32BigEndian(oversized.AsSpan(16, 4), width);
+        System.Buffers.Binary.BinaryPrimitives.WriteInt32BigEndian(oversized.AsSpan(20, 4), height);
         uint crc = uint.MaxValue;
         foreach (byte value in oversized.AsSpan(12, 17))
         {
@@ -250,15 +286,7 @@ internal static class BluRayImageMappingTests
             for (int bit = 0; bit < 8; bit++) crc = (crc >> 1) ^ ((crc & 1) != 0 ? 0xedb88320u : 0);
         }
         System.Buffers.Binary.BinaryPrimitives.WriteUInt32BigEndian(oversized.AsSpan(29, 4), ~crc);
-        string dimensionsPath = Path.Combine(directory, "oversized-dimensions.png");
         File.WriteAllBytes(dimensionsPath, oversized);
-        AssertSourceLimit(() => BluRayImageLoader.ValidateSource(dimensionsPath), "67,108,864 pixels");
-        AssertSourceLimit(() => BluRayImageLoader.Load(dimensionsPath), "67,108,864 pixels");
-
-        string lengthPath = Path.Combine(directory, "oversized-file.png");
-        using (FileStream stream = File.Create(lengthPath)) stream.SetLength(256L * 1024 * 1024 + 1);
-        AssertSourceLimit(() => BluRayImageLoader.ValidateSource(lengthPath), "256 MiB");
-        AssertSourceLimit(() => BluRayImageLoader.Load(lengthPath), "256 MiB");
     }
 
     private static void AssertSourceLimit(Action action, string limit)

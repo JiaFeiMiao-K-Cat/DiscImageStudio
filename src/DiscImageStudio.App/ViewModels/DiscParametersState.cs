@@ -6,6 +6,7 @@ using DiscImageStudio.Cd;
 using DiscImageStudio.Core;
 using DiscImageStudio.Core.Calibration;
 using DiscImageStudio.Iso;
+using DiscImageStudio.Imaging;
 using DiscImageStudio.Services;
 using DiscImageStudio.Dvd;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -58,6 +59,9 @@ public partial class DiscParametersState : ObservableObject
     private IReadOnlyList<BluRayDiscPreset> _bluRayPresets = [ManualBluRayPreset];
 
     private bool _isApplyingDiscPreset;
+
+    // App-wide output preference shared by CD, DVD and Blu-ray.
+    [ObservableProperty] private int _generationCanvasSize = RingImageQuality.GenerationSize;
 
     // CD page / live preview shared fields. Linear velocity, start angle and the image
     // outer radius are physical constants of the scheme (1200 mm/s, 0°, 57.5 mm) and are

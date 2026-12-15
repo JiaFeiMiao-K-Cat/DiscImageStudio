@@ -4,14 +4,24 @@
 
 ### 中文
 
+- 修复铼德 E 时代 DVD-R 的可写扇区数高于工程输出时无法彩色刻录的问题（#452）。威宝 43438 / 43480 的 CD 彩色刻录在盘种和 ATIP 引入地址匹配时可接受不同的引出地址。确认窗口会提示容量差异，锁盘后会复核实盘 ATIP。
+- 设置页新增「盘面分辨率」。CD、DVD 和蓝光导出与刻录默认使用 8192 × 8192，可选 16384 × 16384（16K）。生成时按图层尺寸重新读取原图，CD 和 DVD 的 RGBK 彩色绘图按合成图原始分辨率采样。
 - 从上游 Issue 与 Discussions「贡献参数」区收录 18 套同时提供 MID 与圈码的参数：4 套 CD、12 套 DVD 与 2 套蓝光，包括惠普、联想、PHILIPS、SONY、香蕉、RONEVER、VPL、Mr.DATA、徕德、威宝、三菱与铼德等盘片。
 - 内置预设按盘型分组排序：12 cm 标准盘在前、小尺寸标准盘在末尾，CD 按 CD-R/CD-RW、DVD 按 DVD-R/DVD+R/DVD-RW/DVD+RW、蓝光按 BD-R/BD-RE 排列，同组内按收录顺序排列。
+- 优化蓝光 EDC 校验、扰码和 LDC/BIS 纠错编码，减少重复计算和临时内存分配。
+- CD 音轨改用滑动窗口完成延迟交织和字节序转换，减少生成 RAW、WAV 及流式刻录时的逐字节计算。
+- 为 GitHub Actions Release 流程新增可选 OpenPGP 分离签名。配置签名密钥后，CI 为 EXE、压缩包、SHA-256 校验文件和更新清单生成分离签名，并随 Release 发布公钥；未配置密钥时保留原有发布流程。应用内更新器暂不验证这些签名。
 - 刻录页在光驱无盘时提示放入空白盘片，停用速度选择和刻录按钮，不再显示误导性的保守回退警告；光驱正在准备盘片时单独提示并自动重试。插入、取出或更换盘片后会自动重新读取刻录速度。有盘时读取速度失败仍沿用原有回退。
 
 ### English
 
+- Fixed color burning on Ritek E-Series DVD-R when the drive reports more free sectors than the project needs (#452). Verbatim 43438 and 43480 CD color burns now accept different lead-out addresses when the disc type and ATIP lead-in match. The confirmation shows capacity differences, and the burner rechecks the observed ATIP after locking the tray.
+- Added a disc artwork resolution setting for CD, DVD and Blu-ray export and burning. The default is 8192 × 8192, with an optional 16384 × 16384 (16K) canvas. Output uses the original bitmap at the layer’s target size, and CD and DVD RGBK artwork uses the full composite resolution.
 - Collected 18 measured parameter sets from the upstream Issues and Discussions "Contribute parameters" area that provide both MID and inner ring code: 4 CD, 12 DVD, and 2 Blu-ray presets covering HP, Lenovo, PHILIPS, SONY, Banana, RONEVER, VPL, Mr.DATA, ARITA, Verbatim, Mitsubishi, and RITEK media.
 - Built-in presets are now grouped and ordered by disc type: 12 cm standard presets first, small standard presets last; CD by CD-R/CD-RW, DVD by DVD-R/DVD+R/DVD-RW/DVD+RW, and Blu-ray by BD-R/BD-RE, preserving contribution order within each group.
+- Optimized Blu-ray EDC, scrambling and LDC/BIS error correction to reduce repeated work and temporary allocations.
+- CD audio now uses a sliding window for delay interleaving and byte ordering, reducing per-byte work for RAW, WAV and streamed burns.
+- Added optional detached OpenPGP signatures to the GitHub Actions release workflow. When a signing key is configured, CI generates detached signatures for EXEs, archives, SHA-256 checksums, and the update manifest, and publishes the public key with the release. The existing release workflow is preserved when no signing key is configured. The in-app updater does not yet verify these signatures.
 - With no disc in the drive, the Burn page now asks for a blank disc, disables the write-speed selector and Burn button, and no longer shows a misleading conservative-fallback warning. A drive that is still getting the disc ready gets its own message and an automatic retry. Inserting, ejecting or swapping a disc re-reads the write speeds automatically. Genuine speed-read failures with a disc present keep the existing fallback.
 
 ## [1.8.0] - 2026-12-02

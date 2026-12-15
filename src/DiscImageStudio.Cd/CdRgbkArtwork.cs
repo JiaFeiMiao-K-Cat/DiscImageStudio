@@ -4,10 +4,17 @@ using DiscImageStudio.ImageIO;
 
 namespace DiscImageStudio.Cd;
 
-internal sealed class CdRgbkArtwork(int side, CdRgbkArtwork.Areas[] pixels)
+internal sealed class CdRgbkArtwork
 {
-    private const int MaxSide = 4096;
+    private const int ArchivedMaxSide = 4096;
     private const int Components = 4;
+    private const int SampleCacheBits = 8;
+    [ThreadStatic]
+    private static ColorCacheEntry[]? _sampleCache;
+
+    private readonly int _side;
+    private readonly byte[]? _pixels;
+    private readonly Areas[]? _archivedPixels;
 
     // CIE XYZ area fit and white mix from the 20° reference replays.
     private static readonly ColorFit OptimizedFit = new(
@@ -31,7 +38,19 @@ internal sealed class CdRgbkArtwork(int side, CdRgbkArtwork.Areas[] pixels)
         return normalized <= .04045f ? normalized / 12.92f : MathF.Pow((normalized + .055f) / 1.055f, 2.4f);
     }).ToArray();
 
-    internal double Center => side / 2.0;
+    private CdRgbkArtwork(BgraRaster source)
+    {
+        _side = source.Width;
+        _pixels = source.Pixels;
+    }
+
+    private CdRgbkArtwork(int side, Areas[] archivedPixels)
+    {
+        _side = side;
+        _archivedPixels = archivedPixels;
+    }
+
+    internal double Center => _side / 2.0;
 
     internal readonly record struct Areas(ushort Red, ushort Green, ushort Blue)
     {
@@ -63,9 +82,13 @@ internal sealed class CdRgbkArtwork(int side, CdRgbkArtwork.Areas[] pixels)
         if (source.Width != source.Height)
             throw new ArgumentException("CD RGBK requires a square disc composite.", nameof(path));
 
-        int edge = Math.Min(source.Width, MaxSide);
+        token.ThrowIfCancellationRequested();
+        if (!useArchivedFit)
+            return new CdRgbkArtwork(source);
+
+        // Reproduce the BOX reduction used by the archived custom-palette recording.
+        int edge = Math.Min(source.Width, ArchivedMaxSide);
         var areas = new Areas[edge * edge];
-        ColorFit fit = useArchivedFit ? ArchivedFit : OptimizedFit;
         BoxInterval[] intervals = CreateBoxIntervals(source.Width, edge);
         Parallel.For(0, edge, new ParallelOptions { CancellationToken = token }, y =>
         {
@@ -74,7 +97,7 @@ internal sealed class CdRgbkArtwork(int side, CdRgbkArtwork.Areas[] pixels)
                 uint color = source.Width == edge
                     ? BinaryPrimitives.ReadUInt32LittleEndian(source.Pixels.AsSpan((y * edge + x) * Components))
                     : BoxPixel(source, intervals[x], intervals[y]);
-                areas[y * edge + x] = Mix((byte)(color >> 16), (byte)(color >> 8), (byte)color, (byte)(color >> 24), fit);
+                areas[y * edge + x] = Mix((byte)(color >> 16), (byte)(color >> 8), (byte)color, (byte)(color >> 24), ArchivedFit);
             }
         });
         return new CdRgbkArtwork(edge, areas);
@@ -82,10 +105,27 @@ internal sealed class CdRgbkArtwork(int side, CdRgbkArtwork.Areas[] pixels)
 
     internal Areas Sample(double pixelX, double pixelY)
     {
-        int x = Math.Clamp((int)Math.Floor(Center + pixelX), 0, side - 1);
-        int y = Math.Clamp((int)Math.Floor(Center + pixelY), 0, side - 1);
-        return pixels[y * side + x];
+        int x = Math.Clamp((int)Math.Floor(Center + pixelX), 0, _side - 1);
+        int y = Math.Clamp((int)Math.Floor(Center + pixelY), 0, _side - 1);
+        int index = y * _side + x;
+        if (_archivedPixels is not null)
+            return _archivedPixels[index];
+
+        uint color = BinaryPrimitives.ReadUInt32LittleEndian(_pixels!.AsSpan(index * Components));
+        if (color >> 24 == 0)
+            return default;
+
+        // The calibrated fit depends only on the straight BGRA value.
+        ColorCacheEntry[] cache = _sampleCache ??= new ColorCacheEntry[1 << SampleCacheBits];
+        uint cacheIndex = unchecked(color * 2654435761u) >> (32 - SampleCacheBits);
+        ref ColorCacheEntry entry = ref cache[cacheIndex];
+        if (entry.Bgra != color)
+            entry = new ColorCacheEntry(color,
+                Mix((byte)(color >> 16), (byte)(color >> 8), (byte)color, (byte)(color >> 24), OptimizedFit));
+        return entry.Areas;
     }
+
+    private readonly record struct ColorCacheEntry(uint Bgra, Areas Areas);
 
     private readonly record struct BoxInterval(int Start, int Count);
 

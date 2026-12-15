@@ -111,10 +111,9 @@ public static class DvdRgbkStreamingGenerator
 
         string path = Path.GetFullPath(imagePath);
         Stopwatch clock = Stopwatch.StartNew();
-        byte[] weights = DvdRgbkColorMap.Load(path, options.FastParallelism, cancellationToken);
+        DvdRgbkColorMap colors = DvdRgbkColorMap.Open(path, options.SamplingImageOuterRadiusMm, cancellationToken);
         DvdTrackGeometry geometry = CreateTrackGeometry(options);
         double startAngle = options.StartAngleDegrees * (Math.PI / 180);
-        double sourceScale = DvdRgbkColorMap.Center / options.SamplingImageOuterRadiusMm;
         int angularCells = Math.Max(4096, (int)Math.Ceiling(Math.Tau * options.OuterRadiusMm / DataFrameLengthMm));
         int blocks = checked((int)(options.OutputSectors / BlockSectors));
         int firstBlock = checked((int)((plan?.DrawingStartLba ?? 0) / BlockSectors));
@@ -141,7 +140,7 @@ public static class DvdRgbkStreamingGenerator
             {
                 int block = first + index;
                 Span<byte> payload = buffer.AsSpan(index * BlockBytes, BlockBytes);
-                FillScrambledBlock(geometry, block, startAngle, sourceScale, angularCells, weights, payload);
+                FillScrambledBlock(geometry, block, startAngle, angularCells, colors, payload);
                 UnscrambleBlock(payload, PsnOffset + (uint)(block * BlockSectors));
             }
 
@@ -189,11 +188,10 @@ public static class DvdRgbkStreamingGenerator
         ValidatePlan(plan, options);
         cancellationToken.ThrowIfCancellationRequested();
 
-        byte[] weights = DvdRgbkColorMap.Load(imagePath, options.FastParallelism, cancellationToken);
+        DvdRgbkColorMap colors = DvdRgbkColorMap.Open(imagePath, options.SamplingImageOuterRadiusMm, cancellationToken);
         byte[] preview = new byte[checked(outputSize * outputSize * 4)];
         double center = (outputSize - 1) / 2.0;
         double mmPerPixel = options.OutputOuterRadiusMm / center;
-        double sourceScale = DvdRgbkColorMap.Center / options.SamplingImageOuterRadiusMm;
         double innerRadius = options.InnerRadiusMm;
         double outerRadius = options.OutputOuterRadiusMm;
         if (plan is not null)
@@ -216,7 +214,7 @@ public static class DvdRgbkStreamingGenerator
                 double radiusSquared = px * px + py * py;
                 if (radiusSquared >= innerSquared && radiusSquared <= outerSquared)
                 {
-                    uint mix = DvdRgbkColorMap.Sample(weights, px * cos - py * sin, px * sin + py * cos, sourceScale);
+                    uint mix = colors.Sample(px * cos - py * sin, px * sin + py * cos);
                     DvdRgbkColorMap.WritePreviewPixel(mix, preview.AsSpan((y * outputSize + x) * 4, 4));
                 }
             }
@@ -249,8 +247,8 @@ public static class DvdRgbkStreamingGenerator
             options.TotalSectors * (DvdEccBlockEncoder.ChannelBitsPerSector * BitLengthMm),
             options.PitchLinear, options.PitchQuadratic, options.PitchCubic);
 
-    private static void FillScrambledBlock(DvdTrackGeometry geometry, int block, double startAngle, double sourceScale,
-        int angularCells, byte[] weights, Span<byte> payload)
+    private static void FillScrambledBlock(DvdTrackGeometry geometry, int block, double startAngle,
+        int angularCells, DvdRgbkColorMap colors, Span<byte> payload)
     {
         double blockStart = block * BlockLengthMm;
         foreach (FrameCell cell in DataFrames)
@@ -260,7 +258,7 @@ public static class DvdRgbkStreamingGenerator
             int track = (int)turns;
             int azimuthCell = (int)((turns - track) * angularCells);
             (double sin, double cos) = Math.SinCos(angle + startAngle);
-            uint mix = DvdRgbkColorMap.Sample(weights, radius * cos, radius * sin, sourceScale);
+            uint mix = colors.Sample(radius * cos, radius * sin);
 
             // The two-dimensional additive lattice used by RayInk's track/frame area mixer.
             double lattice = track * 0.754877666246693 + azimuthCell * 0.569840290998053;

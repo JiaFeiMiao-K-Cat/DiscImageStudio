@@ -601,8 +601,9 @@ public sealed class WindowsImapiBurner : IOpticalDiscBurner
                     int mediaState = Convert.ToInt32(format.CurrentMediaStatus);
                     long total = ReadDvdSectorCount(DvdMinusR, Convert.ToInt64(format.TotalSectorsOnMedia));
                     long free = Convert.ToInt64(format.FreeSectorsOnMedia);
-                    if ((mediaState & BlankMediaState) == 0 || total != expectedDvdSectors
-                        || free != request.ContentLength / OpticalBurnMedia.GetSectorBytes(request.MediaKind))
+                    var capacity = new OpticalMediaCapacity(total, free);
+                    long requiredSectors = request.ContentLength / OpticalBurnMedia.GetSectorBytes(request.MediaKind);
+                    if ((mediaState & BlankMediaState) == 0 || !capacity.SupportsDvdLayout(expectedDvdSectors, requiredSectors))
                         throw new InvalidOperationException("空白 DVD-R 的可写范围与彩色工程预设不符。");
                 }
                 else if (IsRewritableDvd(mediaType))
@@ -1631,7 +1632,7 @@ public sealed class WindowsImapiBurner : IOpticalDiscBurner
         OpticalAtipInformation actual = OpticalDriveMediaParsers.ParseAtip(ImapiOpticalDriveProbe.ReadAtip(transport));
         if (actual.IsRewritable != expected.IsRewritable || actual.LeadOutSectors != expected.LeadOutSectors
             || actual.LeadInTime != expected.LeadInTime || actual.LeadOutTime != expected.LeadOutTime)
-            throw new InvalidOperationException("当前 CD 的 ATIP、盘种或容量与彩色工程预设不符。");
+            throw new InvalidOperationException("当前 CD 的 ATIP、盘种或容量与刻录前确认的信息不符。请检查盘片并重新开始刻录。");
         return actual.LeadOutSectors;
     }
 

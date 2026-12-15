@@ -3,10 +3,8 @@ using DiscImageStudio.ImageIO;
 
 namespace DiscImageStudio.Dvd;
 
-internal static class DvdRgbkColorMap
+internal sealed class DvdRgbkColorMap
 {
-    private const int Side = 2048;
-    internal const double Center = (Side - 1) / 2.0;
     private const uint Dark = 0xFF000000;
     private const int Components = 4;
 
@@ -16,102 +14,46 @@ internal static class DvdRgbkColorMap
         return value <= 0.04045 ? value / 12.92 : Math.Pow((value + 0.055) / 1.055, 2.4);
     }).ToArray();
 
-    internal static byte[] Load(string path, int parallelism, CancellationToken token)
+    private readonly BgraRaster _source;
+    private readonly int _side;
+    private readonly int _left;
+    private readonly int _top;
+    private readonly double _center;
+    private readonly double _scale;
+    private readonly double _outerRadiusMm;
+
+    private DvdRgbkColorMap(BgraRaster source, double outerRadiusMm)
+    {
+        _source = source;
+        _side = Math.Min(source.Width, source.Height);
+        _left = (source.Width - _side) / 2;
+        _top = (source.Height - _side) / 2;
+        _center = (_side - 1) / 2.0;
+        _scale = _center / outerRadiusMm;
+        _outerRadiusMm = outerRadiusMm;
+    }
+
+    internal static DvdRgbkColorMap Open(string path, double outerRadiusMm, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
         BgraRaster source = RasterCodec.LoadBgra32(path);
-        int shortSide = Math.Min(source.Width, source.Height);
-        int startX = (source.Width - shortSide) / 2;
-        int startY = (source.Height - shortSide) / 2;
-        BoxInterval[] intervals = CreateBoxIntervals(shortSide);
-        byte[] result = GC.AllocateUninitializedArray<byte>(Side * Side * Components);
-        Parallel.For(0, Side, new ParallelOptions
-        {
-            CancellationToken = token,
-            MaxDegreeOfParallelism = parallelism == 0 ? -1 : parallelism,
-        }, y =>
-        {
-            BoxInterval rows = intervals[y];
-            for (int x = 0; x < Side; x++)
-            {
-                uint color = shortSide == Side
-                    ? BinaryPrimitives.ReadUInt32LittleEndian(source.Pixels.AsSpan(
-                        ((startY + y) * source.Width + startX + x) * Components))
-                    : BoxPixel(source, startX, startY, intervals[x], rows);
-                uint weights = Mix((byte)(color >> 16), (byte)(color >> 8), (byte)color, (byte)(color >> 24));
-                BinaryPrimitives.WriteUInt32LittleEndian(result.AsSpan((y * Side + x) * Components), weights);
-            }
-        });
-        return result;
+        token.ThrowIfCancellationRequested();
+        return new DvdRgbkColorMap(source, outerRadiusMm);
     }
 
-    internal static uint Sample(byte[] weights, double xMm, double yMm, double scale)
+    internal uint Sample(double xMm, double yMm)
     {
-        int x = (int)Math.Round(Center + xMm * scale);
-        int y = (int)Math.Round(Center + yMm * scale);
-        if ((uint)x >= Side || (uint)y >= Side)
-        {
+        if (_side == 1 && (Math.Abs(xMm) > _outerRadiusMm || Math.Abs(yMm) > _outerRadiusMm))
             return Dark;
-        }
-        return BinaryPrimitives.ReadUInt32LittleEndian(weights.AsSpan((y * Side + x) * Components));
-    }
 
-    private readonly record struct BoxInterval(int Start, int Count);
+        int x = (int)Math.Round(_center + xMm * _scale);
+        int y = (int)Math.Round(_center + yMm * _scale);
+        if ((uint)x >= (uint)_side || (uint)y >= (uint)_side)
+            return Dark;
 
-    private static BoxInterval[] CreateBoxIntervals(int sourceSide)
-    {
-        double scale = (double)sourceSide / Side;
-        var intervals = new BoxInterval[Side];
-        for (int i = 0; i < Side; i++)
-        {
-            if (sourceSide < Side)
-            {
-                intervals[i] = new BoxInterval((int)((i + 0.5) * scale), 1);
-            }
-            else
-            {
-                int first = (int)(i * scale + 0.5);
-                int end = (int)((i + 1) * scale + 0.5);
-                intervals[i] = new BoxInterval(first, end - first);
-            }
-        }
-        return intervals;
-    }
-
-    private static uint BoxPixel(BgraRaster source, int startX, int startY, BoxInterval columns, BoxInterval rows)
-    {
-        int blue = 0, green = 0, red = 0, alpha = 0;
-        for (int row = 0; row < rows.Count; row++)
-        {
-            int lineBlue = 0, lineGreen = 0, lineRed = 0, lineAlpha = 0;
-            int offset = ((startY + rows.Start + row) * source.Width + startX + columns.Start) * Components;
-            for (int column = 0; column < columns.Count; column++, offset += Components)
-            {
-                byte a = source.Pixels[offset + 3];
-                lineBlue += (source.Pixels[offset] * a + 127) / 255;
-                lineGreen += (source.Pixels[offset + 1] * a + 127) / 255;
-                lineRed += (source.Pixels[offset + 2] * a + 127) / 255;
-                lineAlpha += a;
-            }
-
-            // Round each pass to bytes, as in the two-pass BOX filter used for the 43284 trial.
-            int round = columns.Count / 2;
-            blue += (lineBlue + round) / columns.Count;
-            green += (lineGreen + round) / columns.Count;
-            red += (lineRed + round) / columns.Count;
-            alpha += (lineAlpha + round) / columns.Count;
-        }
-
-        int roundRows = rows.Count / 2;
-        int opacity = (alpha + roundRows) / rows.Count;
-        if (opacity == 0)
-        {
-            return 0;
-        }
-        int outputBlue = Math.Min(255, (blue + roundRows) / rows.Count * 255 / opacity);
-        int outputGreen = Math.Min(255, (green + roundRows) / rows.Count * 255 / opacity);
-        int outputRed = Math.Min(255, (red + roundRows) / rows.Count * 255 / opacity);
-        return (uint)outputBlue | (uint)outputGreen << 8 | (uint)outputRed << 16 | (uint)opacity << 24;
+        int offset = ((_top + y) * _source.Width + _left + x) * Components;
+        uint color = BinaryPrimitives.ReadUInt32LittleEndian(_source.Pixels.AsSpan(offset));
+        return Mix((byte)(color >> 16), (byte)(color >> 8), (byte)color, (byte)(color >> 24));
     }
 
     // RayInk Mixer, gamma=1, using the XYZ responses of the selected DVD-RW RGBK recipes

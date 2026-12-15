@@ -16,6 +16,7 @@ internal static class CdAudioCompatibilityTests
             new DiscParametersState().CdInterleave,
             "a new CD parameter state enables delay interleave by default");
         TestAudioFormatRestore();
+        TestInterleaverFlushAndResume();
         string directory = Path.Combine(Path.GetTempPath(), $"disc-cd-audio-test-{Guid.NewGuid():N}");
         Directory.CreateDirectory(directory);
         try
@@ -41,6 +42,77 @@ internal static class CdAudioCompatibilityTests
         {
             Directory.Delete(directory, recursive: true);
         }
+    }
+
+    private static void TestInterleaverFlushAndResume()
+    {
+        const int frame = CddaInterleaveTable.BytesPerFrame;
+        const int sector = CdDiscParameters.BytesPerSector;
+        const int prefix = 17 * frame;
+        byte[] input = new byte[prefix + 3 * sector + 13 * frame];
+        new Random(43480).NextBytes(input);
+
+        foreach (CdAudioByteOrder order in Enum.GetValues<CdAudioByteOrder>())
+        {
+            byte[] reference = InterleaveByFrame(input, order);
+            // The first flush pads the prefix. The next three sectors and the
+            // final partial sector continue on the same frame timeline.
+            byte[] expected = new byte[5 * sector];
+            reference.AsSpan(0, prefix).CopyTo(expected);
+            reference.AsSpan(prefix).CopyTo(expected.AsSpan(sector));
+
+            for (int split = 0; split < frame; split++)
+            {
+                string name = $"{order} interleave with {split} bytes pending";
+                CddaInterleaver interleaver = new(order);
+                using MemoryStream output = new();
+                interleaver.Add(input.AsSpan(0, frame - 1), output);
+                interleaver.Flush(output);
+                Equal(0L, output.Length, name + " incomplete frame");
+
+                interleaver.Add(input[frame - 1], output);
+                interleaver.Add(input.AsSpan(frame, prefix + split - frame), output);
+                interleaver.Flush(output);
+                interleaver.Flush(output);
+                Equal((long)sector, output.Length, name + " repeated flush");
+
+                int boundary = prefix + sector;
+                interleaver.Add(input.AsSpan(prefix + split, sector - split - 1), output);
+                Equal((long)sector, output.Length, name + " before sector boundary");
+                interleaver.Add(input[boundary - 1], output);
+                Equal(2L * sector, output.Length, name + " single-byte sector completion");
+                interleaver.Add(input.AsSpan(boundary), output);
+                Equal(4L * sector, output.Length, name + " multi-sector write");
+                interleaver.Flush(output);
+                True(output.ToArray().AsSpan().SequenceEqual(expected), name + " padded tail and delayed bytes");
+            }
+        }
+    }
+
+    private static byte[] InterleaveByFrame(byte[] input, CdAudioByteOrder order)
+    {
+        // Replay the original circular delay line independently of the sector
+        // offset table, then swap complete samples in the emitted byte stream.
+        const int frame = CddaInterleaveTable.BytesPerFrame;
+        var ring = new byte[CddaInterleaveTable.FramesPerCycle * frame];
+        var result = new byte[input.Length];
+        for (int start = 0; start < input.Length; start += frame)
+        {
+            int head = start % ring.Length;
+            for (int i = 0; i < frame; i++)
+            {
+                int index = (head - frame + CddaInterleaveTable.DelayFor(i) + ring.Length) % ring.Length;
+                ring[index] = input[start + i];
+            }
+            ring.AsSpan(head, frame).CopyTo(result.AsSpan(start));
+        }
+
+        if (order == CdAudioByteOrder.LittleEndian)
+        {
+            for (int i = 0; i < result.Length; i += 2)
+                (result[i], result[i + 1]) = (result[i + 1], result[i]);
+        }
+        return result;
     }
 
     private static void TestFileAndStreamingFormats(

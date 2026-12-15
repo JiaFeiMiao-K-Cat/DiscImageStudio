@@ -12,79 +12,71 @@ namespace DiscImageStudio.Cd;
 
 internal sealed class CddaInterleaver(CdAudioByteOrder audioByteOrder)
 {
-    private readonly byte[] _interleaveSequence =
-        new byte[CddaInterleaveTable.FramesPerCycle * CddaInterleaveTable.BytesPerFrame];
-    private readonly byte[] _sector = new byte[CdDiscParameters.BytesPerSector];
-    private int _head = CddaInterleaveTable.FramesPerCycle - 1;
-    private int _inputPosition;
-    private int _sectorPosition;
+    private const int SectorBytes = CdDiscParameters.BytesPerSector;
+    private const int FrameBytes = CddaInterleaveTable.BytesPerFrame;
+    private static readonly ushort[] BigEndianOffsets = BuildOffsets(0);
+    private static readonly ushort[] LittleEndianOffsets = BuildOffsets(1);
+    private readonly ushort[] _offsets = audioByteOrder == CdAudioByteOrder.LittleEndian
+        ? LittleEndianOffsets : BigEndianOffsets;
+    private readonly byte[] _window = new byte[SectorBytes + CddaInterleaveTable.FramesPerCycle * FrameBytes];
+    private int _position;
+
+    private static ushort[] BuildOffsets(int byteSwapMask)
+    {
+        var offsets = new ushort[SectorBytes];
+        for (int i = 0; i < offsets.Length; i++)
+        {
+            // Swap the bytes of each 16-bit sample after applying the CIRC delay.
+            int destination = i + CddaInterleaveTable.FileOffsetFor(i % FrameBytes);
+            offsets[i] = checked((ushort)(destination ^ byteSwapMask));
+        }
+        return offsets;
+    }
 
     internal void Add(byte value, Stream output)
     {
-        _interleaveSequence[MapIndex(CddaInterleaveTable.DelayFor(_inputPosition++))] = value;
-        if (_inputPosition < CddaInterleaveTable.BytesPerFrame)
-        {
-            return;
-        }
-
-        CompleteFrame(output);
+        _window[_offsets[_position++]] = value;
+        if (_position == SectorBytes) Emit(output, SectorBytes);
     }
 
     internal void Add(ReadOnlySpan<byte> values, Stream output)
     {
         while (!values.IsEmpty)
         {
-            int count = Math.Min(values.Length, CddaInterleaveTable.BytesPerFrame - _inputPosition);
-            for (int index = 0; index < count; index++)
-                _interleaveSequence[MapIndex(CddaInterleaveTable.DelayFor(_inputPosition + index))] = values[index];
-            _inputPosition += count;
+            int count = Math.Min(values.Length, SectorBytes - _position);
+            ReadOnlySpan<ushort> offsets = _offsets.AsSpan(_position, count);
+            for (int i = 0; i < offsets.Length; i++)
+                _window[offsets[i]] = values[i];
+            _position += count;
             values = values[count..];
-            if (_inputPosition == CddaInterleaveTable.BytesPerFrame) CompleteFrame(output);
-        }
-    }
-
-    private void CompleteFrame(Stream output)
-    {
-        _inputPosition = 0;
-        _head++;
-        if (_head >= CddaInterleaveTable.FramesPerCycle)
-        {
-            _head = 0;
-        }
-
-        // Both the ring and an audio sector contain whole 24-byte frames. The
-        // completed frame is contiguous even when the head wrapped to zero.
-        _interleaveSequence.AsSpan(_head * CddaInterleaveTable.BytesPerFrame,
-            CddaInterleaveTable.BytesPerFrame).CopyTo(_sector.AsSpan(_sectorPosition));
-        _sectorPosition += CddaInterleaveTable.BytesPerFrame;
-        if (_sectorPosition == _sector.Length)
-        {
-            CdAudioSamples.WriteSector(output, _sector, audioByteOrder);
-            _sectorPosition = 0;
+            if (_position == SectorBytes) Emit(output, SectorBytes);
         }
     }
 
     internal void Flush(Stream output)
     {
-        if (_sectorPosition == 0)
-        {
-            return;
-        }
-
-        Array.Clear(_sector, _sectorPosition, _sector.Length - _sectorPosition);
-        CdAudioSamples.WriteSector(output, _sector, audioByteOrder);
-        _sectorPosition = 0;
+        int completeBytes = _position - _position % FrameBytes;
+        if (completeBytes > 0) Emit(output, completeBytes);
     }
 
-    private int MapIndex(int position)
+    private void Emit(Stream output, int completeBytes)
     {
-        int value = (_head * CddaInterleaveTable.BytesPerFrame) + position;
-        int modulus = _interleaveSequence.Length;
-        if (value >= modulus)
+        if (completeBytes == SectorBytes)
         {
-            return value - modulus;
+            output.Write(_window.AsSpan(0, SectorBytes));
+        }
+        else
+        {
+            // Pad only the copy. Delayed bytes and any unfinished input frame
+            // must survive a partial flush followed by more input.
+            var padded = new byte[SectorBytes];
+            _window.AsSpan(0, completeBytes).CopyTo(padded);
+            output.Write(padded);
         }
 
-        return value < 0 ? value + modulus : value;
+        // Each column has one source per frame. Moving by whole frames preserves
+        // the offsets, and future input overwrites the vacated tail before use.
+        _window.AsSpan(completeBytes).CopyTo(_window);
+        _position -= completeBytes;
     }
 }

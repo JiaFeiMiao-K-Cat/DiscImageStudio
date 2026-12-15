@@ -75,6 +75,14 @@ if (args is ["--test-dvd-read-compatibility"])
     return;
 }
 
+if (args is ["--test-burn-preparation"])
+{
+    CalibrationBurnSourceTests.Run();
+    BurnJobDockTests.Run();
+    LocalizationTests.Run();
+    return;
+}
+
 if (args is ["--test-capacity-ui"])
 {
     DvdReadCompatibilityUiTests.Run();

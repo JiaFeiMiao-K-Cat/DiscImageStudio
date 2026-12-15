@@ -161,6 +161,24 @@
     "es": "La unidad está preparando el disco. Las velocidades de grabación se leerán cuando esté listo.",
     "cs": "Mechanika připravuje disk. Rychlosti zápisu se načtou, jakmile bude připraven."
   },
+  "Burn.PreparingArtwork": {
+    "zh-CN": "正在准备图片…",
+    "en": "Preparing the image…",
+    "zh-TW": "正在準備圖片…",
+    "ja": "画像を準備しています…",
+    "tr": "Görsel hazırlanıyor…",
+    "es": "Preparando la imagen…",
+    "cs": "Příprava obrázku…"
+  },
+  "Burn.PreparationFailed": {
+    "zh-CN": "刻录准备失败",
+    "en": "Burn preparation failed",
+    "zh-TW": "燒錄準備失敗",
+    "ja": "書き込みの準備に失敗しました",
+    "tr": "Yazma hazırlığı başarısız oldu",
+    "es": "Error al preparar la grabación",
+    "cs": "Příprava vypalování selhala"
+  },
   "Burn.BdReSectors": {
     "zh-CN": "BD-RE · {0} 扇区",
     "en": "BD-RE · {0} sectors",
