@@ -282,7 +282,7 @@ jobs:
       - name: Check Sequoia SQ version
         shell: bash
         if: ${{ steps.signing.outputs.enabled == 'true' }}
-        run: sq --version
+        run: sq version
       - name: Sign release artifacts
         shell: bash
         if: ${{ steps.signing.outputs.enabled == 'true' }}
