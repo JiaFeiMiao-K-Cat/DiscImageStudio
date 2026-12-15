@@ -13,6 +13,22 @@ public sealed record DriveOption(string Id, string DisplayName);
 
 public sealed record DriveDetailRow(string Label, string Value);
 
+/// <summary>What tells discs apart between polls: presence, type, media ID, state and the
+/// recorded layout (sessions, total, free and next writable address). Speeds are left out.
+/// Two blank discs of the same type and media ID look identical, and an eject and insert
+/// within one poll interval is not seen; those still need the user's own refresh.</summary>
+internal sealed record DriveMediaFingerprint(
+    string DriveId, bool HasMedia, int Profile, string? MediaId, OpticalDiscState? State,
+    int Sessions, long? TotalSectors, long? FreeSectors, long? NextWritableAddress)
+{
+    internal static DriveMediaFingerprint? From(OpticalDriveProbeResult result)
+        => result.Drive is not { } drive
+            ? null
+            : new(drive.Id, result.Media is not null, result.Media?.Profile ?? 0,
+                result.Media?.MediaId, result.Media?.State, result.Media?.Sessions ?? 0,
+                result.Media?.TotalSectors, result.Media?.FreeSectors, result.Media?.NextWritableAddress);
+}
+
 /// <summary>
 /// Polls the optical drives for the sidebar card. The card is presentation only: every
 /// probe is read-only, polling pauses while a burn owns the recorder, and a missing drive
@@ -27,6 +43,8 @@ public partial class OpticalDriveViewModel : ObservableObject
     private CancellationTokenSource? _probeCancellation;
     private OpticalDriveInfo? _drive;
     private OpticalDriveMediaInfo? _media;
+    private DriveMediaFingerprint? _mediaFingerprint;
+    private bool _hasAppliedProbe;
     private bool _isRefreshing;
     private bool _refreshQueued;
     private bool _isClosing;
@@ -155,7 +173,7 @@ public partial class OpticalDriveViewModel : ObservableObject
         _ = RefreshAsync();
     }
 
-    private async Task RefreshAsync()
+    internal async Task RefreshAsync()
     {
         if (_isClosing)
         {
@@ -246,6 +264,21 @@ public partial class OpticalDriveViewModel : ObservableObject
         _probeFailureReported = false;
         _drive = result.Drive;
         _media = result.Media;
+        DriveMediaFingerprint? previous = _mediaFingerprint;
+        bool hadProbe = _hasAppliedProbe;
+        _hasAppliedProbe = true;
+        _mediaFingerprint = DriveMediaFingerprint.From(result);
+        // The first probe only records a baseline: the burn page reads speeds on its own when it
+        // selects a drive. After that, a drive that returns after being unplugged (previous is
+        // null) counts as a change, while a card switch to another drive does not.
+        if (hadProbe && _mediaFingerprint is { } current && previous != current
+            && (previous is null || previous.DriveId == current.DriveId))
+        {
+            // Insert, eject or a different disc in the same drive: the burn pages re-read speeds
+            // instead of keeping what the old disc (or the empty tray) reported.
+            _shell.Burn.OnDriveMediaChanged(current.DriveId);
+            _shell.CalibrationBurn.OnDriveMediaChanged(current.DriveId);
+        }
         if (_drive is null)
         {
             HasDrive = false;

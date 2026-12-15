@@ -92,9 +92,9 @@ public sealed class WindowsImapiBurner : IOpticalDiscBurner
             token.ThrowIfCancellationRequested();
             return capacity;
         }
-        catch (COMException ex) when (ex.HResult == unchecked((int)0xC0AA0202))
+        catch (Exception ex) when (OpticalMediaAvailability.Classify(ex) is { } reason)
         {
-            throw new InvalidOperationException("所选光驱中没有盘片。", ex);
+            throw new OpticalMediaUnavailableException(reason, ex);
         }
         finally
         {
@@ -312,6 +312,11 @@ public sealed class WindowsImapiBurner : IOpticalDiscBurner
             int physicalMediaType = ValidateRequestedMedia(mediaKind, (object)recorder, (object)format);
             return ReadCurrentMediaWriteSpeeds(
                 mediaKind, physicalMediaType, (object)recorder, (object)format, cancellationToken);
+        }
+        catch (Exception exception) when (OpticalMediaAvailability.Classify(exception) is { } reason)
+        {
+            // An empty or spinning-up drive is a state the burn page shows, not a speed failure.
+            throw new OpticalMediaUnavailableException(reason, exception);
         }
         catch (COMException exception)
         {
