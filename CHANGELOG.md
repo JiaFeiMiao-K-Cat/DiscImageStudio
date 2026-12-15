@@ -10,6 +10,8 @@
 - 内置预设按盘型分组排序：12 cm 标准盘在前、小尺寸标准盘在末尾，CD 按 CD-R/CD-RW、DVD 按 DVD-R/DVD+R/DVD-RW/DVD+RW、蓝光按 BD-R/BD-RE 排列，同组内按收录顺序排列。
 - 优化蓝光 EDC 校验、扰码和 LDC/BIS 纠错编码，减少重复计算和临时内存分配。
 - CD 音轨改用滑动窗口完成延迟交织和字节序转换，减少生成 RAW、WAV 及流式刻录时的逐字节计算。
+- 为 GitHub Actions Release 流程新增可选 OpenPGP 分离签名。配置签名密钥后，CI 为 EXE、压缩包、SHA-256 校验文件和更新清单生成分离签名，并随 Release 发布公钥；未配置密钥时保留原有发布流程。应用内更新器暂不验证这些签名。
+- 刻录页在光驱无盘时提示放入空白盘片，停用速度选择和刻录按钮，不再显示误导性的保守回退警告；光驱正在准备盘片时单独提示并自动重试，重试用尽后提示手动读取。在工程模式下，光驱卡片轮询到插入、取出、更换盘片或光驱重新连接后会自动重新读取刻录速度；独立标定刻录页、同类型同 MID 的空白盘互换，以及一次轮询间隔内的取出再插入仍需点按「读取盘片」。有盘时读取速度失败仍沿用原有回退。
 
 ### English
 
@@ -19,6 +21,8 @@
 - Built-in presets are now grouped and ordered by disc type: 12 cm standard presets first, small standard presets last; CD by CD-R/CD-RW, DVD by DVD-R/DVD+R/DVD-RW/DVD+RW, and Blu-ray by BD-R/BD-RE, preserving contribution order within each group.
 - Optimized Blu-ray EDC, scrambling and LDC/BIS error correction to reduce repeated work and temporary allocations.
 - CD audio now uses a sliding window for delay interleaving and byte ordering, reducing per-byte work for RAW, WAV and streamed burns.
+- Added optional detached OpenPGP signatures to the GitHub Actions release workflow. When a signing key is configured, CI generates detached signatures for EXEs, archives, SHA-256 checksums, and the update manifest, and publishes the public key with the release. The existing release workflow is preserved when no signing key is configured. The in-app updater does not yet verify these signatures.
+- With no disc in the drive, the Burn page now asks for a blank disc, disables the write-speed selector and Burn button, and no longer shows a misleading conservative-fallback warning. A drive that is still getting the disc ready gets its own message and automatic retries, then asks for a manual read if it never becomes ready. In project mode, the drive card poll re-reads the write speeds after a disc is inserted, ejected or swapped, or the drive is reconnected; the standalone calibration burn page, swapping identical blank discs with the same MID, and an eject and reinsert within one poll interval still need Read disc. Genuine speed-read failures with a disc present keep the existing fallback.
 
 ## [1.8.0] - 2026-12-02
 
