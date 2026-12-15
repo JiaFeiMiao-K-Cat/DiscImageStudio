@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Globalization;
 using System.IO;
 using System.Reflection;
@@ -6,6 +7,10 @@ using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Threading;
 using DiscImageStudio.Burning;
+using DiscImageStudio.Core;
+using DiscImageStudio.ImageIO;
+using DiscImageStudio.Localization;
+using DiscImageStudio.Services;
 using DiscImageStudio.ViewModels;
 
 internal static class BurnJobDockTests
@@ -22,7 +27,7 @@ internal static class BurnJobDockTests
         thread.Start();
         thread.Join();
         if (error is not null) ExceptionDispatchInfo.Capture(error).Throw();
-        Console.WriteLine("burn-job-dock: passed (standalone telemetry, navigation, cancellation, failure, output isolation, late callbacks, and CD-RW erase confirmation; no device access)");
+        Console.WriteLine("burn-job-dock: passed (standalone telemetry, navigation, cancellation, failure, output isolation, late callbacks, artwork preparation, CD/DVD color capacity and CD-RW erase confirmation; no device access)");
     }
 
     private static void RunOnSta()
@@ -209,6 +214,8 @@ internal static class BurnJobDockTests
             Wait(cdRw);
             Require(!shell.IsBusy && !shell.JobHasResult, "declining erase ends the recording as canceled");
 
+            TestArtworkBurn(shell, burner, directory);
+
             shell.BeginDockJob("new calibration calculation", determinate: false);
             Require(!shell.IsBurnTelemetryVisible && shell.JobProgressValue == 0
                 && shell.ResultActionsVisibility == Visibility.Collapsed,
@@ -221,6 +228,136 @@ internal static class BurnJobDockTests
             SynchronizationContext.SetSynchronizationContext(previousContext);
             CultureInfo.CurrentCulture = previousCulture;
             Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    private static void TestArtworkBurn(ShellViewModel shell, ControlledBurner burner, string directory)
+    {
+        string previousCache = TempFiles.LivePreviewDirectory;
+        bool sawArtwork = false;
+        bool cancelArtwork = false;
+        void ObserveDock(object? sender, PropertyChangedEventArgs args)
+        {
+            if (args.PropertyName != nameof(ShellViewModel.JobStatusText) || shell.JobStatusText != L.T("Burn.PreparingArtwork")) return;
+            sawArtwork = shell.IsJobProgressIndeterminate && shell.IsJobRunning && shell.CancelJobCommand.CanExecute(null);
+            if (sawArtwork && cancelArtwork) shell.CancelJobCommand.Execute(null);
+        }
+
+        shell.PropertyChanged += ObserveDock;
+        try
+        {
+            string cache = Path.Combine(directory, "artwork-cache");
+            Require(TempFiles.TryConfigureCacheDirectory(cache) == cache, "artwork fixture has a private cache");
+            string image = Path.Combine(directory, "layer.png");
+            RasterCodec.SavePng(image, 2, 2, [0, 255, 255, 0], grayscale: true);
+            shell.State.GenerationCanvasSize = 64;
+            shell.Design.LoadLayers([new("layer", "Artwork", image, true, 0, 0, 0, 1)]);
+            shell.NavigateTo(Workspace.Burn);
+            string composite = TempFiles.GetCacheFilePath("design-composite-cd-export-64.png");
+            int writes = 0, prompts = 0;
+            TaskCompletionSource started = new(TaskCreationOptions.RunContinuationsAsynchronously);
+            burner.WriteStarted = () => { writes++; started.TrySetResult(); };
+            TaskCompletionSource queried = new(TaskCreationOptions.RunContinuationsAsynchronously);
+            TaskCompletionSource<OpticalMediaCapacity> capacity = new(TaskCreationOptions.RunContinuationsAsynchronously);
+            burner.CapacityQuery = _ => { queried.TrySetResult(); return capacity.Task; };
+            TaskCompletionSource prompted = new(TaskCreationOptions.RunContinuationsAsynchronously);
+            TaskCompletionSource<bool> decision = new(TaskCreationOptions.RunContinuationsAsynchronously);
+            shell.ConfirmHandler = (_, _, _) => { prompts++; prompted.TrySetResult(); return decision.Task; };
+            bool StillIdle() => writes == 0 && !File.Exists(composite) && !sawArtwork && !shell.IsJobRunning;
+
+            Task declined = Start(shell.Burn);
+            Wait(queried.Task);
+            Require(prompts == 0 && StillIdle(), "a pending capacity query leaves the artwork and recorder idle");
+            capacity.SetResult(new(64, 64));
+            Wait(prompted.Task);
+            Require(prompts == 1 && StillIdle(), "the recorder's capacity is known before confirming or preparing artwork");
+            decision.SetResult(false);
+            Wait(declined);
+            Require(StillIdle(), "declining the burn leaves the recorder, artwork and job dock idle");
+
+            shell.ConfirmHandler = (_, _, _) => { prompts++; return Task.FromResult(true); };
+            Task accepted = Start(shell.Burn);
+            Wait(started.Task);
+            Require(prompts == 2 && sawArtwork && writes == 1
+                && RasterCodec.LoadBgra32(composite) is { Width: 64, Height: 64 },
+                "the confirmed burn shows cancellable indeterminate artwork preparation and submits one write");
+            burner.Succeed();
+            Wait(accepted);
+
+            File.Delete(composite);
+            sawArtwork = false;
+            cancelArtwork = true;
+            Task canceled = Start(shell.Burn);
+            Wait(canceled);
+            Require(prompts == 3 && sawArtwork && writes == 1 && !File.Exists(composite) && !shell.IsBusy && !shell.JobHasResult,
+                "canceling from the artwork preparation status prevents compositing and writing");
+
+            cancelArtwork = false;
+            TestColorBurnCapacity(shell, burner, directory);
+        }
+        finally
+        {
+            shell.PropertyChanged -= ObserveDock;
+            burner.CapacityQuery = null;
+            burner.WriteStarted = null;
+            shell.Design.OnWindowClosed();
+            Wait(shell.Design.WaitForPendingWorkAsync());
+            TempFiles.TryConfigureCacheDirectory(previousCache);
+        }
+    }
+
+    private static void TestColorBurnCapacity(ShellViewModel shell, ControlledBurner burner, string directory)
+    {
+        string confirmation = string.Empty;
+        shell.ConfirmHandler = (_, message, _) => { confirmation = message; return Task.FromResult(true); };
+        var presets = DiscPresetJsonStore.LoadBuiltIn();
+        var dvd = presets.DvdPresets.Single(p => p.Id == "ritek-dvd-r-e-series");
+        UseProject(ProjectDocument.DvdFamily, new(dvd.InnerRadiusMm, dvd.OuterRadiusMm, dvd.TotalSectors,
+            dvd.PitchLinear, dvd.PitchQuadratic, dvd.PitchCubic, dvd.UsableSectors));
+        OpticalBurnRequest request = Record(new(2_298_496, 2_298_496));
+        Require(request is { MediaKind: OpticalBurnMediaKind.DvdData, RequiredDvdRecordableTotalSectors: 2_298_496 }
+            && request.ContentLength == 2_297_888L * 2048,
+            "extra DVD-R free sectors preserve the calibrated geometry and do not extend the RGBK payload");
+
+        var cd = presets.CdPresets.Single(p => p.Id == "verbatim-azo-43438");
+        UseProject(ProjectDocument.CdFamily, new(cd.InnerRadiusMm, cd.OuterRadiusMm, cd.Sectors,
+            cd.PitchLinear, cd.PitchQuadratic, cd.PitchCubic, cd.UsableSectors));
+        foreach (var (leadOut, total, output) in new[] { ("79m59s74f", 359_849, 359_846), ("79m59s72f", 359_847, 359_845) })
+        {
+            CdAtipInfo actual = new("97m34s23f", leadOut, total, IsRewritable: false);
+            request = Record(new(total, total - 2) { CdAtip = actual });
+            Require(request.MediaKind == OpticalBurnMediaKind.CdAudio && request.RequiredCdAtip == actual
+                && request.ContentLength == output * 2352L,
+                "CD RGBK locks the loaded ATIP and respects both the preset and medium limits");
+            Require(confirmation.Contains(L.Format("CdRgbk.CapacityDifference", cd.Sectors, total), StringComparison.Ordinal)
+                && confirmation.Contains(L.T("CdRgbk.OuterEdgeClipped"), StringComparison.Ordinal) == (output < cd.UsableSectors),
+                "the confirmation reports the capacity difference and warns of cropping only for shortened artwork");
+        }
+
+        void UseProject(string family, ProjectGeometry geometry)
+        {
+            bool cdProject = family == ProjectDocument.CdFamily;
+            ProjectDocument project = new(ProjectJsonStore.CurrentSchemaVersion, "RGBK", family, geometry, [],
+                new(Path.Combine(directory, cdProject ? "color.wav" : "color.iso"), cdProject, "", "RGBK", cdProject,
+                    DvdUseRgbk: !cdProject, CdUseRgbk: cdProject), null, null, DateTimeOffset.UnixEpoch, DateTimeOffset.UnixEpoch);
+            // Keep the existing tiny artwork and avoid adding the fixture to recent projects.
+            typeof(ShellViewModel).GetProperty(nameof(ShellViewModel.CurrentProject))!.SetValue(shell, project);
+            shell.IsProjectOpen = true;
+            shell.Design.SetDiscFamily(project.Family);
+            ProjectSession.ApplyToState(project, shell.State);
+        }
+
+        OpticalBurnRequest Record(OpticalMediaCapacity capacity)
+        {
+            confirmation = string.Empty;
+            OpticalBurnRequest previous = burner.Request;
+            burner.CapacityQuery = _ => Task.FromResult(capacity);
+            burner.WriteStarted = burner.Succeed;
+            Wait(Start(shell.Burn));
+            Require(!ReferenceEquals(previous, burner.Request) && shell.JobHasResult, "the memory recorder accepted the color request");
+            Require(ProjectSession.CaptureGeometry(shell.CurrentProject!, shell.State) == shell.CurrentProject!.Geometry,
+                "the loaded medium does not change project geometry or its saved output limit");
+            return burner.Request;
         }
     }
 
@@ -268,6 +405,8 @@ internal static class BurnJobDockTests
         internal bool CancellationRequested { get; private set; }
         internal bool DelayCancellation { get; set; }
         internal bool RequiresErase { get; set; }
+        internal Func<CancellationToken, Task<OpticalMediaCapacity>>? CapacityQuery { get; set; }
+        internal Action? WriteStarted { get; set; }
         internal OpticalBurnRequest Request => _request!;
         internal long TotalBytes => _request!.ContentLength;
         internal bool EjectOnSuccess => _request!.EjectOnSuccess;
@@ -284,7 +423,8 @@ internal static class BurnJobDockTests
 
         public Task<OpticalMediaCapacity> GetMediaCapacityAsync(string deviceId, OpticalBurnMediaKind mediaKind,
             CancellationToken cancellationToken = default)
-            => Task.FromResult(new OpticalMediaCapacity(64, 64) { RequiresErase = RequiresErase });
+            => CapacityQuery?.Invoke(cancellationToken)
+                ?? Task.FromResult(new OpticalMediaCapacity(64, 64) { RequiresErase = RequiresErase });
 
         public Task<IReadOnlyList<OpticalWriteSpeed>> GetSupportedWriteSpeedsAsync(string deviceId,
             OpticalBurnMediaKind mediaKind, CancellationToken cancellationToken = default)
@@ -306,6 +446,7 @@ internal static class BurnJobDockTests
                 CancellationRequested = true;
                 if (!DelayCancellation) completion.TrySetCanceled(cancellationToken);
             });
+            WriteStarted?.Invoke();
             return completion.Task;
         }
 

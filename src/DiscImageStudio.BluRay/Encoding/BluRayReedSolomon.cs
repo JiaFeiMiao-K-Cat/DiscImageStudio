@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using System.Runtime.Intrinsics;
 
 namespace DiscImageStudio.BluRay.Encoding;
@@ -9,6 +10,7 @@ public static class BluRayReedSolomon
     private static readonly byte[] Logarithms = BuildLogarithms();
     private static readonly byte[] Generator4 = BuildGenerator(4);
     private static readonly byte[] Generator32 = BuildGenerator(32);
+    private static readonly uint[] Generator4Products = BuildProducts4();
     private static readonly Vector256<byte>[] Generator32Products = BuildProducts32();
 
     internal static ReadOnlySpan<Vector256<byte>> LdcPositionProducts => LdcProducts.Table;
@@ -20,11 +22,19 @@ public static class BluRayReedSolomon
             throw new ArgumentException("BD address and LDC/BIS codes use 4 or 32 parity bytes.", nameof(parity));
         if (information.Length == 0 || information.Length + parity.Length > 255)
             throw new ArgumentException("The shortened code word must contain 1..255 symbols.", nameof(information));
-        byte[] generator = parity.Length == 4 ? Generator4 : Generator32;
+        if (parity.Length == 4)
+        {
+            uint remainder = 0;
+            foreach (byte value in information)
+                remainder = (remainder << 8) ^ Generator4Products[(byte)(remainder >> 24) ^ value];
+            BinaryPrimitives.WriteUInt32BigEndian(parity, remainder);
+            return;
+        }
+
         Span<byte> work = stackalloc byte[255];
-        work.Clear();
+        work.Slice(information.Length, parity.Length).Clear();
         information.CopyTo(work);
-        if (parity.Length == 32 && Vector256.IsHardwareAccelerated)
+        if (Vector256.IsHardwareAccelerated)
         {
             for (int i = 0; i < information.Length; i++)
             {
@@ -39,8 +49,8 @@ public static class BluRayReedSolomon
             {
                 byte leading = work[i];
                 if (leading == 0) continue;
-                for (int coefficient = 1; coefficient < generator.Length; coefficient++)
-                    work[i + coefficient] ^= Multiply(leading, generator[coefficient]);
+                for (int coefficient = 1; coefficient < Generator32.Length; coefficient++)
+                    work[i + coefficient] ^= Multiply(leading, Generator32[coefficient]);
             }
         }
         work.Slice(information.Length, parity.Length).CopyTo(parity);
@@ -48,6 +58,35 @@ public static class BluRayReedSolomon
 
     private static byte Multiply(byte left, byte right)
         => left == 0 || right == 0 ? (byte)0 : Exponents[Logarithms[left] + Logarithms[right]];
+
+    private static uint[] BuildProducts4()
+    {
+        var products = new uint[256];
+        for (int value = 1; value < products.Length; value++)
+        {
+            uint product = 0;
+            for (int coefficient = 1; coefficient < Generator4.Length; coefficient++)
+                product = (product << 8) | Multiply((byte)value, Generator4[coefficient]);
+            products[value] = product;
+        }
+        return products;
+    }
+
+    // A default BIS codeword has six address symbols followed by 24 zero
+    // user-control symbols. Evaluate only the non-padding positions.
+    internal static void ComputeBisParityWithoutUserControl(ReadOnlySpan<byte> address, Span<byte> parity)
+    {
+        ReadOnlySpan<Vector256<byte>> products = BisAddressProducts.Table;
+        Vector256<byte> result = Vector256<byte>.Zero;
+        for (int position = 0; position < address.Length; position++)
+            result ^= products[position * 256 + address[position]];
+        result.StoreUnsafe(ref parity[0]);
+    }
+
+    private static class BisAddressProducts
+    {
+        internal static readonly Vector256<byte>[] Table = BuildPositionProducts(30, 6);
+    }
 
     private static Vector256<byte>[] BuildProducts32()
     {
@@ -64,31 +103,30 @@ public static class BluRayReedSolomon
 
     private static class LdcProducts
     {
-        internal static readonly Vector256<byte>[] Table = Build();
+        internal static readonly Vector256<byte>[] Table = BuildPositionProducts(216, 216);
+    }
 
-        private static Vector256<byte>[] Build()
+    private static Vector256<byte>[] BuildPositionProducts(int wordLength, int positions)
+    {
+        var products = new Vector256<byte>[positions * 256];
+        Span<byte> information = stackalloc byte[wordLength];
+        Span<byte> impulse = stackalloc byte[32];
+        Span<byte> scaled = stackalloc byte[32];
+        information.Clear();
+        // Each impulse includes the full shortened word length, including any zero padding.
+        for (int position = 0; position < positions; position++)
         {
-            const int informationLength = 216;
-            var products = new Vector256<byte>[informationLength * 256];
-            Span<byte> information = stackalloc byte[informationLength];
-            Span<byte> impulse = stackalloc byte[32];
-            Span<byte> scaled = stackalloc byte[32];
-            information.Clear();
-            // RS parity is linear over GF(256). An impulse gives the contribution of a byte at each position.
-            for (int position = 0; position < informationLength; position++)
+            information[position] = 1;
+            ComputeParity(information, impulse);
+            information[position] = 0;
+            for (int value = 1; value < 256; value++)
             {
-                information[position] = 1;
-                ComputeParity(information, impulse);
-                information[position] = 0;
-                for (int value = 1; value < 256; value++)
-                {
-                    for (int coefficient = 0; coefficient < scaled.Length; coefficient++)
-                        scaled[coefficient] = Multiply((byte)value, impulse[coefficient]);
-                    products[position * 256 + value] = Vector256.LoadUnsafe(ref scaled[0]);
-                }
+                for (int coefficient = 0; coefficient < scaled.Length; coefficient++)
+                    scaled[coefficient] = Multiply((byte)value, impulse[coefficient]);
+                products[position * 256 + value] = Vector256.LoadUnsafe(ref scaled[0]);
             }
-            return products;
         }
+        return products;
     }
 
     private static byte[] BuildGenerator(int degree)

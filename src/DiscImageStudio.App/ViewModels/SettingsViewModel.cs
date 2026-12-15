@@ -28,6 +28,9 @@ public partial class SettingsViewModel : ObservableObject
     private int _languageIndex;
 
     [ObservableProperty]
+    private int _generationCanvasSize;
+
+    [ObservableProperty]
     private string _defaultProjectDirectory = string.Empty;
 
     [ObservableProperty]
@@ -79,6 +82,7 @@ public partial class SettingsViewModel : ObservableObject
             AppTheme.Dark => 0,
             _ => 2,
         };
+        GenerationCanvasSize = normalized.GenerationCanvasSize;
         DefaultProjectDirectory = normalized.DefaultProjectDirectory;
         CacheDirectory = normalized.CacheDirectory;
         RefreshCacheUsage();
@@ -87,10 +91,10 @@ public partial class SettingsViewModel : ObservableObject
 
     // The closing confirmation compares the editable fields against this snapshot; saving
     // refreshes it so a saved dialog closes without prompting.
-    private (int Theme, int Language, string ProjectDirectory, string CacheDirectory) _savedSnapshot;
+    private (int Theme, int Language, int CanvasSize, string ProjectDirectory, string CacheDirectory) _savedSnapshot;
 
-    private (int Theme, int Language, string ProjectDirectory, string CacheDirectory) CaptureSnapshot()
-        => (ThemeIndex, LanguageIndex, DefaultProjectDirectory, CacheDirectory);
+    private (int Theme, int Language, int CanvasSize, string ProjectDirectory, string CacheDirectory) CaptureSnapshot()
+        => (ThemeIndex, LanguageIndex, GenerationCanvasSize, DefaultProjectDirectory, CacheDirectory);
 
     /// <summary>True when any editable field differs from the initial or last saved values.</summary>
     public bool IsDirty => CaptureSnapshot() != _savedSnapshot;
@@ -199,6 +203,7 @@ public partial class SettingsViewModel : ObservableObject
                 0 => AppTheme.Dark,
                 _ => AppTheme.System,
             },
+            GenerationCanvasSize = GenerationCanvasSize,
             DefaultProjectDirectory = projectDirectory,
             CacheDirectory = cacheDirectory,
         };

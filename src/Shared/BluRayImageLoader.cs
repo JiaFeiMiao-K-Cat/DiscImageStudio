@@ -35,9 +35,17 @@ public static class BluRayImageLoader
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
         cancellationToken.ThrowIfCancellationRequested();
         BgraRaster frame = RasterCodec.LoadBgra32(path, MaxFileBytes, MaxPixels);
+        return ConsumeGray8(frame, tone, cancellationToken);
+    }
+
+    internal static BluRayGray8Raster ConsumeGray8(BgraRaster frame, ToneProfile? tone,
+        CancellationToken cancellationToken)
+    {
         int width = frame.Width, height = frame.Height;
         byte[] bgra = frame.Pixels;
-        byte[] gray = new byte[checked(width * height)];
+        // The decoded buffer is ours. Each write follows the read of all four source
+        // bytes, so pack in place before the immutable raster takes its snapshot.
+        Span<byte> gray = bgra.AsSpan(0, checked(width * height));
         for (int y = 0; y < height; y++)
         {
             cancellationToken.ThrowIfCancellationRequested();

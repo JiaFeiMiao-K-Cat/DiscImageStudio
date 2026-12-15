@@ -19,6 +19,11 @@ internal static class BluRayEncodingTests
         byte[] ramp = Enumerable.Range(0, 2048).Select(i => (byte)i).ToArray();
         // Reference values calculated independently using integer polynomial long division.
         Require(BluRayEdc.Compute(ramp) == 0xb0b77f5f, "ramp EDC vector");
+        foreach (int length in new[] { 0, 7, 8, 63, 64, 127, 128, 129, 143, 144, 191, 192, 193, 2047 })
+        {
+            var unaligned = ramp.AsSpan(1, length);
+            Require(BluRayEdc.Compute(unaligned) == IndependentEdc(unaligned), $"unaligned EDC length {length}");
+        }
         Require(BluRayEdc.Compute(new byte[2048]) == 0, "zero EDC vector");
         Require(BluRayEdc.Compute(Enumerable.Repeat((byte)255, 2048).ToArray()) == 0x0ac0f2b6, "all-ones EDC vector");
         byte[] single = new byte[2048];
@@ -37,6 +42,28 @@ internal static class BluRayEncodingTests
             "following-cluster scrambler vector");
         for (uint offset = 0; offset < 32; offset++)
             Require(BluRayScrambler.CreateMask(0x100000 + offset, 16).SequenceEqual(reference), "all 32 frames reset to the same mask");
+
+        Span<byte> expected = stackalloc byte[32];
+        for (uint seed = 0; seed < 0x8000; seed++)
+        {
+            uint psn = 0x100000 | seed << 5 | 31;
+            expected.Clear();
+            IndependentDescramble(expected, psn);
+            Require(BluRayScrambler.GetMask(psn)[..expected.Length].SequenceEqual(expected),
+                "every mask seed starts at its independent LFSR sequence");
+        }
+
+        Span<byte> fullMask = stackalloc byte[BluRayEdc.DataFrameBytes];
+        Span<byte> filled = stackalloc byte[BluRayEdc.DataFrameBytes];
+        for (uint seed = 0; seed < 0x8000; seed += 491)
+        {
+            uint psn = 0x100000 | seed << 5;
+            fullMask.Clear();
+            IndependentDescramble(fullMask, psn);
+            BluRayScrambler.FillMask(psn, filled);
+            Require(filled.SequenceEqual(fullMask), "contiguous mask matches the independent LFSR across a whole frame");
+        }
+
         byte[] before = (byte[])frame.Clone();
         BluRayScrambler.Transform(frame, 0x100020);
         Require(!frame.SequenceEqual(before), "scrambler changes nonempty frame");
@@ -53,6 +80,9 @@ internal static class BluRayEncodingTests
         byte[] flags = Enumerable.Range(0, 16).Select(i => (byte)(i << 4)).ToArray();
         byte[] ldc = BluRayEccEncoder.EncodeLdcCluster(payload, psn);
         byte[] bis = BluRayEccEncoder.EncodeBisCluster(psn, flags, controls);
+        Require(BluRayEccEncoder.EncodeBisCluster(psn, flags).AsSpan().SequenceEqual(
+            BluRayEccEncoder.EncodeBisCluster(psn, flags, new byte[576])),
+            "omitting the BIS user control data encodes the same bytes as an explicit zero block");
         byte[] ecc = BluRayEccEncoder.Encode(payload, psn, flags, controls);
         Require(ldc.Length == 75392 && bis.Length == 1488 && ecc.Length == 76880, "cluster sizes");
         Require(ecc.SequenceEqual(BluRayEccEncoder.Encode(payload, psn, flags, controls)), "encoding is deterministic");

@@ -2,7 +2,6 @@ using DiscImageStudio.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using DiscImageStudio.Core;
-using DiscImageStudio.Imaging;
 using DiscImageStudio.Cd;
 using DiscImageStudio.Dvd;
 using DiscImageStudio.BluRay;
@@ -57,6 +56,8 @@ public partial class ExportViewModel : ObservableObject
         _design.CanvasChanged += RefreshOutputMode;
         _state.PropertyChanged += (_, args) =>
         {
+            if (args.PropertyName == nameof(DiscParametersState.GenerationCanvasSize))
+                UpdateSourceSummary();
             if (args.PropertyName is nameof(DiscParametersState.DvdUseRgbk) or nameof(DiscParametersState.DvdDataDirectory)
                 or nameof(DiscParametersState.CdUseRgbk) or nameof(DiscParametersState.CdDataDirectory)
                 or nameof(DiscParametersState.BdUseDiffraction)
@@ -264,7 +265,7 @@ public partial class ExportViewModel : ObservableObject
         int layerCount = _design.Layers.Count;
         SourceSummary = layerCount == 0
             ? L.T("请先在设计页导入图片。")
-            : L.F($"设计页合成图源（{RingImageQuality.GenerationSize} px）");
+            : L.F($"设计页合成图源（{_state.GenerationCanvasSize} px）");
         OnPropertyChanged(nameof(HasLayers));
     }
 
@@ -495,8 +496,8 @@ public partial class ExportViewModel : ObservableObject
         if (await _shell.RunImageJobAsync(L.T(diffraction ? "ColorArtwork.BdGenerating" : "正在生成蓝光 ISO…"), output,
                 (progress, token) => diffraction
                     ? BluRayImageGenerator.GenerateDiffraction(request,
-                        (path, disc, ct) => BluRayImageLoader.LoadDiffraction(path, disc, sourceRadius, ct), progress, token)
-                    : new BluRayImageGenerator(BluRayImageLoader.Load).Generate(request, progress, token), request.ToString()))
+                        (path, disc, ct) => BluRayCompositeLoader.LoadDiffraction(path, disc, sourceRadius, ct), progress, token)
+                    : new BluRayImageGenerator(BluRayCompositeLoader.Load).Generate(request, progress, token), request.ToString()))
             _state.BdIsoPath = output;
     }
 

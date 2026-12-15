@@ -1,6 +1,6 @@
 # DVD 标定实操教程：Verbatim AZO DVD-R
 
-**简体中文** | [English](CALIBRATION_TUTORIAL.en.md)
+**简体中文** | [English](CALIBRATION_TUTORIAL.en.md) | [Español](CALIBRATION_TUTORIAL.es.md)
 
 本教程以一次使用 **Verbatim AZO DVD-R 预设**的实盘测试为例，展示“粗标定 → 边界标定 → 精细标定”的实际取点方法，以及应用精标参数后重新刻录的盘面效果。三个标定阶段均提供照片、测量点和可打开的记录；精标后的效果照片为 `P20261104-203512.jpg`。
 

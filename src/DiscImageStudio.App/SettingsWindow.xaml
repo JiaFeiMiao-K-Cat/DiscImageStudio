@@ -3,6 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:loc="clr-namespace:DiscImageStudio.Localization"
         xmlns:controls="clr-namespace:DiscImageStudio.Controls"
+        xmlns:imaging="clr-namespace:DiscImageStudio.Imaging;assembly=DiscImageStudio.Imaging"
         xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
         Title="{loc:Text Settings.Settings}"
         Width="760" Height="600"
@@ -50,7 +51,7 @@
                 <StackPanel Margin="24,16,24,24">
                     <StackPanel x:Name="GeneralPanel">
                         <TextBlock Text="{loc:Text Settings.General}" Style="{StaticResource H1Title}" />
-                        <TextBlock Text="{loc:Text Settings.AppearanceAndLanguagePreferences}" Style="{StaticResource PageSubtitle}" Margin="0,4,0,0" />
+                        <TextBlock Text="{loc:Text Settings.GeneralPreferences}" Style="{StaticResource PageSubtitle}" Margin="0,4,0,0" />
 
                         <controls:SectionCard Header="{loc:Text Settings.Appearance}" IconKind="Palette" Margin="0,20,0,0">
                             <StackPanel>
@@ -72,6 +73,19 @@
                                     <ComboBoxItem Content="Español" />
                                     <ComboBoxItem Content="Čeština" />
                                 </ComboBox>
+                            </StackPanel>
+                        </controls:SectionCard>
+                        <controls:SectionCard Header="{loc:Text Settings.DiscResolution}" IconKind="Image" Margin="0,16,0,0">
+                            <StackPanel>
+                                <ComboBox SelectedValuePath="Tag" SelectedValue="{Binding GenerationCanvasSize, Mode=TwoWay}"
+                                          AutomationProperties.Name="{loc:Text Settings.DiscResolution}">
+                                    <ComboBoxItem Tag="{x:Static imaging:RingImageQuality.GenerationSize}"
+                                                  Content="{loc:Text Settings.DefaultDiscResolution}" />
+                                    <ComboBoxItem Tag="{x:Static imaging:RingImageQuality.HighResolutionGenerationSize}"
+                                                  Content="16384 × 16384 (16K)" />
+                                </ComboBox>
+                                <TextBlock Text="{loc:Text Settings.DiscResolutionHint}" Style="{StaticResource CompactHint}"
+                                           TextWrapping="Wrap" Margin="0,6,0,0" />
                             </StackPanel>
                         </controls:SectionCard>
                     </StackPanel>

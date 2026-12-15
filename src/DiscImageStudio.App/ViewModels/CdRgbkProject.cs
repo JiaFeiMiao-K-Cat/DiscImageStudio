@@ -19,6 +19,20 @@ internal static class CdRgbkProject
         };
     }
 
+    internal static CdAtipInfo? ResolveBurnAtip(CdAtipInfo? calibrated, OpticalMediaCapacity capacity)
+    {
+        if (calibrated is null)
+            return capacity.CdAtip;
+
+        // A different lead-out changes the write limit. Pin the complete observed ATIP
+        // for the locked check, falling back to the calibrated identity if the probe was incomplete.
+        CdAtipInfo expected = capacity.CdAtip ?? calibrated;
+        if (expected.IsRewritable != calibrated.IsRewritable || expected.LeadInTime != calibrated.LeadInTime
+            || expected.LeadOutSectors != capacity.TotalSectors)
+            throw new ArgumentException(L.T("CdRgbk.MediaRequired"));
+        return expected;
+    }
+
     internal static string ViewingHint => L.Format("ColorArtwork.ViewingHint",
         Math.Round(CdRgbkStreamingGenerator.ReferenceIncidenceDegrees, 2));
 

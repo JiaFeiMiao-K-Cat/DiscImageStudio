@@ -48,7 +48,7 @@ public static class BluRayEccEncoder
         if (userData.Length != PayloadBytes)
             throw new ArgumentException("A BD cluster contains 65536 user-data bytes.", nameof(userData));
         byte[] dataBlock = new byte[32 * BluRayEdc.DataFrameBytes];
-        byte[] mask = BluRayScrambler.CreateMask(firstPhysicalSectorNumber);
+        ReadOnlySpan<byte> mask = BluRayScrambler.GetMask(firstPhysicalSectorNumber);
         for (int sector = 0; sector < SectorsPerCluster; sector++)
         {
             Span<byte> frame = dataBlock.AsSpan(sector * BluRayEdc.DataFrameBytes, BluRayEdc.DataFrameBytes);
@@ -111,16 +111,34 @@ public static class BluRayEccEncoder
             if (rotation >= LdcRowBytes) rotation -= LdcRowBytes;
         }
 
-        var parity = MemoryMarshal.AsBytes(sums);
-        for (int column = 0; column < LdcRowBytes; column++)
+        // Serialize consecutive frame rows, applying the same column rotation
+        // as the systematic symbols. Avoid a position-table read for every byte.
+        ref byte evenParity = ref MemoryMarshal.GetReference(MemoryMarshal.AsBytes(sums));
+        ref byte oddParity = ref Unsafe.Add(ref evenParity, LdcRowBytes * LdcParityRows);
+        rotation = LdcDataRows * 3 % LdcRowBytes;
+        for (int row = 0; row < LdcParityRows; row++)
         {
-            int evenStart = 2 * column * LdcCodewordRows + LdcDataRows;
-            int oddStart = evenStart + LdcCodewordRows;
-            for (int row = 0; row < LdcParityRows; row++)
-            {
-                cluster[LdcColumnPositions[evenStart + row]] = parity[column * LdcParityRows + row];
-                cluster[LdcColumnPositions[oddStart + row]] = parity[(LdcRowBytes + column) * LdcParityRows + row];
-            }
+            ref byte evenOutput = ref Unsafe.Add(ref first, (LdcDataRows + row) * LdcColumns);
+            ref byte oddOutput = ref Unsafe.Add(ref evenOutput, LdcRowBytes);
+            int split = LdcRowBytes - rotation;
+            int parityIndex = rotation * LdcParityRows + row;
+            WriteParityRun(ref Unsafe.Add(ref evenParity, parityIndex), ref Unsafe.Add(ref oddParity, parityIndex),
+                ref evenOutput, ref oddOutput, split);
+            WriteParityRun(ref Unsafe.Add(ref evenParity, row), ref Unsafe.Add(ref oddParity, row),
+                ref Unsafe.Add(ref evenOutput, split), ref Unsafe.Add(ref oddOutput, split), rotation);
+            rotation += 3;
+            if (rotation >= LdcRowBytes) rotation -= LdcRowBytes;
+        }
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static void WriteParityRun(ref byte evenParity, ref byte oddParity, ref byte evenOutput,
+        ref byte oddOutput, int length)
+    {
+        for (int column = 0; column < length; column++)
+        {
+            Unsafe.Add(ref evenOutput, column) = Unsafe.Add(ref evenParity, column * LdcParityRows);
+            Unsafe.Add(ref oddOutput, column) = Unsafe.Add(ref oddParity, column * LdcParityRows);
         }
     }
 
@@ -161,7 +179,14 @@ public static class BluRayEccEncoder
             throw new ArgumentException("Supply 18 control bytes for each of the 32 sectors.", nameof(userControlData));
 
         // Keep the access block column-major so each shortened RS word is contiguous.
-        byte[] access = new byte[24 * 30];
+        const int columns = 24;
+        const int rows = 30;
+        const int addressRows = 6;
+        const int parityRows = 32;
+        bool zeroControl = userControlData.IsEmpty && Vector256.IsHardwareAccelerated;
+        int accessRows = zeroControl ? addressRows : rows;
+        Span<byte> access = stackalloc byte[columns * accessRows];
+        access.Clear();
         Span<byte> address = stackalloc byte[9];
         for (int unit = 0; unit < 16; unit++)
         {
@@ -172,19 +197,23 @@ public static class BluRayEccEncoder
             {
                 int row = 2 * (x / 3) + unit / 8;
                 int column = 3 * ((x / 3 + 16 - unit) % 8) + (x - x / 3) % 3;
-                access[column * 30 + row] = address[x];
+                access[column * accessRows + row] = address[x];
             }
         }
         for (int i = 0; i < userControlData.Length; i++)
-            access[(i / 24) * 30 + 6 + i % 24] = userControlData[i];
+            access[(i / columns) * rows + addressRows + i % columns] = userControlData[i];
 
         byte[] cluster = new byte[BisClusterBytes];
-        Span<byte> codeword = stackalloc byte[62];
-        for (int column = 0; column < 24; column++)
+        Span<byte> codeword = stackalloc byte[rows + parityRows];
+        codeword[..rows].Clear();
+        for (int column = 0; column < columns; column++)
         {
-            access.AsSpan(column * 30, 30).CopyTo(codeword);
-            BluRayReedSolomon.ComputeParity(codeword[..30], codeword[30..]);
-            for (int row = 0; row < 62; row++)
+            access.Slice(column * accessRows, accessRows).CopyTo(codeword);
+            if (zeroControl)
+                BluRayReedSolomon.ComputeBisParityWithoutUserControl(codeword[..addressRows], codeword[rows..]);
+            else
+                BluRayReedSolomon.ComputeParity(codeword[..rows], codeword[rows..]);
+            for (int row = 0; row < codeword.Length; row++)
             {
                 int unit = (row / 2 + 8 - column / 3) % 8 + 8 * (row % 2);
                 int unitRow = row / 2;

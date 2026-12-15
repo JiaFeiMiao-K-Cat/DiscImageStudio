@@ -18,13 +18,31 @@
     "cs": "Barevná kresba na CD používá zvukovou stopu CD-DA. V nastavení projektu ponechte datovou složku disku prázdnou."
   },
   "CdRgbk.MediaRequired": {
-    "zh-CN": "请装入与实测预设匹配的 CD-R 或 CD-RW。开始刻录前会核对 ATIP 和盘片容量。",
-    "en": "Insert the CD-R or CD-RW that matches the measured preset. ATIP and media capacity are checked before burning.",
-    "zh-TW": "請裝入與實測預設相符的 CD-R 或 CD-RW。開始燒錄前會核對 ATIP 和光碟容量。",
-    "ja": "実測プリセットに一致する CD-R または CD-RW を挿入してください。書き込み前に ATIP とディスク容量を確認します。",
-    "tr": "Ölçülmüş ön ayarla eşleşen CD-R veya CD-RW diski takın. Yazmadan önce ATIP ve disk kapasitesi denetlenir.",
-    "es": "Inserta el CD-R o CD-RW que coincide con el ajuste medido. Antes de grabar se comprueban el ATIP y la capacidad del disco.",
-    "cs": "Vložte CD-R nebo CD-RW, které odpovídá naměřené předvolbě. Před vypalováním se kontroluje ATIP a kapacita disku."
+    "zh-CN": "无法确认 CD 的盘种、ATIP 引入地址或容量。请检查盘片并选择匹配的实测预设。",
+    "en": "Could not verify the CD type, ATIP lead-in or capacity. Check the disc and select a matching measured preset.",
+    "zh-TW": "無法確認 CD 的光碟類型、ATIP 引入位址或容量。請檢查光碟並選擇相符的實測預設。",
+    "ja": "CD の種類、ATIP リードインまたは容量を確認できませんでした。ディスクを確認し、一致する実測プリセットを選択してください。",
+    "tr": "CD türü, ATIP lead-in veya kapasite doğrulanamadı. Diski kontrol edin ve eşleşen ölçülmüş ön ayarı seçin.",
+    "es": "No se pudo verificar el tipo de CD, el lead-in de ATIP ni la capacidad. Revisa el disco y selecciona un ajuste medido que coincida.",
+    "cs": "Nepodařilo se ověřit typ CD, ATIP úvod ani kapacitu. Zkontrolujte disk a vyberte odpovídající naměřenou předvolbu."
+  },
+  "CdRgbk.CapacityDifference": {
+    "zh-CN": "预设总计 {0:N0} 扇区，实盘总计 {1:N0} 扇区。将保留预设几何，图案可能偏移。",
+    "en": "The preset has {0:N0} sectors and the disc has {1:N0}. Keeping the preset geometry may shift the artwork.",
+    "zh-TW": "預設總計 {0:N0} 磁區，實際光碟總計 {1:N0} 磁區。將保留預設幾何，圖案可能偏移。",
+    "ja": "プリセットは {0:N0} セクター、ディスクは {1:N0} セクターです。プリセットのジオメトリを維持するため、描画がずれる可能性があります。",
+    "tr": "Ön ayar {0:N0} sektör, disk ise {1:N0} sektör içeriyor. Ön ayarın geometrisi korunacağı için çizim kayabilir.",
+    "es": "El ajuste tiene {0:N0} sectores y el disco {1:N0}. Se mantiene la geometría del ajuste, por lo que el dibujo puede desplazarse.",
+    "cs": "Předvolba má {0:N0} sektorů a disk {1:N0}. Geometrie předvolby se zachová, takže se kresba může posunout."
+  },
+  "CdRgbk.OuterEdgeClipped": {
+    "zh-CN": "可写空间较小，图案外圈将被裁切。",
+    "en": "The shorter write will crop the outer edge of the artwork.",
+    "zh-TW": "可寫空間較小，圖案外圈將被裁切。",
+    "ja": "書き込み可能な領域が小さいため、描画の外周が切り取られます。",
+    "tr": "Yazılabilir alan daha küçük olduğundan çizimin dış kenarı kırpılacak.",
+    "es": "El espacio grabable es menor, así que se recortará el borde exterior del dibujo.",
+    "cs": "Zapisovatelné místo je menší, takže se vnější okraj kresby ořízne."
   },
   "CdRgbk.WaveLabel": {
     "zh-CN": "输出 CD-DA 音轨（.wav）",
