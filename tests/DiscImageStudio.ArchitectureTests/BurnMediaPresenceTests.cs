@@ -39,6 +39,12 @@ internal static class BurnMediaPresenceTests
             "MMC sense 02/04/01 (becoming ready) is a drive still getting ready");
         Require(OpticalMediaAvailability.Classify(Mmc(5, 0x24, 0)) is null,
             "other MMC sense data stays a genuine failure");
+        Require(OpticalMediaAvailability.Classify(MmcWithoutSense(unchecked((int)0xC0AA0202)))
+            == OpticalMediaUnavailableReason.NoMedia, "an MMC failure with only the no-media HRESULT is an empty drive");
+        Require(OpticalMediaAvailability.Classify(MmcWithoutSense(unchecked((int)0xC0AA0205)))
+            == OpticalMediaUnavailableReason.BecomingReady, "an MMC failure with only a becoming-ready HRESULT waits");
+        Require(OpticalMediaAvailability.Classify(MmcWithoutSense(unchecked((int)0x80004005))) is null,
+            "an MMC failure with an unrelated HRESULT and no sense stays a genuine failure");
 
         var wrapped = new OpticalMediaUnavailableException(OpticalMediaUnavailableReason.NoMedia);
         Require(wrapped is InvalidOperationException,
@@ -122,6 +128,64 @@ internal static class BurnMediaPresenceTests
             Require(burner.SpeedCalls == callsDuringBurn, "a media change during a burn does not query the drive");
             burn.IsBurnRunning = false;
 
+            // Review 3: the media gate stays closed while a probe re-checks an empty drive.
+            burner.SpeedResults.Enqueue(() => throw new OpticalMediaUnavailableException(OpticalMediaUnavailableReason.NoMedia));
+            burn.RefreshWriteSpeedsAsync().GetAwaiter().GetResult();
+            burn.ConfirmChecked = true;
+            var probe = new TaskCompletionSource<IReadOnlyList<OpticalWriteSpeed>>();
+            burner.Pending = probe;
+            Task refreshing = burn.RefreshWriteSpeedsAsync();
+            burn.ConfirmChecked = true;
+            Require(!refreshing.IsCompleted, "the probe is still running");
+            Require(!burn.StartBurnCommand.CanExecute(null),
+                "Burn stays disabled while a probe re-checks a drive that had no disc");
+            Require(burn.StartBurnDisabledReason == L.T("正在读取当前盘片支持的刻录速度…"),
+                "the disabled Burn button says the disc is being read");
+            burner.Pending = null;
+            probe.SetResult(burner.Supported);
+            PumpUntil(() => refreshing.IsCompleted, "the held probe completes");
+            burn.ConfirmChecked = true;
+            Require(burn.StartBurnCommand.CanExecute(null), "a disc found by the probe opens the gate");
+
+            // Review 1: a retry that meets a busy shell resumes once the shell is idle.
+            burn.MediaReadyRetryDelay = TimeSpan.FromMilliseconds(20);
+            burner.SpeedResults.Enqueue(() => throw new OpticalMediaUnavailableException(OpticalMediaUnavailableReason.BecomingReady));
+            burn.RefreshWriteSpeedsAsync().GetAwaiter().GetResult();
+            int callsBeforeBusy = burner.SpeedCalls;
+            shell.SetBusy(true);
+            Thread.Sleep(100);
+            Pump();
+            Require(burner.SpeedCalls == callsBeforeBusy && burn.SpeedStatusText == becomingReady,
+                "a busy shell holds the retry back without dropping the waiting state");
+            shell.SetBusy(false);
+            PumpUntil(() => burn.Speeds.Count == burner.Supported.Count + 1,
+                "the held retry reads the speeds once the shell is idle");
+            Require(burner.SpeedCalls == callsBeforeBusy + 1, "the idle shell runs the held retry once");
+
+            // Review 2: after the last retry the text stops promising an automatic read.
+            string stillNotReady = L.T("Burn.MediaStillNotReady");
+            Require(stillNotReady != becomingReady, "the exhausted state has its own text");
+            burner.DefaultSpeedResult = () => throw new OpticalMediaUnavailableException(OpticalMediaUnavailableReason.BecomingReady);
+            int callsBeforeExhaust = burner.SpeedCalls;
+            burn.RefreshWriteSpeedsAsync().GetAwaiter().GetResult();
+            PumpUntil(() => burn.SpeedStatusText == stillNotReady, "the retries run out");
+            Require(burner.SpeedCalls == callsBeforeExhaust + 11, "ten retries follow the first becoming-ready answer");
+            Thread.Sleep(100);
+            Pump();
+            Require(burner.SpeedCalls == callsBeforeExhaust + 11, "no retry follows the last one");
+            Require(!burn.StartBurnCommand.CanExecute(null) && burn.IsSpeedRefreshEnabled,
+                "Burn stays disabled and Read disc stays available after the retries run out");
+            L.SetLanguage(L.Chinese);
+            burn.Relocalize();
+            Require(burn.SpeedStatusText == L.T("Burn.MediaStillNotReady"), "the exhausted text survives a language switch");
+            L.SetLanguage(L.English);
+            burn.Relocalize();
+            burner.DefaultSpeedResult = null;
+            burner.SpeedResults.Enqueue(() => throw new OpticalMediaUnavailableException(OpticalMediaUnavailableReason.BecomingReady));
+            burn.RefreshWriteSpeedsAsync().GetAwaiter().GetResult();
+            Require(burn.SpeedStatusText == becomingReady, "a manual read starts a fresh round of retries");
+            PumpUntil(() => burn.Speeds.Count == burner.Supported.Count + 1, "the fresh round reads the speeds");
+
             Require(burner.BurnCalls == 0, "no check starts a device write");
         }
         finally
@@ -182,9 +246,35 @@ internal static class BurnMediaPresenceTests
                 && !burn.IsSpeedComboEnabled && !burn.StartBurnCommand.CanExecute(null),
                 "ejecting returns the burn page to the empty-drive state");
 
+            // Review 4: a drive that returns after being unplugged is reported to the burn page.
+            recorder.DriveConnected = false;
+            shell.Drive.RefreshAsync().GetAwaiter().GetResult();
+            Require(!shell.Drive.HasDrive && recorder.SpeedCalls == calls + 3,
+                "an unplugged drive collapses the card without a speed read");
+            recorder.DriveConnected = true;
+            recorder.Media = BlankDvd("disc-c");
+            recorder.DefaultSpeedResult = () => recorder.Supported;
+            shell.Drive.RefreshAsync().GetAwaiter().GetResult();
+            Pump();
+            Require(recorder.SpeedCalls == calls + 4 && burn.IsSpeedComboEnabled,
+                "a replugged drive with a disc re-reads speeds");
+
+            // Same media ID but a different recorded layout is a different disc.
+            recorder.Media = BlankDvd("disc-c") with
+            {
+                State = OpticalDiscState.Incomplete, FreeSectors = 1000000, NextWritableAddress = 1295104,
+            };
+            shell.Drive.RefreshAsync().GetAwaiter().GetResult();
+            Pump();
+            Require(recorder.SpeedCalls == calls + 5, "a used disc with the same media ID re-reads speeds");
+            recorder.Media = recorder.Media with { FreeSectors = 900000 };
+            shell.Drive.RefreshAsync().GetAwaiter().GetResult();
+            Pump();
+            Require(recorder.SpeedCalls == calls + 6, "a different free space alone marks a different disc");
+
             // A notice about another drive is ignored.
             burn.OnDriveMediaChanged("another-drive");
-            Require(recorder.SpeedCalls == calls + 3, "a media change in another drive leaves this page alone");
+            Require(recorder.SpeedCalls == calls + 6, "a media change in another drive leaves this page alone");
         }
         finally
         {
@@ -206,6 +296,9 @@ internal static class BurnMediaPresenceTests
         sense[13] = (byte)ascq;
         return new MmcCommandException(0x46, new MmcCommandResult(unchecked((int)0xC0AA0002), sense, []));
     }
+
+    private static MmcCommandException MmcWithoutSense(int hresult)
+        => new(0x46, new MmcCommandResult(hresult, [], []));
 
     private static void Pump()
         => Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
@@ -234,12 +327,16 @@ internal static class BurnMediaPresenceTests
         internal Queue<Func<IReadOnlyList<OpticalWriteSpeed>>> SpeedResults { get; } = new();
         internal Func<IReadOnlyList<OpticalWriteSpeed>>? DefaultSpeedResult { get; set; }
         internal OpticalDriveMediaInfo? Media { get; set; }
+        internal bool DriveConnected { get; set; } = true;
+        internal TaskCompletionSource<IReadOnlyList<OpticalWriteSpeed>>? Pending { get; set; }
         internal int SpeedCalls { get; private set; }
         internal int BurnCalls { get; private set; }
 
         public Task<OpticalDriveProbeResult> ProbeAsync(string? preferredDeviceId = null,
             CancellationToken cancellationToken = default)
         {
+            if (!DriveConnected)
+                return Task.FromResult(new OpticalDriveProbeResult([], null, null));
             OpticalDriveInfo drive = new(Device.Id, "Apple", "SuperDrive", "2.03", Device.VolumePaths);
             return Task.FromResult(new OpticalDriveProbeResult([drive], drive, Media));
         }
@@ -257,6 +354,8 @@ internal static class BurnMediaPresenceTests
             OpticalBurnMediaKind mediaKind, CancellationToken cancellationToken = default)
         {
             SpeedCalls++;
+            if (Pending is { } pending)
+                return pending.Task;
             Func<IReadOnlyList<OpticalWriteSpeed>> next = SpeedResults.Count > 0
                 ? SpeedResults.Dequeue()
                 : DefaultSpeedResult ?? (() => Supported);

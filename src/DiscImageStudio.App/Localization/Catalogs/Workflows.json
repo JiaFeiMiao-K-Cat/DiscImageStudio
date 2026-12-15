@@ -161,6 +161,15 @@
     "es": "La unidad está preparando el disco. Las velocidades de grabación se leerán cuando esté listo.",
     "cs": "Mechanika připravuje disk. Rychlosti zápisu se načtou, jakmile bude připraven."
   },
+  "Burn.MediaStillNotReady": {
+    "zh-CN": "盘片仍未就绪。请重新放入盘片，或点按「读取盘片」重试。",
+    "en": "The disc is still not ready. Reinsert it, or press Read disc to try again.",
+    "zh-TW": "光碟片仍未就緒。請重新放入光碟片，或點按「讀取光碟片」再試一次。",
+    "ja": "ディスクの準備がまだできていません。ディスクを入れ直すか、「ディスクを読み取る」を押してください。",
+    "tr": "Disk hâlâ hazır değil. Diski yeniden takın veya Diski oku'ya basın.",
+    "es": "El disco aún no está listo. Vuelve a insertarlo o pulsa Leer disco.",
+    "cs": "Disk stále není připraven. Vložte ho znovu nebo stiskněte Načíst disk."
+  },
   "Burn.PreparingArtwork": {
     "zh-CN": "正在准备图片…",
     "en": "Preparing the image…",

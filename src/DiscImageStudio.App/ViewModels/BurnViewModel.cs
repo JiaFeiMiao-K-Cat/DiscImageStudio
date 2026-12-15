@@ -39,6 +39,9 @@ public partial class BurnViewModel : ObservableObject
     // replaces the fallback warning until a refresh reaches a disc.
     private OpticalMediaUnavailableReason? _mediaUnavailable;
     private int _mediaReadyRetries;
+    // True while an automatic re-read is still coming for a drive that is getting ready: a
+    // retry is waiting out its delay, or is waiting for the shell to go idle.
+    private bool _mediaReadyRetryPending;
     private const int MaxMediaReadyRetries = 10;
 
     /// <summary>How long to wait before re-reading speeds from a drive that is still
@@ -119,6 +122,12 @@ public partial class BurnViewModel : ObservableObject
             RefreshSpeedsCommand.NotifyCanExecuteChanged();
             UpdateActionState();
             CancelBurnCommand.NotifyCanExecuteChanged();
+            // A becoming-ready retry that met a busy shell was held back; resume it now.
+            if (!_shell.IsBusy && _mediaReadyRetryPending && !_isRefreshingSpeeds
+                && _mediaUnavailable == OpticalMediaUnavailableReason.BecomingReady)
+            {
+                _ = RefreshWriteSpeedsAsync(isMediaReadyRetry: true);
+            }
         };
         // The disc family is derived from the burn source (project family, or the calibration
         // target's family), so a project switch or a new target has to re-derive and re-arm.
@@ -285,7 +294,8 @@ public partial class BurnViewModel : ObservableObject
             if (_shell.IsBusy) return L.T("已有任务正在运行。");
             if (_isPreparingBurn) return L.T("正在准备刻录…");
             if (SelectedDevice is null) return L.T("请先选择刻录机。");
-            if (_mediaUnavailable is { } unavailable) return GetMediaUnavailableText(unavailable);
+            if (_mediaUnavailable is not null)
+                return _isRefreshingSpeeds ? L.T("正在读取当前盘片支持的刻录速度…") : GetMediaUnavailableText();
             if (IsCdRgbk && !IsCdRgbkAvailable)
                 return CdRgbkProject.UnavailableReason(_state);
             if (IsDvdRgbk && !IsDvdRgbkAvailable)
@@ -495,9 +505,9 @@ public partial class BurnViewModel : ObservableObject
                 : L.F($"当前盘片报告 {supported.Count} 种写入配置；自动模式将使用最低值 ")
                     + L.F($"{FormatBurnWriteSpeed(supported[0], mediaKind)}，最终以刻录机采用值为准。");
         }
-        else if (_mediaUnavailable is { } unavailable)
+        else if (_mediaUnavailable is not null)
         {
-            SpeedStatusText = GetMediaUnavailableText(unavailable);
+            SpeedStatusText = GetMediaUnavailableText();
         }
         else if (_speedStatusError is { } speedError)
         {
@@ -584,14 +594,17 @@ public partial class BurnViewModel : ObservableObject
         SelectedSpeed = BurnWriteSpeedOption.Automatic;
         _supportedSpeeds = null;
         _speedStatusError = null;
-        _mediaUnavailable = null;
-        UpdateActionState();
+        // The media gate stays closed while the probe runs, so Burn cannot slip through
+        // between "no disc" and the new answer. Only the outcome below clears it.
+        _mediaReadyRetryPending = false;
 
         if (SelectedDevice is not OpticalBurnDevice device)
         {
             // This call owns the latest revision, so it also clears the in-flight marker the
             // superseded probe will no longer clear.
             _isRefreshingSpeeds = false;
+            _mediaUnavailable = null;
+            UpdateActionState();
             IsSpeedComboEnabled = false;
             IsSpeedRefreshEnabled = false;
             SpeedStatusText = L.T("请先选择刻录机。");
@@ -614,6 +627,7 @@ public partial class BurnViewModel : ObservableObject
                 return;
             }
 
+            _mediaUnavailable = null;
             List<BurnWriteSpeedOption> options = [BurnWriteSpeedOption.Automatic];
             options.AddRange(speeds.Select(speed => new BurnWriteSpeedOption(
                 speed,
@@ -634,19 +648,22 @@ public partial class BurnViewModel : ObservableObject
             if (revision == _burnWriteSpeedRefreshRevision)
             {
                 _mediaUnavailable = unavailable.Reason;
-                SpeedStatusText = GetMediaUnavailableText(unavailable.Reason);
-                if (unavailable.Reason == OpticalMediaUnavailableReason.BecomingReady
-                    && _mediaReadyRetries < MaxMediaReadyRetries)
+                _mediaReadyRetryPending = unavailable.Reason == OpticalMediaUnavailableReason.BecomingReady
+                    && _mediaReadyRetries < MaxMediaReadyRetries;
+                if (_mediaReadyRetryPending)
                 {
                     _mediaReadyRetries++;
                     _ = RetryWhenMediaReadyAsync(revision);
                 }
+
+                SpeedStatusText = GetMediaUnavailableText();
             }
         }
         catch (Exception exception)
         {
             if (revision == _burnWriteSpeedRefreshRevision)
             {
+                _mediaUnavailable = null;
                 _speedStatusError = exception.Message;
                 SpeedStatusText =
                     L.T("未能读取当前盘片速度，将使用刻录接口的保守回退设置：") + exception.Message;
@@ -669,17 +686,26 @@ public partial class BurnViewModel : ObservableObject
     {
         await Task.Delay(MediaReadyRetryDelay);
         // Any newer refresh (device, family, manual, drive card) supersedes this retry.
-        if (revision == _burnWriteSpeedRefreshRevision
-            && _mediaUnavailable == OpticalMediaUnavailableReason.BecomingReady)
+        if (revision != _burnWriteSpeedRefreshRevision
+            || _mediaUnavailable != OpticalMediaUnavailableReason.BecomingReady)
+        {
+            return;
+        }
+
+        // A busy shell would make the refresh return without a result; keep the retry
+        // pending and let the idle transition in the BusyChanged handler run it.
+        if (!_shell.IsBusy)
         {
             await RefreshWriteSpeedsAsync(isMediaReadyRetry: true);
         }
     }
 
-    private static string GetMediaUnavailableText(OpticalMediaUnavailableReason reason)
-        => reason == OpticalMediaUnavailableReason.NoMedia
+    private string GetMediaUnavailableText()
+        => _mediaUnavailable == OpticalMediaUnavailableReason.NoMedia
             ? L.T("Burn.InsertBlankDisc")
-            : L.T("Burn.MediaBecomingReady");
+            : _mediaReadyRetryPending
+                ? L.T("Burn.MediaBecomingReady")
+                : L.T("Burn.MediaStillNotReady");
 
     private static string GetUnavailableSpeedText(OpticalBurnMediaKind mediaKind)
         => mediaKind == OpticalBurnMediaKind.DvdData

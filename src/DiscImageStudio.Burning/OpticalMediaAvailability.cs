@@ -40,6 +40,8 @@ internal static class OpticalMediaAvailability
     {
         MmcCommandException { IsMediumNotPresent: true } => OpticalMediaUnavailableReason.NoMedia,
         MmcCommandException { IsOperationInProgress: true } => OpticalMediaUnavailableReason.BecomingReady,
+        // Without sense data the HRESULT is all the drive reported (for example 0xC0AA0202).
+        MmcCommandException { HasValidSense: false } mmc => Classify(mmc.HResult),
         MmcCommandException => null,
         COMException com => Classify(com.HResult),
         _ => null,
