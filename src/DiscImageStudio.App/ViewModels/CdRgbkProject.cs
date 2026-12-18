@@ -37,11 +37,11 @@ internal static class CdRgbkProject
         Math.Round(CdRgbkStreamingGenerator.ReferenceIncidenceDegrees, 2));
 
     internal static string UnavailableReason(DiscParametersState state)
-        => L.T(state.HasCdFiles ? "CdRgbk.RequiresAudioTrack" : "CdRgbk.ProjectRequired");
+        => L.T(!state.IsCdAudioMode ? "CdRgbk.RequiresAudioTrack" : "CdRgbk.ProjectRequired");
 
     internal static bool IsAvailable(ProjectDocument? project, DiscParametersState state)
     {
-        if (project?.IsCd != true || state.HasCdFiles) return false;
+        if (project?.IsCd != true || !state.IsCdAudioMode) return false;
         try
         {
             return CdRgbkStreamingGenerator.IsSupportedGeometry(ProjectSession.CaptureGeometry(project, state));
@@ -54,7 +54,7 @@ internal static class CdRgbkProject
 
     internal static CdDiscParameters ReadOptions(ProjectDocument? project, DiscParametersState state)
     {
-        if (project?.IsCd != true || state.HasCdFiles)
+        if (project?.IsCd != true || !state.IsCdAudioMode)
             throw new ArgumentException(UnavailableReason(state));
 
         ProjectGeometry geometry = ProjectSession.CaptureGeometry(project, state);

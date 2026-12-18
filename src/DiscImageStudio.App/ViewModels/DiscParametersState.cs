@@ -268,7 +268,16 @@ public partial class DiscParametersState : ObservableObject
 
     partial void OnCdDataDirectoryChanged(string value) => NormalizeCdOutputFormat();
 
-    partial void OnCdExtraEnabledChanged(bool value) => NormalizeCdOutputFormat();
+    partial void OnCdExtraEnabledChanged(bool value)
+    {
+        if (value) CdUseRgbk = false;
+        NormalizeCdOutputFormat();
+    }
+
+    partial void OnCdUseRgbkChanged(bool value)
+    {
+        if (value) CdExtraEnabled = false;
+    }
 
     // The audio format (.wav or .raw) last chosen for the CD output, restored when an ISO
     // output (data disc or CD-Extra picture session) returns to an audio track.
