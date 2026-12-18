@@ -9,7 +9,11 @@ namespace DiscImageStudio;
 internal static class ConsoleModuleRunner
 {
     internal static DiscModuleCatalog Catalog { get; } = new(
-        [new CdDiscModule(), new DvdDiscModule(), new BluRayDiscModule(BluRayImageLoader.Load)]);
+        [new CdDiscModule(), new DvdDiscModule(), new BluRayDiscModule(BluRayImageLoader.Load),
+#if DISCIMAGESTUDIO_AUTO_CALIBRATION_CLI
+            new AutoCalibration.Cli.CalibrationModule(),
+#endif
+        ]);
 
     internal static int Run(string[] arguments)
     {

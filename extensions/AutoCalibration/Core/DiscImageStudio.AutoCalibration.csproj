@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <DiscImageStudioSourceRoot Condition="'$(DiscImageStudioSourceRoot)' == ''">$(MSBuildThisFileDirectory)..\..\..</DiscImageStudioSourceRoot>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="$(DiscImageStudioSourceRoot)\src\DiscImageStudio.Core\DiscImageStudio.Core.csproj" />
+  </ItemGroup>
+</Project>

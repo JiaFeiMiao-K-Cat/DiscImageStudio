@@ -1,0 +1,9 @@
+<Project>
+  <PropertyGroup>
+    <AutoCalibrationSourceRoot Condition="'$(AutoCalibrationSourceRoot)' == ''">$(MSBuildThisFileDirectory)extensions\AutoCalibration</AutoCalibrationSourceRoot>
+  </PropertyGroup>
+  <Import Project="$(AutoCalibrationSourceRoot)\AutoCalibration.targets"
+          Condition="'$(EnableExperimentalAutoCalibration)' != 'false'
+            and Exists('$(AutoCalibrationSourceRoot)\AutoCalibration.targets')
+            and Exists('$(AutoCalibrationSourceRoot)\Core\DiscImageStudio.AutoCalibration.csproj')" />
+</Project>
