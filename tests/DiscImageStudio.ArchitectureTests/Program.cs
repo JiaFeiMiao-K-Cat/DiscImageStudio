@@ -39,6 +39,7 @@ if (args is ["--test-ux"])
     ToastStackTests.Run();
     KeyboardReachabilityTests.Run();
     FocusRingTests.Run();
+    MotionTransitionTests.Run();
     return;
 }
 
@@ -353,6 +354,7 @@ ToastHostTests.Run();
 ToastStackTests.Run();
 KeyboardReachabilityTests.Run();
 FocusRingTests.Run();
+MotionTransitionTests.Run();
 LayerPanelTests.Run();
 ImageDropTests.Run();
 SvgImportTests.Run();

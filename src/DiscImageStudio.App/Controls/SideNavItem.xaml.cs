@@ -4,7 +4,6 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
-using System.Windows.Media.Animation;
 using DiscImageStudio.Services;
 using MahApps.Metro.IconPacks;
 
@@ -36,7 +35,6 @@ public partial class SideNavItem : UserControl
         nameof(Activated), RoutingStrategy.Bubble, typeof(RoutedEventHandler), typeof(SideNavItem));
 
     private static readonly Duration TransitionDuration = Motion.Fast;
-    private static readonly IEasingFunction TransitionEase = Motion.EaseOut;
 
     // Colors come from the theme tokens (TextPrimary/TextSecondary/Surface2/SurfaceHover) so
     // the sidebar cannot drift from the shared palette; the idle background keeps the hover
@@ -184,7 +182,7 @@ public partial class SideNavItem : UserControl
 
     private void AnimateBrush(SolidColorBrush brush, Color target, ref Color? playingTarget, bool animate)
     {
-        if (animate)
+        if (animate && Motion.Enabled)
         {
             // Re-issuing an identical animation restarts it from the live value and reads as
             // a flicker, so only begin when the target color actually changed.
@@ -194,9 +192,7 @@ public partial class SideNavItem : UserControl
             }
 
             playingTarget = target;
-            brush.BeginAnimation(
-                SolidColorBrush.ColorProperty,
-                new ColorAnimation(target, TransitionDuration) { EasingFunction = TransitionEase });
+            Motion.Animate(brush, target, TransitionDuration);
         }
         else
         {

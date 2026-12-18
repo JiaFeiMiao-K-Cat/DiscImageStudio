@@ -8,6 +8,7 @@ using System.Windows.Media.Animation;
 using System.Windows.Media.Effects;
 using System.Windows.Media.Imaging;
 using System.Windows.Media.Media3D;
+using DiscImageStudio.Controls;
 using DiscImageStudio.Services;
 using DiscImageStudio.ViewModels;
 
@@ -378,6 +379,13 @@ public partial class DesignView : UserControl
             return;
         }
 
+        if (!Motion.Enabled)
+        {
+            transform.BeginAnimation(TranslateTransform.YProperty, null);
+            transform.Y = target;
+            return;
+        }
+
         transform.BeginAnimation(
             TranslateTransform.YProperty,
             new DoubleAnimation(current, target, RowShiftDuration)
@@ -421,7 +429,7 @@ public partial class DesignView : UserControl
                 continue;
             }
 
-            if (animate && Math.Abs(transform.Y) > 0.5)
+            if (animate && Motion.Enabled && Math.Abs(transform.Y) > 0.5)
             {
                 transform.BeginAnimation(
                     TranslateTransform.YProperty,
@@ -517,7 +525,7 @@ public partial class DesignView : UserControl
     /// blinking it away, so the rows sliding back and the card leaving read as one motion.</summary>
     private void RetireGhost(FrameworkElement ghost, bool fade)
     {
-        if (!fade)
+        if (!fade || !Motion.Enabled)
         {
             DragOverlay.Children.Remove(ghost);
             return;

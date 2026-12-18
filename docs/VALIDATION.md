@@ -4,6 +4,10 @@
 
 ## 本地验证
 
+在 Windows 上运行 `dotnet run --project tests/DiscImageStudio.ArchitectureTests -c Release -- --test-ux`，检查 WPF 动画停止后的位置、面板反向折叠与内容调整、确认框重复点击、Esc 取消和窗口关闭。手动检查时，快速在主页与工程间切换，确认侧栏与页面停在正确位置。关闭系统动画或启用高对比度后，页面、提示条、保存描边和图层拖拽等动效应直接显示最终状态。
+
+The Windows `--test-ux` suite checks settled WPF positions, panel reversals and resizing, repeated confirmation clicks, Escape and window shutdown. Switch rapidly between Home and a project to verify that the sidebar and page settle in place. With animations disabled or high contrast enabled, pages, toasts, the save trail and layer drag should settle immediately.
+
 2026-12-02，介质识别回归通过 `--test-media-identification` 入口检查通用 CD 类型 `0x01` 的 CD-R／CD-RW 配置档归一化、容量与擦除确认，以及 IMAPI 列表缺项时的 BD-R 直接配置档识别。只读 CD、冲突或缺失的 CD 配置档、跨盘型组合和随机写入 BD-R 继续被拒绝。Release solution 构建零警告、零错误，专项回归、DVD 引擎 selftest 与完整 ArchitectureTests 均通过。设备替身只允许 GET CONFIGURATION 查询，未执行实盘刻录。
 
 English — `--test-media-identification` checks generic CD type resolution, blank/used CD capacity and erase consent, and direct BD-R profile identification when IMAPI omits the profile. Read-only, conflicting and cross-family media reports and random-writable BD-R remain rejected. The Release solution build has zero warnings/errors; the focused checks, DVD engine selftest and complete ArchitectureTests pass. The device substitute permits only GET CONFIGURATION; no physical burn was performed.
