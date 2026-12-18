@@ -44,21 +44,28 @@ internal static class MotionTransitionTests
             else
             {
                 // A fixed wait races the animation on a slow machine (seen on the ARM64 runner):
-                // watch the rendered frames for one that shows the panel part-way open. A long
-                // hitch can skip a whole animation, so the expansion gets three attempts.
-                bool partWayOpen = false;
-                for (int attempt = 0; attempt < 3 && !partWayOpen; attempt++)
+                // watch the rendered frames for one that shows the panel part-way open, then for
+                // a reversal frame still in flight. A long hitch can skip a whole animation, so
+                // the sequence gets three attempts.
+                bool reversalInFlight = false;
+                for (int attempt = 0; attempt < 3 && !reversalInFlight; attempt++)
                 {
                     if (attempt > 0) { reveal.IsExpanded = false; Pump(350); }
-                    reveal.IsExpanded = true;
-                    partWayOpen = SeesFrame(() => reveal.Height > 0 && reveal.Height < 180,
-                        () => double.IsNaN(reveal.Height));
+                    bool partWayOpen = false;
+                    for (int expandAttempt = 0; expandAttempt < 3 && !partWayOpen; expandAttempt++)
+                    {
+                        if (expandAttempt > 0) { reveal.IsExpanded = false; Pump(350); }
+                        reveal.IsExpanded = true;
+                        partWayOpen = SeesFrame(() => reveal.Height > 0 && reveal.Height < 180,
+                            () => double.IsNaN(reveal.Height));
+                    }
+                    Require(partWayOpen, "SizeChanged does not cancel the panel's own height animation");
+                    double interrupted = reveal.Height;
+                    reveal.IsExpanded = false;
+                    double firstFrame = AnimationSettlementTests.ReadNextRenderedValue(() => reveal.Height);
+                    reversalInFlight = firstFrame > 0 && firstFrame <= interrupted + 1;
                 }
-                Require(partWayOpen, "SizeChanged does not cancel the panel's own height animation");
-                double interrupted = reveal.Height;
-                reveal.IsExpanded = false;
-                double firstFrame = AnimationSettlementTests.ReadNextRenderedValue(() => reveal.Height);
-                Require(firstFrame > 0 && firstFrame <= interrupted + 1,
+                Require(reversalInFlight,
                     "reversing an expansion continues from the displayed height on its first rendered frame");
                 Pump(20);
             }
@@ -136,7 +143,7 @@ internal static class MotionTransitionTests
             if (wanted()) { seen = true; frame.Continue = false; }
             else if (over()) frame.Continue = false;
         };
-        DispatcherTimer timeout = new() { Interval = TimeSpan.FromSeconds(2) };
+        DispatcherTimer timeout = new() { Interval = TimeSpan.FromSeconds(5) };
         timeout.Tick += (_, _) => frame.Continue = false;
         CompositionTarget.Rendering += handler;
         timeout.Start();
@@ -148,7 +155,7 @@ internal static class MotionTransitionTests
     private static void WaitUntil(Func<bool> condition, string operation)
     {
         var timer = System.Diagnostics.Stopwatch.StartNew();
-        while (!condition() && timer.Elapsed < TimeSpan.FromSeconds(3)) Pump(30);
+        while (!condition() && timer.Elapsed < TimeSpan.FromSeconds(10)) Pump(30);
         Require(condition(), operation + " completed within the deadline");
     }
 

@@ -3,18 +3,16 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
-using System.Windows.Media.Animation;
 using DiscImageStudio.ViewModels;
 
 namespace DiscImageStudio.Controls;
 
-/// <summary>Top-right toast stack. Entrance runs from the item template's Loaded trigger;
-/// the exit is orchestrated here: the host subscribes to each toast's Closed event as its
-/// container is generated, plays the mirror of the entrance (slide out + fade), and the
-/// shell — which owns the collection — drops the item slightly later.</summary>
+/// <summary>Top-right toast stack. Entrance runs from the card's Loaded handler; the exit is
+/// orchestrated here: the host subscribes to each toast's Closed event as its container is
+/// generated, plays the mirror of the entrance (slide out + fade), and the shell — which owns
+/// the collection — drops the item slightly later.</summary>
 public partial class ToastHost : UserControl
 {
-    private static readonly Duration ExitDuration = new(TimeSpan.FromMilliseconds(200));
     private readonly HashSet<ToastItem> _exitHooked = [];
 
     public ToastHost()
@@ -38,6 +36,23 @@ public partial class ToastHost : UserControl
             toast.Action?.Invoke();
             toast.Close();
         }
+    }
+
+    private void ToastCard_Loaded(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Border card)
+        {
+            return;
+        }
+
+        if (card.RenderTransform is TranslateTransform slide)
+        {
+            slide.X = 24;
+            Motion.Animate(slide, TranslateTransform.XProperty, 0, Motion.Slow);
+        }
+
+        card.Opacity = 0;
+        Motion.Fade(card, 1, Motion.Base);
     }
 
     // Reading pauses: a hovered or keyboard-focused card holds its countdown and resumes
@@ -83,16 +98,11 @@ public partial class ToastHost : UserControl
             return;
         }
 
-        CubicEase easeIn = new() { EasingMode = EasingMode.EaseIn };
         if (card.RenderTransform is TranslateTransform slide)
         {
-            slide.BeginAnimation(
-                TranslateTransform.XProperty,
-                new DoubleAnimation(0, 24, ExitDuration) { EasingFunction = easeIn });
+            Motion.Animate(slide, TranslateTransform.XProperty, 24, Motion.Exit, exiting: true);
         }
 
-        card.BeginAnimation(
-            OpacityProperty,
-            new DoubleAnimation(1, 0, ExitDuration) { EasingFunction = easeIn });
+        Motion.Fade(card, 0, Motion.Exit, exiting: true);
     }
 }

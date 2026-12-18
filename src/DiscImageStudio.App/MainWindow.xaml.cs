@@ -560,10 +560,11 @@ public partial class MainWindow : Window
     /// <summary>A successful save acknowledges on the project header itself: one green
     /// segment runs once around the rounded header, its tail stretching with the Bezier
     /// speed of the head. The unsaved mark vanishing alongside is the durable signal; no
-    /// toast on top. If the header is hidden (collapsed sidebar) the lap is simply skipped.</summary>
+    /// toast on top. If the header is hidden (collapsed sidebar) or Windows animations are
+    /// off, the lap is simply skipped.</summary>
     private void PlayProjectSaveTrail()
     {
-        if (!_shell.IsProjectOpen || SidebarBorder.Visibility != Visibility.Visible
+        if (!Motion.Enabled || !_shell.IsProjectOpen || SidebarBorder.Visibility != Visibility.Visible
             || ProjectHeaderButton.Visibility != Visibility.Visible)
         {
             return;

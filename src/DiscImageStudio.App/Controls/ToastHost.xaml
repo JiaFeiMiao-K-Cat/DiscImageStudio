@@ -39,26 +39,11 @@
                             AutomationProperties.Name="{Binding Title}"
                             MouseEnter="ToastCard_MouseEnter" MouseLeave="ToastCard_MouseLeave"
                             GotKeyboardFocus="ToastCard_GotKeyboardFocus"
-                            LostKeyboardFocus="ToastCard_LostKeyboardFocus">
+                            LostKeyboardFocus="ToastCard_LostKeyboardFocus"
+                            Loaded="ToastCard_Loaded">
                         <Border.RenderTransform>
                             <TranslateTransform x:Name="Slide" X="24" />
                         </Border.RenderTransform>
-                        <Border.Triggers>
-                            <EventTrigger RoutedEvent="Border.Loaded">
-                                <BeginStoryboard>
-                                    <Storyboard>
-                                        <DoubleAnimation Storyboard.TargetName="Slide" Storyboard.TargetProperty="X"
-                                                         From="24" To="0" Duration="0:0:0.25">
-                                            <DoubleAnimation.EasingFunction>
-                                                <CubicEase EasingMode="EaseOut" />
-                                            </DoubleAnimation.EasingFunction>
-                                        </DoubleAnimation>
-                                        <DoubleAnimation Storyboard.TargetProperty="Opacity"
-                                                         From="0" To="1" Duration="0:0:0.25" />
-                                    </Storyboard>
-                                </BeginStoryboard>
-                            </EventTrigger>
-                        </Border.Triggers>
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />

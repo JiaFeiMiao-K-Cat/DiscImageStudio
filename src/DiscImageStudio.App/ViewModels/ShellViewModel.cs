@@ -14,6 +14,7 @@ using CommunityToolkit.Mvvm.Input;
 using DiscImageStudio.BluRay;
 using DiscImageStudio.Burning;
 using DiscImageStudio.Cd;
+using DiscImageStudio.Controls;
 using DiscImageStudio.Core;
 using DiscImageStudio.Dvd;
 using DiscImageStudio.Services;
@@ -1069,9 +1070,14 @@ public partial class ShellViewModel : ObservableObject
         ToastItem toast = new(_dispatcher, title, message, kind, timeout, actionLabel, action);
         // The toast host plays the exit animation on Closed; the drop from the stack
         // waits just past that animation so the card leaves visibly instead of vanishing.
+        // Reduced motion removes the card immediately.
         toast.Closed += async (_, _) =>
         {
-            await Task.Delay(220);
+            if (Motion.Enabled)
+            {
+                await Task.Delay(220);
+            }
+
             _toastStack.Remove(toast);
         };
         _toastStack.Push(toast);
