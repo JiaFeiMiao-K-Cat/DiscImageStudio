@@ -547,7 +547,7 @@ internal static class CdExtraBurnTests
 
     private static void TestUnreportedTaoFormats()
     {
-        foreach (string mode in new[] { "accept", "test-write", "reject-data", "ignore-audio", "ignore-test-bit", "inactive", "short-descriptor" })
+        foreach (string mode in new[] { "accept", "skip-readback", "test-write", "reject-data", "ignore-audio", "ignore-test-bit", "inactive", "short-descriptor" })
         {
             bool simulated = mode is "test-write" or "ignore-test-bit";
             var disc = new FakeTaoRecorder { TaoDataTypes = 0, RejectMode1 = mode == "reject-data",
@@ -562,13 +562,13 @@ internal static class CdExtraBurnTests
                 }
                 return response;
             }), null);
-            var request = Request(_ => DataContent(1000), testWrite: simulated);
+            var request = Request(_ => DataContent(1000), testWrite: simulated) with { VerifyPicture = mode != "skip-readback" };
             CdExtraBurnResult? result = null;
             Exception? error = null;
             try { result = WindowsImapiBurner.BurnCdExtra(session, request, new CdExtraProgressTracker(null, 1, 1), default); }
             catch (InvalidOperationException failure) { error = failure; }
-            if (mode is "accept" or "test-write")
-                Require(error is null && result?.VerifiedPictureSectors == (simulated ? 0 : 1000) && disc.DiscStatus == (simulated ? 0 : 2),
+            if (mode is "accept" or "skip-readback" or "test-write")
+                Require(error is null && result?.VerifiedPictureSectors == (simulated || !request.VerifyPicture ? 0 : 1000) && disc.DiscStatus == (simulated ? 0 : 2),
                     mode + " completes with an empty capability bitmap: " + error);
             else
                 Require(error is not null && disc.Writes.Count == 0 && disc.Tracks.Count == 0 && disc.DiscStatus == 0

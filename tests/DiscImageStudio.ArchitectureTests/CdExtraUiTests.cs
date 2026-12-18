@@ -26,7 +26,7 @@ internal static class CdExtraUiTests
         {
             TestProjectStore(directory);
             TestStateModes();
-        TestEditorMask();
+            TestEditorMask();
             TestPlannerAndOverlay(directory);
             Exception? error = null;
             Thread thread = new(() =>
@@ -570,6 +570,22 @@ internal static class CdExtraUiTests
             ProjectSession.ApplyToState(document, shell.State);
             shell.SelectWorkspace(Workspace.Design);
             shell.Design.LoadLayers(document.Layers);
+            Require(shell.Export.SavePackageCommand.CanExecute(null)
+                && !shell.Burn.BurnPackageCommand.CanExecute(null)
+                && !shell.Burn.ResumePictureCommand.CanExecute(null),
+                "saving is available without hardware but writing and recovery require a recorder");
+            shell.Burn.ConfirmChecked = true;
+            shell.Burn.CdExtraVerifyPicture = true;
+            Require(!shell.Burn.ConfirmChecked, "changing verification requires fresh confirmation");
+            foreach (var (page, name) in new (FrameworkElement, string)[]
+                { (new ExportView(shell.Export), "export-cd-extra"), (new BurnView(shell.Burn), "burn-cd-extra") })
+            {
+                Size size = new(1120, 1600);
+                page.Measure(size);
+                page.Arrange(new Rect(size));
+                page.UpdateLayout();
+                UiLayoutSnapshot.Save(page, name);
+            }
             ToneViewModel tone = shell.Design.Tone;
             await Until(() => tone.IsTonePreviewReady && tone.TonePreviewImage is not null && tone.HasMusicRegionOverlay,
                 tone, "CD-Extra bands");

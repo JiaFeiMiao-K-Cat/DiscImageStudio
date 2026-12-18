@@ -215,6 +215,8 @@ internal static class CdExtraPlanner
         string? folder = string.IsNullOrWhiteSpace(dataDirectory) ? null : dataDirectory.Trim();
         string label = string.IsNullOrWhiteSpace(volumeLabel) ? "CD_IMAGE" : volumeLabel.Trim();
         CdMusicTrackInfo[] tracks = plan.Tracks.Select(track => track.Info!).ToArray();
+        if (tracks.Any(track => track.Estimated || track.PcmOffset == 0))
+            throw new InvalidOperationException(L.T("音乐仍在转换为 CD 音频，请等转换完成后再试。"));
         long[] sectors = tracks.Select(track => track.RecordedSectors).ToArray();
         // PrepareAudio pins and verifies every file before the first WRITE; the producers
         // then read the samples through those handles, so neither an edit nor a changed

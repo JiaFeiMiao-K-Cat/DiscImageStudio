@@ -112,6 +112,10 @@ public partial class BurnViewModel : ObservableObject
         RefreshDevicesCommand = new RelayCommand(() => _ = RefreshDevicesAsync(), () => !_shell.IsBusy);
         RefreshSpeedsCommand = new RelayCommand(() => _ = RefreshWriteSpeedsAsync(), () => !_shell.IsBusy);
         StartBurnCommand = new AsyncRelayCommand(() => StartStreamBurnAsync(), CanStartBurn);
+        BurnPackageCommand = new AsyncRelayCommand(() => StartStreamBurnAsync(package: true),
+            () => IsCdExtraBurn && CanStartBurn());
+        ResumePictureCommand = new AsyncRelayCommand(() => StartStreamBurnAsync(resume: true),
+            () => IsCdExtraBurn && !CdExtraTestWrite && IsSetupEnabled && SelectedDevice is not null);
         CancelBurnCommand = new RelayCommand(CancelStreamBurn, () => IsBurnRunning);
         _shell.BusyChanged += () =>
         {
@@ -191,6 +195,12 @@ public partial class BurnViewModel : ObservableObject
 
     public IAsyncRelayCommand StartBurnCommand { get; }
 
+    public IAsyncRelayCommand BurnPackageCommand { get; }
+    public IAsyncRelayCommand ResumePictureCommand { get; }
+
+    [ObservableProperty] private bool _cdExtraVerifyPicture;
+    partial void OnCdExtraVerifyPictureChanged(bool value) => InvalidateConfirmation();
+
     public RelayCommand CancelBurnCommand { get; }
 
     public bool IsSetupEnabled => !_shell.IsBusy && !_isPreparingBurn;
@@ -228,7 +238,7 @@ public partial class BurnViewModel : ObservableObject
     public bool IsCdRgbk => !UseCalibrationPattern && _shell.CurrentProject?.IsCd == true && _state.CdUseRgbk;
 
     private bool IsCdRgbkAvailable => CdRgbkProject.IsAvailable(_shell.CurrentProject, _state);
-    public bool ShowCdRgbkMode => !UseCalibrationPattern && _shell.CurrentProject?.IsCd == true;
+    public bool ShowCdRgbkMode => !_state.CdExtraEnabled && !UseCalibrationPattern && _shell.CurrentProject?.IsCd == true;
     public bool CanEditCdRgbkMode => IsSetupEnabled && (IsCdRgbk || IsCdRgbkAvailable);
     public bool ShowCdRgbkHint => IsCdRgbk || !IsCdRgbkAvailable;
 
@@ -298,7 +308,7 @@ public partial class BurnViewModel : ObservableObject
         ? OpticalBurnMediaKind.BluRayData
         : IsDvdBurn
             ? OpticalBurnMediaKind.DvdData
-            : !UseCalibrationPattern && !string.IsNullOrWhiteSpace(_state.CdDataDirectory)
+            : !UseCalibrationPattern && !IsCdExtraBurn && !string.IsNullOrWhiteSpace(_state.CdDataDirectory)
                 ? OpticalBurnMediaKind.CdData : OpticalBurnMediaKind.CdAudio;
 
     /// <summary>Device→speeds→confirm gating: not busy, device chosen, checkbox ticked.</summary>
@@ -557,6 +567,8 @@ public partial class BurnViewModel : ObservableObject
     private void UpdateActionState()
     {
         StartBurnCommand.NotifyCanExecuteChanged();
+        BurnPackageCommand.NotifyCanExecuteChanged();
+        ResumePictureCommand.NotifyCanExecuteChanged();
         OnPropertyChanged(nameof(StartBurnDisabledReason));
     }
 
@@ -757,7 +769,7 @@ public partial class BurnViewModel : ObservableObject
             + $" · {speed.GetMegabytesPerSecond(mediaKind):0.0} MB/s{rotation}";
     }
 
-    private async Task StartStreamBurnAsync()
+    private async Task StartStreamBurnAsync(bool resume = false, bool package = false)
     {
         if (_shell.IsBusy || _isPreparingBurn)
         {
@@ -775,6 +787,30 @@ public partial class BurnViewModel : ObservableObject
             if (SelectedDevice is not OpticalBurnDevice device)
             {
                 throw new ArgumentException(L.T("请选择刻录机。"));
+            }
+
+            if (resume)
+            {
+                if (!IsCdExtraBurn || CdExtraTestWrite || _opticalDiscBurner is not ICdExtraBurner burner) return;
+                string? path = _shell.Dialogs?.PickCdExtraCheckpoint();
+                if (path is null || !await _shell.ConfirmAsync(L.T("图案断点续写与校验"),
+                    device.DisplayName + "\n" + path + "\n\n" + L.T("确认原盘与已写数据后续写缺失部分。已封盘时只读校验。"),
+                    L.T("继续")) || _shell.IsBusy || SelectedDevice != device || !IsCdExtraBurn || CdExtraTestWrite) return;
+                ownsBusyState = true;
+                _shell.SetBusy(true);
+                IsBurnRunning = true;
+                var recoveryCancellation = _burnCancellation = new CancellationTokenSource();
+                _shell.BeginDockJob(L.T("图案断点续写与校验"), determinate: true);
+                var recoveryProgress = new Progress<OpticalBurnProgress>(p =>
+                {
+                    if (_burnCancellation != recoveryCancellation) return;
+                    _shell.ReportDockJob(p.Message, p.Fraction * 100);
+                    if (p.Stage is "diagnostic" or "reconnect" or "finalize" or "complete") _shell.AppendLog(p.Message + "\n");
+                });
+                long sectors = await burner.ResumeCdExtraPictureAsync(device.Id, path, recoveryProgress, recoveryCancellation.Token);
+                _shell.CompleteDockJob(L.T("图案读回校验通过") + $" · {sectors:N0}");
+                _shell.ShowToast(L.T("图案读回校验通过"), device.DisplayName, ToastKind.Success);
+                return;
             }
 
             if (!ConfirmChecked)
@@ -827,6 +863,52 @@ public partial class BurnViewModel : ObservableObject
             if (rgbkOptions is not null && !capacity.SupportsDvdLayout(rgbkOptions.TotalSectors, rgbkOptions.OutputSectors))
                 throw new ArgumentException(L.T("DvdRgbk.MediaRequired"));
             BluRayRewritablePreparation? bluRayPreparation = capacity.BluRayRewritablePreparation;
+            if (package)
+            {
+                if (!IsCdExtraBurn || _opticalDiscBurner is not ICdExtraBurner) return;
+                string? path = _shell.Dialogs?.PickOpen(L.T("Extra.BurnPackage"),
+                    L.T("Extra.Package") + "|" + CdExtraPackage.ManifestName);
+                if (path is null || !string.Equals(Path.GetFileName(path), CdExtraPackage.ManifestName,
+                    StringComparison.OrdinalIgnoreCase)) return;
+                string directory = Path.GetDirectoryName(path)!;
+                bool simulate = CdExtraTestWrite;
+                bool verify = CdExtraVerifyPicture;
+                var loaded = await Task.Run(() => CdExtraPackage.Load(directory));
+                if (preparationRevision != _burnPreparationRevision || !ConfirmChecked || _shell.IsBusy) return;
+                string summary = $"{path}\n{device.DisplayName} · {selectedWriteSpeed.DisplayName}\n"
+                    + string.Join("\n", loaded.Tracks.Select((track, index) => $"{index + 1}. {track.Title}"));
+                if (!await _shell.ConfirmAsync(L.T("Extra.BurnPackage"), summary + "\n\n"
+                    + L.T(simulate ? "Xaml.CdExtraTestWrite" : "Extra.PackageWarning"), L.T("确认刻录"))
+                    || _shell.IsBusy || preparationRevision != _burnPreparationRevision || !ConfirmChecked) return;
+                ownsBusyState = true;
+                _shell.SetBusy(true);
+                var operation = new CancellationTokenSource();
+                _burnCancellation = operation;
+                IsBurnRunning = true;
+                _shell.BeginDockJob(L.T("Extra.BurnPackage"), determinate: false);
+                Progress<string> log = new(message => _shell.AppendLog(message + "\n"));
+                var prepared = await StaWorker.RunAsync(() =>
+                {
+                    var current = CdExtraPackage.Load(directory);
+                    if (!current.Tracks.SequenceEqual(loaded.Tracks) || current.ArtworkSha256 != loaded.ArtworkSha256
+                        || current.Geometry != loaded.Geometry || current.Tone != loaded.Tone)
+                        throw new InvalidDataException(L.T("刻录来源或选项已变化，请重新确认后开始。"));
+                    return current.CreateBurnRequest(directory, device.Id, selectedWriteSpeed.Speed,
+                        operation.Token, ((IProgress<string>)log).Report);
+                });
+                operation.Token.ThrowIfCancellationRequested();
+                _shell.BeginBurnDockJob(OpticalBurnMediaKind.CdAudio, prepared.PredictedTotalBytes);
+                var progressReport = new Progress<OpticalBurnProgress>(p =>
+                {
+                    if (_burnCancellation == operation) _shell.ReportBurnProgress(p, operation.IsCancellationRequested);
+                });
+                await ((ICdExtraBurner)_opticalDiscBurner).BurnCdExtraAsync(prepared with
+                {
+                    TestWrite = simulate, EjectOnSuccess = ejectOnSuccess, VerifyPicture = verify,
+                }, progressReport, operation.Token);
+                _shell.CompleteDockJob(L.T(simulate ? "模拟写入完成" : "完成：流式刻录 ") + " " + path);
+                return;
+            }
             if (calibration)
             {
                 CalibrationTarget target = _shell.Calibration.Target
@@ -991,7 +1073,7 @@ public partial class BurnViewModel : ObservableObject
                         return (CdExtraPlanner.CreateBurnRequest(compositePath, parameters, extra, dataDirectory, volumeLabel,
                             filesAtOuterRing, tone, device.Id, speed, testWrite), extra);
                     });
-                    cdExtraRequest = prepared.Request;
+                    cdExtraRequest = prepared.Request with { VerifyPicture = CdExtraVerifyPicture };
                     CdExtraLayout layout = prepared.Plan.Layout!;
                     contentDescription = L.F($"CD-Extra · 第 1 区段 {music.Count} 首音乐（{CdMusicViewModel.FormatDuration(prepared.Plan.MusicDuration)}）")
                         + L.F($" · 第 2 区段图片预计从 LBA {layout.Session2StartLba:N0} 开始，约占盘面 {layout.PictureAreaFraction:P0}")

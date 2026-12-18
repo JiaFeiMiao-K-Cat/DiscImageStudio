@@ -5,6 +5,8 @@
 ### 中文
 
 - WPF 页面和侧栏切换时平滑过渡。快速反向展开或收起面板时从当前位置继续，确认框退出期间忽略重复点击。关闭 Windows 动画或启用高对比度时，上述过渡以及提示条、保存描边和图层拖拽位移会直接显示最终状态。
+- 在现有 WPF 设计、导出和刻录页集成实验性 CD-Extra。音乐在第一区段，图案数据轨在第二区段。画布按音乐、区段间隔和文件位置压暗不可绘制范围。支持导出第二区段 ISO、保存基础刻录包、模拟写入、图案续写和可选读回。详见 [CD 音频兼容性](docs/CD_AUDIO_COMPATIBILITY.md)。
+
 - 修复铼德 E 时代 DVD-R 的可写扇区数高于工程输出时无法彩色刻录的问题（#452）。威宝 43438 / 43480 的 CD 彩色刻录在盘种和 ATIP 引入地址匹配时可接受不同的引出地址。确认窗口会提示容量差异，锁盘后会复核实盘 ATIP。
 - 设置页新增「盘面分辨率」。CD、DVD 和蓝光导出与刻录默认使用 8192 × 8192，可选 16384 × 16384（16K）。生成时按图层尺寸重新读取原图，CD 和 DVD 的 RGBK 彩色绘图按合成图原始分辨率采样。
 - 从上游 Issue 与 Discussions「贡献参数」区收录 18 套同时提供 MID 与圈码的参数：4 套 CD、12 套 DVD 与 2 套蓝光，包括惠普、联想、PHILIPS、SONY、香蕉、RONEVER、VPL、Mr.DATA、徕德、威宝、三菱与铼德等盘片。
@@ -17,6 +19,8 @@
 ### English
 
 - WPF pages and the project sidebar now slide into place. Panels reverse from their current height, and confirmation dialogs ignore repeated clicks while closing. With Windows animations off or high contrast on, these transitions plus toasts, the save trail and layer-drag movement settle immediately.
+- Add experimental CD-Extra to the existing WPF workflow. Design around music, session gaps and file bands, export the second-session ISO or a basic package, simulate writes and recover or verify the picture track. See [CD audio compatibility](docs/CD_AUDIO_COMPATIBILITY.md).
+
 - Fixed color burning on Ritek E-Series DVD-R when the drive reports more free sectors than the project needs (#452). Verbatim 43438 and 43480 CD color burns now accept different lead-out addresses when the disc type and ATIP lead-in match. The confirmation shows capacity differences, and the burner rechecks the observed ATIP after locking the tray.
 - Added a disc artwork resolution setting for CD, DVD and Blu-ray export and burning. The default is 8192 × 8192, with an optional 16384 × 16384 (16K) canvas. Output uses the original bitmap at the layer’s target size, and CD and DVD RGBK artwork uses the full composite resolution.
 - Collected 18 measured parameter sets from the upstream Issues and Discussions "Contribute parameters" area that provide both MID and inner ring code: 4 CD, 12 DVD, and 2 Blu-ray presets covering HP, Lenovo, PHILIPS, SONY, Banana, RONEVER, VPL, Mr.DATA, ARITA, Verbatim, Mitsubishi, and RITEK media.
@@ -73,10 +77,6 @@
 - Windows 便携版启用单文件压缩，减小 EXE 下载体积。CI 单独运行耗时的标定边界测试，并合并重复的 DVD 校验。
 - 新增巴西葡萄牙语 README 和英文标定指南及教程。
 
-- 新增 CD-Extra（音乐 + 图片）：音乐写在内圈第 1 区段，图片作为第 2 区段的 Mode 1 数据轨写在外圈，音频 CD 机只播放第 1 区段。设计页新增「音乐（CD-Extra）」卡片，可添加或拖入 44.1 kHz、16 位、立体声 PCM WAV（含 WAVE_FORMAT_EXTENSIBLE 封装；原样写入，不转码），调整顺序，并显示时长以及音乐区、区段间隔和图片区的半径与面积占比；画布、影调和预览页标出音乐区与间隔。
-- CD-Extra 导出与命令行：导出页生成第 2 区段 ISO（ISO9660/Joliet 使用整盘绝对 LBA）和 `.iso.json`，可填写外部刻录后实测的第 2 区段起点；`cd-generate`、`cd-preview-warp` 新增 `--music` 与 `--session2-start-lba`（接受 `cdrecord -msinfo` 的原样输出）。含音乐的工程保存可选的 `cdExtra` 字段并写为 schemaVersion 3，旧版本会提示版本不受支持；其他工程仍为 schemaVersion 2。
-- CD-Extra 程序内刻录（实验性）：用 Track-at-Once 先写入并关闭音乐区段，再按光驱报告的第 2 区段起点生成图片并封盘，可先做不改变盘片的模拟写入。已实刻一张盘并在三台 CD 机上播放正常（总时间显示为 79:59，不影响播放），目前只有一台刻录机的结果。
-
 ### English
 
 - Streaming burns can quick-erase a used CD-RW after confirmation. Recording resumes after the app verifies that the disc is blank and writable. The workflow was tested on physical media.
@@ -99,10 +99,6 @@
 - DVD compatibility (experimental) now uses WriteSafe from #188 with three selectable levels. Enabling the option defaults to level 1. DVD export, streaming burns and new calibration targets use the selection, while existing targets and images retain their original recipe. Stronger settings can reduce dark-area contrast or leave a brightness change at the zone boundaries.
 - Enabled single-file compression to reduce the download size of Windows portable EXEs. CI runs slow calibration boundary tests separately and consolidates duplicate DVD checks.
 - Added a Brazilian Portuguese README and English calibration guide and tutorial.
-
-- Add CD-Extra (music + picture): the music goes into session 1 on the inner rings and the picture becomes the Mode 1 data track of session 2 on the outer rings, so audio CD players play session 1 only. The design page gains a "Music (CD-Extra)" card that adds 44.1 kHz 16-bit stereo PCM WAV files, also in the WAVE_FORMAT_EXTENSIBLE container, by button or drag and drop (written unchanged, never transcoded), reorders them, and shows the lengths plus the radius and area share of the music, the session gap and the picture. The canvas, tone and preview pages mark the music and the gap.
-- CD-Extra export and command line: the export page writes the session 2 ISO (ISO 9660/Joliet with whole-disc absolute LBAs) and its `.iso.json`, and accepts a measured session 2 start for music burned elsewhere. `cd-generate` and `cd-preview-warp` gain `--music` and `--session2-start-lba` (which also takes raw `cdrecord -msinfo` output). Projects with music store an optional `cdExtra` field and are written as schemaVersion 3, which older builds report as unsupported; all other projects stay at schemaVersion 2.
-- In-app CD-Extra burning (experimental): Track-at-Once writes and closes the music session, then the picture is generated for the session 2 start the recorder reports and the disc is closed. An optional test write leaves the disc unchanged. One disc has been burned and plays on three CD players (they show a total time of 79:59, which does not affect playback); this is the result of a single recorder so far.
 
 ## [1.6.0] - 2026-11-15
 

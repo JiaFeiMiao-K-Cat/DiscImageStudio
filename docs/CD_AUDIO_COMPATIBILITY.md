@@ -23,7 +23,17 @@ English: the data-only DAO adapter replaces audio ADR3/ISRC with complete ADR1 p
 
 ## CD-Extra（音乐 + 图片）
 
-CD 工程在设计页的「音乐（CD-Extra）」卡片中选择「音乐 + 图片」并添加 WAV 音乐后，按增强型 CD（CD-Extra / Enhanced CD）布局：
+### Windows 桌面流程
+
+1. 设计页支持 WAV、MP3、FLAC、M4A、AAC 和 WMA，具体取决于本机解码器。兼容的 CD PCM WAV 直接使用。其他音乐先估算时长，正式导出或刻录时转换，再按实际长度重新规划。工程保存原路径，转换缓存位于本机用户的 `DiscImageStudio/MusicCache`。移动工程时请保留原曲。
+2. 中央画布使用原图。音乐、区段间隔、随盘文件与可绘制范围以外的区域被压暗，仍可编辑。遮罩不进入导出。右侧显示影调，成品在预览页查看。单轨 RGBK 与此模式互斥。
+3. 导出页可在所选文件夹中新建基础刻录包。包内含图案、音频和 `package.cdextra.json`。不支持附加文件、CD-TEXT、自定义曲间停顿或彩色区段扩展。含随盘文件请直接刻录或生成 ISO。
+4. 在 CD 工程启用 CD-Extra，进入刻录页，选择刻录机并勾选盘片确认。可直接写入当前工程，也可选择基础包的清单。使用刻录包时以包中音频和图案为准。请先用支持模拟写入的设备测试。实写时使用空白 CD-R 或已擦除的 CD-RW，写入中断可能损坏盘片。
+5. 图案读回校验可选。写入图案时若发生中断，请保留日志所示的断点文件和镜像，用原盘和原刻录机恢复。程序校验设备、盘片及已写内容，无法确认时停止。已封盘时恢复入口只做读回。
+
+### 布局与命令行
+
+CD 工程在设计页的「音乐（CD-Extra）」卡片中选择「音乐 + 图片」并添加音乐后，按增强型 CD（CD-Extra / Enhanced CD）布局：
 
 | 区域 | 位置 | 内容 |
 | --- | --- | --- |
@@ -39,7 +49,7 @@ CD 工程在设计页的「音乐（CD-Extra）」卡片中选择「音乐 + 图
 
 音乐要求：
 
-- 只接受 44.1 kHz、16 位、立体声 PCM 的 WAV（包括 WAVE_FORMAT_EXTENSIBLE 封装的 16 位 PCM），样本原样写入，不转码、不调整音量。其他格式请先用外部工具转换，例如 `ffmpeg -i in.flac -ar 44100 -ac 2 -sample_fmt s16 out.wav`。
+- 命令行只接受 44.1 kHz、16 位、立体声 PCM 的 WAV（包括 WAVE_FORMAT_EXTENSIBLE 封装的 16 位 PCM），样本原样写入，不转码、不调整音量。其他格式请先用外部工具转换，例如 `ffmpeg -i in.flac -ar 44100 -ac 2 -sample_fmt s16 out.wav`。
 - 最多 98 首，第 99 条轨道留给图片数据轨。用按钮或拖放一次添加的多个文件按文件名自然顺序排列（`2` 在 `10` 之前），之后可用上移／下移调整。
 - Track-at-Once 在曲目之间写入 2 秒（150 扇区）静音间隔，因此不能做无缝连续播放。每首长度向上取整到整扇区（1/75 秒）；不足 4 秒（300 扇区）的曲目在末尾补数字静音。
 - 不写入 CD-Text、ISRC 和 UPC/EAN。
@@ -53,7 +63,7 @@ CD 工程在设计页的「音乐（CD-Extra）」卡片中选择「音乐 + 图
 3. 「模拟写入」让光驱执行同样的写入命令但不改变盘片，也不关闭区段，可先用来确认光驱接受 Track-at-Once 与多区段设置。
 4. 中途取消、失败或断电可能使盘片报废；若第 1 区段已经关闭，音乐仍可在 CD 机播放。
 
-这一流程已实刻过一张盘：CD 机（Syitern R300）播放音乐正常，在第 1 首开头继续快退时停在 0:00，盘面图片的位置和方向与设计一致。水月雨梦想碟机2 上同样播放正常，曲目数量正确，倒退也播不到图片。之后在三台 CD 机（Syitern R300、索尼 D232 老式机、水月雨梦想碟机2）上逐项检查都正常，只有总时间显示为 79 分 59 秒而不是音乐长度，不影响播放，原因还没有确认。目前只有一台刻录机的结果，记录见 [VALIDATION.md](VALIDATION.md#实盘验证边界)。
+早期 #287 的实盘记录（不代表当前版本已实刻）：CD 机（Syitern R300）播放音乐正常，在第 1 首开头继续快退时停在 0:00，盘面图片的位置和方向与设计一致。水月雨梦想碟机2 上同样播放正常，曲目数量正确，倒退也播不到图片。之后在三台 CD 机（Syitern R300、索尼 D232 老式机、水月雨梦想碟机2）上逐项检查都正常，只有总时间显示为 79 分 59 秒而不是音乐长度，不影响播放，原因还没有确认。目前只有一台刻录机的结果，记录见 [VALIDATION.md](VALIDATION.md#实盘验证边界)。
 
 导出与外部刻录：导出页在 CD-Extra 模式下输出第 2 区段的 ISO 和同名 `.iso.json`。ISO 内所有地址都是整盘绝对 LBA（与 `mkisofs -C` 相同的约定），只有第 2 区段真正从生成时的地址开始，文件系统才可读、图片才不会旋转。「实测第 2 区段起点 LBA」留空时按预计起点生成（假设第 1 区段按 Track-at-Once 刻录）；用外部软件刻录时，先以 Track-at-Once 写入音乐并保持可追加，读取下一区段起点，填入该栏（或用 CLI 的 `--session2-start-lba`）后重新生成 ISO。两处都接受 `cdrecord -msinfo` 的原样输出，例如 `0,15055`。更换音乐或工程时该栏自动清空。下面以 cdrecord 为例，此流程尚未在实际光驱上验证：
 
@@ -72,7 +82,7 @@ cdrecord dev=设备 -tao -data session2.iso
 
 `--music` 用来计算音乐区长度，第 3 步必须使用与第 1 步相同的曲目和顺序。不给 `--session2-start-lba` 时使用预计起点，只适合预览。`cd-preview-warp` 同样接受这两个参数；预览页读回带 `cd-extra-v1` 元数据的 ISO 时，按其绝对起点投影到盘面。
 
-English: CD-Extra puts the music into session 1 on the inner rings (Track-at-Once audio, 2-second gaps, tracks padded to whole sectors and to at least 4 s) and the picture into a Mode 1 data track of session 2 on the outer rings; the 11,400 sectors between them (lead-out, lead-in, pre-gap) cannot be drawn. Only 44.1 kHz 16-bit stereo PCM WAV is accepted and copied verbatim. In-app burning closes session 1, reads the recorder's next writable address, and only then generates the picture ISO for that address, because a one-sector error rotates the picture by about 16–37°. Exported ISOs use absolute LBAs (the `mkisofs -C` convention); for external burning regenerate the ISO with `--session2-start-lba` set to the second value of `cdrecord -msinfo`. The in-app burner has produced one disc that plays on a CD player (recorded in VALIDATION.md); the external route has not been verified on a physical recorder yet.
+English: CD-Extra puts the music into session 1 on the inner rings (Track-at-Once audio, 2-second gaps, tracks padded to whole sectors and to at least 4 s) and the picture into a Mode 1 data track of session 2 on the outer rings; the 11,400 sectors between them (lead-out, lead-in, pre-gap) cannot be drawn. The CLI accepts 44.1 kHz 16-bit stereo PCM WAV. The Windows editor can also convert supported sources via Media Foundation. In-app burning closes session 1, reads the recorder's next writable address, and only then generates the picture ISO for that address, because a one-sector error rotates the picture by about 16–37°. Exported ISOs use absolute LBAs (the `mkisofs -C` convention); for external burning regenerate the ISO with `--session2-start-lba` set to the second value of `cdrecord -msinfo`. The in-app burner has produced one disc that plays on a CD player (recorded in VALIDATION.md); the external route has not been verified on a physical recorder yet.
 
 ## 推荐用法
 

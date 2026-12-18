@@ -646,5 +646,59 @@
     "tr": "Windows bu dosyanın kodunu çözemiyor ({0}): bir kod çözücü eksik olabilir veya dosya bozuk",
     "es": "Windows no puede descodificar este archivo ({0}): puede que falte un descodificador o que el archivo esté dañado",
     "cs": "Windows tento soubor nedokáže dekódovat ({0}): možná chybí dekodér, nebo je soubor poškozený"
+  },
+  "Extra.SavePackage": {
+    "zh-CN": "保存 CD Extra 刻录包…",
+    "en": "Save CD Extra package…",
+    "zh-TW": "儲存 CD Extra 燒錄套件…",
+    "ja": "CD Extra パッケージを保存…",
+    "tr": "CD Extra paketini kaydet…",
+    "es": "Guardar paquete de CD Extra…",
+    "cs": "Uložit balíček CD Extra…"
+  },
+  "Extra.PackageScope": {
+    "zh-CN": "刻录包需要音乐和图案。含随盘文件时，请直接刻录或导出 ISO。",
+    "en": "Packages require music and artwork. For additional files, burn directly or export an ISO.",
+    "zh-TW": "燒錄套件需要音樂和圖案。含附加檔案時，請直接燒錄或匯出 ISO。",
+    "ja": "音楽と画像が必要です。追加ファイルがある場合は直接書き込むか ISO に出力してください。",
+    "tr": "Paket için müzik ve resim gerekir. Ek dosyalar için doğrudan yazın veya ISO oluşturun.",
+    "es": "El paquete requiere música e imagen. Con archivos adicionales, grabe directamente o exporte una ISO.",
+    "cs": "Balíček vyžaduje hudbu a obrázek. Další soubory vypalte přímo nebo exportujte do ISO."
+  },
+  "Extra.BurnPackage": {
+    "zh-CN": "选择刻录包并刻录…",
+    "en": "Burn from package…",
+    "zh-TW": "選擇套件並燒錄…",
+    "ja": "パッケージから書き込む…",
+    "tr": "Paketten yaz…",
+    "es": "Grabar desde paquete…",
+    "cs": "Vypálit z balíčku…"
+  },
+  "Extra.Package": {
+    "zh-CN": "CD Extra 刻录包",
+    "en": "CD Extra package",
+    "zh-TW": "CD Extra 燒錄套件",
+    "ja": "CD Extra パッケージ",
+    "tr": "CD Extra paketi",
+    "es": "Paquete de CD Extra",
+    "cs": "Balíček CD Extra"
+  },
+  "Extra.PackageWarning": {
+    "zh-CN": "将使用所选刻录包中的音乐和图案写入空白光盘并封盘。中断可能使盘片报废。是否继续？",
+    "en": "Write the selected package’s music and artwork to a blank disc and finalize it? Interruption may ruin the disc.",
+    "zh-TW": "將把所選套件的音樂和圖案寫入空白光碟並封片。中斷可能損壞光碟。繼續嗎？",
+    "ja": "選択した音楽と画像を空のディスクに書き込み、ファイナライズしますか？ 中断するとディスクが使えなくなることがあります。",
+    "tr": "Paket boş diske yazılıp disk kapatılsın mı? Kesinti diski bozabilir.",
+    "es": "¿Grabar el paquete en un disco vacío y finalizarlo? Una interrupción puede inutilizar el disco.",
+    "cs": "Zapsat balíček na prázdný disk a uzavřít jej? Přerušení může disk zničit."
+  },
+  "Extra.NoDuration": {
+    "zh-CN": "无法读取音频时长。",
+    "en": "Cannot read audio duration.",
+    "zh-TW": "無法讀取音訊長度。",
+    "ja": "再生時間を読み取れません。",
+    "tr": "Süre okunamadı.",
+    "es": "No se pudo leer la duración.",
+    "cs": "Nelze načíst délku zvuku."
   }
 }

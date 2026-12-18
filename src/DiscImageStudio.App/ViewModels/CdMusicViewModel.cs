@@ -72,8 +72,7 @@ public sealed partial class CdMusicViewModel : ObservableObject
                 NotifyCommands();
         };
         _design.CdExtraPlanChanged += RefreshSummary;
-        CdMusicSources.Changed += () => System.Windows.Application.Current?.Dispatcher.BeginInvoke(
-            () => _state.CdMusicConversionRevision++);
+        SubscribeToMusicChanges(state);
         // CanEdit depends on the disc family; opening a CD project after a DVD/BD one must
         // enable the buttons even when the (empty) music list itself does not change.
         _design.PropertyChanged += (_, e) =>
@@ -82,6 +81,20 @@ public sealed partial class CdMusicViewModel : ObservableObject
                 NotifyCommands();
         };
         RebuildRows();
+    }
+
+    // The decoder queue is process-wide. Closed shells must not be kept alive by it.
+    private static void SubscribeToMusicChanges(DiscParametersState state)
+    {
+        var weak = new WeakReference<DiscParametersState>(state);
+        CdMusicSources.Changed += Refresh;
+        void Refresh()
+        {
+            if (weak.TryGetTarget(out var current))
+                Application.Current?.Dispatcher.BeginInvoke(() => current.CdMusicConversionRevision++);
+            else
+                CdMusicSources.Changed -= Refresh;
+        }
     }
 
     public DiscParametersState State => _state;

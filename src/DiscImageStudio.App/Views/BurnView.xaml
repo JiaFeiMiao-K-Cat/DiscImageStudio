@@ -97,6 +97,10 @@
                         <StackPanel>
                             <CheckBox Content="{loc:Text Xaml.CdExtraTestWrite}" IsChecked="{Binding CdExtraTestWrite}"
                                       IsEnabled="{Binding IsSetupEnabled}" />
+                            <CheckBox Content="{loc:Text Xaml.CdExtraVerifyPicture}" IsChecked="{Binding CdExtraVerifyPicture}"
+                                      IsEnabled="{Binding IsSetupEnabled}" Margin="0,8,0,0" />
+                            <Button Content="{loc:Text Xaml.CdExtraResumePicture}" Command="{Binding ResumePictureCommand}"
+                                    Style="{StaticResource CompactButton}" HorizontalAlignment="Left" Margin="0,8,0,0" />
                             <TextBlock Text="{loc:Text Xaml.CdExtraBurnHint}" Style="{StaticResource HintText}"
                                        Margin="0,6,0,0" TextWrapping="Wrap" />
                         </StackPanel>
@@ -172,6 +176,11 @@
                     <CheckBox Content="{loc:Text Xaml.IHaveInsertedTheCorrectDisc}"
                               IsChecked="{Binding ConfirmChecked}" Margin="0,14,0,0"
                               IsEnabled="{Binding IsSetupEnabled}" />
+                    <controls:VisibilityGate IsOpen="{Binding IsCdExtraBurn}">
+                        <Button Content="{loc:Text Extra.BurnPackage}" Command="{Binding BurnPackageCommand}"
+                                Style="{StaticResource CompactButton}" HorizontalAlignment="Left" Margin="0,8,0,0"
+                                ToolTipService.ShowOnDisabled="True" ToolTip="{Binding StartBurnDisabledReason}" />
+                    </controls:VisibilityGate>
                     <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
                         <!-- The disabled button names its missing precondition (device,
                              confirmation, running job) instead of staying silent. -->

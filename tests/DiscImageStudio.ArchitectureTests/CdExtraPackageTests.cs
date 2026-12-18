@@ -14,8 +14,17 @@ internal static class CdExtraPackageTests
     {
         string root = Path.Combine(Path.GetTempPath(), "cd-extra-package-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(root);
-        try { CheckPackage(root); }
-        finally { Directory.Delete(root, recursive: true); }
+        string cache = CdMusicSources.CacheDirectory;
+        try
+        {
+            CdMusicSources.CacheDirectory = Path.Combine(root, "cache");
+            CheckPackage(root);
+        }
+        finally
+        {
+            CdMusicSources.CacheDirectory = cache;
+            Directory.Delete(root, recursive: true);
+        }
         Console.WriteLine("cd-extra-package: manifest, measured ISO, README, track padding, source hashes and failed preparation passed");
     }
 

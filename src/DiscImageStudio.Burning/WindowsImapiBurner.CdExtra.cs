@@ -168,6 +168,7 @@ public sealed partial class WindowsImapiBurner : ICdExtraBurner
 
         tracker.Stage("complete", request.TestWrite
             ? "模拟写入完成：光驱接受了全部写入命令，盘片没有被改变。"
+            : !request.VerifyPicture ? "盘片已封盘，已跳过图案读回校验。"
             : $"盘片已封盘，图案轨全部 {result!.VerifiedPictureSectors:N0} 个扇区读回校验通过。");
         return result!;
     }
@@ -319,17 +320,20 @@ public sealed partial class WindowsImapiBurner : ICdExtraBurner
                 Set("finalize", "关闭第 2 区段并封盘（请等待完成）");
                 session.CloseSession(finalize: true);
                 finalized = true;
-                Set("verify", "盘片已封盘，正在读回校验整条图案轨");
-                tracker.Verify(0, data.Sectors);
-                session.VerifyPicture(reference!, start.NextWritableAddress, data.Sectors,
-                    done => tracker.Verify(done, data.Sectors), cancellationToken);
-                Diagnose($"图案校验通过：LBA {start.NextWritableAddress} 起的 {data.Sectors} 个扇区与源镜像逐字节一致。");
+                if (request.VerifyPicture)
+                {
+                    Set("verify", "盘片已封盘，正在读回校验整条图案轨");
+                    tracker.Verify(0, data.Sectors);
+                    session.VerifyPicture(reference!, start.NextWritableAddress, data.Sectors,
+                        done => tracker.Verify(done, data.Sectors), cancellationToken);
+                    Diagnose($"图案校验通过：LBA {start.NextWritableAddress} 起的 {data.Sectors} 个扇区与源镜像逐字节一致。");
+                }
             }
 
             Set("release", "释放刻录机");
             return new CdExtraBurnResult(request.DeviceId, trackStarts.AsReadOnly(), start.NextWritableAddress,
                 audioBase, dataBytes, timer.Elapsed, speed, request.TestWrite)
-            { VerifiedPictureSectors = finalized ? data.Sectors : 0 };
+            { VerifiedPictureSectors = finalized && request.VerifyPicture ? data.Sectors : 0 };
         }
         catch (Exception exception)
         {

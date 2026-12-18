@@ -87,6 +87,10 @@
                                              AutomationProperties.Name="{loc:Text Xaml.CdExtraMeasuredStart}" />
                                     <TextBlock Style="{StaticResource HintText}" Margin="0,4,0,0" TextWrapping="Wrap"
                                                Text="{Binding CdExtraSession2Hint}" />
+                                    <Button Content="{loc:Text Extra.SavePackage}" Command="{Binding SavePackageCommand}"
+                                            Style="{StaticResource CompactButton}" HorizontalAlignment="Left" Margin="0,8,0,0" />
+                                    <TextBlock Text="{loc:Text Extra.PackageScope}" Style="{StaticResource HintText}"
+                                               TextWrapping="Wrap" Margin="0,4,0,0" />
                                 </StackPanel>
                             </controls:VisibilityGate>
                             <controls:VisibilityGate IsOpen="{Binding ShowCdAudioEncoding}">

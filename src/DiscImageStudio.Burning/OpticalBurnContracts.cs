@@ -259,6 +259,8 @@ public sealed record CdExtraBurnRequest(
 {
     public bool EjectOnSuccess { get; init; }
 
+    public bool VerifyPicture { get; init; } = true;
+
     internal string? RecoveryRoot { get; init; }
     public const int MaximumAudioTracks = 98;
     /// <summary>Run-out blocks the recorder writes behind every Track-at-Once track.</summary>
