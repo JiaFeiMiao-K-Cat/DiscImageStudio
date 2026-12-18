@@ -26,6 +26,7 @@ internal static class CdExtraUiTests
         {
             TestProjectStore(directory);
             TestStateModes();
+        TestEditorMask();
             TestPlannerAndOverlay(directory);
             Exception? error = null;
             Thread thread = new(() =>
@@ -99,6 +100,20 @@ internal static class CdExtraUiTests
         Throws<InvalidDataException>(() => ProjectJsonStore.Validate(CdDocument(new ProjectCdExtraSettings(true,
             Enumerable.Range(0, 99).Select(index => new ProjectMusicTrack($"D:\\m\\{index}.wav")).ToArray()))),
             "more than 98 music tracks");
+    }
+
+    private static void TestEditorMask()
+    {
+        var mask = new DesignAreaMask(32, 57, [
+            new(52, 61), new(30, 34), new(39, 43), new(41, 45), new(44, 44)]);
+        Require(mask.DrawableRings().SequenceEqual([(34d, 39d), (45d, 52d)]),
+            "overlapping file bands do not unmask occupied sectors");
+        Require(!new DesignAreaMask(32, 57, [new(25, 60)]).DrawableRings().Any(),
+            "fully occupied area has no drawable annulus");
+        Require(!new DesignAreaMask(double.NaN, 57, null).DrawableRings().Any(),
+            "invalid guide data cannot reach WPF geometry");
+        var state = new DiscParametersState { CdUseRgbk = true, CdExtraEnabled = true };
+        Require(!state.CdUseRgbk && state.CdExtraEnabled, "extra disables single-track RGBK");
     }
 
     private static void TestStateModes()

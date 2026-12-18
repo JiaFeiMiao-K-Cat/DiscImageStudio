@@ -8,8 +8,8 @@ using DiscImageStudio.ViewModels;
 namespace DiscImageStudio.Controls;
 
 /// <summary>Direct-manipulation design canvas: millimetre coordinates centred on the disc,
-/// disc outline and content-ring guides, per-layer translate/rotate/scale rendering, a dim
-/// mask outside the content ring, and a selection frame with corner scale handles and a
+/// disc outline and content-ring guides, per-layer translate/rotate/scale rendering,
+/// occupied-region guides, and a selection frame with corner scale handles and a
 /// rotation handle. Selection state and layer data live in <see cref="DesignViewModel"/>;
 /// the canvas only edits the selected layer's transform properties.</summary>
 public class DiscDesignCanvas : FrameworkElement
@@ -24,6 +24,8 @@ public class DiscDesignCanvas : FrameworkElement
     private const double WheelZoomStep = 1.15;
 
     private DesignViewModel? _design;
+    private (Size Viewport, Point Center, double Scale, DesignAreaMask Area) _maskKey;
+    private PathGeometry? _maskGeometry;
     private System.Collections.Specialized.NotifyCollectionChangedEventHandler? _collectionHandler;
     private DragMode _dragMode;
     private Point _dragStartMm;
@@ -57,6 +59,7 @@ public class DiscDesignCanvas : FrameworkElement
     public DiscDesignCanvas()
     {
         ClipToBounds = true;
+        RenderOptions.SetBitmapScalingMode(this, BitmapScalingMode.HighQuality);
         Focusable = true;
         Cursor = Cursors.Arrow;
         DataContextChanged += (_, _) => AttachDesign();
@@ -173,6 +176,8 @@ public class DiscDesignCanvas : FrameworkElement
         }
 
         _collectionHandler = null;
+        _maskGeometry = null;
+        _maskKey = default;
         _design = null;
     }
 
@@ -292,63 +297,68 @@ public class DiscDesignCanvas : FrameworkElement
             DesignViewModel.DiscRadiusMm));
         Point center = ViewCenter;
 
-        DiscRenderCore.DrawDiscBody(drawingContext, center, discRadius, hubRadius);
+        // Use the same original images and stacking order as DesignComposer. The
+        // geometry remains live while the separate tone and preview jobs are running.
+        for (int index = _design.Layers.Count - 1; index >= 0; index--)
+            DrawLayer(drawingContext, _design.Layers[index]);
+
+        DrawDimMask(drawingContext, center, DesignAreaMask.From(_design));
         DiscRenderCore.DrawGuideCircles(drawingContext, center, discRadius, outerRadius, innerRadius);
+        drawingContext.DrawEllipse(null, new Pen(DiscTheme.Guide, 1), center, hubRadius, hubRadius);
         DiscRenderCore.DrawOriginCross(drawingContext, center, 5);
 
-        // Bottom-up: the layer list stores the panel order with index 0 on top, so painting
-        // walks it backwards to match what the exporter composites and the hit test selects.
-        for (int index = _design.Layers.Count - 1; index >= 0; index--)
-        {
-            DrawLayer(drawingContext, _design.Layers[index]);
-        }
-
-        DrawDimMask(drawingContext, center, outerRadius, innerRadius);
-
-        if (_design.SelectedLayer is { } selected)
-        {
-            DrawSelection(drawingContext, selected);
-        }
-
-        if (!_design.HasLayers)
-        {
-            DrawEmptyHint(drawingContext, center);
-        }
-
-        // Last, so no artwork or selection adorner can hide the guide.
-        if (_design.DataRegions is { } dataRegions)
-        {
-            DrawDataRegions(drawingContext, center, dataRegions);
-        }
-
+        foreach (var band in DesignGuideBand.From(_design))
+            DrawGuideBand(drawingContext, center, band);
         if (_design.CdExtraRings is { } rings)
         {
-            DrawCdExtraRings(drawingContext, center, rings);
+            double pictureOuter = ScreenLength(rings.PictureOuterMm);
+            drawingContext.DrawEllipse(null, new Pen(DiscTheme.Guide, 1), center, pictureOuter, pictureOuter);
         }
+
+        if (_design.SelectedLayer is { } selected)
+            DrawSelection(drawingContext, selected);
+
+        if (!_design.HasLayers)
+            DrawEmptyHint(drawingContext, center);
     }
 
-    /// <summary>CD-Extra guide: the music session (amber) covers the inner rings and the
-    /// recorder-written lead-out/lead-in gap (grey) separates it from the picture session.
-    /// Artwork under either ring is not burned, so both stay visible over the layers.</summary>
-    private void DrawCdExtraRings(DrawingContext context, Point center, DesignViewModel.CdExtraRingsMm rings)
+    // Upstream DrawDimMask: one viewport rectangle minus the writable annulus.
+    // Freeze and reuse the vector path while only a layer or its selection moves.
+    private void DrawDimMask(DrawingContext context, Point center, DesignAreaMask area)
     {
-        DrawAnnulus(context, center, rings.MusicInnerMm, rings.MusicOuterMm, DiscTheme.MusicRegion);
-        DrawAnnulus(context, center, rings.MusicOuterMm, rings.PictureInnerMm, DiscTheme.SessionGap);
-    }
-
-    private void DrawAnnulus(DrawingContext context, Point center, double innerMm, double outerMm, Brush brush)
-    {
-        double outer = ScreenLength(outerMm);
-        double inner = ScreenLength(innerMm);
-        if (outer <= inner || inner < 0)
+        var key = (RenderSize, center, ViewScale, area);
+        if (_maskGeometry is null || !_maskKey.Equals(key))
         {
-            return;
+            PathGeometry geometry = new() { FillRule = FillRule.EvenOdd };
+            geometry.Figures.Add(DiscRenderCore.RectangleFigure(new Rect(RenderSize)));
+            foreach (var (inner, outer) in area.DrawableRings())
+            {
+                geometry.Figures.Add(DiscRenderCore.CircleFigure(center, ScreenLength(outer)));
+                if (inner > 0)
+                    geometry.Figures.Add(DiscRenderCore.CircleFigure(center, ScreenLength(inner)));
+            }
+            geometry.Freeze();
+            _maskGeometry = geometry;
+            _maskKey = key;
         }
+        context.DrawGeometry(DiscTheme.Mask, null, _maskGeometry);
+    }
 
-        PathGeometry ring = new() { FillRule = FillRule.EvenOdd };
-        ring.Figures.Add(DiscRenderCore.CircleFigure(center, outer));
-        ring.Figures.Add(DiscRenderCore.CircleFigure(center, inner));
-        context.DrawGeometry(brush, null, ring);
+    private void DrawGuideBand(DrawingContext context, Point center, DesignGuideBand band)
+    {
+        double inner = ScreenLength(band.InnerMm);
+        double outer = ScreenLength(band.OuterMm);
+        if (!(inner >= 0 && outer > inner)) return;
+        Brush brush = band.Kind switch
+        {
+            GuideKind.Music => DiscTheme.MusicRegion,
+            GuideKind.SessionGap => DiscTheme.SessionGap,
+            _ => DiscTheme.DataRegion,
+        };
+        var edge = new Pen(brush, 1);
+        if (inner > 0 && band.Kind != GuideKind.SessionGap)
+            context.DrawEllipse(null, edge, center, inner, inner);
+        context.DrawEllipse(null, edge, center, outer, outer);
     }
 
     private void DrawLayer(DrawingContext context, DesignLayerViewModel layer)
@@ -402,42 +412,6 @@ public class DiscDesignCanvas : FrameworkElement
                 .ToArray();
             context.DrawGeometry(null, placeholderPen, PolygonGeometry(corners));
         }
-    }
-
-    /// <summary>The data-occupied zone as a theme-blue ring (DiscDataRegionBrush), painted
-    /// after every layer and adorner so the guide can never disappear under artwork.
-    /// Translucent fill, no border. Every occupied annulus from the real layout plan is
-    /// drawn independently, e.g. outer-ring files plus the inner filesystem metadata.</summary>
-    private void DrawDataRegions(DrawingContext context, Point center, IReadOnlyList<DesignViewModel.DataRegionMm> regions)
-    {
-        Brush brush = DiscTheme.DataRegion;
-        foreach (DesignViewModel.DataRegionMm region in regions)
-        {
-            double outer = ScreenLength(region.OuterRadiusMm);
-            double inner = ScreenLength(region.InnerRadiusMm);
-            if (outer <= 0 || inner < 0)
-            {
-                continue;
-            }
-
-            PathGeometry ring = new() { FillRule = FillRule.EvenOdd };
-            ring.Figures.Add(DiscRenderCore.CircleFigure(center, outer));
-            ring.Figures.Add(DiscRenderCore.CircleFigure(center, inner));
-            context.DrawGeometry(brush, null, ring);
-        }
-    }
-
-    /// <summary>Everything outside the content ring is dimmed with one EvenOdd path: the
-    /// canvas rectangle, the ring outer circle and the ring inner circle. The ring itself is
-    /// crossed twice (bright); the hub and the area past r1 are crossed once or three times
-    /// (dimmed).</summary>
-    private void DrawDimMask(DrawingContext context, Point center, double outerRadius, double innerRadius)
-    {
-        PathGeometry geometry = new() { FillRule = FillRule.EvenOdd };
-        geometry.Figures.Add(DiscRenderCore.RectangleFigure(new Rect(0, 0, ActualWidth, ActualHeight)));
-        geometry.Figures.Add(DiscRenderCore.CircleFigure(center, outerRadius));
-        geometry.Figures.Add(DiscRenderCore.CircleFigure(center, innerRadius));
-        context.DrawGeometry(DiscTheme.Mask, null, geometry);
     }
 
     private void DrawSelection(DrawingContext context, DesignLayerViewModel layer)
