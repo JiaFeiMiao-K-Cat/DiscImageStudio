@@ -1,0 +1,69 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- WinUI 3 front end. Only the UI is new: view models, services and engines come from the
+       WPF application assembly (DiscImageStudio.App) and the engine libraries unchanged. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.19041.0</TargetPlatformMinVersion>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <UseWinUI>true</UseWinUI>
+    <UseWPF>true</UseWPF>
+    <WindowsPackageType>None</WindowsPackageType>
+    <!-- An unpackaged app gets resources.pri (which maps ms-appx:///Microsoft.UI.Xaml/...
+         to the WinUI framework resources) only from the MSIX build tooling. -->
+    <EnableMsixTooling>true</EnableMsixTooling>
+    <ProjectPriFileName>resources.pri</ProjectPriFileName>
+    <ProjectPriIndexName>Application</ProjectPriIndexName>
+    <AppxPrependPriInitialPath>false</AppxPrependPriInitialPath>
+    <!-- Uses an installed Windows App Runtime 2.7 and a self-contained .NET runtime. -->
+    <WindowsAppSDKSelfContained>false</WindowsAppSDKSelfContained>
+    <!-- Program.Main finds the runtime itself (WindowsAppRuntimeBootstrap), with a log. -->
+    <WindowsAppSdkBootstrapInitialize>false</WindowsAppSdkBootstrapInitialize>
+    <WindowsAppSdkIncludeVersionInfo>true</WindowsAppSdkIncludeVersionInfo>
+    <!-- Satellite resources only for the app's own languages. -->
+    <SatelliteResourceLanguages>zh-Hans;zh-Hant;zh-CN;zh-TW;en;en-US;ja;ja-JP;tr;tr-TR;es;es-ES;cs;cs-CZ</SatelliteResourceLanguages>
+    <SelfContained>true</SelfContained>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <PlatformTarget>x64</PlatformTarget>
+    <EnableDefaultApplicationDefinition>false</EnableDefaultApplicationDefinition>
+    <EnableDefaultPageItems>false</EnableDefaultPageItems>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <AssemblyName>DiscImageStudio.WinUI</AssemblyName>
+    <RootNamespace>DiscImageStudio.WinUI</RootNamespace>
+    <StartupObject>DiscImageStudio.WinUI.Program</StartupObject>
+    <InformationalVersion>$(VersionPrefix)+winui</InformationalVersion>
+    <Title>Disc Image Studio (WinUI)</Title>
+    <Product>Disc Image Studio (WinUI)</Product>
+    <Company>Disc Image Studio</Company>
+    <Description>Disc Image Studio WinUI desktop interface.</Description>
+    <ApplicationIcon>../DiscImageStudio.App/Assets/DiscImageStudio.ico</ApplicationIcon>
+    <ApplicationManifest>../DiscImageStudio.App/app.manifest</ApplicationManifest>
+    <CetCompat>false</CetCompat>
+    <PublishTrimmed>false</PublishTrimmed>
+    <ValidateExecutableReferencesMatchSelfContained>false</ValidateExecutableReferencesMatchSelfContained>
+  </PropertyGroup>
+  <ItemGroup>
+    <Content Include="../DiscImageStudio.App/Assets/DiscImageStudio-256.png" Link="Assets/DiscImageStudio-256.png"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="$(ApplicationIcon)" Link="Assets/DiscImageStudio.ico"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" Version="2.7.0" />
+    <!-- Version constants for the bootstrapper that finds the installed 2.7 runtime. -->
+    <PackageReference Include="Microsoft.WindowsAppSDK.Runtime" Version="2.7.0" />
+    <ProjectReference Include="../DiscImageStudio.App/DiscImageStudio.App.csproj" />
+  </ItemGroup>
+  <!-- As in the WPF app: the DVD engine is hosted as a library; its standalone launcher is not shipped. -->
+  <Target Name="ExcludeHostedSolverLauncherFiles" BeforeTargets="_HandleFileConflictsForPublish">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)"
+          Condition="'%(ResolvedFileToPublish.RelativePath)' == 'DvdImageSolver.exe'
+              Or '%(ResolvedFileToPublish.RelativePath)' == 'DvdImageSolver'
+              Or '%(ResolvedFileToPublish.RelativePath)' == 'DvdImageSolver.deps.json'
+              Or '%(ResolvedFileToPublish.RelativePath)' == 'DvdImageSolver.runtimeconfig.json'" />
+    </ItemGroup>
+  </Target>
+</Project>
