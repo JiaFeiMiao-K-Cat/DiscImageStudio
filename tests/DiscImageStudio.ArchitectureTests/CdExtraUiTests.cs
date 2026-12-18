@@ -112,7 +112,7 @@ internal static class CdExtraUiTests
             "fully occupied area has no drawable annulus");
         Require(!new DesignAreaMask(double.NaN, 57, null).DrawableRings().Any(),
             "invalid guide data cannot reach WPF geometry");
-        var state = new DiscParametersState { CdUseRgbk = true, CdExtraEnabled = true };
+        var state = new DiscParametersState(Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".json")) { CdUseRgbk = true, CdExtraEnabled = true };
         Require(!state.CdUseRgbk && state.CdExtraEnabled, "extra disables single-track RGBK");
     }
 

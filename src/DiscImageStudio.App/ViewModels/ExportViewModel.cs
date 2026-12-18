@@ -342,6 +342,8 @@ public partial class ExportViewModel : ObservableObject
             return;
         }
 
+        if (_state.CdExtraEnabled)
+            await CdMusicSources.ResolveAllAsync(_state.CdMusicTracks);
         CdImageRequest request = CreateCdImageRequest(compositePath);
         bool cdExtra = request.MusicTracks is not null;
         string output = request.OutputPath;
@@ -360,7 +362,7 @@ public partial class ExportViewModel : ObservableObject
         string output = RequirePath(_state.CdOutputPath,
             cdExtra || _state.HasCdFiles ? L.T("请选择 CD ISO 输出位置。") : L.T("请选择 CD 音轨输出位置。"));
         if (cdExtra && !_state.HasCdMusic)
-            throw new ArgumentException(L.T("CD-Extra 需要至少一首音乐：请在设计页添加 WAV 音乐，或切换回“整盘图片”。"));
+            throw new ArgumentException(L.T("CD-Extra 需要至少一首音乐：请在设计页添加音乐，或切换回“整盘图片”。"));
         long? measuredSession2 = null;
         if (cdExtra && !string.IsNullOrWhiteSpace(CdExtraSession2StartLba))
         {
@@ -380,7 +382,7 @@ public partial class ExportViewModel : ObservableObject
             _state.CdInterleave, _state.CdWriteCue, _state.CdDataDirectory.Trim(),
             _state.ResolveVolumeLabel(OpticalDiscFamily.CompactDisc),
             _state.CdFilesAtOuterRing,
-            cdExtra ? _state.CdMusicTracks : null,
+            cdExtra ? CdMusicSources.ResolveAll(_state.CdMusicTracks) : null,
             measuredSession2);
     }
 

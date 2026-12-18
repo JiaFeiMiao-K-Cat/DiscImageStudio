@@ -17,6 +17,9 @@ public sealed record CdMusicTrackInfo(
     long FileLength,
     DateTime LastWriteTimeUtc)
 {
+    /// <summary>True for a container-duration estimate with no readable PCM range.</summary>
+    public bool Estimated { get; init; }
+
     public const int BytesPerSecond = 176_400;
 
     /// <summary>Whole sectors holding the PCM, without the four-second minimum.</summary>
