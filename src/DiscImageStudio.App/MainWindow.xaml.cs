@@ -579,7 +579,7 @@ public partial class MainWindow : Window
     /// changed. If the header is collapsed, the toast is the only readable surface left.</summary>
     private void PlayProjectUpdateCelebration()
     {
-        if (!_shell.IsProjectOpen || SidebarBorder.Visibility != Visibility.Visible
+        if (!Motion.Enabled || !_shell.IsProjectOpen || SidebarBorder.Visibility != Visibility.Visible
             || ProjectHeaderButton.Visibility != Visibility.Visible)
         {
             _shell.ShowToast(L.T("标定参数已应用"), L.T("本工程的参数已更新。"), ToastKind.Success);
@@ -597,7 +597,7 @@ public partial class MainWindow : Window
         ProjectUpdateShineTranslate.X = -band * 1.5;
         var sweep = new DoubleAnimation(-band * 1.5, width + band * 1.5, TimeSpan.FromMilliseconds(700))
         {
-            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseInOut },
+            EasingFunction = Motion.EaseInOut,
         };
         sweep.Completed += (_, _) =>
         {
@@ -795,9 +795,48 @@ public partial class MainWindow : Window
         }
     }
 
+    private bool? _sidebarOpen;
+    private int _sidebarVersion;
+
+    /// <summary>The project sidebar slides in from the window edge when a project opens and
+    /// back out when returning home. Its width is animated from the width on screen, so a
+    /// quick home → project → home reverses smoothly, and the final width is written as the
+    /// base value first so the end of the clock cannot snap back. The page column re-centres
+    /// with it every frame, keeping the page in the middle of the space beside the sidebar.</summary>
+    private void SetSidebarOpen(bool open)
+    {
+        if (_sidebarOpen == open) return;
+        bool first = _sidebarOpen is null;
+        _sidebarOpen = open;
+        SidebarBorder.IsEnabled = open;
+        int version = ++_sidebarVersion;
+        double full = (double)FindResource("SidebarWidth");
+        double from = SidebarBorder.Visibility == Visibility.Visible ? SidebarBorder.ActualWidth : 0;
+        SidebarBorder.BeginAnimation(WidthProperty, null);
+        SidebarBorder.Width = open ? full : 0;
+        SidebarGrid.Width = Math.Max(0, full - SidebarGrid.Margin.Left - SidebarGrid.Margin.Right - SidebarBorder.BorderThickness.Right);
+        SidebarGrid.HorizontalAlignment = HorizontalAlignment.Right;
+        if (open) SidebarBorder.Visibility = Visibility.Visible;
+        if (first || !Motion.Enabled || !IsLoaded || Math.Abs(from - SidebarBorder.Width) < 0.5)
+        {
+            SidebarBorder.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
+            return;
+        }
+
+        double distance = Math.Abs(SidebarBorder.Width - from) / full;
+        var clock = Motion.Create(from, SidebarBorder.Width,
+            new Duration(TimeSpan.FromMilliseconds(Math.Max(90, (open ? 260 : 200) * distance))), exiting: !open);
+        clock.Completed += (_, _) =>
+        {
+            if (version != _sidebarVersion) return;
+            if (!open) SidebarBorder.Visibility = Visibility.Collapsed;
+        };
+        SidebarBorder.BeginAnimation(WidthProperty, clock, HandoffBehavior.SnapshotAndReplace);
+    }
+
     private void UpdateProjectHeader()
     {
-        SidebarBorder.Visibility = _shell.IsProjectMode ? Visibility.Visible : Visibility.Collapsed;
+        SetSidebarOpen(_shell.IsProjectMode);
         UpdateDriveCardVisibility();
         UpdateJobDockVisibility();
         if (!_shell.IsProjectOpen)
@@ -1027,15 +1066,5 @@ public partial class MainWindow : Window
         }
     }
 
-    private static void PlayEntrance(UIElement page)
-    {
-        TranslateTransform translate = new(0, 8);
-        page.RenderTransform = translate;
-        page.BeginAnimation(
-            OpacityProperty,
-            new DoubleAnimation(0, 1, Motion.Base) { EasingFunction = Motion.EaseOut });
-        translate.BeginAnimation(
-            TranslateTransform.YProperty,
-            new DoubleAnimation(8, 0, Motion.Base) { EasingFunction = Motion.EaseOut });
-    }
+    private static void PlayEntrance(UIElement page) => Motion.Enter(page);
 }
