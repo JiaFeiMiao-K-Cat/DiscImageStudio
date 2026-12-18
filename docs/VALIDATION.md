@@ -1,5 +1,17 @@
 # 验证说明
 
+## CD-Extra
+
+Run on Windows with the .NET 10 SDK. No optical drive is needed.
+
+```powershell
+dotnet build DiscImageStudio.slnx -c Release
+dotnet run --project tests/DiscImageStudio.ArchitectureTests -c Release --no-build -- --test-cd-extra
+```
+
+The suite checks layout, project round trips, mask subtraction, metadata estimates, conversion, package integrity, test writes, readback and recovery with a simulated recorder. Set `DISC_IMAGE_STUDIO_UI_SNAPSHOTS` to a local directory for offscreen WPF captures. Hardware support must be checked separately.
+
+
 本页列出当前源码的可复现检查。自动化回归验证算法、文件布局和应用工作流；实际刻录效果仍取决于刻录机、固件与盘片。
 
 ## 本地验证

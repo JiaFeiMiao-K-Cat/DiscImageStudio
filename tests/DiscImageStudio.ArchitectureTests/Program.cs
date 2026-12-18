@@ -154,6 +154,16 @@ if (args is ["--test-data-region"])
     return;
 }
 
+if (args is ["--test-cd-extra"])
+{
+    CdExtraLayoutTests.Run();
+    CdExtraBurnTests.Run();
+    CdExtraPackageTests.Run();
+    CdMusicSourceTests.Run();
+    CdExtraUiTests.Run();
+    return;
+}
+
 if (args is ["--test-hybrid-parity"])
 {
     HybridDrawingParityTests.Run();
@@ -290,6 +300,11 @@ FilePlacementPreviewTests.Run();
 DesignComposerTests.Run();
 CdAudioCompatibilityTests.Run();
 CdParallelAudioTests.Run();
+CdExtraLayoutTests.Run();
+CdExtraBurnTests.Run();
+CdExtraPackageTests.Run();
+CdMusicSourceTests.Run();
+CdExtraUiTests.Run();
 CdDataImageTests.Run();
 VolumeLabelTests.Run();
 CdParallelDataTests.Run();

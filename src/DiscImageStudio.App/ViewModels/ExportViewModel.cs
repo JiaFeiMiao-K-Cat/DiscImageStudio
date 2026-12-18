@@ -34,6 +34,8 @@ public partial class ExportViewModel : ObservableObject
         _design = design;
         BrowseOutputCommand = new RelayCommand(BrowseOutput, () => !_shell.IsBusy);
         BrowseDataCommand = new RelayCommand(BrowseData, () => !_shell.IsBusy);
+        SavePackageCommand = new AsyncRelayCommand(SavePackageAsync, () =>
+            !_shell.IsBusy && IsCd && _state.CdExtraEnabled);
         GenerateCommand = new AsyncRelayCommand(GenerateAsync, () => !_shell.IsBusy
             && (!IsCdRgbk || IsCdRgbkAvailable)
             && (!IsDvdRgbk || IsDvdRgbkAvailable));
@@ -53,6 +55,7 @@ public partial class ExportViewModel : ObservableObject
         };
         _design.DesignEdited += UpdateSourceSummary;
         _design.CanvasChanged += UpdateSourceSummary;
+        _design.CdExtraPlanChanged += () => OnPropertyChanged(nameof(CdExtraSession2Hint));
         _design.CanvasChanged += RefreshOutputMode;
         _state.PropertyChanged += (_, args) =>
         {
@@ -60,7 +63,7 @@ public partial class ExportViewModel : ObservableObject
                 UpdateSourceSummary();
             if (args.PropertyName is nameof(DiscParametersState.DvdUseRgbk) or nameof(DiscParametersState.DvdDataDirectory)
                 or nameof(DiscParametersState.CdUseRgbk) or nameof(DiscParametersState.CdDataDirectory)
-                or nameof(DiscParametersState.BdUseDiffraction)
+                or nameof(DiscParametersState.BdUseDiffraction) or nameof(DiscParametersState.CdExtraEnabled)
                 or nameof(DiscParametersState.CdOutputPath) or nameof(DiscParametersState.CdSectors)
                 or nameof(DiscParametersState.CdUsableSectors) or nameof(DiscParametersState.CdInnerRadius)
                 or nameof(DiscParametersState.CdOuterRadius) or nameof(DiscParametersState.CdPitchLinear)
@@ -70,8 +73,28 @@ public partial class ExportViewModel : ObservableObject
                 or nameof(DiscParametersState.DvdPitchLinear) or nameof(DiscParametersState.DvdPitchQuadratic)
                 or nameof(DiscParametersState.DvdPitchCubic))
                 RefreshOutputMode();
+            // A measured start belongs to one burned music session; other music invalidates it.
+            if (args.PropertyName is nameof(DiscParametersState.CdMusicTracks))
+                CdExtraSession2StartLba = string.Empty;
+        };
+        // Only a real project switch (close/open/new) clears it: confirming the project settings
+        // re-raises CurrentProject for the same disc and must keep the typed value.
+        _shell.PropertyChanged += (_, args) =>
+        {
+            if (args.PropertyName is nameof(ShellViewModel.IsProjectOpen))
+                CdExtraSession2StartLba = string.Empty;
         };
     }
+
+    /// <summary>CD-Extra export only: where session 2 really starts on a disc whose music
+    /// session was written by other software (the second number of cdrecord -msinfo). Empty
+    /// uses the Track-at-Once prediction. Not saved: it describes one physical disc.</summary>
+    [ObservableProperty]
+    private string _cdExtraSession2StartLba = string.Empty;
+
+    public string CdExtraSession2Hint => _design.CdExtraPlan?.Layout is { } layout
+        ? L.F($"留空则按预计起点 LBA {layout.Session2StartLba:N0} 生成（假设第 1 区段按 Track-at-Once 刻录）。用其他软件刻录时，先刻录音乐区段并保持可追加，再填入 cdrecord -msinfo 输出的第二个数后重新生成。")
+        : L.T("留空则按预计起点生成（假设第 1 区段按 Track-at-Once 刻录）。用其他软件刻录时，先刻录音乐区段并保持可追加，再填入 cdrecord -msinfo 输出的第二个数后重新生成。");
 
     public bool IsCd => _shell.CurrentProject?.IsCd ?? true;
 
@@ -82,10 +105,10 @@ public partial class ExportViewModel : ObservableObject
     public bool CanEditBluRayDiffraction => !_shell.IsBusy;
     public bool IsCdRgbk => IsCd && _state.CdUseRgbk;
     private bool IsCdRgbkAvailable => CdRgbkProject.IsAvailable(_shell.CurrentProject, _state);
-    public bool ShowCdRgbkMode => _shell.CurrentProject?.IsCd == true;
+    public bool ShowCdRgbkMode => !_state.CdExtraEnabled && _shell.CurrentProject?.IsCd == true;
     public bool CanEditCdRgbkMode => !_shell.IsBusy && (IsCdRgbk || IsCdRgbkAvailable);
     public bool ShowCdRgbkHint => IsCdRgbk || !IsCdRgbkAvailable;
-    public bool ShowCdVolumeLabel => _state.HasCdFiles && !IsCdRgbk;
+    public bool ShowCdVolumeLabel => _state.UsesCdVolumeLabel && !IsCdRgbk;
     public bool ShowCdAudioEncoding => _state.IsCdAudioMode && !IsCdRgbk;
     public bool ShowCdCue => IsCdRgbk || _state.IsCdWaveOutput;
     public string CdOutputLabel => IsCdRgbk ? L.T("CdRgbk.WaveLabel") : _state.CdOutputLabel;
@@ -110,7 +133,7 @@ public partial class ExportViewModel : ObservableObject
     public string GenerateButtonText => IsBluRayDiffraction ? L.T("ColorArtwork.ExportAction")
         : IsDvdRgbk ? L.T("DvdRgbk.ExportAction")
         : IsCdRgbk ? L.T("CdRgbk.ExportAction")
-        : !IsCd || _state.HasCdFiles ? L.T("生成镜像") : L.T("生成音轨");
+        : !IsCd || _state.HasCdFiles || _state.CdExtraEnabled ? L.T("生成镜像") : L.T("生成音轨");
 
     /// <summary>The source card's jump into the project dialog, where the generation geometry
     /// is edited; every other workspace shows the same affordance for the same reason.</summary>
@@ -133,6 +156,7 @@ public partial class ExportViewModel : ObservableObject
     internal void Relocalize()
     {
         RefreshOutputMode();
+        OnPropertyChanged(nameof(CdExtraSession2Hint));
         UpdateSourceSummary();
     }
 
@@ -157,6 +181,7 @@ public partial class ExportViewModel : ObservableObject
         OnPropertyChanged(nameof(DvdRgbkHint));
         OnPropertyChanged(nameof(GenerateButtonText));
         GenerateCommand.NotifyCanExecuteChanged();
+        SavePackageCommand.NotifyCanExecuteChanged();
     }
 
     private void NotifyCommands()
@@ -164,6 +189,7 @@ public partial class ExportViewModel : ObservableObject
         BrowseOutputCommand.NotifyCanExecuteChanged();
         BrowseDataCommand.NotifyCanExecuteChanged();
         GenerateCommand.NotifyCanExecuteChanged();
+        SavePackageCommand.NotifyCanExecuteChanged();
         OnPropertyChanged(nameof(CanEditCdRgbkMode));
         OnPropertyChanged(nameof(CanEditDvdRgbkMode));
     }
@@ -193,9 +219,10 @@ public partial class ExportViewModel : ObservableObject
             if (PickCdRgbkOutput() is string wav)
                 _state.CdOutputPath = wav;
         }
-        else if (_state.HasCdFiles)
+        else if (_state.HasCdFiles || _state.CdExtraEnabled)
         {
-            string? iso = _shell.Dialogs?.PickSave(L.T("ISO 镜像|*.iso|所有文件|*.*"), ".iso", "cd-image.iso");
+            string? iso = _shell.Dialogs?.PickSave(L.T("ISO 镜像|*.iso|所有文件|*.*"), ".iso",
+                _state.CdExtraEnabled ? "cd-extra-session2.iso" : "cd-image.iso");
             if (iso is not null)
             {
                 _state.CdOutputPath = iso;
@@ -269,6 +296,53 @@ public partial class ExportViewModel : ObservableObject
         OnPropertyChanged(nameof(HasLayers));
     }
 
+    public IAsyncRelayCommand SavePackageCommand { get; }
+
+    private CdDiscParameters ReadCdGeometry()
+    {
+        CdDiscParameters parameters = new(
+            ParameterParser.ParsePositiveDouble(_state.CdInnerRadius, L.T("内半径")),
+            ParameterParser.ParsePositiveDouble(_state.CdOuterRadius, L.T("外半径")),
+            ParameterParser.ParsePositiveLong(_state.CdSectors, L.T("总扇区数")),
+            PitchLinear: ParameterParser.ParseDouble(_state.CdPitchLinear, L.T("相对一次项")),
+            PitchQuadratic: ParameterParser.ParseDouble(_state.CdPitchQuadratic, L.T("相对二次项")),
+            PitchCubic: ParameterParser.ParseDouble(_state.CdPitchCubic, L.T("相对三次项")),
+            UsableSectors: _state.GetUsableSectors(OpticalDiscFamily.CompactDisc));
+        parameters.Validate();
+        return parameters;
+    }
+
+    private async Task SavePackageAsync()
+    {
+        try
+        {
+            if (!_state.HasCdMusic || _state.HasCdFiles)
+                throw new ArgumentException(L.T("Extra.PackageScope"));
+            string? parent = _shell.Dialogs?.PickFolder(L.T("Extra.SavePackage"));
+            if (parent is null) return;
+            string directory = Path.Combine(parent, $"CD-Extra-{DateTime.Now:yyyyMMdd-HHmmss}");
+            string manifest = Path.Combine(directory, CdExtraPackage.ManifestName);
+            var geometry = ReadCdGeometry();
+            var tracks = _state.CdMusicTracks.ToArray();
+            var tone = _state.Tone;
+            long revision = _design.CompositeRevision;
+            string image = await _design.EnsureExportCompositeAsync();
+            if (revision != _design.CompositeRevision || !_state.CdExtraEnabled || _state.HasCdFiles
+                || !_state.CdMusicTracks.SequenceEqual(tracks) || geometry != ReadCdGeometry() || tone != _state.Tone)
+                throw new ArgumentException(L.T("刻录来源或选项已变化，请重新确认后开始。"));
+            await _shell.RunImageJobAsync(L.T("Extra.SavePackage"), manifest, (progress, token) =>
+            {
+                CdExtraPackage.Create(directory, image, tracks, geometry, tone,
+                    message => progress.Report(new("cd", "prepare", message)), token);
+                return new DiscImageResult(manifest);
+            });
+        }
+        catch (Exception exception)
+        {
+            _shell.ShowToast(L.T("任务未完成"), L.Error(exception), ToastKind.Error);
+        }
+    }
+
     private async Task GenerateAsync()
     {
         try
@@ -319,24 +393,48 @@ public partial class ExportViewModel : ObservableObject
             return;
         }
 
-        string output = RequirePath(_state.CdOutputPath,
-            _state.HasCdFiles ? L.T("请选择 CD ISO 输出位置。") : L.T("请选择 CD 音轨输出位置。"));
-        CdDiscParameters parameters = new(
-            ParameterParser.ParsePositiveDouble(_state.CdInnerRadius, L.T("内半径")),
-            ParameterParser.ParsePositiveDouble(_state.CdOuterRadius, L.T("外半径")),
-            ParameterParser.ParsePositiveLong(_state.CdSectors, L.T("总扇区数")),
-            PitchLinear: ParameterParser.ParseDouble(_state.CdPitchLinear, L.T("相对一次项")),
-            PitchQuadratic: ParameterParser.ParseDouble(_state.CdPitchQuadratic, L.T("相对二次项")),
-            PitchCubic: ParameterParser.ParseDouble(_state.CdPitchCubic, L.T("相对三次项")),
-            UsableSectors: _state.GetUsableSectors(OpticalDiscFamily.CompactDisc));
-        CdImageRequest request = new(compositePath, output, parameters, _state.Tone,
-            _state.CdInterleave, _state.CdWriteCue, _state.CdDataDirectory.Trim(),
-            _state.ResolveVolumeLabel(OpticalDiscFamily.CompactDisc),
-            _state.CdFilesAtOuterRing);
+        if (_state.CdExtraEnabled)
+        {
+            var tracks = _state.CdMusicTracks;
+            long revision = _design.CompositeRevision;
+            await CdMusicSources.ResolveAllAsync(tracks);
+            if (!IsCd || !_state.CdExtraEnabled || !ReferenceEquals(tracks, _state.CdMusicTracks)
+                || revision != _design.CompositeRevision || _shell.IsBusy)
+                throw new ArgumentException(L.T("刻录来源或选项已变化，请重新确认后开始。"));
+        }
+        CdImageRequest request = CreateCdImageRequest(compositePath);
+        bool cdExtra = request.MusicTracks is not null;
+        string output = request.OutputPath;
         if (await _shell.RunImageJobAsync(
-                _state.HasCdFiles ? L.T("正在生成 CD 数据盘 ISO…") : L.T("正在生成 CD 音轨…"),
+                cdExtra ? L.T("正在生成 CD-Extra 图片区段 ISO…")
+                    : _state.HasCdFiles ? L.T("正在生成 CD 数据盘 ISO…") : L.T("正在生成 CD 音轨…"),
                 output, (progress, token) => CdImageGenerator.Generate(request, progress, token), request.ToString()))
             _state.CdTrackPath = output;
+    }
+
+    /// <summary>The CD export request from the current state, validated: output path, music
+    /// for CD-Extra and the optional measured session 2 start.</summary>
+    internal CdImageRequest CreateCdImageRequest(string compositePath)
+    {
+        bool cdExtra = _state.CdExtraEnabled;
+        string output = RequirePath(_state.CdOutputPath,
+            cdExtra || _state.HasCdFiles ? L.T("请选择 CD ISO 输出位置。") : L.T("请选择 CD 音轨输出位置。"));
+        if (cdExtra && !_state.HasCdMusic)
+            throw new ArgumentException(L.T("CD-Extra 需要至少一首音乐：请在设计页添加音乐，或切换回“整盘图片”。"));
+        long? measuredSession2 = null;
+        if (cdExtra && !string.IsNullOrWhiteSpace(CdExtraSession2StartLba))
+        {
+            measuredSession2 = CdExtraLayout.TryParseSession2Start(CdExtraSession2StartLba, out long lba)
+                ? lba
+                : throw new ArgumentException(L.T("实测第 2 区段起点需要填写 LBA，即 cdrecord -msinfo 输出的第二个数。"));
+        }
+        CdDiscParameters parameters = ReadCdGeometry();
+        return new CdImageRequest(compositePath, output, parameters, _state.Tone,
+            _state.CdInterleave, _state.CdWriteCue, _state.CdDataDirectory.Trim(),
+            _state.ResolveVolumeLabel(OpticalDiscFamily.CompactDisc),
+            _state.CdFilesAtOuterRing,
+            cdExtra ? CdMusicSources.ResolveAll(_state.CdMusicTracks) : null,
+            measuredSession2);
     }
 
     private DiscImageResult ExportCdRgbk(string compositePath, string path, CdDiscParameters options, bool writeCue,
