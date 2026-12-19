@@ -441,7 +441,7 @@ static void TestDiscPresets()
 {
     DiscPresetJsonDocument builtIn = DiscPresetJsonStore.LoadBuiltIn();
     Equal(9, builtIn.CdPresets.Count, "built-in CD preset count");
-    Equal(23, builtIn.DvdPresets.Count, "built-in DVD preset count");
+    Equal(24, builtIn.DvdPresets.Count, "built-in DVD preset count");
     Equal(8, builtIn.BluRayPresets!.Count, "built-in Blu-ray preset count");
     Equal("zh-CN", builtIn.FallbackLanguage!, "built-in preset fallback language");
     True(
@@ -588,6 +588,13 @@ static void TestDiscPresets()
     Equal(0.0001962455822194293, philips.PitchQuadratic, "PHILIPS DVD+R quadratic pitch");
     Equal(-8.6683602888291885E-05, philips.PitchCubic, "PHILIPS DVD+R cubic pitch");
     True(philips.Contributor == "DBPolp", "PHILIPS DVD+R contributor is recorded");
+    DvdDiscPresetDefinition tsinghuaSiyu = builtIn.DvdPresets.Single(
+        value => value.Id == "tsinghua-siyu-dvd-plus-r-6849");
+    Equal(23.908303026749323, tsinghuaSiyu.InnerRadiusMm, "Tsinghua Siyu DVD+R inner radius");
+    Equal(57.962540084369564, tsinghuaSiyu.OuterRadiusMm, "Tsinghua Siyu DVD+R outer radius");
+    True(tsinghuaSiyu.Contributor == "limpidautumn", "Tsinghua Siyu DVD+R contributor is recorded");
+    True(tsinghuaSiyu.Description.Contains("CPDR47G-CSMWP03-6849 49B00026", StringComparison.Ordinal),
+        "Tsinghua Siyu DVD+R preserves the measured disc's ring code");
     DvdDiscPresetDefinition ritekDvd = builtIn.DvdPresets.Single(
         value => value.Id == "ritek-dvd-plus-r-e-series");
     Equal(2_295_104U, ritekDvd.TotalSectors, "Ritek DVD+R E-Series sectors");
