@@ -140,6 +140,13 @@ public partial class ShellViewModel : ObservableObject
     /// <summary>Installed by the window; opens ProjectDialogWindow modally. Null cancels.</summary>
     internal Func<ProjectDialogRequest, ProjectDialogResult?>? ShowProjectDialogHandler { get; set; }
 
+    /// <summary>An in-window project dialog can yield to the dispatcher while open.</summary>
+    internal Func<ProjectDialogRequest, Task<ProjectDialogResult?>>? ShowProjectDialogAsyncHandler { get; set; }
+
+    private Task<ProjectDialogResult?> ShowProjectDialogAsync(ProjectDialogRequest request)
+        => ShowProjectDialogAsyncHandler?.Invoke(request)
+            ?? Task.FromResult(ShowProjectDialogHandler?.Invoke(request));
+
     [ObservableProperty]
     private Workspace _currentWorkspace = Workspace.Home;
 
@@ -497,7 +504,7 @@ public partial class ShellViewModel : ObservableObject
             return;
         }
 
-        ProjectDialogResult? result = ShowProjectDialogHandler?.Invoke(
+        ProjectDialogResult? result = await ShowProjectDialogAsync(
             new ProjectDialogRequest(EditMode: false, preselectFamily, presetId));
         if (result is null)
         {
@@ -667,7 +674,7 @@ public partial class ShellViewModel : ObservableObject
             return;
         }
 
-        ProjectDialogResult? result = ShowProjectDialogHandler?.Invoke(
+        ProjectDialogResult? result = await ShowProjectDialogAsync(
             new ProjectDialogRequest(EditMode: true, PreselectFamily: CurrentProject!.Family));
         if (result is null)
         {

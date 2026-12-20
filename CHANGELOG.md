@@ -6,6 +6,7 @@
 
 - WPF 页面和侧栏切换时平滑过渡。快速反向展开或收起面板时从当前位置继续，确认框退出期间忽略重复点击。关闭 Windows 动画或启用高对比度时，上述过渡以及提示条、保存描边和图层拖拽位移会直接显示最终状态。
 - 修复铼德 E 时代 DVD-R 的可写扇区数高于工程输出时无法彩色刻录的问题（#452）。威宝 43438 / 43480 的 CD 彩色刻录在盘种和 ATIP 引入地址匹配时可接受不同的引出地址。确认窗口会提示容量差异，锁盘后会复核实盘 ATIP。
+- 新增可单独构建的 Windows x64 [WinUI 3 前端](src/DiscImageStudio.WinUI/README.md)。支持工程管理、设计、预览、导出、刻录和标定，与 WPF 共用工程格式和引擎。
 - 设置页新增「盘面分辨率」。CD、DVD 和蓝光导出与刻录默认使用 8192 × 8192，可选 16384 × 16384（16K）。生成时按图层尺寸重新读取原图，CD 和 DVD 的 RGBK 彩色绘图按合成图原始分辨率采样。
 - 蓝光彩色 ISO 导出和流式刻录改为每帧沿轨道分 28 段取样，减少细线丢失和斜边锯齿。纯色区域沿用原来的光栅模板。
 - CD 和 DVD 彩色绘图也改用帧内分段采样。CD 每帧按 28 个 F₂ 槽位取色，DVD 按每个有效载荷字取色。平坦区域保留原混色阈值和纹理相位。重新导出或直接刻录时自动生效。
@@ -23,6 +24,7 @@
 
 - WPF pages and the project sidebar now slide into place. Panels reverse from their current height, and confirmation dialogs ignore repeated clicks while closing. With Windows animations off or high contrast on, these transitions plus toasts, the save trail and layer-drag movement settle immediately.
 - Fixed color burning on Ritek E-Series DVD-R when the drive reports more free sectors than the project needs (#452). Verbatim 43438 and 43480 CD color burns now accept different lead-out addresses when the disc type and ATIP lead-in match. The confirmation shows capacity differences, and the burner rechecks the observed ATIP after locking the tray.
+- Added an optional [WinUI 3 desktop project](src/DiscImageStudio.WinUI/README.md) for Windows x64. It shares the WPF project format and engines for design, preview, export, burning and calibration.
 - Added a disc artwork resolution setting for CD, DVD and Blu-ray export and burning. The default is 8192 × 8192, with an optional 16384 × 16384 (16K) canvas. Output uses the original bitmap at the layer’s target size, and CD and DVD RGBK artwork uses the full composite resolution.
 - Blu-ray color ISO export and streamed burns now sample 28 positions along each recording frame to preserve thin lines and reduce jagged edges. Uniform areas retain the original grating templates.
 - CD and DVD color export and streaming now sample individual positions within each frame. CD samples 28 F₂ slots and DVD samples each payload word, preserving the dither threshold and grating phase in uniform areas.
