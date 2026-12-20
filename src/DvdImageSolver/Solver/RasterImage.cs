@@ -201,10 +201,11 @@ internal sealed class RasterImage
     }
 
     /// <summary>
-    /// Nearest-neighbour sampling for SIMD coordinates. Points close to a pixel
-    /// decision or image edge are recomputed with the original scalar trig.
+    /// Nearest-neighbour sampling for SIMD or bounded tangent coordinates.
+    /// Fall back when the error interval reaches a pixel decision or image edge.
     /// </summary>
-    internal bool TrySampleBinaryDisc(double xMm, double yMm, double outerRadiusMm, out PixelSample sample)
+    internal bool TrySampleBinaryDisc(double xMm, double yMm, double outerRadiusMm, out PixelSample sample,
+        double positionMarginMm = 0)
     {
         sample = default;
         double scale = (Math.Min(Width, Height) - 1) / (2.0 * outerRadiusMm);
@@ -212,7 +213,7 @@ internal sealed class RasterImage
         double pixelY = ((Height - 1) / 2.0) - (yMm * scale);
         // A deliberately conservative guard for double trig rounding, scaled to
         // the raster dimensions. It is not a change to the sampling coordinates.
-        double guard = Math.Max(Width, Height) * 1e-10;
+        double guard = Math.Max(Width, Height) * 1e-10 + positionMarginMm * scale;
         if (!double.IsFinite(pixelX) || !double.IsFinite(pixelY)
             || Math.Abs(pixelX) <= guard || Math.Abs(pixelY) <= guard
             || Math.Abs(pixelX - (Width - 1)) <= guard || Math.Abs(pixelY - (Height - 1)) <= guard)

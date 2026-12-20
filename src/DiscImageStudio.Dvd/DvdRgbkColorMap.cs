@@ -1,4 +1,5 @@
 using System.Buffers.Binary;
+using System.Runtime.CompilerServices;
 using DiscImageStudio.ImageIO;
 
 namespace DiscImageStudio.Dvd;
@@ -22,7 +23,7 @@ internal sealed class DvdRgbkColorMap
     private readonly double _scale;
     private readonly double _outerRadiusMm;
 
-    private DvdRgbkColorMap(BgraRaster source, double outerRadiusMm)
+    internal DvdRgbkColorMap(BgraRaster source, double outerRadiusMm)
     {
         _source = source;
         _side = Math.Min(source.Width, source.Height);
@@ -41,20 +42,48 @@ internal sealed class DvdRgbkColorMap
         return new DvdRgbkColorMap(source, outerRadiusMm);
     }
 
-    internal uint Sample(double xMm, double yMm)
+    internal double PixelsPerMm => _scale;
+
+    internal uint Sample(double xMm, double yMm) => MixPixel(ReadPixel(xMm, yMm));
+
+    internal uint ReadPixel(double xMm, double yMm)
     {
         if (_side == 1 && (Math.Abs(xMm) > _outerRadiusMm || Math.Abs(yMm) > _outerRadiusMm))
-            return Dark;
+            return 0;
 
         int x = (int)Math.Round(_center + xMm * _scale);
         int y = (int)Math.Round(_center + yMm * _scale);
+        return PixelAt(x, y);
+    }
+
+    // Return a raw BGRA value only when the entire positional uncertainty
+    // fits in the same nearest-neighbour pixel. Ties use the exact spiral.
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal bool TryReadNear(double xMm, double yMm, double safeDistance, out uint pixel)
+    {
+        double u = _center + xMm * _scale, v = _center + yMm * _scale;
+        double x = Math.Round(u), y = Math.Round(v);
+        if (Math.Abs(u - x) < safeDistance && Math.Abs(v - y) < safeDistance)
+        {
+            pixel = PixelAt((int)x, (int)y);
+            return true;
+        }
+        pixel = 0;
+        return false;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private uint PixelAt(int x, int y)
+    {
         if ((uint)x >= (uint)_side || (uint)y >= (uint)_side)
-            return Dark;
+            return 0;
 
         int offset = ((_top + y) * _source.Width + _left + x) * Components;
-        uint color = BinaryPrimitives.ReadUInt32LittleEndian(_source.Pixels.AsSpan(offset));
-        return Mix((byte)(color >> 16), (byte)(color >> 8), (byte)color, (byte)(color >> 24));
+        return BinaryPrimitives.ReadUInt32LittleEndian(_source.Pixels.AsSpan(offset));
     }
+
+    internal static uint MixPixel(uint color)
+        => Mix((byte)(color >> 16), (byte)(color >> 8), (byte)color, (byte)(color >> 24));
 
     // RayInk Mixer, gamma=1, using the XYZ responses of the selected DVD-RW RGBK recipes
     // in the local k=0.40 model. The matrix folds in Bradford adaptation to the 6500 K

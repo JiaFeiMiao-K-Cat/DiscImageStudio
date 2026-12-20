@@ -10,6 +10,7 @@ internal static class RgbkNativeSamplingTests
 
     internal static void Run(string directory)
     {
+        DvdRgbkSegmentTests.Run();
         // Every 17 source columns became 16 CD columns or 8 DVD columns. Both
         // BOX reductions averaged columns 7 and 8 into the same output pixel.
         string first = WriteStripes(directory, 7);
@@ -36,8 +37,22 @@ internal static class RgbkNativeSamplingTests
             || track.ToArray().AsSpan().SequenceEqual(shiftedTrack.ToArray()))
             throw new InvalidDataException("CD RGBK did not encode the one-pixel shift on the native grid.");
 
-        if (DvdPrefix(first, dvd).AsSpan().SequenceEqual(DvdPrefix(shifted, dvd)))
+        byte[] prefix = DvdPrefix(first, dvd with { FastParallelism = 3 });
+        if (!prefix.AsSpan().SequenceEqual(DvdPrefix(first, dvd with { FastParallelism = 1 })))
+            throw new InvalidDataException("DVD RGBK chunk order differs between single and multiple workers.");
+        if (prefix.AsSpan().SequenceEqual(DvdPrefix(shifted, dvd)))
             throw new InvalidDataException("DVD RGBK did not encode the one-pixel shift on the native grid.");
+
+        string files = Directory.CreateDirectory(Path.Combine(directory, "dvd-rgbk-data")).FullName;
+        File.WriteAllText(Path.Combine(files, "small.txt"), "RGBK");
+        foreach (bool outer in new[] { false, true })
+        {
+            var plan = DvdStreamingGenerator.PrepareHybrid(files, dvd, filesAtOuterRing: outer);
+            int start = checked((int)plan.DrawingStartLba * 2048);
+            byte[] hybrid = DvdPrefix(first, dvd, plan);
+            if (!prefix.AsSpan(start).SequenceEqual(hybrid.AsSpan(start, prefix.Length - start)))
+                throw new InvalidDataException("DVD RGBK hybrid drawing did not preserve physical addresses.");
+        }
         Console.WriteLine("rgbk-native-sampling: passed (CD and DVD previews and one-pixel stripe shifts)");
     }
 
@@ -61,17 +76,30 @@ internal static class RgbkNativeSamplingTests
             throw new InvalidDataException($"{medium} RGBK preview lost the native stripe.");
     }
 
-    private static byte[] DvdPrefix(string path, DvdStreamingOptions options)
+    private static byte[] DvdPrefix(string path, DvdStreamingOptions options, DvdHybridStreamingPlan? plan = null)
     {
-        // Use the calibrated full-disc geometry and stop at the first progress update.
+        // Stop at the first drawing progress update, after any filesystem prefix.
+        long start = (plan?.DrawingStartLba ?? 0) * 2048L;
+        long end = start + 128 * 32768;
         using var stop = new CancellationTokenSource();
         using var output = new MemoryStream();
         try
         {
-            DvdRgbkStreamingGenerator.Generate(path, output, options,
-                progress => { if (progress.CompletedBytes > 0) stop.Cancel(); }, stop.Token);
+            int caller = Environment.CurrentManagedThreadId;
+            void CheckProgress(DvdStreamingProgress progress)
+            {
+                if (progress.CompletedBytes == start) return;
+                if (Environment.CurrentManagedThreadId != caller || progress.CompletedBytes != output.Length
+                    || output.Length != end)
+                    throw new InvalidDataException("Unexpected DVD RGBK progress or output order.");
+                stop.Cancel();
+            }
+            if (plan is null)
+                DvdRgbkStreamingGenerator.Generate(path, output, options, CheckProgress, stop.Token);
+            else
+                DvdRgbkStreamingGenerator.GenerateHybrid(path, output, options, plan, CheckProgress, stop.Token);
         }
-        catch (OperationCanceledException) when (stop.IsCancellationRequested && output.Length > 0)
+        catch (OperationCanceledException) when (stop.IsCancellationRequested && output.Length == end)
         {
             return output.ToArray();
         }

@@ -188,8 +188,21 @@ public sealed class BluRayImagePayloadMapping : IBluRayBatchPayloadMapping
         double margin = _geometry.PixelReuseSafetyMarginMm;
         double mmPerBit = _geometry.MillimetresPerChannelBit;
         double curvatureBound = _geometry.PixelReuseCurvatureBound;
-        double tangentMargin = _geometry.PixelReuseTangentMargin
-            + 4 * margin / _disc.InnerRadiusMm + 64 * 2.2204460492503131e-16;
+        double tangentMargin = _geometry.PixelReuseTangentMargin;
+        // At high resolution a pixel spans too few bytes to amortize repeated
+        // inverse geometry and four boundary solves. Keep long-travel reuse for
+        // smaller rasters and for calibration's independent annulus clipping.
+        if (!_clipRasterAnnulus && 12 * mmPerBit * _rasterScale >= 1.0 / 16)
+        {
+            double error = _geometry.TangentErrorPixels(PayloadLayout.MaxHalfSpan * mmPerBit,
+                _rasterScale, Math.Max(_raster.Width, _raster.Height));
+            if (error < 0.5)
+            {
+                SampleShortArcs(clusterBase, _raster, destination, error, cancellationToken);
+                runLength.MapLuminances(destination);
+                return true;
+            }
+        }
         double safeUntil = double.NegativeInfinity;
         byte luminance = 255;
         // LDC payload order jumps around the spiral. Walk physical positions in
@@ -243,6 +256,57 @@ public sealed class BluRayImagePayloadMapping : IBluRayBatchPayloadMapping
         }
         runLength.MapLuminances(destination);
         return true;
+    }
+
+    private void SampleShortArcs(double clusterBase, BluRayGray8Raster raster, Span<byte> destination,
+        double error, CancellationToken cancellationToken)
+    {
+        const double bitsPerSector = BluRayDiscParameters.ChannelBitsPerRecordingUnit / 32.0;
+        int width = raster.Width, height = raster.Height;
+        ReadOnlySpan<byte> pixels = raster.Pixels;
+        double pixelsPerBit = _geometry.MillimetresPerChannelBit * _rasterScale;
+        int[] order = PayloadLayout.PhysicalOrder;
+        double[] offsets = PayloadLayout.ChannelOffsets;
+        for (int start = 0; start < order.Length; start += PayloadLayout.ArcSamples)
+        {
+            if ((start & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+            int end = start + PayloadLayout.ArcSamples;
+            double center = (offsets[order[start]] + offsets[order[end - 1]]) * 0.5;
+            var point = _geometry.AtSector((clusterBase + center) / bitsPerSector);
+            double x = point.Xmm, y = point.Ymm;
+            var (tx, ty) = _geometry.UnitTangent(x, y, point.RadiusMm);
+            double u = width * 0.5 + x * _rasterScale, v = height * 0.5 - y * _rasterScale;
+            double du = tx * pixelsPerBit, dv = -ty * pixelsPerBit;
+            for (int i = start; i < end; i++)
+            {
+                int payload = order[i];
+                double delta = offsets[payload] - center;
+                double px = u + delta * du, py = v + delta * dv;
+                if (px - error >= 0 && py - error >= 0 && px + error < width && py + error < height)
+                {
+                    // The error box spans at most two pixels on each axis. Only
+                    // the sign of (gray - 128) matters to the built-in mapping.
+                    int x0 = (int)(px - error), x1 = (int)(px + error);
+                    int y0 = (int)(py - error) * width, y1 = (int)(py + error) * width;
+                    byte sample = pixels[y0 + x0];
+                    if ((x0 == x1 && y0 == y1) ||
+                        (((sample ^ pixels[y0 + x1]) | (sample ^ pixels[y1 + x0]) | (sample ^ pixels[y1 + x1])) & 128) == 0)
+                    {
+                        destination[payload] = sample;
+                        continue;
+                    }
+                }
+                else if (px + error < 0 || py + error < 0 || px - error >= width || py - error >= height)
+                {
+                    destination[payload] = 255;
+                    continue;
+                }
+                // Resolve every uncertain binary transition at the original
+                // nominal byte midpoint, including partial image borders.
+                var exact = _geometry.AtSector((clusterBase + offsets[payload]) / bitsPerSector);
+                destination[payload] = raster.SampleWithScale(exact.Xmm, exact.Ymm, _rasterScale);
+            }
+        }
     }
 
     /// <summary>Samples a procedural pattern in millimetres: positive X is right,
@@ -383,6 +447,12 @@ public sealed class BluRayImagePayloadMapping : IBluRayBatchPayloadMapping
     {
         internal static readonly double[] ChannelOffsets = CreateChannelOffsets();
         internal static readonly int[] PhysicalOrder = CreatePhysicalOrder();
+        internal const int ArcSamples = 64;
+        // Use actual channel positions. Gaps for BIS, sync and EDC make the
+        // travel between adjacent payload bytes nonuniform.
+        internal static readonly double MaxHalfSpan = Enumerable.Range(0, PhysicalOrder.Length / ArcSamples)
+            .Max(i => (ChannelOffsets[PhysicalOrder[(i + 1) * ArcSamples - 1]]
+                - ChannelOffsets[PhysicalOrder[i * ArcSamples]]) * 0.5);
 
         private static int[] CreatePhysicalOrder()
         {

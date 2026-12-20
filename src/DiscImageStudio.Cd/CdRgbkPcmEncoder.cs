@@ -8,6 +8,9 @@ internal sealed class CdRgbkPcmEncoder
 {
     internal const int FrameBytes = 24;
     internal const int FramesPerSector = 98;
+    // Physical F2 slots 0..27 include the four C2 symbols. The drive adds C1.
+    internal const int SegmentsPerFrame = 28;
+    internal const ulong DarkFrame = (1UL << (2 * SegmentsPerFrame)) - 1;
     internal const int LookaheadFrames = 92;
     internal const int RankedLookaheadFrames = 109;
     private const byte Dark = 3;
@@ -26,7 +29,7 @@ internal sealed class CdRgbkPcmEncoder
     private static ReadOnlySpan<byte> SourceLanes =>
         [0, 1, 8, 9, 16, 17, 2, 3, 10, 11, 18, 19, 4, 5, 12, 13, 20, 21, 6, 7, 14, 15, 22, 23];
 
-    private readonly byte[] _symbols = new byte[28 * ColorCount];
+    private readonly byte[] _symbols = new byte[SegmentsPerFrame * ColorCount];
     private readonly uint[] _solveFree = new uint[FrameBytes * ColorCount];
     private readonly byte[] _palette;
     private readonly RankedAllocation? _allocation;
@@ -117,6 +120,71 @@ internal sealed class CdRgbkPcmEncoder
         }
         if (syndrome != 0)
             allocation.Solve(labels, time, syndrome, output);
+    }
+
+    // Each packed frame has two bits per physical slot, starting at the low end.
+    // Slot p retains the p-th symbol of its chosen texture, including the phase
+    // of the darker pattern and the parity symbols in slots 12..15.
+    internal void FillSegments(ReadOnlySpan<ulong> labels, int firstFrame, Span<byte> destination)
+    {
+        if (destination.Length % FrameBytes != 0)
+            throw new ArgumentException("Expected whole CD-DA frames.", nameof(destination));
+        RankedAllocation allocation = _allocation
+            ?? throw new InvalidOperationException("Segmented CD artwork requires ranked C2 allocation.");
+        int frame = firstFrame;
+        while (!destination.IsEmpty)
+        {
+            ulong packed = labels[frame];
+            int color = Segment(packed, 0);
+            int count = 1;
+            if (packed == (DarkFrame / Dark) * (ulong)color)
+            {
+                // Repeat PCM only when every contributing slot and its lookahead
+                // still see a single texture. The trailing rows need C2 solving.
+                int requested = destination.Length / FrameBytes;
+                int known = requested + RankedLookaheadFrames;
+                int run = labels.Slice(frame, known).IndexOfAnyExcept(packed);
+                if (run < 0) run = known;
+                if (run > RankedLookaheadFrames)
+                {
+                    int bytes = (run - RankedLookaheadFrames) * FrameBytes;
+                    RepeatPalette(_palette.AsSpan(color * FrameBytes, FrameBytes), destination[..bytes]);
+                    destination = destination[bytes..];
+                    frame += run - RankedLookaheadFrames;
+                    continue;
+                }
+                count = Math.Min(requested, run);
+            }
+
+            for (int offset = 0; offset < count; offset++)
+            {
+                FillSegmentFrame(labels, frame + offset, destination[..FrameBytes], allocation);
+                destination = destination[FrameBytes..];
+            }
+            frame += count;
+        }
+    }
+
+    private static int Segment(ulong packed, int slot) => (int)((packed >> (2 * slot)) & 3);
+
+    private void FillSegmentFrame(ReadOnlySpan<ulong> labels, int time, Span<byte> output,
+        RankedAllocation allocation)
+    {
+        uint syndrome = 0;
+        for (int slot = 0; slot < SegmentsPerFrame; slot++)
+        {
+            int arrival = time + Delay(slot);
+            int key = slot * ColorCount + Segment(labels[arrival], slot);
+            syndrome ^= allocation.CheckContribution(key);
+            // The first twelve PCM lanes emitted now enter the C2 row two frames
+            // later. They still occupy the same physical slot in that later row.
+            if (slot < 12)
+                output[SourceLanes[slot] ^ 1] = _symbols[slot * ColorCount + Segment(labels[arrival + 2], slot)];
+            else if (slot >= 16)
+                output[SourceLanes[slot - 4] ^ 1] = _symbols[key];
+        }
+        if (syndrome != 0)
+            allocation.SolveSegments(labels, time, syndrome, output);
     }
 
     private static int Delay(int slot) => 4 * slot + ((slot & 1) == 0 ? 1 : 0);
@@ -290,7 +358,32 @@ internal sealed class CdRgbkPcmEncoder
                 else if (labels[arrival - 1] >= Dark && labels[arrival + 1] >= Dark)
                     insideDark |= 1u << index;
             }
+            Apply(bright, insideDark, syndrome, output);
+        }
 
+        internal void SolveSegments(ReadOnlySpan<ulong> labels, int time, uint syndrome, Span<byte> output)
+        {
+            uint insideDark = 0, bright = 0;
+            for (int index = 0; index < FlexibleCount; index++)
+            {
+                int slot = FirstFlexibleSlot + index;
+                int arrival = time + Delay(slot);
+                ulong packed = labels[arrival];
+                if (Segment(packed, slot) != Dark)
+                    bright |= 1u << index;
+                // Retain the calibrated frame-neighbour test, with an additional
+                // check for an edge inside this frame. Slot 28 belongs to C1.
+                else if (Segment(packed, slot - 1) == Dark
+                    && (slot == SegmentsPerFrame - 1 || Segment(packed, slot + 1) == Dark)
+                    && Segment(labels[arrival - 1], slot) == Dark
+                    && Segment(labels[arrival + 1], slot) == Dark)
+                    insideDark |= 1u << index;
+            }
+            Apply(bright, insideDark, syndrome, output);
+        }
+
+        private void Apply(uint bright, uint insideDark, uint syndrome, Span<byte> output)
+        {
             // Move the four C2 corrections into bright frames first, then dark
             // boundaries, and finally dark interiors. Prefer later slots at a tie.
             uint boundary = (MaskCount - 1u) & ~(bright | insideDark);

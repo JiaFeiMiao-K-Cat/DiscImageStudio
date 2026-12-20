@@ -8,6 +8,7 @@ public static class BluRayDiffractionEncoder
 {
     /// <summary>Number of complete LDC frames available before the EDC correction bytes.</summary>
     public const int DesignedFrames = 431;
+    internal const int DesignedBlocks = DesignedFrames * BluRayRecordingFrameEncoder.DcControlBitsPerFrame;
 
     private const int LdcBytesPerFrame = 152;
     private const int SectorBytes = BluRayEdc.UserDataBytes;
@@ -16,6 +17,7 @@ public static class BluRayDiffractionEncoder
     private const int ReferenceFrames = DesignedFrames - 1;
     private const int EccRowBytes = BluRayEccEncoder.EccBytesPerFrame;
     private static readonly int[] LdcOffsets = BuildLdcOffsets();
+    private static readonly uint[] EntrySectors = BuildEntrySectors();
     private static readonly EdcFixer[] Fixers = BuildFixers();
 
     /// <summary>Writes ordinary 64 KiB host data for a cluster of target diffraction frames.</summary>
@@ -31,24 +33,43 @@ public static class BluRayDiffractionEncoder
     {
         if (frames.Length != DesignedFrames)
             throw new ArgumentException("Supply one target pattern per designed LDC frame.", nameof(frames));
+        return Prepare(frames, 1, psn, cancellationToken);
+    }
+
+    internal static PreparedCluster PrepareBlocks(ReadOnlySpan<BluRayDiffractionPattern> blocks, uint psn,
+        CancellationToken cancellationToken, byte[]? payload = null, PreparedCluster? reuse = null)
+    {
+        if (blocks.Length != DesignedBlocks)
+            throw new ArgumentException("Supply one target pattern per designed DC block.", nameof(blocks));
+        return Prepare(blocks, BluRayRecordingFrameEncoder.DcControlBitsPerFrame, psn, cancellationToken, payload, reuse);
+    }
+
+    private static PreparedCluster Prepare(ReadOnlySpan<BluRayDiffractionPattern> targets, int stride, uint psn,
+        CancellationToken cancellationToken, byte[]? payload = null, PreparedCluster? reuse = null)
+    {
         if ((psn & 31) != 0 || psn > 0x07ffffe0)
             throw new ArgumentOutOfRangeException(nameof(psn), "Supply an aligned cluster PSN.");
 
         byte[] bis = BluRayEccEncoder.EncodeBisCluster(psn);
-        var cluster = new PreparedCluster(psn, frames[0]);
+        var cluster = reuse ?? new PreparedCluster();
+        cluster.Psn = psn;
+        cluster.Recovered = payload;
+        if (stride == 1) Array.Fill(cluster.FirstFrame, targets[0]);
+        else targets[..stride].CopyTo(cluster.FirstFrame);
         BluRayDiffractionChannelState referenceStart = BluRayDiffractionChannel.BeginCluster(default);
         BluRayDiffractionChannelState afterSync = BluRayDiffractionChannel.AfterFrameSync(0, referenceStart);
         for (int frame = 0; frame <= DesignedFrames; frame++)
         {
             if ((frame & 31) == 0) cancellationToken.ThrowIfCancellationRequested();
-            BluRayDiffractionPattern pattern = frame < DesignedFrames ? frames[frame] : BluRayDiffractionPattern.Dark;
+            ReadOnlySpan<BluRayDiffractionPattern> patterns = frame < DesignedFrames
+                ? targets.Slice(frame * stride, stride) : [BluRayDiffractionPattern.Dark];
             Span<byte> row = cluster.Ldc.AsSpan(frame * LdcBytesPerFrame, LdcBytesPerFrame);
             int variant = BluRayDiffractionTemplates.Variant(psn / ClusterSectors, frame);
             ReadOnlySpan<byte> flags = bis.AsSpan(frame * 3, 3);
             if (frame == 0)
-                BluRayDiffractionTemplates.CopyFrame(pattern, variant, flags, row, afterSync.DigitalSum, afterSync.Level, afterSync.Previous);
+                BluRayDiffractionTemplates.CopyFrame(patterns, variant, flags, row, afterSync.DigitalSum, afterSync.Level, afterSync.Previous);
             else
-                BluRayDiffractionTemplates.CopyFrame(pattern, variant, flags, row);
+                BluRayDiffractionTemplates.CopyFrame(patterns, variant, flags, row);
             CopyLdcToFrame(row, cluster.Frame(frame));
         }
         for (int frame = 0; frame < BluRayEccEncoder.RecordingFrames; frame++)
@@ -64,6 +85,10 @@ public static class BluRayDiffractionEncoder
             cluster.Reference[frame + 1] = BluRayDiffractionChannel.AdvanceFrame(
                 cluster.Frame(frame), frame, cluster.Frame(frame + 1), cluster.Reference[frame]);
         }
+        // Recover all sectors on a worker. Every correction byte is in row 431,
+        // beyond the lookahead of the parallel reference replay.
+        if (payload is not null)
+            RecoverPayload(psn, cluster.Ldc, payload, uint.MaxValue);
         return cluster;
     }
 
@@ -71,14 +96,19 @@ public static class BluRayDiffractionEncoder
         Span<byte> payload, CancellationToken cancellationToken)
     {
         BluRayDiffractionChannelState state = BluRayDiffractionChannel.BeginCluster(previous);
+        uint sectors = cluster.Recovered is not null && payload == cluster.Recovered.AsSpan() ? 0 : uint.MaxValue;
         if (!TryRejoin(state, cluster.Reference[0], cluster.Reference[^1], out BluRayDiffractionChannelState rejoined))
         {
             Span<byte> first = cluster.Frame(0);
             Span<byte> bis = stackalloc byte[] { first[38], first[77], first[116] };
             Span<byte> ldc = cluster.Ldc.AsSpan(0, LdcBytesPerFrame);
             BluRayDiffractionChannelState afterSync = BluRayDiffractionChannel.AfterFrameSync(0, state);
-            BluRayDiffractionTemplates.CopyFrame(cluster.FirstPattern, BluRayDiffractionTemplates.Variant(cluster.Psn / ClusterSectors, 0),
+            BluRayDiffractionTemplates.CopyFrame(cluster.FirstFrame, BluRayDiffractionTemplates.Variant(cluster.Psn / ClusterSectors, 0),
                 bis, ldc, afterSync.DigitalSum, afterSync.Level, afterSync.Previous);
+            // Only this first row can change with the true incoming state. Compare
+            // against the reference ECC row, skipping the interleaved BIS bytes.
+            for (int i = 0; i < ldc.Length; i++)
+                if (ldc[i] != first[i + i / 38]) sectors |= EntrySectors[i];
             CopyLdcToFrame(ldc, first);
 
             for (int frame = 0; frame < ReferenceFrames; frame++)
@@ -89,7 +119,8 @@ public static class BluRayDiffractionEncoder
             }
         }
 
-        RecoverPayload(cluster.Psn, cluster.Ldc, payload);
+        RecoverPayload(cluster.Psn, cluster.Ldc, payload, sectors);
+        cluster.Recovered = null;
         BluRayEccEncoder.CompleteLdcParity(cluster.Ldc);
         for (int frame = DesignedFrames; frame < BluRayEccEncoder.RecordingFrames; frame++)
             CopyLdcToFrame(cluster.Ldc.AsSpan(frame * LdcBytesPerFrame, LdcBytesPerFrame), cluster.Frame(frame));
@@ -130,13 +161,13 @@ public static class BluRayDiffractionEncoder
             ldc.Slice(group * 38, 38).CopyTo(frame.Slice(group * 39, 38));
     }
 
-    private static void RecoverPayload(uint psn, Span<byte> ldc, Span<byte> payload)
+    private static void RecoverPayload(uint psn, Span<byte> ldc, Span<byte> payload, uint sectors)
     {
-        Span<byte> mask = stackalloc byte[DataFrameBytes];
-        BluRayScrambler.FillMask(psn, mask);
-
-        for (int sector = 0; sector < ClusterSectors; sector++)
+        ReadOnlySpan<byte> mask = BluRayScrambler.GetMask(psn);
+        while (sectors != 0)
         {
+            int sector = BitOperations.TrailingZeroCount(sectors);
+            sectors &= sectors - 1;
             Span<byte> user = payload.Slice(sector * SectorBytes, SectorBytes);
             RecoverSector(ldc, mask, sector, user);
             foreach (int position in FixerPositions(sector))
@@ -158,10 +189,12 @@ public static class BluRayDiffractionEncoder
         Fixers[sector].Apply(user, BluRayEdc.Compute(user) ^ edc ^ edcMask);
     }
 
-    internal sealed class PreparedCluster(uint psn, BluRayDiffractionPattern firstPattern)
+    internal sealed class PreparedCluster
     {
-        internal uint Psn { get; } = psn;
-        internal BluRayDiffractionPattern FirstPattern { get; } = firstPattern;
+        internal uint Psn { get; set; }
+        internal byte[]? Recovered { get; set; }
+        // Ordered completion may need to solve the entry again after the sampling worker has returned.
+        internal BluRayDiffractionPattern[] FirstFrame { get; } = new BluRayDiffractionPattern[BluRayRecordingFrameEncoder.DcControlBitsPerFrame];
         internal byte[] Ldc { get; } = new byte[BluRayEccEncoder.LdcClusterBytes];
         internal byte[] Ecc { get; } = new byte[BluRayEccEncoder.EccClusterBytes];
         internal BluRayDiffractionChannelState[] Reference { get; } = new BluRayDiffractionChannelState[ReferenceFrames + 1];
@@ -179,6 +212,15 @@ public static class BluRayDiffractionEncoder
             offsets[i] = BluRayEccEncoder.LdcRecordingPosition(column, row);
         }
         return offsets;
+    }
+
+    private static uint[] BuildEntrySectors()
+    {
+        var sectors = new uint[LdcBytesPerFrame];
+        for (int i = 0; i < LdcOffsets.Length; i++)
+            if (LdcOffsets[i] < LdcBytesPerFrame)
+                sectors[LdcOffsets[i]] = 1u << (i / DataFrameBytes);
+        return sectors;
     }
 
     private static EdcFixer[] BuildFixers()

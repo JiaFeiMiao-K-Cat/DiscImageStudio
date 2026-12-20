@@ -5,7 +5,7 @@ using DiscImageStudio.Core.Calibration;
 namespace DiscImageStudio.Cd;
 
 /// <summary>Shared four-point geometry for raster and analytic samples, preserving scalar decisions.</summary>
-internal sealed class CdImageSampler
+internal sealed partial class CdImageSampler
 {
     private readonly RasterImage? _source;
     private readonly Func<double, double, byte>? _sampleGray;
@@ -25,6 +25,7 @@ internal sealed class CdImageSampler
         : this(parameters)
     {
         _source = source;
+        _shortArcGuard = GetShortArcGuard(source);
     }
 
     internal CdImageSampler(Func<double, double, byte> sampleGray, CdDiscParameters parameters)
@@ -100,22 +101,7 @@ internal sealed class CdImageSampler
         // is not replaced by multiplication with a cached reciprocal or FMA.
         Vector256<double> indices = Vector256.Create(
             (double)firstByte, (double)secondByte, (double)thirdByte, (double)fourthByte);
-        Vector256<double> radius, angle;
-        if (_geometry is { } geometry)
-        {
-            (radius, angle) = geometry.AtArcLengthFast(indices
-                * Vector256.Create(_parameters.LinearVelocityMmPerSecond)
-                / Vector256.Create(75.0 * CdDiscParameters.BytesPerSector));
-            angle += Vector256.Create(_parameters.StartAngleRadians);
-        }
-        else
-        {
-            Vector256<double> fraction = indices / Vector256.Create((double)_parameters.GeometryBytes);
-            radius = Vector256.Sqrt(Vector256.Create(_innerSquared)
-                + fraction * Vector256.Create(_radiusSquaredRange));
-            angle = Vector256.Create(_parameters.StartAngleRadians)
-                + Vector256.Create(_angleScale) * (radius - Vector256.Create(_parameters.InnerRadiusMm));
-        }
+        var (radius, angle) = PolarFour(indices);
         if (_sampleGray is not null && _referenceTarget is null)
         {
             // Analytic callbacks can distinguish arbitrarily close coordinates.
@@ -151,6 +137,22 @@ internal sealed class CdImageSampler
             samples |= (uint)gray << (lane * 8);
         }
         return samples;
+    }
+
+    private (Vector256<double> Radius, Vector256<double> Angle) PolarFour(Vector256<double> indices)
+    {
+        if (_geometry is { } geometry)
+        {
+            var (radius, angle) = geometry.AtArcLengthFast(indices
+                * Vector256.Create(_parameters.LinearVelocityMmPerSecond)
+                / Vector256.Create(75.0 * CdDiscParameters.BytesPerSector));
+            return (radius, angle + Vector256.Create(_parameters.StartAngleRadians));
+        }
+        Vector256<double> fraction = indices / Vector256.Create((double)_parameters.GeometryBytes);
+        var radii = Vector256.Sqrt(Vector256.Create(_innerSquared)
+            + fraction * Vector256.Create(_radiusSquaredRange));
+        return (radii, Vector256.Create(_parameters.StartAngleRadians)
+            + Vector256.Create(_angleScale) * (radii - Vector256.Create(_parameters.InnerRadiusMm)));
     }
 
     private uint SampleReferenceFour(Vector256<double> radius, Vector256<double> sin, Vector256<double> cos,

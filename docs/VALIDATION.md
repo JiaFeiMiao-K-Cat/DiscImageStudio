@@ -8,6 +8,28 @@
 
 The Windows `--test-ux` suite checks settled WPF positions, panel reversals and resizing, repeated confirmation clicks, Escape and window shutdown. Switch rapidly between Home and a project to verify that the sidebar and page settle in place. With animations disabled or high contrast enabled, pages, toasts, the save trail and layer drag should settle immediately.
 
+**分段采样回归**　运行 `--test-cd-dvd-streaming` 可检查跨帧单像素细线、CD 的 CIRC 前瞻和盘尾、DVD 各彩色预设内中外圈的逐字定位与纹理相位、纯色一致性，以及随盘文件放在内外圈时的绘图区一致性。`--test-bd-streaming` 检查蓝光彩色 DC 块和灰度字节映射。历史实刻数据使用当时的整帧参考入口核对。跨版本比较时，细节区域的彩色输出会变化。采样间距只描述可控位置，实际显色还受光栅周期、调制和固定区域影响。
+
+**CD 和 DVD 全盘供数**　构建 Release 后可用已有的方形合成图运行下面的测试。输出只在内存中校验，不访问光驱。两次运行的同一模式应给出相同的长度和 SHA-256。
+
+```powershell
+dotnet run -c Release --no-build --project tests/DiscImageStudio.ArchitectureTests -- --benchmark-cd-dvd-feed .\composite.png all direct
+dotnet run -c Release --no-build --project tests/DiscImageStudio.ArchitectureTests -- --benchmark-cd-dvd-feed .\composite.png all paced
+```
+
+可将 `all` 换成 `cd`（交织音轨）、`data`（Mode 1）、`cd-rgbk`、`dvd` 或 `dvd-rgbk`。CD 用 43438 几何，Mode 1 用固定时间戳的空文件系统。DVD 用 43533 几何。黑白路径使用照片影调。不限速测试单列首次写入前的时间，从首次写入起计算吞吐。限速测试使用默认 64 MiB 队列，预填 32 MiB 后以 CD 52× 或 DVD 24× 读取，统计等待次数及末尾排空前的缓冲低点。这些目标只用于主机侧压力测试。快速回归入口为 `--test-cd-dvd-streaming`。
+
+**蓝光全盘供数**　构建 Release 后可在项目根目录运行下面的测试。黑白生成采用 `ToneProfile.Photo` 和默认 3T/6T 极性。彩色生成使用每帧 28 个采样点。参数 `16` 表示按 16×（72 MB/s）从刻录程序的 `GeneratedContentComStream` 读取，`direct` 表示不限速生成。测试只在内存中校验完整输出，不生成 ISO，不访问光驱。
+
+```powershell
+dotnet run -c Release --no-build --project tests/DiscImageStudio.ArchitectureTests -- --benchmark-bd-monochrome 16
+dotnet run -c Release --no-build --project tests/DiscImageStudio.ArchitectureTests -- --benchmark-bd-monochrome direct
+dotnet run -c Release --no-build --project tests/DiscImageStudio.ArchitectureTests -- --benchmark-bd-diffraction 16
+dotnet run -c Release --no-build --project tests/DiscImageStudio.ArchitectureTests -- --benchmark-bd-diffraction direct
+```
+
+默认使用 `bd-re-verbatim-43614` 的全盘几何（12,219,392 扇区）和 16384 × 16384 的渐变、圆环、细线与斜边合成图。也可在倍速或 `direct` 后追加设计页合成 PNG 的路径。图案准备或解码先完成，供数计时包括轨迹采样和编码。限速测试另列预缓冲时间，按 64 KiB 读取，记录等待次数和最后一块发布前的最低缓存。等待次数非零时返回失败。同一图案、同一种模式的限速和不限速输出应具有相同的 SHA-256。盘型预设只决定几何，目标读取速率不代表盘片支持该写速。
+
 2026-12-02，介质识别回归通过 `--test-media-identification` 入口检查通用 CD 类型 `0x01` 的 CD-R／CD-RW 配置档归一化、容量与擦除确认，以及 IMAPI 列表缺项时的 BD-R 直接配置档识别。只读 CD、冲突或缺失的 CD 配置档、跨盘型组合和随机写入 BD-R 继续被拒绝。Release solution 构建零警告、零错误，专项回归、DVD 引擎 selftest 与完整 ArchitectureTests 均通过。设备替身只允许 GET CONFIGURATION 查询，未执行实盘刻录。
 
 English — `--test-media-identification` checks generic CD type resolution, blank/used CD capacity and erase consent, and direct BD-R profile identification when IMAPI omits the profile. Read-only, conflicting and cross-family media reports and random-writable BD-R remain rejected. The Release solution build has zero warnings/errors; the focused checks, DVD engine selftest and complete ArchitectureTests pass. The device substitute permits only GET CONFIGURATION; no physical burn was performed.

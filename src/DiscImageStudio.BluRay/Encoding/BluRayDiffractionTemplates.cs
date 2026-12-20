@@ -1,4 +1,6 @@
+using System.Buffers.Binary;
 using System.Collections.Concurrent;
+using System.Runtime.InteropServices;
 
 namespace DiscImageStudio.BluRay.Encoding;
 
@@ -16,22 +18,58 @@ internal static class BluRayDiffractionTemplates
     private static readonly (int First, int Count)[] RedSequences = [(1, 6), (9, 5), (16, 5), (23, 4)];
     private static readonly long[] SolvedBis = new long[TemplateCount * BisBytes * PossibilitiesPerBisByte];
     private static readonly ConcurrentDictionary<BridgeKey, BluRayDiffractionTrellis.Result> Bridge = new();
+    private static readonly ulong[][] BlockWords = new ulong[TemplateCount][];
+    private static readonly ulong[][] OptimizedRed = new ulong[VariantCount][];
+    private const int LdcBytes = BluRayEccEncoder.EccBytesPerFrame - BisBytes;
+    private static readonly LdcBlock[] Blocks = BuildLdcBlocks();
     private static readonly byte[][] Templates = BuildTemplates();
 
     /// <summary>Builds one frame of LDC data around the three known interleaved BIS bytes.</summary>
     internal static void CopyFrame(BluRayDiffractionPattern pattern, int variant, ReadOnlySpan<byte> bis, Span<byte> ldc,
         int? initialDigitalSum = null, byte initialLevel = 0, byte previousModulationBit = 0)
+        => CopyFrame([pattern], variant, bis, ldc, initialDigitalSum, initialLevel, previousModulationBit);
+
+    internal static void CopyFrame(ReadOnlySpan<BluRayDiffractionPattern> patterns, int variant, ReadOnlySpan<byte> bis,
+        Span<byte> ldc, int? initialDigitalSum = null, byte initialLevel = 0, byte previousModulationBit = 0)
     {
-        int index = TemplateIndex(pattern, variant);
+        if (patterns.Length is not (1 or BluRayRecordingFrameEncoder.DcControlBitsPerFrame))
+            throw new ArgumentException("Supply one pattern per frame or per DC block.", nameof(patterns));
         if (bis.Length != BisBytes)
             throw new ArgumentException("Supply the three interleaved BIS bytes for this frame.", nameof(bis));
-        Templates[index].CopyTo(ldc);
 
-        double period = BluRayDiffractionArtwork.PeriodChannelBits(pattern);
-        for (int i = 0; i < BisBytes; i++)
+        ReadOnlySpan<byte> colors = MemoryMarshal.AsBytes(patterns);
+        bool mixed = colors.ContainsAnyExcept((byte)patterns[0]);
+        int jointRed = 0;
+        if (!mixed)
         {
-            ulong blockWord = GetBisWord(index, period, i, bis[i]);
-            WriteBlock(ldc, BisBlocks[i], blockWord);
+            int index = TemplateIndex(patterns[0], variant);
+            if (patterns[0] == BluRayDiffractionPattern.Red) jointRed = -1;
+            Templates[index].CopyTo(ldc);
+            double period = BluRayDiffractionArtwork.PeriodChannelBits(patterns[0]);
+            for (int i = 0; i < BisBytes; i++)
+                Blocks[BisBlocks[i]].WriteWord(ldc, GetBisWord(index, period, i, bis[i]));
+        }
+        else
+        {
+            // A jointly solved red sequence is valid only as a whole. Use
+            // independent words wherever an edge cuts through a sequence.
+            if (colors.Contains((byte)BluRayDiffractionPattern.Red))
+                foreach (var (first, count) in RedSequences)
+                    if (!colors.Slice(first, count).ContainsAnyExcept((byte)BluRayDiffractionPattern.Red))
+                        jointRed |= ((1 << count) - 1) << first;
+
+            int slot = 0;
+            for (int block = 0; block < patterns.Length; block++)
+            {
+                int index = TemplateIndex(patterns[block], variant);
+                ulong word = (jointRed & (1 << block)) != 0 ? OptimizedRed[variant][block] : BlockWords[index][block];
+                if (slot < BisBytes && block == BisBlocks[slot])
+                {
+                    word = GetBisWord(index, BluRayDiffractionArtwork.PeriodChannelBits(patterns[block]), slot, bis[slot]);
+                    slot++;
+                }
+                Blocks[block].WriteWord(ldc, word);
+            }
         }
 
         if (initialDigitalSum.HasValue)
@@ -43,14 +81,16 @@ internal static class BluRayDiffractionTemplates
             var state = new BluRayDiffractionTrellis.State(normalizedSum, 1, previousModulationBit);
             for (int block = 0; block < BluRayRecordingFrameEncoder.DcControlBitsPerFrame; block++)
             {
+                BluRayDiffractionPattern pattern = mixed ? patterns[block] : patterns[0];
                 if (block > 0 && state == BluRayDiffractionTrellis.CanonicalStart(block)
-                    && (pattern != BluRayDiffractionPattern.Red || IsRedSequenceBoundary(block))) break;
+                    && ((jointRed & (1 << block)) == 0 || IsRedSequenceBoundary(block))) break;
                 int slot = Array.IndexOf(BisBlocks, block);
-                var key = new BridgeKey(index, period, block, state, slot, slot < 0 ? (byte)0 : bis[slot]);
+                var key = new BridgeKey(TemplateIndex(pattern, variant), BluRayDiffractionArtwork.PeriodChannelBits(pattern),
+                    block, state, slot, slot < 0 ? (byte)0 : bis[slot]);
                 BluRayDiffractionTrellis.Result solved = Bridge.GetOrAdd(key, static key =>
                     BluRayDiffractionTrellis.Solve(key.Period, PhaseFor(key.Template, key.Block), key.Block,
                         key.BisSlot < 0 ? -1 : BisOffsets[key.BisSlot], key.BisValue, key.Start));
-                WriteBlock(ldc, block, solved.Word);
+                Blocks[block].WriteWord(ldc, solved.Word);
                 state = solved.End;
             }
         }
@@ -116,7 +156,8 @@ internal static class BluRayDiffractionTemplates
                 _ => (BluRayDiffractionPattern)(template / VariantCount),
             };
             double period = BluRayDiffractionArtwork.PeriodChannelBits(pattern);
-            var ldc = new byte[BluRayEccEncoder.EccBytesPerFrame - BisBytes];
+            var ldc = new byte[LdcBytes];
+            var words = new ulong[BluRayRecordingFrameEncoder.DcControlBitsPerFrame];
             for (int block = 0; block < BluRayRecordingFrameEncoder.DcControlBitsPerFrame; block++)
             {
                 int slot = Array.IndexOf(BisBlocks, block);
@@ -136,54 +177,75 @@ internal static class BluRayDiffractionTemplates
                 }
                 else
                     word = BluRayDiffractionTrellis.Solve(period, PhaseFor(template, block), block).Word;
-                WriteBlock(ldc, block, word);
+                words[block] = word;
+                Blocks[block].WriteWord(ldc, word);
             }
+            BlockWords[template] = words;
             if (pattern == BluRayDiffractionPattern.Red)
-                OptimizeRedSequences(template, period, ldc);
+            {
+                OptimizedRed[template] = (ulong[])words.Clone();
+                OptimizeRedSequences(template, period, ldc, OptimizedRed[template]);
+            }
             result[template] = ldc;
         }
         return result;
     }
 
-    private static void OptimizeRedSequences(int template, double period, Span<byte> ldc)
+    private static void OptimizeRedSequences(int template, double period, Span<byte> ldc, Span<ulong> optimized)
     {
         // Anchor each span around the sync and each BIS block and its lookahead.
         // The variable bytes can still use their existing cache for the actual PSN.
         Span<double> phases = stackalloc double[BluRayRecordingFrameEncoder.DcControlBitsPerFrame];
-        Span<ulong> words = stackalloc ulong[phases.Length];
         foreach (var (first, count) in RedSequences)
         {
             for (int i = 0; i < count; i++)
                 phases[i] = PhaseFor(template, first + i);
-            if (!BluRayDiffractionTrellis.TrySolveSequence(period, first, phases[..count], words[..count]))
+            Span<ulong> words = optimized.Slice(first, count);
+            if (!BluRayDiffractionTrellis.TrySolveSequence(period, first, phases[..count], words))
                 continue;
             for (int i = 0; i < count; i++)
-                WriteBlock(ldc, first + i, words[i]);
+                Blocks[first + i].WriteWord(ldc, words[i]);
         }
     }
 
-    private static void WriteBlock(Span<byte> ldc, int block, ulong word)
+    private static LdcBlock[] BuildLdcBlocks()
     {
         const int initialDataBits = BluRayDiffractionTrellis.SyncBlockInputBits - 1;
         const int dataBitsPerBlock = BluRayDiffractionTrellis.InputBits - 1;
-        int bitOffset = block == 0 ? 0 : initialDataBits + (block - 1) * dataBitsPerBlock;
-        int remaining = block == 0 ? initialDataBits : dataBitsPerBlock;
-        ulong data = word >> 1; // The writer supplies the low DC bit.
-        while (remaining > 0)
+        var result = new LdcBlock[BluRayRecordingFrameEncoder.DcControlBitsPerFrame];
+        for (int block = 0; block < result.Length; block++)
         {
+            int bitOffset = block == 0 ? 0 : initialDataBits + (block - 1) * dataBitsPerBlock;
+            int bits = block == 0 ? initialDataBits : dataBitsPerBlock;
             int eccByte = bitOffset / 8;
-            int start = bitOffset % 8;
-            int take = Math.Min(remaining, 8 - start);
-            if (eccByte % 39 != 38)
+            int ldcByte = eccByte - eccByte / 39;
+            int start = Math.Min(ldcByte, LdcBytes - sizeof(ulong));
+            int slot = Array.IndexOf(BisBlocks, block);
+            int suffix = slot < 0 ? -1 : bits - BisOffsets[slot] - 8;
+            if (slot >= 0) bits -= 8;
+
+            // Shift the window left at the last block to keep every access in the LDC row.
+            int shift = 64 - (ldcByte - start) * 8 - bitOffset % 8 - bits;
+            result[block] = new(start, shift, ((1UL << bits) - 1) << shift, suffix);
+        }
+        return result;
+    }
+
+    private readonly record struct LdcBlock(int Start, int Shift, ulong Mask, int BisSuffixBits)
+    {
+        internal void WriteWord(Span<byte> ldc, ulong word)
+        {
+            ulong data = word >> 1; // The recording writer supplies the low DC bit.
+            if (BisSuffixBits >= 0)
             {
-                int shift = 8 - start - take;
-                int mask = ((1 << take) - 1) << shift;
-                int index = eccByte - eccByte / 39;
-                int bits = (int)(data >> (remaining - take)) << shift;
-                ldc[index] = (byte)((ldc[index] & ~mask) | (bits & mask));
+                // Remove the fixed BIS byte before merging the surrounding LDC bits.
+                ulong suffix = data & ((1UL << BisSuffixBits) - 1);
+                data = ((data >> (BisSuffixBits + 8)) << BisSuffixBits) | suffix;
             }
-            bitOffset += take;
-            remaining -= take;
+            ulong patch = (data << Shift) & Mask;
+            Span<byte> window = ldc[Start..];
+            ulong existing = BinaryPrimitives.ReadUInt64BigEndian(window);
+            BinaryPrimitives.WriteUInt64BigEndian(window, (existing & ~Mask) | patch);
         }
     }
 

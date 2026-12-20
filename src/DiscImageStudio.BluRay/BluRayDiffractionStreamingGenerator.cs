@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using DiscImageStudio.BluRay.Encoding;
 
 namespace DiscImageStudio.BluRay;
@@ -27,12 +28,19 @@ public static class BluRayDiffractionStreamingGenerator
             throw new ArgumentException("Artwork and stream must use the same physical disc geometry.", nameof(artwork));
         cancellationToken.ThrowIfCancellationRequested();
 
-        return BluRayStreamingGenerator.GenerateClusters(output, options, artwork.CanSampleInParallel, (_, firstSector, token) =>
+        // Each outstanding cluster owns one workspace until its ordered replay ends.
+        var available = new ConcurrentQueue<BluRayDiffractionEncoder.PreparedCluster>();
+        return BluRayStreamingGenerator.GenerateClusters(output, options, artwork.CanSampleInParallel, (payload, firstSector, token) =>
         {
-            Span<BluRayDiffractionPattern> patterns = stackalloc BluRayDiffractionPattern[BluRayDiffractionEncoder.DesignedFrames];
-            artwork.FillClusterPatterns(firstSector, patterns, token);
-            return BluRayDiffractionEncoder.Prepare(patterns, options.Disc.FirstUserDataPhysicalSector + firstSector, token);
-        }, (prepared, payload, token) => channel = BluRayDiffractionEncoder.Complete(prepared, channel, payload, token),
-            replayPrefix, progress, cancellationToken);
+            Span<BluRayDiffractionPattern> blocks = stackalloc BluRayDiffractionPattern[BluRayDiffractionEncoder.DesignedBlocks];
+            artwork.FillClusterBlockPatterns(firstSector, blocks, token);
+            available.TryDequeue(out var reuse);
+            return BluRayDiffractionEncoder.PrepareBlocks(blocks, options.Disc.FirstUserDataPhysicalSector + firstSector,
+                token, payload, reuse);
+        }, (prepared, payload, token) =>
+        {
+            channel = BluRayDiffractionEncoder.Complete(prepared, channel, payload, token);
+            available.Enqueue(prepared);
+        }, replayPrefix, progress, cancellationToken);
     }
 }

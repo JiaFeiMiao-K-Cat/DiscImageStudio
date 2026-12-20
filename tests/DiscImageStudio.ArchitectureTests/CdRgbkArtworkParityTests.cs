@@ -50,14 +50,15 @@ internal static class CdRgbkArtworkParityTests
             throw new InvalidDataException("Expected nine sampled windows across the optimized 43480 burn.");
         PcmSample[] samples = ReadSamples(recording, "cdda-verified.json", options.TotalBytes, centers, centers.Length);
         using var output = new ArtworkPcmHashStream(samples);
-        CdGenerationSummary summary = CdRgbkStreamingGenerator.Generate(optimizedSource.PngPath, output, options);
+        // The recorded disc predates sampling individual F2 slots.
+        CdGenerationSummary summary = CdRgbkStreamingGenerator.GenerateFrameReference(optimizedSource.PngPath, output, options);
         VerifyStream(output, summary, options, samples.Length, OptimizedPcmSha256);
         VerifyWaveAndPreview(optimizedSource.PngPath, options);
 
         if (archivedDirectory is not null)
             VerifyArchivedPalette(compositePath, archivedDirectory, options);
 
-        Console.WriteLine($"cd-rgbk-artwork: passed ({summary.Sectors:N0} 20-degree sectors and {samples.Length} physical readback windows)");
+        Console.WriteLine($"cd-rgbk-artwork: passed ({samples.Length} historical readback windows, {summary.Sectors:N0} segmented WAV/stream sectors)");
     }
 
     private static void VerifyArchivedPalette(string compositePath, string directory, CdDiscParameters options)
@@ -102,6 +103,11 @@ internal static class CdRgbkArtworkParityTests
         try
         {
             VerifyPreview(sourcePath, previewPath, options);
+            using var direct = new ArtworkPcmHashStream([]);
+            CdRgbkStreamingGenerator.Generate(compositePath, direct, options);
+            string expectedHash = direct.Finish();
+            if (direct.Length != options.TotalBytes || expectedHash == OptimizedPcmSha256)
+                throw new InvalidDataException("Expected the complete slot-sampled track for the detailed composite.");
             CdGenerationSummary summary = CdRgbkTrackExporter.ExportWave(compositePath, wavePath, options);
             CdTrackMetadata? metadata = CdTrackMetadata.TryLoad(wavePath);
             if (metadata is not { IsRgbk: true, PaletteId: PaletteId }
@@ -117,8 +123,8 @@ internal static class CdRgbkArtworkParityTests
                 throw new InvalidDataException("The exported WAV does not contain the calibrated full-length PCM track.");
             wave.Position = offset;
             string hash = Convert.ToHexStringLower(SHA256.HashData(wave));
-            if (hash != OptimizedPcmSha256)
-                throw new InvalidDataException($"CD RGBK WAV expected PCM {OptimizedPcmSha256}, got {hash}.");
+            if (hash != expectedHash)
+                throw new InvalidDataException($"CD RGBK WAV expected stream PCM {expectedHash}, got {hash}.");
         }
         finally
         {

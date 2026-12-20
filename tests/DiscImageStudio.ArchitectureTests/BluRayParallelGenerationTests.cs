@@ -11,6 +11,7 @@ internal static class BluRayParallelGenerationTests
         TestIndependentScramble();
         TestCustomMappingsStaySequential();
         TestCancellationAndOutputFailure();
+        TestWriteFailureStopsSampling();
         Console.WriteLine("blu-ray-parallel-generation: passed (exact bytes, ordered output, custom mapping isolation, cancellation)");
     }
 
@@ -187,6 +188,38 @@ internal static class BluRayParallelGenerationTests
         Require(failure.Attempts == 1, "output failure never retries or writes a subsequent prepared cluster");
     }
 
+    private static void TestWriteFailureStopsSampling()
+    {
+        // With one worker, the second cluster cannot start before the first write.
+        if (Environment.ProcessorCount <= 2) return;
+        var timeout = TimeSpan.FromSeconds(10);
+        using ManualResetEventSlim sampling = new(), stopped = new();
+        using FailingOutput output = new(() => Require(sampling.Wait(timeout), "second cluster did not start"));
+        BluRayStreamingOptions options = new(new(), 32, 67 * 32);
+        void Fill(byte[] buffer, uint sector, CancellationToken token)
+        {
+            if (sector != options.StartSector + 32) return;
+            sampling.Set();
+            try
+            {
+                token.WaitHandle.WaitOne(timeout);
+                token.ThrowIfCancellationRequested();
+            }
+            finally
+            {
+                if (token.IsCancellationRequested) stopped.Set();
+            }
+        }
+
+        try
+        {
+            BluRayStreamingGenerator.GenerateClusters(output, options, true, Fill, null, CancellationToken.None);
+            throw new InvalidOperationException("BD output failure was discarded.");
+        }
+        catch (IOException error) when (ReferenceEquals(error, output.Error)) { }
+        Require(stopped.IsSet && output.Attempts == 1, "write failure cancels and joins in-flight sampling without retry");
+    }
+
     private sealed class TrackingPayload(int caller) : IBluRayPayloadMapping
     {
         public uint Count { get; private set; }
@@ -223,13 +256,15 @@ internal static class BluRayParallelGenerationTests
         public void Report(BluRayStreamingProgress value) => report(value);
     }
 
-    private sealed class FailingOutput : MemoryStream
+    private sealed class FailingOutput(Action? beforeFailure = null) : MemoryStream
     {
+        public IOException Error { get; } = new("Simulated destination failure.");
         public int Attempts { get; private set; }
         public override void Write(ReadOnlySpan<byte> buffer)
         {
             Attempts++;
-            throw new IOException("Simulated destination failure.");
+            beforeFailure?.Invoke();
+            throw Error;
         }
     }
 

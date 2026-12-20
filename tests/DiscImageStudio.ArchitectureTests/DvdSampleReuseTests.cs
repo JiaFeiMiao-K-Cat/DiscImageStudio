@@ -38,6 +38,7 @@ internal static class DvdSampleReuseTests
             CheckReferenceTargets();
             CheckReferenceRadiusBoundaries();
             CheckBatchesAndCancellation(binary);
+            CheckBinarySegments(directory);
             CheckReuseTransitions(directory);
             CheckStreamingAndHybrid(directory, binary);
         }
@@ -194,6 +195,23 @@ internal static class DvdSampleReuseTests
         }
     }
 
+    private static void CheckBinarySegments(string directory)
+    {
+        // High density triggers the short-arc path. Use single-pixel slanted
+        // stripes and keep the comparison path entirely scalar.
+        string image = WriteImage(directory, "binary-segments", 2048, 2048, (x, y) =>
+            Gray(((x + 3 * y) & 3) == 0 ? (byte)255 : (byte)0));
+        foreach (bool cubic in new[] { false, true })
+        foreach (uint first in new[] { 0U, (Capacity / 2) & ~15U, Capacity - 7 * 16 })
+        {
+            var options = Options(first, cubic) with { FillSectors = 7 * 16, ReadCompatibility = first != 0 };
+            if (first != 0)
+                options = options with { ImageMapping = options.ImageMapping with
+                    { Tone = ToneProfile.Photo, Clockwise = false, StartAngleDegrees = -31.25 } };
+            CompareRaster(image, options, $"binary short arcs cubic={cubic}, first={first}", workers: 3);
+        }
+    }
+
     private static void CheckReuseTransitions(string directory)
     {
         // RGB (20,115,0) has luma exactly 86.5: the scalar rounding-sensitive
@@ -284,7 +302,8 @@ internal static class DvdSampleReuseTests
         var observed = newWriter(actual, options with { UseSampleReuse = true, UseSimdSampling = true, FastParallelism = workers }, Report(actual, newProgress));
         Require(scalar.Bytes.AsSpan().SequenceEqual(actual.Bytes), label + ": every output byte");
         Require(expected.ControlledWords == observed.ControlledWords && expected.CompletedBlocks == observed.CompletedBlocks
-            && expected.BytesWritten == observed.BytesWritten && expected.SectorsWritten == observed.SectorsWritten,
+            && expected.BytesWritten == observed.BytesWritten && expected.SectorsWritten == observed.SectorsWritten
+            && expected.CompatibilityChanges == observed.CompatibilityChanges,
             label + ": counts and selected range");
         Require(oldProgress.SequenceEqual(newProgress), label + ": progress order");
     }

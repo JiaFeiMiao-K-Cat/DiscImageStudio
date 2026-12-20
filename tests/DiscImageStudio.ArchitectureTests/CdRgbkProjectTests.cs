@@ -3,6 +3,7 @@ using System.Windows.Threading;
 using DiscImageStudio.Burning;
 using DiscImageStudio.Cd;
 using DiscImageStudio.Core;
+using DiscImageStudio.ImageIO;
 using DiscImageStudio.ViewModels;
 
 internal static class CdRgbkProjectTests
@@ -30,11 +31,130 @@ internal static class CdRgbkProjectTests
                 directory.FullName);
             WpfTestHost.Run(() => CheckCustomWorkflow(custom, directory.FullName));
             RgbkNativeSamplingTests.Run(directory.FullName);
+            CheckLineBetweenFrameCenters(directory.FullName);
+            CheckChunkTails(directory.FullName, presets.Single(item => item.Id == CdRgbkStreamingGenerator.PresetId));
             Console.WriteLine($"cd-rgbk-project: passed ({presets.Count} built-in presets and custom project workflow)");
         }
         finally
         {
             directory.Delete(recursive: true);
+        }
+    }
+
+    private static void CheckLineBetweenFrameCenters(string directory)
+    {
+        const int side = 1024, frame = 120, bytes = CdRgbkPcmEncoder.FrameBytes;
+        string image = Path.Combine(directory, "between-frames.png");
+        byte[] pixels = new byte[side * side];
+        pixels.AsSpan(side * side / 2, side).Fill(255);
+        RasterCodec.SavePng(image, side, side, pixels, grayscale: true);
+
+        // Each frame spans 1.44 pixels. Cross the white row's midpoint exactly at the frame boundary.
+        var disc = new CdDiscParameters(24.5, 56.8, 359_847, UsableSectors: 2, SourceImageOuterRadiusMm: 58);
+        var (radius, angle) = disc.PolarFromByte(frame * bytes);
+        disc = disc with { StartAngleRadians = Math.Asin(58 / (side * radius)) - angle };
+        using var legacy = new MemoryStream();
+        using var actual = new MemoryStream();
+        CdRgbkStreamingGenerator.GenerateFrameReference(image, legacy, disc);
+        CdRgbkStreamingGenerator.Generate(image, actual, disc);
+        byte[] old = legacy.ToArray(), pcm = actual.ToArray();
+        Require(old.LongLength == disc.TotalBytes && pcm.LongLength == disc.TotalBytes
+            && old.AsSpan(bytes).SequenceEqual(old.AsSpan(0, old.Length - bytes)),
+            "whole-frame sampling misses the stripe completely");
+
+        // Fixed CIRC slots 0 and 11 arrive 3 and 46 frames after their respective PCM bytes.
+        // On turn zero white selects R. The later slot has already crossed back into K.
+        int early = (frame - 3) * bytes + 1, late = (frame - 46) * bytes + 18;
+        Require(pcm[early] == 0xb6 && pcm[early] != old[early] && pcm[late] == old[late]
+            && pcm[early - bytes] == old[early - bytes] && pcm[early + bytes] == old[early + bytes],
+            "the one-pixel line affects only the expected portion of the physical frame");
+    }
+
+    private static void CheckChunkTails(string directory, CdDiscPresetDefinition preset)
+    {
+        string image = Path.Combine(directory, "quadrants.png");
+        RasterCodec.SavePng(image, 2, 2, [
+            0, 0, 255, 255, 0, 255, 0, 255,
+            255, 0, 0, 255, 255, 255, 255, 255
+        ], grayscale: false);
+        var artwork = CdRgbkArtwork.Load(image, CancellationToken.None);
+        var encoder = new CdRgbkPcmEncoder(default, protectDarkInteriors: true);
+        foreach (int sectors in new[] { 127, 128, 129, 1137 })
+        {
+            var disc = new CdDiscParameters(preset.InnerRadiusMm, preset.OuterRadiusMm, preset.Sectors,
+                preset.LinearVelocityMmPerSecond, StartAngleRadians: -.37, PitchLinear: preset.PitchLinear,
+                PitchQuadratic: preset.PitchQuadratic, PitchCubic: preset.PitchCubic,
+                UsableSectors: sectors, SourceImageOuterRadiusMm: 58);
+            // Encode the whole track at once. Only its actual ends get dark padding.
+            ulong[] labels = SampleSlots(artwork, disc, sectors * CdRgbkPcmEncoder.FramesPerSector);
+            byte[] expected = new byte[disc.TotalBytes];
+            EncodeReference(encoder, labels, expected);
+
+            using var output = new MemoryStream();
+            List<long> progress = [];
+            CdRgbkStreamingGenerator.Generate(image, output, disc, p => progress.Add(p.CompletedBytes));
+            Require(output.ToArray().AsSpan().SequenceEqual(expected), $"RGBK lookahead and dark tail at {sectors} sectors");
+            long[] boundaries = sectors > 1024
+                ? [0, 1024L * CdDiscParameters.BytesPerSector, disc.TotalBytes] : [0, disc.TotalBytes];
+            Require(progress.SequenceEqual(boundaries), $"RGBK progress at {sectors} sectors");
+        }
+    }
+
+    private static ulong[] SampleSlots(CdRgbkArtwork artwork, CdDiscParameters disc, int frames)
+    {
+        var spiral = new CdRgbkStreamingGenerator.ReferenceSpiral(disc);
+        ulong[] labels = new ulong[frames + CdRgbkPcmEncoder.RankedLookaheadFrames];
+        Array.Fill(labels, 0x00ff_ffff_ffff_ffffUL);
+        const int delay = CdRgbkStreamingGenerator.LegacyPlacementDelayFrames;
+        int centerInterval = 0, slotInterval = 0;
+        for (int frame = 0; frame < frames - delay; frame++)
+        {
+            var center = spiral.At((frame + .5) * spiral.FrameLengthMm, ref centerInterval);
+            int turn = (int)(center.Angle / Math.Tau), threshold = 0;
+            for (int bit = 0; bit < 16; bit++)
+                threshold = (threshold << 1) | ((turn >> bit) & 1);
+
+            ulong packed = 0;
+            for (int slot = 0; slot < 28; slot++)
+            {
+                double fraction = (49.5 + 17 * slot) / 588;
+                var (radius, angle) = spiral.At((frame + fraction) * spiral.FrameLengthMm, ref slotInterval);
+                double scale = artwork.Center * radius / disc.SamplingImageOuterRadiusMm;
+                var (sin, cos) = Math.SinCos(angle + disc.StartAngleRadians);
+                byte color = artwork.Sample(scale * cos, scale * sin).Classify((ushort)threshold);
+                packed |= (ulong)color << (2 * slot);
+            }
+            labels[frame + delay] = packed;
+        }
+        return labels;
+    }
+
+    private static void EncodeReference(CdRgbkPcmEncoder encoder, ulong[] labels, Span<byte> pcm)
+    {
+        // CIRC arrivals are at least three frames apart. Project one PCM row's 28 requests
+        // onto the old scalar label sequence so the original C2 encoder can serve as the oracle.
+        static byte Color(ulong word, int slot) => (byte)((word >> (2 * slot)) & 3);
+        Span<byte> row = stackalloc byte[1 + CdRgbkPcmEncoder.RankedLookaheadFrames];
+        for (int frame = 0; !pcm.IsEmpty; frame++)
+        {
+            row.Fill(3);
+            for (int slot = 0; slot < 28; slot++)
+            {
+                int delay = slot * 4 + (slot % 2 == 0 ? 1 : 0);
+                int arrival = frame + delay;
+                ulong word = labels[arrival];
+                row[delay] = Color(word, slot);
+                if (slot < 12)
+                    row[delay + 2] = Color(labels[arrival + 2], slot);
+                if (slot < 20) continue;
+
+                // One bright neighbour is enough to mark a dark slot as a boundary for C2 ranking.
+                bool edge = Color(word, slot - 1) != 3 || (slot < 27 && Color(word, slot + 1) != 3);
+                row[delay - 1] = edge ? (byte)0 : Color(labels[arrival - 1], slot);
+                row[delay + 1] = Color(labels[arrival + 1], slot);
+            }
+            encoder.Fill(row, 0, pcm[..CdRgbkPcmEncoder.FrameBytes]);
+            pcm = pcm[CdRgbkPcmEncoder.FrameBytes..];
         }
     }
 

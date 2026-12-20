@@ -143,7 +143,8 @@ public static class CdTrackGenerator
             audioByteOrder,
             (tone ?? ToneProfile.LegacyBinary).Normalized(),
             useSimdSampling && sampler.SupportsSimd ? sampler.SampleFour : null,
-            useParallelSampling);
+            useParallelSampling,
+            useSimdSampling && sampler.SupportsShortArcs ? sampler : null);
     }
 
     /// <summary>
@@ -311,11 +312,12 @@ public static class CdTrackGenerator
         CdAudioByteOrder audioByteOrder,
         ToneProfile tone,
         Func<long, uint>? sampleFour = null,
-        bool useParallelSampling = false)
+        bool useParallelSampling = false,
+        CdImageSampler? arcSampler = null)
     {
         if (useParallelSampling)
             return GenerateParallelSamplesToStream(sampleGray, summarySource, output, parameters, interleave,
-                progress, cancellationToken, outputDescription, audioByteOrder, tone, sampleFour);
+                progress, cancellationToken, outputDescription, audioByteOrder, tone, sampleFour, arcSampler);
         long totalBytes = parameters.TotalBytes;
         CddaInterleaver? cddaInterleaver = interleave ? new CddaInterleaver(audioByteOrder) : null;
         byte[]? plainSector = interleave ? null : new byte[CdDiscParameters.BytesPerSector];
@@ -385,7 +387,7 @@ public static class CdTrackGenerator
     private static CdGenerationSummary GenerateParallelSamplesToStream(Func<long, byte> sampleGray,
         string summarySource, Stream output, CdDiscParameters parameters, bool interleave,
         Action<CdProgress>? progress, CancellationToken cancellationToken, string outputDescription,
-        CdAudioByteOrder audioByteOrder, ToneProfile tone, Func<long, uint>? sampleFour)
+        CdAudioByteOrder audioByteOrder, ToneProfile tone, Func<long, uint>? sampleFour, CdImageSampler? arcSampler)
     {
         long totalBytes = parameters.TotalBytes;
         CddaInterleaver? cddaInterleaver = interleave ? new CddaInterleaver(audioByteOrder) : null;
@@ -399,7 +401,16 @@ public static class CdTrackGenerator
         {
             long firstByte = firstSector * CdDiscParameters.BytesPerSector;
             int length = sectors * CdDiscParameters.BytesPerSector;
-            if (sampleFour is not null)
+            if (arcSampler is not null)
+            {
+                arcSampler.SampleArcs(firstByte, buffer.AsSpan(0, length), cancellationToken);
+                for (int offset = 0; offset < length; offset++)
+                {
+                    if ((offset & 0xFFF) == 0) cancellationToken.ThrowIfCancellationRequested();
+                    buffer[offset] = CdToneMapping.Map(buffer[offset], tone, firstByte + offset);
+                }
+            }
+            else if (sampleFour is not null)
             {
                 for (int offset = 0; offset < length; offset += 4)
                 {

@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Diagnostics;
 using DiscImageStudio.Core;
 using DiscImageStudio.ImageIO;
@@ -18,6 +19,10 @@ public static class CdRgbkStreamingGenerator
 
     private static readonly CdRgbkProfile[] Profiles = CreateProfiles();
     private static readonly ushort[] TurnThresholds = CreateTurnThresholds();
+    // 588 channel bits per EFM frame. After sync (24T) and the subcode
+    // (3 merge + 14T), each F2 word occupies another 3 merge + 14T.
+    private static readonly double[] SegmentCenters = Enumerable.Range(0, CdRgbkPcmEncoder.SegmentsPerFrame)
+        .Select(slot => (24 + 17 + (slot + .5) * 17) / 588).ToArray();
 
     public static bool IsSupportedGeometry(ProjectGeometry geometry)
     {
@@ -94,18 +99,23 @@ public static class CdRgbkStreamingGenerator
 
     public static CdGenerationSummary Generate(string imagePath, Stream output, CdDiscParameters options,
         Action<CdProgress>? progress = null, CancellationToken cancellationToken = default)
-        => GenerateCore(imagePath, output, options, default, progress, cancellationToken);
+        => GenerateCore(imagePath, output, options, default, true, progress, cancellationToken);
+
+    // Recreate the historical 20° whole-frame recording for readback verification.
+    internal static CdGenerationSummary GenerateFrameReference(string imagePath, Stream output, CdDiscParameters options,
+        Action<CdProgress>? progress = null, CancellationToken cancellationToken = default)
+        => GenerateCore(imagePath, output, options, default, false, progress, cancellationToken);
 
     internal static CdGenerationSummary GenerateWithPalette(string imagePath, Stream output, CdDiscParameters options,
         ReadOnlySpan<byte> palette, Action<CdProgress>? progress = null, CancellationToken cancellationToken = default)
     {
         if (palette.IsEmpty)
             throw new ArgumentException("An explicit reference palette is required.", nameof(palette));
-        return GenerateCore(imagePath, output, options, palette, progress, cancellationToken);
+        return GenerateCore(imagePath, output, options, palette, false, progress, cancellationToken);
     }
 
     private static CdGenerationSummary GenerateCore(string imagePath, Stream output, CdDiscParameters options,
-        ReadOnlySpan<byte> referencePalette, Action<CdProgress>? progress, CancellationToken cancellationToken)
+        ReadOnlySpan<byte> referencePalette, bool segmented, Action<CdProgress>? progress, CancellationToken cancellationToken)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(imagePath);
         ArgumentNullException.ThrowIfNull(output);
@@ -122,23 +132,60 @@ public static class CdRgbkStreamingGenerator
         var spiral = new ReferenceSpiral(options);
         int outputSectors = checked((int)options.OutputSectors);
         int lookahead = useCalibratedPalette ? CdRgbkPcmEncoder.RankedLookaheadFrames : CdRgbkPcmEncoder.LookaheadFrames;
-        byte[] labels = BuildLabels(artwork, spiral, options, GetPlacementDelayFrames(options), lookahead, cancellationToken);
+        int placementDelay = GetPlacementDelayFrames(options);
+        int totalFrames = checked(outputSectors * CdRgbkPcmEncoder.FramesPerSector);
+        double scale = artwork.Center / (options.SourceImageOuterRadiusMm ?? spiral.OutputRadiusMm);
+        // Encoder tables are immutable. Each chunk carries its own physical F2
+        // lookahead, including the extra neighbour used to rank dark boundaries.
         var encoder = new CdRgbkPcmEncoder(referencePalette, protectDarkInteriors: useCalibratedPalette);
-        var buffer = new byte[SectorsPerChunk * CdDiscParameters.BytesPerSector];
-        long written = 0;
-        for (int lba = 0; lba < outputSectors; lba += SectorsPerChunk)
+        void Fill(long lba, byte[] buffer, int sectors)
         {
-            cancellationToken.ThrowIfCancellationRequested();
-            int sectors = Math.Min(SectorsPerChunk, outputSectors - lba);
-            Span<byte> chunk = buffer.AsSpan(0, sectors * CdDiscParameters.BytesPerSector);
-            encoder.Fill(labels, lba * CdRgbkPcmEncoder.FramesPerSector, chunk);
+            const int framesPerSector = CdRgbkPcmEncoder.FramesPerSector;
+            int firstFrame = (int)lba * framesPerSector;
+            int count = sectors * framesPerSector + lookahead;
+            int first = Math.Clamp(placementDelay - firstFrame, 0, count);
+            int end = Math.Min(totalFrames - firstFrame, count);
+            int firstDesignFrame = firstFrame + first - placementDelay;
+            Span<byte> pcm = buffer.AsSpan(0, sectors * CdDiscParameters.BytesPerSector);
+            if (segmented)
+            {
+                ulong[] rented = ArrayPool<ulong>.Shared.Rent(count);
+                try
+                {
+                    Span<ulong> packed = rented.AsSpan(0, count);
+                    packed[..first].Fill(CdRgbkPcmEncoder.DarkFrame);
+                    packed[end..].Fill(CdRgbkPcmEncoder.DarkFrame);
+                    if (first < end)
+                        SampleSegments(artwork, spiral, options.StartAngleRadians, scale,
+                            firstDesignFrame, packed[first..end], cancellationToken);
+                    encoder.FillSegments(packed, 0, pcm);
+                }
+                finally { ArrayPool<ulong>.Shared.Return(rented); }
+                return;
+            }
+
+            Span<byte> labels = stackalloc byte[count];
+            labels[..first].Fill(Dark);
+            labels[end..].Fill(Dark);
+            if (first < end)
+                SampleLabels(artwork, spiral, options.StartAngleRadians, scale,
+                    firstDesignFrame, labels[first..end], cancellationToken);
+            encoder.Fill(labels, 0, pcm);
+        }
+
+        long written = 0;
+        void Write(long lba, byte[] buffer, int sectors)
+        {
+            ReadOnlySpan<byte> chunk = buffer.AsSpan(0, sectors * CdDiscParameters.BytesPerSector);
             output.Write(chunk);
             written += chunk.Length;
-            int completed = lba + sectors;
+            long completed = lba + sectors;
             if (completed % 1024 == 0 || completed == outputSectors)
                 progress?.Invoke(new CdProgress(written, options.TotalBytes, clock.Elapsed));
         }
 
+        CdBlockPipeline.RunBlocks(outputSectors, CdDiscParameters.BytesPerSector, SectorsPerChunk,
+            Fill, Write, cancellationToken);
         return new CdGenerationSummary(source, "direct-burn-stream", outputSectors, written,
             Interleaved: true, clock.Elapsed);
     }
@@ -195,41 +242,51 @@ public static class CdRgbkStreamingGenerator
             throw new ArgumentOutOfRangeException(nameof(options), "The CD RGBK frame map exceeds the supported size.");
     }
 
-    private static byte[] BuildLabels(CdRgbkArtwork artwork, ReferenceSpiral spiral, CdDiscParameters options,
-        int placementDelay, int lookahead, CancellationToken cancellationToken)
+    private static void SampleSegments(CdRgbkArtwork artwork, ReferenceSpiral spiral, double startAngle, double scale,
+        int firstFrame, Span<ulong> labels, CancellationToken cancellationToken)
     {
-        int frames = checked((int)options.OutputSectors * CdRgbkPcmEncoder.FramesPerSector);
-        var labels = new byte[frames + lookahead];
-        int start = Math.Min(frames, placementDelay);
-        labels.AsSpan(0, start).Fill(Dark);
-        labels.AsSpan(frames).Fill(Dark);
-
-        // Anchor the physical F2 timeline to the placement convention of the
-        // reference CD-DA recipe. Geometry and CIRC are independent of this offset.
-        int designFrames = frames - start;
-        double frameLengthMm = spiral.FrameLengthMm;
-        double sourceRadius = options.SourceImageOuterRadiusMm ?? spiral.OutputRadiusMm;
-        double sourceScale = artwork.Center / sourceRadius;
-        const int sampleChunk = 1 << 18;
-        int chunks = designFrames == 0 ? 0 : 1 + (designFrames - 1) / sampleChunk;
-        Parallel.For(0, chunks, new ParallelOptions { CancellationToken = cancellationToken }, chunk =>
+        double length = spiral.FrameLengthMm;
+        double[] centers = SegmentCenters;
+        int interval = spiral.Find((firstFrame + centers[0]) * length);
+        for (int offset = 0; offset < labels.Length; offset++)
         {
-            int first = chunk * sampleChunk;
-            int end = first + Math.Min(designFrames - first, sampleChunk);
-            int interval = spiral.Find((first + .5) * frameLengthMm);
-            for (int frame = first; frame < end; frame++)
+            if ((offset & 255) == 0) cancellationToken.ThrowIfCancellationRequested();
+            int frame = firstFrame + offset;
+            // Keep the calibrated turn threshold even across the revolution seam.
+            // A solid field then selects exactly the old texture in every slot.
+            int midpoint = interval;
+            double middleAngle = spiral.At((frame + .5) * length, ref midpoint).Angle;
+            ushort threshold = TurnThresholds[(int)(middleAngle / Math.Tau) & ushort.MaxValue];
+            ulong packed = 0;
+            for (int slot = 0; slot < centers.Length; slot++)
             {
-                if ((frame & 4095) == 0)
-                    cancellationToken.ThrowIfCancellationRequested();
-                (double radius, double angle) = spiral.At((frame + .5) * frameLengthMm, ref interval);
-                double radiusPixels = radius * sourceScale;
-                (double sin, double cos) = Math.SinCos(angle + options.StartAngleRadians);
-                int turn = (int)(angle / Math.Tau);
+                (double radius, double angle) = spiral.At((frame + centers[slot]) * length, ref interval);
+                double radiusPixels = radius * scale;
+                (double sin, double cos) = Math.SinCos(angle + startAngle);
                 CdRgbkArtwork.Areas areas = artwork.Sample(radiusPixels * cos, radiusPixels * sin);
-                labels[frame + start] = areas.Classify(TurnThresholds[turn & ushort.MaxValue]);
+                packed |= (ulong)areas.Classify(threshold) << (slot * 2);
             }
-        });
-        return labels;
+            labels[offset] = packed;
+        }
+    }
+
+    private static void SampleLabels(CdRgbkArtwork artwork, ReferenceSpiral spiral, double startAngle, double scale,
+        int firstFrame, Span<byte> labels, CancellationToken cancellationToken)
+    {
+        // Always sample the absolute design frame, even in the overlap between chunks.
+        double frameLengthMm = spiral.FrameLengthMm;
+        int interval = spiral.Find((firstFrame + .5) * frameLengthMm);
+        for (int offset = 0; offset < labels.Length; offset++)
+        {
+            if ((offset & 4095) == 0) cancellationToken.ThrowIfCancellationRequested();
+            int frame = firstFrame + offset;
+            (double radius, double angle) = spiral.At((frame + .5) * frameLengthMm, ref interval);
+            double radiusPixels = radius * scale;
+            (double sin, double cos) = Math.SinCos(angle + startAngle);
+            int turn = (int)(angle / Math.Tau);
+            CdRgbkArtwork.Areas areas = artwork.Sample(radiusPixels * cos, radiusPixels * sin);
+            labels[offset] = areas.Classify(TurnThresholds[turn & ushort.MaxValue]);
+        }
     }
 
     private static ushort[] CreateTurnThresholds()
@@ -249,7 +306,7 @@ public static class CdRgbkStreamingGenerator
     // Preserve the calibrated frame-map interpolation used to write the reference
     // palette image. The ordinary CD sampler uses adaptive cubic interpolation of
     // this same normalized-radius spiral. Pixel ties can differ at its precision.
-    private sealed class ReferenceSpiral
+    internal sealed class ReferenceSpiral
     {
         private const int Steps = 1 << 18;
         private readonly double[] _radii = new double[Steps + 1];

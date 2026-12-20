@@ -72,7 +72,16 @@ public sealed class BluRayTrackGeometry
         + 256 * 2.2204460492503131e-16 * TrackLengthPerLayerMm + 1e-8 + _interpolationMargin;
     internal double PixelReuseCurvatureBound => _variablePitch is null
         ? 1 / _disc.InnerRadiusMm : _interpolationCurvatureBound;
-    internal double PixelReuseTangentMargin => _interpolationTangentMargin;
+    private const double MachineEpsilon = 2.2204460492503131e-16;
+    internal double PixelReuseTangentMargin => _interpolationTangentMargin
+        + 4 * PixelReuseSafetyMarginMm / _disc.InnerRadiusMm + 64 * MachineEpsilon;
+
+    // Enclose both image coordinates when projecting a short arc along its
+    // tangent. Include position, direction, curvature and raster rounding.
+    internal double TangentErrorPixels(double distanceMm, double scale, int rasterExtent)
+        => (PixelReuseSafetyMarginMm + Math.Abs(distanceMm) * PixelReuseTangentMargin
+            + distanceMm * distanceMm * PixelReuseCurvatureBound) * scale
+            + 64 * MachineEpsilon * rasterExtent;
     internal double MillimetresPerChannelBit => TrackLengthPerLayerMm / _disc.TotalSectors
         / (BluRayDiscParameters.ChannelBitsPerRecordingUnit / 32.0);
     internal (double X, double Y) UnitTangent(double x, double y, double radius)

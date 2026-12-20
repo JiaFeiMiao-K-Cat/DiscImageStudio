@@ -5,6 +5,7 @@ using DiscImageStudio.Core;
 using DiscImageStudio.ImageIO;
 using DvdImageSolver;
 using DvdImageSolver.Encoding;
+using DvdImageSolver.Solver;
 
 namespace DiscImageStudio.Dvd;
 
@@ -91,6 +92,11 @@ public static class DvdRgbkStreamingGenerator
         Action<DvdStreamingProgress>? progress = null, CancellationToken cancellationToken = default)
         => GenerateCore(imagePath, output, options, null, progress, cancellationToken);
 
+    // Replay the archived 43284 burn, whose measured payload used a single
+    // texture per frame. All production jobs use word sampling at every resolution.
+    internal static DvdStreamingSummary GenerateFrameReference(string imagePath, Stream output, DvdStreamingOptions options)
+        => GenerateCore(imagePath, output, options, null, null, default, frameReference: true);
+
     /// <summary>Writes the planned filesystem regions and the RGBK payload as one forward-only stream.</summary>
     public static DvdStreamingSummary GenerateHybrid(string imagePath, Stream output, DvdStreamingOptions options,
         DvdHybridStreamingPlan plan, Action<DvdStreamingProgress>? progress = null,
@@ -101,7 +107,8 @@ public static class DvdRgbkStreamingGenerator
     }
 
     private static DvdStreamingSummary GenerateCore(string imagePath, Stream output, DvdStreamingOptions options,
-        DvdHybridStreamingPlan? plan, Action<DvdStreamingProgress>? progress, CancellationToken cancellationToken)
+        DvdHybridStreamingPlan? plan, Action<DvdStreamingProgress>? progress, CancellationToken cancellationToken,
+        bool frameReference = false)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(imagePath);
         ArgumentNullException.ThrowIfNull(output);
@@ -112,13 +119,10 @@ public static class DvdRgbkStreamingGenerator
         string path = Path.GetFullPath(imagePath);
         Stopwatch clock = Stopwatch.StartNew();
         DvdRgbkColorMap colors = DvdRgbkColorMap.Open(path, options.SamplingImageOuterRadiusMm, cancellationToken);
-        DvdTrackGeometry geometry = CreateTrackGeometry(options);
-        double startAngle = options.StartAngleDegrees * (Math.PI / 180);
-        int angularCells = Math.Max(4096, (int)Math.Ceiling(Math.Tau * options.OuterRadiusMm / DataFrameLengthMm));
+        var sampler = new TextureSampler(options, colors, frameReference);
         int blocks = checked((int)(options.OutputSectors / BlockSectors));
         int firstBlock = checked((int)((plan?.DrawingStartLba ?? 0) / BlockSectors));
         int endBlock = checked((int)((plan?.DrawingEndLbaExclusive ?? options.OutputSectors) / BlockSectors));
-        byte[] buffer = new byte[ChunkBlocks * BlockBytes];
         long bytesWritten = 0;
 
         if (plan is not null)
@@ -131,19 +135,31 @@ public static class DvdRgbkStreamingGenerator
             progress?.Invoke(new DvdStreamingProgress(bytesWritten, options.ContentLength, firstBlock, blocks, clock.Elapsed));
         }
 
-        // Both geometry sampling and the scrambler advance from the disc's absolute block address.
-        for (int first = firstBlock; first < endBlock; first += ChunkBlocks)
+        // Each chunk is independent. Keep the original eight-block writes and
+        // use absolute disc addresses for both geometry and the scrambler.
+        int chunks = (endBlock - firstBlock + ChunkBlocks - 1) / ChunkBlocks;
+        DvdOrderedPipeline.Run(chunks, options.FastParallelism, static () => new byte[ChunkBlocks * BlockBytes],
+            PrepareChunk, WriteChunk, cancellationToken);
+
+        byte[] PrepareChunk(int chunk, byte[] buffer, CancellationToken token)
         {
-            cancellationToken.ThrowIfCancellationRequested();
+            int first = firstBlock + chunk * ChunkBlocks;
             int take = Math.Min(ChunkBlocks, endBlock - first);
             for (int index = 0; index < take; index++)
             {
+                token.ThrowIfCancellationRequested();
                 int block = first + index;
                 Span<byte> payload = buffer.AsSpan(index * BlockBytes, BlockBytes);
-                FillScrambledBlock(geometry, block, startAngle, angularCells, colors, payload);
+                sampler.FillScrambledBlock(block, payload);
                 UnscrambleBlock(payload, PsnOffset + (uint)(block * BlockSectors));
             }
+            return buffer;
+        }
 
+        void WriteChunk(int chunk, byte[] buffer)
+        {
+            int first = firstBlock + chunk * ChunkBlocks;
+            int take = Math.Min(ChunkBlocks, endBlock - first);
             int chunkBytes = take * BlockBytes;
             output.Write(buffer, 0, chunkBytes);
             bytesWritten += chunkBytes;
@@ -247,27 +263,91 @@ public static class DvdRgbkStreamingGenerator
             options.TotalSectors * (DvdEccBlockEncoder.ChannelBitsPerSector * BitLengthMm),
             options.PitchLinear, options.PitchQuadratic, options.PitchCubic);
 
-    private static void FillScrambledBlock(DvdTrackGeometry geometry, int block, double startAngle,
-        int angularCells, DvdRgbkColorMap colors, Span<byte> payload)
+    internal sealed class TextureSampler
     {
-        double blockStart = block * BlockLengthMm;
-        foreach (FrameCell cell in DataFrames)
-        {
-            (double radius, double angle) = geometry.AtArcLengthFast(blockStart + cell.CenterMm);
-            double turns = angle / Math.Tau;
-            int track = (int)turns;
-            int azimuthCell = (int)((turns - track) * angularCells);
-            (double sin, double cos) = Math.SinCos(angle + startAngle);
-            uint mix = colors.Sample(radius * cos, radius * sin);
+        private const double WordMm = BitsPerWord * BitLengthMm;
+        private readonly DvdRgbkColorMap _colors;
+        private readonly DvdTrackGeometry _geometry;
+        private readonly double _startAngle;
+        private readonly int _angularCells;
+        private readonly (double Offset, double SafeDistance)[]? _words;
 
-            // The two-dimensional additive lattice used by RayInk's track/frame area mixer.
-            double lattice = track * 0.754877666246693 + azimuthCell * 0.569840290998053;
-            double target = (lattice - Math.Floor(lattice)) * 255;
+        internal TextureSampler(DvdStreamingOptions options, DvdRgbkColorMap colors, bool frameReference = false)
+        {
+            _colors = colors;
+            _geometry = CreateTrackGeometry(options);
+            _startAngle = options.StartAngleDegrees * (Math.PI / 180);
+            _angularCells = Math.Max(4096, (int)Math.Ceiling(Math.Tau * options.OuterRadiusMm / DataFrameLengthMm));
+            if (frameReference) return;
+
+            // All four payload lengths (77, 79, 81, 91) are odd. A centred
+            // slice therefore gives the physical 16T word centres for each.
+            _words = new (double, double)[WordsPerFrame];
+            bool bounded = new ArchimedeanSpiral(_geometry).TryGetSampleReuseBounds(_startAngle,
+                out double position, out double tangent, out double acceleration);
+            double scale = colors.PixelsPerMm;
+            for (int i = 0; i < _words.Length; i++)
+            {
+                double offset = (i - WordsPerFrame / 2) * WordMm;
+                double error = position + Math.Abs(offset) * tangent + 0.5 * acceleration * offset * offset;
+                _words[i] = (offset, bounded && scale > 0 ? 0.5 - error * scale - 1e-9 : 0);
+            }
+        }
+
+        internal void FillScrambledBlock(int block, Span<byte> payload)
+        {
+            double blockStart = block * BlockLengthMm;
+            foreach (FrameCell cell in DataFrames)
+            {
+                double center = blockStart + cell.CenterMm;
+                (double radius, double angle) = _geometry.AtArcLengthFast(center);
+                double turns = angle / Math.Tau;
+                int track = (int)turns;
+                int azimuthCell = (int)((turns - track) * _angularCells);
+                (double sin, double cos) = Math.SinCos(angle + _startAngle);
+                double x = radius * cos, y = radius * sin;
+
+                // Share the original RayInk lattice threshold across the frame.
+                // Equal colours always continue the same row motif, even across
+                // a SYNC gap. Only a change in the selected texture splits it.
+                double lattice = track * 0.754877666246693 + azimuthCell * 0.569840290998053;
+                double target = (lattice - Math.Floor(lattice)) * 255;
+                Span<byte> output = payload.Slice(cell.PayloadOffset, cell.Length);
+                if (_words is null)
+                {
+                    int texture = SelectTexture(_colors.Sample(x, y), target);
+                    RowTextures[texture].AsSpan(cell.StartColumn, cell.Length).CopyTo(output);
+                    continue;
+                }
+
+                uint previous = 0; // Transparent BGRA selects the dark recipe.
+                byte[] row = RowTextures[3];
+                int first = (WordsPerFrame - cell.Length) / 2;
+                for (int i = 0; i < output.Length; i++)
+                {
+                    var (offset, safeDistance) = _words[first + i];
+                    if (!_colors.TryReadNear(x - sin * offset, y + cos * offset, safeDistance, out uint pixel))
+                    {
+                        var (r, a) = _geometry.AtArcLengthFast(center + offset);
+                        var (s, c) = Math.SinCos(a + _startAngle);
+                        pixel = _colors.ReadPixel(r * c, r * s);
+                    }
+                    if (pixel != previous)
+                    {
+                        previous = pixel;
+                        row = RowTextures[SelectTexture(DvdRgbkColorMap.MixPixel(pixel), target)];
+                    }
+                    output[i] = row[cell.StartColumn + i];
+                }
+            }
+        }
+
+        private static int SelectTexture(uint mix, double target)
+        {
             int red = (int)(mix & 255);
             int green = red + (int)((mix >> 8) & 255);
             int blue = green + (int)((mix >> 16) & 255);
-            int texture = target < red ? 0 : target < green ? 1 : target < blue ? 2 : 3;
-            RowTextures[texture].AsSpan(cell.StartColumn, cell.Length).CopyTo(payload[cell.PayloadOffset..]);
+            return target < red ? 0 : target < green ? 1 : target < blue ? 2 : 3;
         }
     }
 

@@ -86,32 +86,61 @@ public static class BluRayStreamingGenerator
         uint endSector = options.StartSector + options.SectorCount;
         int batchCapacity = (int)Math.Min((endSector - firstSector) / 32, (uint)(workers == 1 ? 1 : workers * 2));
         byte[][] clusters = new byte[batchCapacity][];
-        T[] prepared = new T[batchCapacity];
         for (int i = 0; i < clusters.Length; i++)
             clusters[i] = new byte[BluRayDiscParameters.PayloadBytesPerCluster];
-        ParallelOptions parallelOptions = new() { MaxDegreeOfParallelism = workers, CancellationToken = cancellationToken };
-        for (uint sector = firstSector; sector < endSector;)
+
+        void Consume(T item, int index, uint sector)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            int count = (int)Math.Min((endSector - sector) / 32, (uint)batchCapacity);
-            if (workers == 1 || count == 1)
-                prepared[0] = prepareCluster(clusters[0], sector, cancellationToken);
-            else
-                Parallel.For(0, count, parallelOptions, index => prepared[index] = prepareCluster(clusters[index],
-                    sector + (uint)index * 32, cancellationToken));
-            // Completion, output and progress stay ordered on the calling thread.
-            // Workers have joined before a slow consumer can block the next batch.
-            for (int index = 0; index < count; index++)
+            completeCluster?.Invoke(item, clusters[index], cancellationToken);
+            if (sector < options.StartSector) return;
+            output.Write(clusters[index]);
+            completed += clusters[index].Length;
+            progress?.Report(new(completed, options.ContentLength, stopwatch.Elapsed));
+        }
+
+        // Keep the next clusters in flight during ordered output (including the
+        // optional colour DC handoff). Never recycle a payload before Write returns.
+        if (workers > 1 && batchCapacity > 1)
+        {
+            using var stop = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            var pending = new Task<T>[batchCapacity];
+            Task<T> Start(int slot, uint sector) =>
+                Task.Run(() => prepareCluster(clusters[slot], sector, stop.Token), stop.Token);
+            for (int i = 0; i < pending.Length; i++)
+                pending[i] = Start(i, firstSector + (uint)i * 32);
+            try
             {
-                cancellationToken.ThrowIfCancellationRequested();
-                completeCluster?.Invoke(prepared[index], clusters[index], cancellationToken);
-                prepared[index] = default!;
-                if (sector + (uint)index * 32 < options.StartSector) continue;
-                output.Write(clusters[index]);
-                completed += clusters[index].Length;
-                progress?.Report(new(completed, options.ContentLength, stopwatch.Elapsed));
+                int slot = 0;
+                for (uint sector = firstSector; sector < endSector; sector += 32)
+                {
+                    T value = pending[slot].GetAwaiter().GetResult();
+                    Consume(value, slot, sector);
+                    uint next = sector + (uint)batchCapacity * 32;
+                    if (next < endSector)
+                        pending[slot] = Start(slot, next);
+                    if (++slot == batchCapacity) slot = 0;
+                }
             }
-            sector += (uint)count * 32;
+            catch (Exception error)
+            {
+                // The caller owns the pixel source. Drain any outstanding reads
+                // before returning it, keeping the original encoder or I/O failure.
+                stop.Cancel();
+                Task all = Task.WhenAll(pending);
+                all.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing).GetAwaiter().GetResult();
+                if (error is OperationCanceledException) cancellationToken.ThrowIfCancellationRequested();
+                throw;
+            }
+            cancellationToken.ThrowIfCancellationRequested();
+            return new(options.StartSector, options.SectorCount, completed, stopwatch.Elapsed);
+        }
+
+        // Single-cluster and non-thread-safe mappings run entirely on the caller.
+        for (uint sector = firstSector; sector < endSector; sector += 32)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            Consume(prepareCluster(clusters[0], sector, cancellationToken), 0, sector);
         }
         cancellationToken.ThrowIfCancellationRequested();
         return new(options.StartSector, options.SectorCount, completed, stopwatch.Elapsed);
@@ -122,8 +151,7 @@ public static class BluRayStreamingGenerator
     {
         uint psn = disc.GetPhysicalSectorNumber(firstSector);
         // §13.4 resets to the SAME seed for every sector in a cluster.
-        Span<byte> mask = stackalloc byte[BluRayDiscParameters.BytesPerSector];
-        BluRayScrambler.FillMask(psn, mask);
+        ReadOnlySpan<byte> mask = BluRayScrambler.GetMask(psn);
         bool filledCluster = mapping is IBluRayBatchPayloadMapping batch
             && batch.TryFillScrambledCluster(disc, firstSector, cluster, cancellationToken);
         for (int sector = 0; sector < 32; sector++)

@@ -7,6 +7,11 @@
 - WPF 页面和侧栏切换时平滑过渡。快速反向展开或收起面板时从当前位置继续，确认框退出期间忽略重复点击。关闭 Windows 动画或启用高对比度时，上述过渡以及提示条、保存描边和图层拖拽位移会直接显示最终状态。
 - 修复铼德 E 时代 DVD-R 的可写扇区数高于工程输出时无法彩色刻录的问题（#452）。威宝 43438 / 43480 的 CD 彩色刻录在盘种和 ATIP 引入地址匹配时可接受不同的引出地址。确认窗口会提示容量差异，锁盘后会复核实盘 ATIP。
 - 设置页新增「盘面分辨率」。CD、DVD 和蓝光导出与刻录默认使用 8192 × 8192，可选 16384 × 16384（16K）。生成时按图层尺寸重新读取原图，CD 和 DVD 的 RGBK 彩色绘图按合成图原始分辨率采样。
+- 蓝光彩色 ISO 导出和流式刻录改为每帧沿轨道分 28 段取样，减少细线丢失和斜边锯齿。纯色区域沿用原来的光栅模板。
+- CD 和 DVD 彩色绘图也改用帧内分段采样。CD 每帧按 28 个 F₂ 槽位取色，DVD 按每个有效载荷字取色。平坦区域保留原混色阈值和纹理相位。重新导出或直接刻录时自动生效。
+- 加速蓝光彩色供数。并行准备后续数据，复用编码缓冲区，减少重复的轨道定位、17PP 编码和扇区校验计算。
+- 蓝光黑白绘图也能在写出当前数据时并行生成后续数据。高分辨率图片沿短弧段批量定位，可能跨越黑白边界时仍逐字节精确计算。
+- 加速 CD 音轨、Mode 1 数据盘和 DVD 的图片采样。CD 彩色绘图分块准备颜色标签和 PCM，DVD 黑白及彩色绘图并行准备后续数据，按原顺序写出。
 - 从上游 Issue 与 Discussions「贡献参数」区收录 18 套同时提供 MID 与圈码的参数：4 套 CD、12 套 DVD 与 2 套蓝光，包括惠普、联想、PHILIPS、SONY、香蕉、RONEVER、VPL、Mr.DATA、徕德、威宝、三菱与铼德等盘片。
 - 内置预设按盘型分组排序：12 cm 标准盘在前、小尺寸标准盘在末尾，CD 按 CD-R/CD-RW、DVD 按 DVD-R/DVD+R/DVD-RW/DVD+RW、蓝光按 BD-R/BD-RE 排列，同组内按收录顺序排列。
 - 优化蓝光 EDC 校验、扰码和 LDC/BIS 纠错编码，减少重复计算和临时内存分配。
@@ -19,6 +24,11 @@
 - WPF pages and the project sidebar now slide into place. Panels reverse from their current height, and confirmation dialogs ignore repeated clicks while closing. With Windows animations off or high contrast on, these transitions plus toasts, the save trail and layer-drag movement settle immediately.
 - Fixed color burning on Ritek E-Series DVD-R when the drive reports more free sectors than the project needs (#452). Verbatim 43438 and 43480 CD color burns now accept different lead-out addresses when the disc type and ATIP lead-in match. The confirmation shows capacity differences, and the burner rechecks the observed ATIP after locking the tray.
 - Added a disc artwork resolution setting for CD, DVD and Blu-ray export and burning. The default is 8192 × 8192, with an optional 16384 × 16384 (16K) canvas. Output uses the original bitmap at the layer’s target size, and CD and DVD RGBK artwork uses the full composite resolution.
+- Blu-ray color ISO export and streamed burns now sample 28 positions along each recording frame to preserve thin lines and reduce jagged edges. Uniform areas retain the original grating templates.
+- CD and DVD color export and streaming now sample individual positions within each frame. CD samples 28 F₂ slots and DVD samples each payload word, preserving the dither threshold and grating phase in uniform areas.
+- Improved Blu-ray color throughput by preparing upcoming clusters in parallel, reusing encoding buffers and avoiding redundant position, 17PP and sector checksum calculations.
+- Monochrome Blu-ray generation now overlaps sampling with output. High-resolution rasters share a tangent over short arcs and use exact byte positions wherever the black/white decision could change.
+- Accelerated raster sampling for CD audio, Mode 1 data and DVD. Color CD generation prepares labels and PCM in bounded chunks. Both DVD drawing modes can prepare upcoming data while writing earlier blocks in order.
 - Collected 18 measured parameter sets from the upstream Issues and Discussions "Contribute parameters" area that provide both MID and inner ring code: 4 CD, 12 DVD, and 2 Blu-ray presets covering HP, Lenovo, PHILIPS, SONY, Banana, RONEVER, VPL, Mr.DATA, ARITA, Verbatim, Mitsubishi, and RITEK media.
 - Built-in presets are now grouped and ordered by disc type: 12 cm standard presets first, small standard presets last; CD by CD-R/CD-RW, DVD by DVD-R/DVD+R/DVD-RW/DVD+RW, and Blu-ray by BD-R/BD-RE, preserving contribution order within each group.
 - Optimized Blu-ray EDC, scrambling and LDC/BIS error correction to reduce repeated work and temporary allocations.

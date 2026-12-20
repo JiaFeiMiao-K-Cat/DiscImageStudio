@@ -42,10 +42,28 @@ internal static class CdParallelDataTests
                         "file export defaults to the same parallel stream");
                 }
             }
+            CheckShortArcs(image, files);
             CheckCancellationAndFailures(image, files);
         }
         finally { Directory.Delete(directory, recursive: true); }
         Console.WriteLine("cd-parallel-data: passed (Mode 1 bytes, cubic/tone, inner/outer files, caller-ordered output/progress, cancellation/errors)");
+    }
+
+    private static void CheckShortArcs(string image, string files)
+    {
+        // Keep the full spiral while limiting output to a partial block beyond the largest worker batch.
+        foreach (bool cubic in new[] { false, true })
+        {
+            var disc = new CdDiscParameters(24.5, 56.8, 359_847, StartAngleRadians: -.7,
+                PitchLinear: cubic ? .18 : 0, PitchQuadratic: cubic ? -.12 : 0, PitchCubic: cubic ? .06 : 0,
+                UsableSectors: 1137, SourceImageOuterRadiusMm: 58);
+            var plan = CdDataImageGenerator.PrepareLayout(files, disc, "SHORTARCS", filesAtOuterRing: cubic);
+            var tone = new ToneProfile(.83, ToneProfile.FourLevels, -7, true);
+            var scalar = Generate(image, disc, plan, tone, simd: false, parallel: false);
+            var actual = Generate(image, disc, plan, tone, simd: true, parallel: true);
+            Require(actual.Bytes.AsSpan().SequenceEqual(scalar.Bytes) && actual.Progress.SequenceEqual(scalar.Progress),
+                $"Mode 1 short arcs preserve scalar physical byte mapping, tone and progress, cubic={cubic}");
+        }
     }
 
     private static (byte[] Bytes, long[] Progress) Generate(string image, CdDiscParameters disc,

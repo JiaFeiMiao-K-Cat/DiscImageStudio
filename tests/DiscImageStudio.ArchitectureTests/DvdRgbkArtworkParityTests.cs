@@ -46,12 +46,12 @@ internal static class DvdRgbkArtworkParityTests
         }
 
         using var output = new ArtworkHashStream(samples);
-        DvdStreamingSummary summary = DvdRgbkStreamingGenerator.Generate(burnedSource.PngPath, output, options);
+        DvdStreamingSummary summary = DvdRgbkStreamingGenerator.GenerateFrameReference(burnedSource.PngPath, output, options);
         if (summary.Sectors != options.TotalSectors || summary.BytesWritten != options.ContentLength
             || output.Length != options.ContentLength || output.MatchedSamples != samples.Length
             || output.Finish() != BurnedPayloadSha256)
         {
-            throw new InvalidDataException("Production RGBK output differs from the 43284 burn payload.");
+            throw new InvalidDataException("Frame reference differs from the 43284 burn payload.");
         }
 
         Console.WriteLine($"dvd-rgbk-artwork: passed ({summary.Sectors:N0} sectors and {samples.Length} burned ECC samples)");

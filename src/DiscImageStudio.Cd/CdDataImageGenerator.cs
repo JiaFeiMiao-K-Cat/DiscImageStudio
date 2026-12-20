@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Diagnostics;
 using System.IO;
 using DiscImageStudio.Core;
@@ -47,6 +48,12 @@ public static class CdDataImageGenerator
     private const int PayloadOffset = 16;
     private static readonly byte[] ScrambleMask = BuildScrambleMask();
     private static readonly int[] PhysicalOffsets = BuildPhysicalOffsets();
+    // A 2352-byte sector contains exactly 98 CIRC frames. The pair swap and
+    // inverse delay therefore repeat at the same byte offsets in every sector.
+    private static readonly int[] PayloadPositions = Enumerable.Range(0, BytesPerSector)
+        .Select(offset => (int)PhysicalByteForPayload(0, offset)).ToArray();
+    private static readonly int FirstPosition = PayloadPositions.Min() & ~3;
+    private static readonly int EndPosition = (PayloadPositions.Max() + 4) & ~3;
 
     public static CdDataLayoutPlan PrepareLayout(string dataDirectory, CdDiscParameters parameters,
         string volumeLabel = "CD_IMAGE", bool filesAtOuterRing = false)
@@ -125,10 +132,19 @@ public static class CdDataImageGenerator
             CdBlockPipeline.Run(plan.DrawingSectors, BytesPerSector,
                 (firstSector, buffer, sectorCount) =>
                 {
+                    long firstLba = plan.DrawingStartLba + firstSector;
+                    long firstByte = firstLba * CdDiscParameters.BytesPerSector + FirstPosition;
+                    int span = (sectorCount - 1) * CdDiscParameters.BytesPerSector + EndPosition - FirstPosition;
+                    if (sampleFour && sampler.SupportsShortArcs && firstByte >= 0
+                        && firstByte <= parameters.GeometryBytes - span)
+                    {
+                        FillDrawingBlock(sampler, tone, firstByte, span, sectorCount, buffer, cancellationToken);
+                        return;
+                    }
                     for (int index = 0; index < sectorCount; index++)
                     {
                         cancellationToken.ThrowIfCancellationRequested();
-                        FillDrawingSector(sampler, tone, sampleFour, plan.DrawingStartLba + firstSector + index,
+                        FillDrawingSector(sampler, tone, sampleFour, firstLba + index,
                             buffer.AsSpan(index * BytesPerSector, BytesPerSector));
                     }
                 },
@@ -155,6 +171,31 @@ public static class CdDataImageGenerator
         progress?.Invoke(new CdProgress(writer.CompletedBytes, plan.ContentLength, stopwatch.Elapsed));
         return new CdGenerationSummary(source, "direct-burn-stream", parameters.OutputSectors,
             writer.CompletedBytes, false, stopwatch.Elapsed);
+    }
+
+    private static void FillDrawingBlock(CdImageSampler sampler, ToneProfile tone, long firstByte, int length,
+        int sectors, Span<byte> buffer, CancellationToken cancellationToken)
+    {
+        // Sample the contiguous physical span once. Gather only the payload
+        // positions, keeping dither keyed to the physical byte before scrambling.
+        byte[] pixels = ArrayPool<byte>.Shared.Rent(length);
+        try
+        {
+            sampler.SampleArcs(firstByte, pixels.AsSpan(0, length), cancellationToken);
+            for (int sector = 0; sector < sectors; sector++)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                int start = sector * CdDiscParameters.BytesPerSector - FirstPosition;
+                Span<byte> payload = buffer.Slice(sector * BytesPerSector, BytesPerSector);
+                for (int offset = 0; offset < BytesPerSector; offset++)
+                {
+                    int index = start + PayloadPositions[offset];
+                    payload[offset] = (byte)(CdToneMapping.Map(pixels[index], tone, firstByte + index)
+                        ^ ScrambleMask[offset + PayloadOffset - 12]);
+                }
+            }
+        }
+        finally { ArrayPool<byte>.Shared.Return(pixels); }
     }
 
     private static void FillDrawingSector(CdImageSampler sampler, ToneProfile tone, bool sampleFour,

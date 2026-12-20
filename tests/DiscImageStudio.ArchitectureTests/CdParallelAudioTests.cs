@@ -17,6 +17,7 @@ internal static class CdParallelAudioTests
             string image = Path.Combine(directory, "colour.png");
             WriteImage(image);
             TestBlockBoundaries(image);
+            TestShortArcs(image);
             TestTargetsAndFiles(image, directory);
             TestCallbackOrder();
             TestCancellationAndFailure(image);
@@ -45,15 +46,44 @@ internal static class CdParallelAudioTests
             new(.43, ToneProfile.TwoLevels, 17, true), simd: false);
     }
 
+    private static void TestShortArcs(string image)
+    {
+        var raster = RasterImage.Load(image);
+        byte[] samples = new byte[1028];
+        foreach (bool cubic in new[] { false, true })
+        {
+            var disc = new CdDiscParameters(24.5, 56.8, 359_847, StartAngleRadians: -.7,
+                PitchLinear: cubic ? .18 : 0, PitchQuadratic: cubic ? -.12 : 0, PitchCubic: cubic ? .06 : 0,
+                UsableSectors: 67, SourceImageOuterRadiusMm: 58);
+            Compare(image, disc, true, CdAudioByteOrder.LittleEndian, ToneProfile.LegacyBinary,
+                simd: true, scalarReference: true);
+
+            if (!System.Runtime.Intrinsics.Vector256.IsHardwareAccelerated) continue;
+            // Put an interior sample of a chord on either side of a nearest-even pixel tie.
+            long first = disc.GeometryBytes / 2;
+            var (radius, angle) = disc.PolarFromByte(first + 7);
+            double pixelRadius = raster.Width * .5 * radius / disc.SamplingImageOuterRadiusMm;
+            double rotation = disc.StartAngleRadians - Math.Acos(5 / pixelRadius) - angle;
+            foreach (double offset in new[] { -1e-10, 0, 1e-10 })
+            {
+                var sampler = new CdImageSampler(raster, disc with { StartAngleRadians = rotation + offset });
+                Check(sampler.SupportsShortArcs, $"short arcs enabled for real CD geometry, cubic={cubic}");
+                sampler.SampleArcs(first, samples, CancellationToken.None);
+                for (int i = 0; i < samples.Length; i++)
+                    Check(samples[i] == sampler.Sample(first + i), "short arcs preserve scalar pixels near ties and in the tail");
+            }
+        }
+    }
+
     private static void Compare(string image, CdDiscParameters parameters, bool interleave,
-        CdAudioByteOrder order, ToneProfile tone, bool simd)
+        CdAudioByteOrder order, ToneProfile tone, bool simd, bool scalarReference = false)
     {
         using CheckedStream serial = new(), parallel = new();
         List<long> serialProgress = [], parallelProgress = [];
         int caller = Environment.CurrentManagedThreadId;
         CdTrackGenerator.GenerateToStream(image, serial, parameters, interleave,
             p => serialProgress.Add(p.CompletedBytes), audioByteOrder: order, tone: tone,
-            useSimdSampling: simd, useParallelSampling: false);
+            useSimdSampling: simd && !scalarReference, useParallelSampling: false);
         CdTrackGenerator.GenerateToStream(image, parallel, parameters, interleave, p =>
         {
             Check(Environment.CurrentManagedThreadId == caller, "progress stays on the caller thread");

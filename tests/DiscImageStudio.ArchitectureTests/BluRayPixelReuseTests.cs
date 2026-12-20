@@ -9,6 +9,7 @@ internal static class BluRayPixelReuseTests
         TestAxisAlignedTangents();
         TestTravelAwayFromWhiteMargins();
         TestHighResolutionAndRandomGeometry();
+        TestShortArcSampling();
         TestUnusualGeometryFallback();
         Console.WriteLine("blu-ray-pixel-reuse: passed (pixel boundaries, axial tangents, white-margin re-entry, inner/middle/outer clusters, fallback)");
     }
@@ -242,6 +243,28 @@ internal static class BluRayPixelReuseTests
             };
             uint first = (uint)random.Next((int)(sectors / 32)) * 32;
             CheckCluster(disc, raster, first, (index & 1) != 0, $"seeded geometry {index}");
+        }
+    }
+
+    private static void TestShortArcSampling()
+    {
+        // The long axis has 16K pixel spacing. A narrow strip lets us exercise
+        // all four image borders without allocating a square 16K test raster.
+        foreach (var disc in new[] { new BluRayDiscParameters(),
+            BluRayDiscPreset.Find("bd-re-verbatim-43614").CreateParameters() })
+        foreach (bool horizontal in new[] { false, true })
+        {
+            int width = horizontal ? 257 : 16384, height = horizontal ? 16384 : 257;
+            byte[] pixels = new byte[width * height];
+            for (int i = 0; i < pixels.Length; i++)
+                pixels[i] = (byte)(127 + ((i + 2 * (i / width)) & 1));
+            var raster = new BluRayGray8Raster(width, height, pixels);
+            foreach (uint sector in new[] { 0u, disc.OutputSectors / 64 * 32, disc.OutputSectors - 32 })
+            foreach (double edge in new[] { 0d, 127d, 257d })
+            {
+                var aligned = AlignToPixelCoordinate(disc, raster, sector + 17, 1091, horizontal, edge, 0);
+                CheckCluster(aligned, raster, sector, horizontal, $"16K edge {edge}, sector {sector}");
+            }
         }
     }
 

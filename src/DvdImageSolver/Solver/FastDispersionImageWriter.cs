@@ -51,6 +51,7 @@ public sealed record FastDispersionProgress(
 
 public static class FastDispersionImageWriter
 {
+    private const int BinarySegmentSize = 32;
     private static readonly int[] PayloadChannelCenters = BuildPayloadChannelCenters();
 
     internal static FastDispersionWriteResult Write(
@@ -65,9 +66,6 @@ public static class FastDispersionImageWriter
         RasterImage image = RasterImage.Load(imagePath);
         PayloadImageSampler sampler = new(image, options.ImageMapping);
         int totalBlocks = checked((int)(options.FillSectors / DvdEccBlockEncoder.SectorCount));
-        int parallelism = options.FastParallelism == 0
-            ? Environment.ProcessorCount
-            : options.FastParallelism;
         uint isoSectors = options.PreserveExistingIso
             ? options.ImageMapping.OutputSectors
             : checked(options.StartLba + options.FillSectors);
@@ -78,39 +76,16 @@ public static class FastDispersionImageWriter
             isoOutputPath,
             isoSectors,
             options.PreserveExistingIso);
-        ParallelOptions parallelOptions = new()
-        {
-            MaxDegreeOfParallelism = parallelism,
-            CancellationToken = cancellationToken,
-        };
-        int batchCapacity = Math.Min(totalBlocks, Math.Max(1, checked(parallelism * 2)));
-        GeneratedBlock[] generated = CreateBatchBuffers(batchCapacity);
-        for (int batchStart = 0; batchStart < totalBlocks; batchStart += batchCapacity)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            int batchCount = Math.Min(batchCapacity, totalBlocks - batchStart);
-            Parallel.For(0, batchCount, parallelOptions, batchOffset =>
-            {
-                int blockIndex = batchStart + batchOffset;
-                generated[batchOffset] = GenerateBlock(
-                    blockIndex, sampler, options, generated[batchOffset].Payloads, cancellationToken);
-            });
+        DvdOrderedPipeline.Run(totalBlocks, options.FastParallelism, CreateBlock,
+            (index, slot, token) => GenerateBlock(index, sampler, options, slot.Payloads, token),
+            WriteBlock, cancellationToken);
 
-            for (int batchOffset = 0; batchOffset < batchCount; batchOffset++)
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-                GeneratedBlock block = generated[batchOffset];
-                iso.WriteBlock(block.Lba, block.Payloads);
-                controlledWords += block.ControlledWords;
-                compatibilityChanges += block.CompatibilityChanges;
-                int completedBlocks = batchStart + batchOffset + 1;
-                progress?.Invoke(new FastDispersionProgress(
-                    completedBlocks,
-                    totalBlocks,
-                    block.Lba,
-                    controlledWords,
-                    stopwatch.Elapsed));
-            }
+        void WriteBlock(int index, GeneratedBlock block)
+        {
+            iso.WriteBlock(block.Lba, block.Payloads);
+            controlledWords += block.ControlledWords;
+            compatibilityChanges += block.CompatibilityChanges;
+            progress?.Invoke(new FastDispersionProgress(index + 1, totalBlocks, block.Lba, controlledWords, stopwatch.Elapsed));
         }
 
         cancellationToken.ThrowIfCancellationRequested();
@@ -238,8 +213,8 @@ public static class FastDispersionImageWriter
         MultiBlockSolveOptions options,
         Action<FastDvdStreamProgress>? progress,
         CancellationToken cancellationToken)
-        => WriteBlockStream((index, buffer) => GenerateBlock(index, sampler, options, buffer, cancellationToken),
-            output, options, progress, cancellationToken);
+        => WriteBlockStream((index, slot, token) => GenerateBlock(index, sampler, options, slot.Payloads, token),
+            output, options, progress, cancellationToken, sampler.CanReadAhead);
 
     /// <summary>Writes an opaque DVD texture selected once per logical sector, before scrambling.</summary>
     public static FastDvdStreamSummary WriteSectorPatternStream(
@@ -248,8 +223,9 @@ public static class FastDispersionImageWriter
     {
         ArgumentNullException.ThrowIfNull(sectorLuminance);
         ValidateStream(output, options);
-        GeneratedBlock Fill(int index, byte[] buffer)
+        GeneratedBlock Fill(int index, GeneratedBlock slot, CancellationToken token)
         {
+            byte[] buffer = slot.Payloads;
             uint lba = checked(options.StartLba + (uint)index * DvdEccBlockEncoder.SectorCount);
             int compatibilityChanges = 0;
             Span<byte> ownership = options.ReadCompatibility
@@ -257,7 +233,7 @@ public static class FastDispersionImageWriter
             ownership.Fill(1);
             for (uint offset = 0; offset < DvdEccBlockEncoder.SectorCount; offset++)
             {
-                cancellationToken.ThrowIfCancellationRequested();
+                token.ThrowIfCancellationRequested();
                 uint sector = lba + offset;
                 var payload = buffer.AsSpan((int)offset * DvdEccBlockEncoder.PayloadBytesPerSector,
                     DvdEccBlockEncoder.PayloadBytesPerSector);
@@ -270,59 +246,34 @@ public static class FastDispersionImageWriter
             }
             return new GeneratedBlock(lba, buffer, buffer.Length, compatibilityChanges);
         }
-        return WriteBlockStream(Fill, output, options, progress, cancellationToken);
+        return WriteBlockStream(Fill, output, options, progress, cancellationToken, allowReadAhead: false);
     }
 
     private static FastDvdStreamSummary WriteBlockStream(
-        Func<int, byte[], GeneratedBlock> generateBlock,
+        Func<int, GeneratedBlock, CancellationToken, GeneratedBlock> generateBlock,
         Stream output,
         MultiBlockSolveOptions options,
         Action<FastDvdStreamProgress>? progress,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        bool allowReadAhead)
     {
         int totalBlocks = checked((int)(options.FillSectors / DvdEccBlockEncoder.SectorCount));
-        int parallelism = options.FastParallelism == 0
-            ? Environment.ProcessorCount
-            : options.FastParallelism;
-        ParallelOptions parallelOptions = new()
-        {
-            MaxDegreeOfParallelism = parallelism,
-            CancellationToken = cancellationToken,
-        };
-        int batchCapacity = Math.Min(totalBlocks, Math.Max(1, checked(parallelism * 2)));
-        GeneratedBlock[] generated = CreateBatchBuffers(batchCapacity);
         long totalBytes = checked((long)options.FillSectors * DvdEccBlockEncoder.PayloadBytesPerSector);
         long bytesWritten = 0;
         long controlledWords = 0;
         long compatibilityChanges = 0;
         Stopwatch stopwatch = Stopwatch.StartNew();
-        for (int batchStart = 0; batchStart < totalBlocks; batchStart += batchCapacity)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            int batchCount = Math.Min(batchCapacity, totalBlocks - batchStart);
-            Parallel.For(0, batchCount, parallelOptions, batchOffset =>
-            {
-                int blockIndex = batchStart + batchOffset;
-                generated[batchOffset] = generateBlock(blockIndex, generated[batchOffset].Payloads);
-            });
+        DvdOrderedPipeline.Run(totalBlocks, options.FastParallelism, CreateBlock, generateBlock,
+            WriteBlock, cancellationToken, allowReadAhead);
 
-            for (int batchOffset = 0; batchOffset < batchCount; batchOffset++)
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-                GeneratedBlock block = generated[batchOffset];
-                output.Write(block.Payloads);
-                bytesWritten = checked(bytesWritten + block.Payloads.Length);
-                controlledWords += block.ControlledWords;
-                compatibilityChanges += block.CompatibilityChanges;
-                int completedBlocks = batchStart + batchOffset + 1;
-                progress?.Invoke(new FastDvdStreamProgress(
-                    completedBlocks,
-                    totalBlocks,
-                    block.Lba,
-                    bytesWritten,
-                    totalBytes,
-                    stopwatch.Elapsed));
-            }
+        void WriteBlock(int index, GeneratedBlock block)
+        {
+            output.Write(block.Payloads);
+            bytesWritten = checked(bytesWritten + block.Payloads.Length);
+            controlledWords += block.ControlledWords;
+            compatibilityChanges += block.CompatibilityChanges;
+            progress?.Invoke(new FastDvdStreamProgress(index + 1, totalBlocks, block.Lba,
+                bytesWritten, totalBytes, stopwatch.Elapsed));
         }
 
         output.Flush();
@@ -336,16 +287,8 @@ public static class FastDispersionImageWriter
             compatibilityChanges);
     }
 
-    private static GeneratedBlock[] CreateBatchBuffers(int count)
-    {
-        // Parallel.For joins before ordered synchronous writes. Reuse these
-        // bounded slots only after the complete previous batch was consumed.
-        GeneratedBlock[] blocks = new GeneratedBlock[count];
-        for (int index = 0; index < blocks.Length; index++)
-            blocks[index] = new GeneratedBlock(0,
-                new byte[DvdEccBlockEncoder.PayloadBytesPerBlock], 0);
-        return blocks;
-    }
+    private static GeneratedBlock CreateBlock()
+        => new(0, new byte[DvdEccBlockEncoder.PayloadBytesPerBlock], 0);
 
     private static GeneratedBlock GenerateBlock(
         int blockIndex,
@@ -375,13 +318,14 @@ public static class FastDispersionImageWriter
         ulong blockFirstGlobalBit = (ulong)lba * DvdEccBlockEncoder.ChannelBitsPerSector;
         uint firstPsn = checked(lba + options.PsnOffset);
         bool useSimd = options.UseSimdSampling && sampler.SupportsSimdSampling;
-        bool useReuse = options.UseSampleReuse && sampler.SupportsSampleReuse;
+        bool useSegments = options.UseSampleReuse && sampler.SupportsBinarySegments;
+        bool useReuse = !useSegments && options.UseSampleReuse && sampler.SupportsSampleReuse;
         PixelSample cachedSample = default;
         double reusableUntil = double.NegativeInfinity;
         int reuseMisses = 0;
         int nextReusePayload = 0;
         int reuseCooldown = 256;
-        Span<PayloadTarget> samples = stackalloc PayloadTarget[4];
+        Span<PayloadTarget> samples = stackalloc PayloadTarget[BinarySegmentSize];
         for (int sector = 0; sector < DvdEccBlockEncoder.SectorCount; sector++)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -438,15 +382,18 @@ public static class FastDispersionImageWriter
                 int fallbackEnd = useReuse
                     ? Math.Min(sectorPayload.Length, Math.Max(byteIndex, nextReusePayload - payloadOffset))
                     : sectorPayload.Length;
-                if (useSimd)
+                if (useSegments || useSimd)
                 {
                     // Every lane keeps its actual centre across header/SYNC/ECC gaps.
-                    for (; byteIndex <= fallbackEnd - 4; byteIndex += 4)
+                    int count = useSegments ? BinarySegmentSize : 4;
+                    for (; byteIndex <= fallbackEnd - count; byteIndex += count)
                     {
-                        sampler.SampleFour(blockFirstGlobalBit,
-                            PayloadChannelCenters.AsSpan(payloadOffset + byteIndex, 4), samples,
-                            toneIndexBase + byteIndex);
-                        for (int lane = 0; lane < 4; lane++)
+                        var centres = PayloadChannelCenters.AsSpan(payloadOffset + byteIndex, count);
+                        if (useSegments)
+                            sampler.SampleBinarySegment(blockFirstGlobalBit, centres, samples, toneIndexBase + byteIndex);
+                        else
+                            sampler.SampleFour(blockFirstGlobalBit, centres, samples, toneIndexBase + byteIndex);
+                        for (int lane = 0; lane < count; lane++)
                         {
                             PayloadTarget sample = samples[lane];
                             if (sample.Alpha < options.ImageMapping.AlphaThreshold) continue;
@@ -570,6 +517,8 @@ public static class FastDispersionImageWriter
         private readonly double _reusePositionMargin;
         private readonly double _reuseTangentMargin;
         private readonly double _reuseQuadraticBound;
+        private readonly byte[]? _adjustedGray;
+        private readonly double _ditherAmplitude;
 
         // Analytic callbacks share the exact vector geometry while retaining
         // scalar trigonometry, so even coordinate-sensitive callbacks agree.
@@ -581,10 +530,20 @@ public static class FastDispersionImageWriter
         internal bool SupportsSampleReuse => _supportsReuseGeometry
             && (_referenceImage is not null || _image is not null);
 
+        internal bool SupportsBinarySegments { get; }
+        internal bool CanReadAhead => _image is not null || _referenceImage is not null;
+
         internal PayloadImageSampler(RasterImage image, ImageMappingOptions options)
             : this(options)
         {
             _image = image;
+            // Retain long stable-region runs for coarse art. Only the discrete
+            // palette uses nearest-neighbour sampling; all other rasters keep
+            // their original bilinear luminance and alpha calculations.
+            double scale = (Math.Min(image.Width, image.Height) - 1) / (2.0 * options.SamplingOuterRadiusMm);
+            SupportsBinarySegments = _supportsReuseGeometry && image.HasBinaryGrayscalePalette
+                && 16 * _bitLengthMm * scale >= 1.0 / BinarySegmentSize
+                && _reusePositionMargin * scale < 0.125;
         }
 
         internal PayloadImageSampler(Func<double, double, byte> sampleGray, ImageMappingOptions options)
@@ -617,6 +576,13 @@ public static class FastDispersionImageWriter
         private PayloadImageSampler(ImageMappingOptions options)
         {
             _options = options;
+            if (options.Tone is { IsLegacyBinary: false } tone)
+            {
+                _adjustedGray = new byte[256];
+                for (int i = 0; i < _adjustedGray.Length; i++)
+                    _adjustedGray[i] = tone.AdjustedGray((byte)i);
+                _ditherAmplitude = Math.Min(1, tone.DitherStrength) * 255.0;
+            }
             _bitLengthMm = options.ChannelBitLengthNm * 1e-6;
             double trackLengthMm = options.TotalSectors
                 * (double)DvdEccBlockEncoder.ChannelBitsPerSector
@@ -717,15 +683,40 @@ public static class FastDispersionImageWriter
 
         private byte ScrambledForLuminance(byte luminance, long toneIndex)
         {
-            if (_options.Tone is { IsLegacyBinary: false } tone)
+            if (_adjustedGray is not null)
             {
-                return DvdToneMapping.UseWhite(
-                    luminance, _options.LuminanceThreshold, tone, toneIndex)
+                // Keep ToneProfile.UseWhite's operation order and absolute phase.
+                double threshold = _options.LuminanceThreshold + _ditherAmplitude * (ToneDither.Phase(toneIndex) - 0.5);
+                return _adjustedGray[luminance] >= threshold
                     ? DvdGrayscalePalette.WhiteScrambledByte
                     : DvdGrayscalePalette.BlackScrambledByte;
             }
 
             return DvdGrayscalePalette.GetScrambledByte(luminance);
+        }
+
+        internal void SampleBinarySegment(ulong blockFirstBit, ReadOnlySpan<int> centres,
+            Span<PayloadTarget> samples, long firstToneIndex)
+        {
+            // The physical span can include sync and parity gaps. Anchor at
+            // its midpoint and bound the complete arc on either side using
+            // the same position, tangent and curvature bounds as SafeTravel.
+            double middle = (centres[0] + centres[^1]) * 0.5;
+            var point = _spiral.AtArcLengthFast((blockFirstBit + middle) * _bitLengthMm);
+            double angle = _startAngleRadians + _direction * point.Angle;
+            double x = point.Radius * Math.Cos(angle), y = point.Radius * Math.Sin(angle);
+            double tx = -_direction * y / point.Radius, ty = _direction * x / point.Radius;
+            double halfLength = (centres[^1] - middle) * _bitLengthMm;
+            double margin = _reusePositionMargin
+                + halfLength * (_reuseTangentMargin + halfLength * _reuseQuadraticBound);
+            for (int i = 0; i < centres.Length; i++)
+            {
+                double offset = (centres[i] - middle) * _bitLengthMm;
+                samples[i] = _image!.TrySampleBinaryDisc(x + offset * tx, y + offset * ty,
+                    _options.SamplingOuterRadiusMm, out PixelSample pixel, margin)
+                    ? MapSample(pixel, firstToneIndex + i)
+                    : SampleGlobalChannelBit(blockFirstBit + (ulong)centres[i], firstToneIndex + i);
+            }
         }
 
         internal void SampleFour(ulong blockFirstGlobalBit, ReadOnlySpan<int> centres,

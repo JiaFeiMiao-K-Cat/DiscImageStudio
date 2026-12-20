@@ -90,7 +90,11 @@ internal sealed class CdRgbkArtwork
         int edge = Math.Min(source.Width, ArchivedMaxSide);
         var areas = new Areas[edge * edge];
         BoxInterval[] intervals = CreateBoxIntervals(source.Width, edge);
-        Parallel.For(0, edge, new ParallelOptions { CancellationToken = token }, y =>
+        Parallel.For(0, edge, new ParallelOptions
+        {
+            CancellationToken = token,
+            MaxDegreeOfParallelism = CdBlockPipeline.WorkerCount
+        }, y =>
         {
             for (int x = 0; x < edge; x++)
             {

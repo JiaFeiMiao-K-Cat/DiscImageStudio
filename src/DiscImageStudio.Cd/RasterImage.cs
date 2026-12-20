@@ -69,7 +69,7 @@ internal sealed class RasterImage
         return true;
     }
 
-    private byte GrayAtPixel(int x, int y, byte outside)
+    internal byte GrayAtPixel(int x, int y, byte outside)
     {
         if (x < 0 || y < 0 || x >= Width || y >= Height)
         {

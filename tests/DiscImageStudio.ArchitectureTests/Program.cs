@@ -178,6 +178,22 @@ if (args is ["--test-calibration-boundary"])
     return;
 }
 
+if (args is ["--benchmark-cd-dvd-feed", string feedImage, string feedRoute, string feedSpeed])
+{
+    CdDvdStreamingBenchmark.Run(feedImage, feedRoute, feedSpeed);
+    return;
+}
+if (args is ["--test-cd-dvd-streaming"])
+{
+    CdParallelAudioTests.Run();
+    CdParallelDataTests.Run();
+    CdSimdSamplingTests.Run();
+    CdRgbkProjectTests.Run();
+    DvdSimdSamplingTests.Run();
+    DvdSampleReuseTests.Run();
+    DvdReadCompatibilityIntegrationTests.Run();
+    return;
+}
 if (args is ["--benchmark-cd-pitch"])
 {
     CdCubicPitchTests.Benchmark();
@@ -191,6 +207,19 @@ if (args is ["--benchmark-cd-parallel"])
 if (args is ["--benchmark-bd-pitch"])
 {
     BluRayCubicPitchTests.Benchmark();
+    return;
+}
+if (args is ["--test-bd-streaming"])
+{
+    BluRayParallelGenerationTests.Run();
+    BluRayPixelReuseTests.Run();
+    BluRayPixelReuseTests.RunCubicPitch();
+    BluRayDiffractionTests.Run();
+    return;
+}
+if (args is ["--benchmark-bd-diffraction" or "--benchmark-bd-monochrome", string rate, ..] && args.Length <= 3)
+{
+    BluRayStreamingBenchmark.Run(rate, args.Length == 3 ? args[2] : null, args[0] == "--benchmark-bd-monochrome");
     return;
 }
 if (args is ["--benchmark-dvd-sampling"])
