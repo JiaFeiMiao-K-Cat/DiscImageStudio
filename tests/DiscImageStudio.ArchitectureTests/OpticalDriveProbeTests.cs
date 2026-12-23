@@ -11,6 +11,7 @@ internal static class OpticalDriveProbeTests
         TestCdRgbkAtipGate();
         TestCdCapacityAtipSnapshot();
         TestDvdMediaIdProbe();
+        TestDvdRwRgbkMediaId();
         TestDvdPlusMediaIdProbe();
         TestPressedCdHidesAtip();
         TestNoMedia();
@@ -85,6 +86,39 @@ internal static class OpticalDriveProbeTests
         Require(transport.Remaining == 0, "DVD probe issues no unexpected command");
     }
 
+    private static void TestDvdRwRgbkMediaId()
+    {
+        const string expected = "MCC 01RW4X";
+        foreach (var transport in new[]
+        {
+            Recorder(Ok(DiscStructure(DvdMinusPayload("MCC 01", "RW4X")))),
+            Recorder(Failed(5, 0x24, 0)), // #466: READ DISC STRUCTURE rejected.
+            Recorder(Ok(DiscStructure(DvdMinusPayload("", "")))),
+            Recorder(Ok([])),
+        })
+        {
+            WindowsImapiBurner.ValidateDvdRwMediaId(transport, expected);
+            Require(transport.Remaining == 0, "a verified DVD-RW needs only one MID query");
+        }
+
+        var otherId = Recorder(Ok(DiscStructure(DvdMinusPayload("MCC 01", "RW6X"))));
+        Throws<InvalidOperationException>(() => WindowsImapiBurner.ValidateDvdRwMediaId(otherId, expected),
+            "a readable conflicting DVD-RW MID still blocks color recording");
+        Require(otherId.Remaining == 0, "the conflicting MID was read");
+        foreach (var failure in new[] { Failed(2, 0x3a, 0), Failed(6, 0x28, 0), Failed(2, 4, 1) })
+            Throws<MmcCommandException>(() => WindowsImapiBurner.ValidateDvdRwMediaId(Recorder(failure), expected),
+                "missing, changed or unready media must still block erasure");
+        Require(!WindowsImapiBurner.IsWritableMedia(OpticalBurnMediaKind.DvdData, 0xA, [0x11]),
+            "a DVD-R profile cannot satisfy the locked DVD-RW media check");
+
+        static FakeTransport Recorder(MmcCommandResult mid)
+        {
+            FakeTransport transport = new();
+            transport.Expect(DvdStructureCdb(0x0e, 35), 35, 30, mid);
+            return transport;
+        }
+    }
+
     private static void TestCdRgbkAtipGate()
     {
         CdAtipInfo expected = new("97m34s23f", "79m59s74f", 359_849, IsRewritable: true);
@@ -147,6 +181,24 @@ internal static class OpticalDriveProbeTests
         capacity = WindowsImapiBurner.ReadCdMediaCapacity(transport, true, 0x02);
         Require(capacity is { WritableSectors: 332_848, CdAtip: null },
             "capacity still works when firmware omits a valid lead-in fingerprint");
+
+        CdAtipInfo expected = new("97m34s23f", "74m00s00f", 332_850, IsRewritable: false);
+        transport.Expect(AtipCdb(), 64, 30, Ok(Atip(97, 99, 0, 74, 0, 0, rewritable: false)));
+        Require(WindowsImapiBurner.ValidateCdAtip(transport, expected) == 332_850,
+            "the locked check also accepts the measured lead-out without a readable lead-in");
+        foreach (var wrong in new[]
+        {
+            Atip(97, 99, 0, 74, 0, 1, rewritable: false),
+            Atip(97, 99, 0, 74, 0, 0, rewritable: true),
+        })
+        {
+            transport.Expect(AtipCdb(), 64, 30, Ok(wrong));
+            Throws<InvalidOperationException>(() => WindowsImapiBurner.ValidateCdAtip(transport, expected),
+                "a partial fingerprint still detects a changed CD type or lead-out under the lock");
+        }
+        transport.Expect(AtipCdb(), 64, 30, Ok(Atip(97, 34, 23, 74, 99, 0, rewritable: false)));
+        Throws<IOException>(() => WindowsImapiBurner.ValidateCdAtip(transport, expected),
+            "an unreadable lead-out cannot supply a write limit");
     }
 
     private static void TestDvdPlusMediaIdProbe()

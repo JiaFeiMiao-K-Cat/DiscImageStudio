@@ -45,6 +45,24 @@ internal static class DvdRewritableOverwriteTests
                 OpticalBurnMediaKind.DvdData, 0x4, DvdRwTotalSectors, overwrite: true),
             "the overwrite validator rejects media that is not erasable");
 
+        const long output = 2_297_888;
+        OpticalBurnRequest color = new("memory-only", OpticalBurnMediaKind.DvdData, output * 2048, (_, _) => { })
+            { RequireBlankDvdR = true };
+        color.Validate();
+        WindowsImapiBurner.ValidateDataMedia(color, 0x2, output);
+        WindowsImapiBurner.ValidateDataMedia(color, 0x2, 2_298_496);
+        Throws<InvalidOperationException>(() => WindowsImapiBurner.ValidateDataMedia(color, 0x2, output - 1),
+            "a locked DVD-R one sector short cannot hold the fixed RGBK output");
+        Throws<InvalidOperationException>(() => WindowsImapiBurner.ValidateDataMedia(color, 0x8, output),
+            "a finalized DVD-R cannot be reused even when free space is reported");
+
+        OpticalMediaCapacity finalized = WindowsImapiBurner.ReadDvdMediaCapacity(
+            0xA, 0x8, output, 0, requiresErase: true);
+        Require(finalized.RequiresErase && finalized.WritableSectors == output,
+            "a finalized DVD-RW with no free tail must reach the erase confirmation");
+        Require(WindowsImapiBurner.ReadDvdMediaCapacity(0x9, 0x8, output, 0).WritableSectors == 0,
+            "a finalized DVD-R has no capacity to reuse");
+
         // Capacity reporting uses the whole data area for an overwrite-only disc.
         OpticalMediaCapacity formatted = WindowsImapiBurner.ReadDvdMediaCapacity(
             0x7, 0x1, DvdRwTotalSectors, 0);

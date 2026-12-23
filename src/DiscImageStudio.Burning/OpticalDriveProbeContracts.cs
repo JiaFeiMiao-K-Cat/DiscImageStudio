@@ -32,7 +32,16 @@ public sealed record CdAtipInfo(
     string LeadInTime,
     string LeadOutTime,
     long LeadOutSectors,
-    bool IsRewritable);
+    bool IsRewritable)
+{
+    /// <summary>Keep the expected disc type and lead-in, using the lead-out measured by the drive.</summary>
+    public CdAtipInfo WithLeadOut(long sectors)
+    {
+        long frames = checked(sectors + 150); // LBA 0 is 00:02:00.
+        string time = FormattableString.Invariant($"{frames / 4500}m{frames / 75 % 60:00}s{frames % 75:00}f");
+        return this with { LeadOutTime = time, LeadOutSectors = sectors };
+    }
+}
 
 /// <summary>
 /// UsableSectors is the application's writable payload limit in the same caliber

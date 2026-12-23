@@ -76,8 +76,8 @@ public sealed class WindowsImapiBurner : IOpticalDiscBurner
                 // recording overhead; never apply the legacy 608-sector estimate again.
                 // A used rewritable disc is rewritten from LBA 0 once the user approves,
                 // so its occupied tail is not the writable limit.
-                capacity = ReadDvdMediaCapacity(mediaType, mediaState, totalSectors, freeSectors)
-                    with { RequiresErase = DvdNeedsErase((object)format, mediaType) };
+                capacity = ReadDvdMediaCapacity(mediaType, mediaState, totalSectors, freeSectors,
+                    DvdNeedsErase((object)format, mediaType, mediaState));
             }
             else
             {
@@ -167,15 +167,20 @@ public sealed class WindowsImapiBurner : IOpticalDiscBurner
     {
         byte[] data = ImapiOpticalDriveProbe.ReadAtip(transport);
         OpticalMediaCapacity capacity = ReadCdMediaCapacity(ReadCdAtipSectorCount(data), physicallyBlank, physicalMediaType);
+        return capacity with { CdAtip = TryReadCdFingerprint(data) };
+    }
+
+    private static CdAtipInfo? TryReadCdFingerprint(byte[] data)
+    {
         try
         {
             OpticalAtipInformation atip = OpticalDriveMediaParsers.ParseAtip(data);
-            return capacity with { CdAtip = new(atip.LeadInTime, atip.LeadOutTime, atip.LeadOutSectors, atip.IsRewritable) };
+            return new(atip.LeadInTime, atip.LeadOutTime, atip.LeadOutSectors, atip.IsRewritable);
         }
         catch (IOException)
         {
             // Some recorders expose the lead-out without a valid lead-in fingerprint.
-            return capacity;
+            return null;
         }
     }
 
@@ -193,14 +198,14 @@ public sealed class WindowsImapiBurner : IOpticalDiscBurner
     }
 
     internal static OpticalMediaCapacity ReadDvdMediaCapacity(int physicalMediaType, int mediaState,
-        long totalSectorsOnMedia, long freeSectorsOnMedia)
+        long totalSectorsOnMedia, long freeSectorsOnMedia, bool requiresErase = false)
     {
         long total = ReadDvdSectorCount(physicalMediaType, totalSectorsOnMedia);
         if (freeSectorsOnMedia < 0 || freeSectorsOnMedia > total)
             throw new IOException("光驱报告的 DVD 可写容量无效。");
-        // A formatted erasable disc is written again from LBA 0 once ForceOverwrite
-        // is set, so the free extent of its old track is not the writable payload.
-        return new(total, (mediaState & OverwriteOnlyMediaState) != 0 ? total : freeSectorsOnMedia);
+        // A confirmed erase or overwrite starts at LBA 0. The old track may have no free tail.
+        bool rewrite = IsRewritableDvd(physicalMediaType) && (requiresErase || (mediaState & OverwriteOnlyMediaState) != 0);
+        return new(total, rewrite ? total : freeSectorsOnMedia) { RequiresErase = requiresErase };
     }
 
     internal static OpticalMediaCapacity ReadBluRayMediaCapacity(IMmcCommandTransport transport)
@@ -403,7 +408,7 @@ public sealed class WindowsImapiBurner : IOpticalDiscBurner
             if (expectedCdAtip is not null && physicalMediaType != CdMediaType(expectedCdAtip))
                 throw new InvalidOperationException(expectedCdAtip.IsRewritable
                     ? "当前盘片不是彩色刻录需要的 CD-RW。" : "当前盘片不是彩色刻录需要的 CD-R。");
-            if (request.RequiredDvdRecordableTotalSectors is not null && physicalMediaType != DvdMinusR)
+            if (request.RequireBlankDvdR && physicalMediaType != DvdMinusR)
                 throw new InvalidOperationException("此彩色工程需要单层 DVD-R。");
             bluRayRewritable = request.MediaKind == OpticalBurnMediaKind.BluRayData
                 && physicalMediaType == BluRayRewritableMediaType;
@@ -590,7 +595,7 @@ public sealed class WindowsImapiBurner : IOpticalDiscBurner
                 int mediaType = Convert.ToInt32(format.CurrentPhysicalMediaType);
                 if (request.RequiredDvdRwMediaId is not null && mediaType != DvdMinusRw)
                     throw new InvalidOperationException($"需要装入 {request.RequiredDvdRwMediaId} DVD-RW。");
-                if (request.RequiredDvdRecordableTotalSectors is uint expectedDvdSectors)
+                if (request.RequireBlankDvdR)
                 {
                     var transport = new ImapiMmcCommandTransport((object)recorder);
                     var commands = new BluRayMmcCommands(transport);
@@ -599,12 +604,8 @@ public sealed class WindowsImapiBurner : IOpticalDiscBurner
                     if (ValidateRequestedMedia(request.MediaKind, (object)recorder, (object)format) != DvdMinusR)
                         throw new InvalidOperationException("此彩色工程需要单层 DVD-R。");
                     int mediaState = Convert.ToInt32(format.CurrentMediaStatus);
-                    long total = ReadDvdSectorCount(DvdMinusR, Convert.ToInt64(format.TotalSectorsOnMedia));
                     long free = Convert.ToInt64(format.FreeSectorsOnMedia);
-                    var capacity = new OpticalMediaCapacity(total, free);
-                    long requiredSectors = request.ContentLength / OpticalBurnMedia.GetSectorBytes(request.MediaKind);
-                    if ((mediaState & BlankMediaState) == 0 || !capacity.SupportsDvdLayout(expectedDvdSectors, requiredSectors))
-                        throw new InvalidOperationException("空白 DVD-R 的可写范围与彩色工程预设不符。");
+                    ValidateDataMedia(request, mediaState, free);
                 }
                 else if (IsRewritableDvd(mediaType))
                 {
@@ -612,20 +613,13 @@ public sealed class WindowsImapiBurner : IOpticalDiscBurner
                     var commands = new BluRayMmcCommands(transport);
                     commands.PreventRemoval(true);
                     removalProtection = commands;
-                    ValidateRequestedMedia(request.MediaKind, recorder, format);
-                    if (Convert.ToInt32(format.CurrentPhysicalMediaType) != mediaType)
+                    if (ValidateRequestedMedia(request.MediaKind, (object)recorder, (object)format) != mediaType)
                         throw new InvalidOperationException("盘片已更换，请重新开始刻录。");
 
                     long capacity = ReadDvdSectorCount(mediaType, Convert.ToInt64(format.TotalSectorsOnMedia));
                     ValidateDataMedia(request, BlankMediaState, capacity, capacity);
                     if (request.RequiredDvdRwMediaId is string requiredId)
-                    {
-                        int profile = ImapiOpticalDriveProbe.ReadCurrentProfile(transport);
-                        if (profile is not (0x13 or 0x14)
-                            || !string.Equals(ImapiOpticalDriveProbe.ReadDvdMediaId(transport, profile)?.Trim(),
-                                requiredId, StringComparison.OrdinalIgnoreCase))
-                            throw new InvalidOperationException($"盘片介质识别码与要求的 {requiredId} DVD-RW 不符。");
-                    }
+                        ValidateDvdRwMediaId(transport, requiredId);
                     int mediaState = Convert.ToInt32(format.CurrentMediaStatus);
                     ReportDiagnostic($"DVD 擦除前状态：MediaState=0x{mediaState:X8}。");
                     if ((mediaState & WriteProtectedMediaState) != 0)
@@ -1447,6 +1441,7 @@ public sealed class WindowsImapiBurner : IOpticalDiscBurner
         IMmcCommandTransport? transport = null)
     {
         int? currentProfile = null;
+        int[] profiles;
         if (mediaKind == OpticalBurnMediaKind.BluRayData)
         {
             // An unformatted BD-RE may not be usable through IMAPI's data writer.
@@ -1454,17 +1449,20 @@ public sealed class WindowsImapiBurner : IOpticalDiscBurner
             var commands = new BluRayMmcCommands(transport ?? new ImapiMmcCommandTransport((object)recorder));
             currentProfile = commands.ReadCurrentProfile();
             if (currentProfile == BluRayRewritableProfile) return BluRayRewritableMediaType;
+            // MMC already identified the loaded disc. IMAPI's profile list can be stale or unavailable.
+            profiles = [currentProfile.Value];
+        }
+        else
+        {
+            object currentProfiles = recorder.CurrentProfiles;
+            profiles = currentProfiles is Array values
+                ? values.Cast<object>().Select(value => Convert.ToInt32(value)).ToArray()
+                : [];
         }
 
-        object currentProfiles = recorder.CurrentProfiles;
-        int[] profiles = currentProfiles is Array values
-            ? values.Cast<object>().Select(value => Convert.ToInt32(value)).ToArray()
-            : [];
         int reportedMediaType = Convert.ToInt32(format.CurrentPhysicalMediaType);
         int physicalMediaType = ResolveCdMediaType(reportedMediaType, profiles);
-        if (mediaKind == OpticalBurnMediaKind.BluRayData
-            ? currentProfile == BluRaySequentialProfile && IsWritableBluRayMedia(physicalMediaType, [currentProfile.Value])
-            : IsWritableMedia(mediaKind, physicalMediaType, profiles))
+        if (IsWritableMedia(mediaKind, physicalMediaType, profiles))
             return physicalMediaType;
 
         if (mediaKind == OpticalBurnMediaKind.DvdData && IsRewritableDvd(physicalMediaType))
@@ -1483,10 +1481,11 @@ public sealed class WindowsImapiBurner : IOpticalDiscBurner
             OpticalBurnMediaKind.BluRayData => "单层顺序 BD-R 或单层 BD-RE（无备用区绘图）",
             _ => throw new ArgumentOutOfRangeException(nameof(mediaKind)),
         };
-        string reportedProfiles = string.Join(", ", profiles.Select(profile => $"0x{profile:X4}"));
+        string reportedProfiles = mediaKind == OpticalBurnMediaKind.BluRayData
+            ? "" : $"；IMAPI 配置档=[{string.Join(", ", profiles.Select(profile => $"0x{profile:X4}"))}]";
         string directProfile = currentProfile is int direct ? $"；MMC 当前配置档=0x{direct:X4}" : "";
         throw new InvalidOperationException($"所选刻录模式需要可写的 {medium} 盘片；当前盘片不兼容。"
-            + $"介质类型=0x{reportedMediaType:X2}；IMAPI 配置档=[{reportedProfiles}]{directProfile}。");
+            + $"介质类型=0x{reportedMediaType:X2}{reportedProfiles}{directProfile}。");
     }
 
     private static int ResolveCdMediaType(int physicalMediaType, IReadOnlyCollection<int> currentProfiles)
@@ -1544,6 +1543,25 @@ public sealed class WindowsImapiBurner : IOpticalDiscBurner
     }
 
     private static bool IsRewritableDvd(int mediaType) => mediaType is DvdPlusRw or DvdMinusRw;
+
+    internal static void ValidateDvdRwMediaId(IMmcCommandTransport transport, string expectedId)
+    {
+        // ValidateRequestedMedia already confirmed DVD-RW under the tray lock.
+        // An unsupported MID query is optional, but removal or a media change invalidates that check.
+        string? actual;
+        try
+        {
+            actual = ImapiOpticalDriveProbe.ReadDvdMinusMediaId(transport);
+        }
+        catch (Exception exception) when ((exception is IOException or COMException)
+            && OpticalMediaAvailability.Classify(exception) is null
+            && exception is not MmcCommandException { SenseKey: 6 })
+        {
+            return;
+        }
+        if (!string.IsNullOrWhiteSpace(actual) && !string.Equals(actual.Trim(), expectedId, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException($"盘片介质识别码与要求的 {expectedId} DVD-RW 不符。");
+    }
 
     private static bool IsDvdBlank(dynamic format, int? status = null)
     {
@@ -1629,11 +1647,13 @@ public sealed class WindowsImapiBurner : IOpticalDiscBurner
 
     internal static long ValidateCdAtip(IMmcCommandTransport transport, CdAtipInfo expected)
     {
-        OpticalAtipInformation actual = OpticalDriveMediaParsers.ParseAtip(ImapiOpticalDriveProbe.ReadAtip(transport));
-        if (actual.IsRewritable != expected.IsRewritable || actual.LeadOutSectors != expected.LeadOutSectors
-            || actual.LeadInTime != expected.LeadInTime || actual.LeadOutTime != expected.LeadOutTime)
+        byte[] data = ImapiOpticalDriveProbe.ReadAtip(transport);
+        long sectors = ReadCdAtipSectorCount(data);
+        bool rewritable = (data[6] & 0x40) != 0;
+        if (rewritable != expected.IsRewritable || sectors != expected.LeadOutSectors
+            || (TryReadCdFingerprint(data) is { } actual && actual != expected))
             throw new InvalidOperationException("当前 CD 的 ATIP、盘种或容量与刻录前确认的信息不符。请检查盘片并重新开始刻录。");
-        return actual.LeadOutSectors;
+        return sectors;
     }
 
     private static void EraseRewritableMedia(dynamic recorder, string mediaName)

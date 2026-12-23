@@ -24,9 +24,9 @@ internal static class CdRgbkProject
         if (calibrated is null)
             return capacity.CdAtip;
 
-        // A different lead-out changes the write limit. Pin the complete observed ATIP
-        // for the locked check, falling back to the calibrated identity if the probe was incomplete.
-        CdAtipInfo expected = capacity.CdAtip ?? calibrated;
+        // The lead-out is available even when the drive omits the lead-in.
+        // Keep checking the calibrated type and any readable lead-in under the tray lock.
+        CdAtipInfo expected = capacity.CdAtip ?? calibrated.WithLeadOut(capacity.TotalSectors);
         if (expected.IsRewritable != calibrated.IsRewritable || expected.LeadInTime != calibrated.LeadInTime
             || expected.LeadOutSectors != capacity.TotalSectors)
             throw new ArgumentException(L.T("CdRgbk.MediaRequired"));

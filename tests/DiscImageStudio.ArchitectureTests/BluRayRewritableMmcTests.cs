@@ -10,6 +10,7 @@ internal static class BluRayRewritableMmcTests
     internal static void Run()
     {
         VerifyFormatAndLayout();
+        CheckOverwriteFeatureQueries();
         CheckOptionalWriteProtectionQuery();
         CheckUnformattedWriteProtectionQuery();
         RejectUnsupportedOrProtectedMedia();
@@ -31,6 +32,38 @@ internal static class BluRayRewritableMmcTests
             "successful FORMAT UNIT waits through the three Windows in-progress HRESULTs before layout verification");
         Require(commands.ReadLayout() == layout && transport.FormatCount == 1,
             "an already verified no-spare disc is read without reformatting");
+    }
+
+    private static void CheckOverwriteFeatureQueries()
+    {
+        // GET CONFIGURATION includes the feature code, READ DISC STRUCTURE the format.
+        string[] media = ["46/0000", "AD/00", "23", "AD/C0"];
+        string[] layout = ["AD/08", "25", "46/0024"];
+        MediaTransport overwrite = new() { Formatted = true, FailFormattableQuery = true };
+        OpticalMediaCapacity capacity = BluRayRewritableBurn.ReadCapacity(overwrite);
+        Require(capacity.BluRayRewritablePreparation == BluRayRewritablePreparation.Overwrite
+            && capacity.WritableSectors == FullCount && overwrite.FormatCount == 0
+            && overwrite.Commands.SequenceEqual([.. media, .. media, .. layout]),
+            "overwrite preflight and layout verification skip Formattable and retain all mapping checks");
+
+        var unsupported = new MmcCommandResult(BluRayMmcCommands.CommandHasSenseData, [0x72, 5, 0x24, 0], []);
+        MediaTransport fallback = new() { Formatted = true, WriteProtectionFailure = unsupported, NoSpareFeature = false };
+        Require(BluRayRewritableBurn.ReadCapacity(fallback).BluRayRewritablePreparation == BluRayRewritablePreparation.Overwrite
+            && fallback.Commands.SequenceEqual([.. media, "46/0023", .. media, "46/0023", .. layout]),
+            "unsupported C0h still needs affirmative Current evidence on every check, even without RENoSA");
+
+        MediaTransport[] requireFormattable =
+        [
+            new() { FailFormattableQuery = true },
+            new() { Formatted = true, ReportSparesAfterFormat = true, FailFormattableQuery = true },
+            new() { Formatted = true, WriteProtectionFailure = unsupported, FailFormattableQuery = true },
+        ];
+        foreach (MediaTransport transport in requireFormattable)
+        {
+            Throws<MmcCommandException>(() => BluRayRewritableBurn.ReadCapacity(transport));
+            Require(transport.FormatCount == 0 && transport.Commands.SequenceEqual([.. media, "46/0023"]),
+                "format, reformat and write-protection fallback stop if the required feature query fails");
+        }
     }
 
     private static void CheckOptionalWriteProtectionQuery()
@@ -140,6 +173,8 @@ internal static class BluRayRewritableMmcTests
         internal bool NoSpareFeature { get; init; } = true;
         internal bool NoSpareDescriptor { get; init; } = true;
         internal bool FormattableCurrent { get; init; } = true;
+        internal bool FailFormattableQuery { get; init; }
+        internal List<string> Commands { get; } = [];
         internal bool WriteProtected { get; init; }
         internal MmcCommandResult? WriteProtectionFailure { get; init; }
         internal MmcCommandResult? UnformattedWriteProtectionFailure { get; init; }
@@ -176,6 +211,14 @@ internal static class BluRayRewritableMmcTests
 
         public MmcCommandResult Execute(byte[] cdb, int allocationLength, uint timeoutSeconds)
         {
+            Commands.Add(cdb[0] switch
+            {
+                0x46 => $"46/{BinaryPrimitives.ReadUInt16BigEndian(cdb.AsSpan(2, 2)):X4}",
+                0xad => $"AD/{cdb[7]:X2}",
+                _ => cdb[0].ToString("X2"),
+            });
+            if (FailFormattableQuery && cdb[0] == 0x46 && BinaryPrimitives.ReadUInt16BigEndian(cdb.AsSpan(2, 2)) == 0x23)
+                return new(BluRayMmcCommands.CommandHasSenseData, [0x72, 5, 0x24, 0], []);
             if (cdb[0] == 0)
             {
                 ReadinessChecks++;

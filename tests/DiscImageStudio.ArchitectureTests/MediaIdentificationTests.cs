@@ -83,6 +83,17 @@ internal static class MediaIdentificationTests
 
     private static void CheckBluRayCurrentProfile()
     {
+        // No CurrentProfiles member: querying IMAPI again would fail on this recorder.
+        object recorder = new ExpandoObject();
+        ProfileTransport sequential = new(0x41);
+        Require(WindowsImapiBurner.ValidateRequestedMedia(OpticalBurnMediaKind.BluRayData,
+            recorder, CreateFormat(0x12), sequential) == 0x12 && sequential.Reads == 1,
+            "a sequential BD-R does not depend on a second IMAPI profile query");
+        Throws<InvalidOperationException>(() => WindowsImapiBurner.ValidateRequestedMedia(
+            OpticalBurnMediaKind.BluRayData, recorder, CreateFormat(0x12), new ProfileTransport(0x42)));
+        Throws<InvalidOperationException>(() => WindowsImapiBurner.ValidateRequestedMedia(
+            OpticalBurnMediaKind.BluRayData, recorder, CreateFormat(0x13), new ProfileTransport(0x41)));
+
         foreach (int[] reportedProfiles in new int[][] { [], [0x40], [0x42] })
         {
             ProfileTransport transport = new(0x41);

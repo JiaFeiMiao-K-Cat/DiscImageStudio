@@ -12,7 +12,6 @@ internal static class StreamBurnCapacityTests
 {
     internal static void Run()
     {
-        CheckDvdColorCapacity();
         CheckCdColorAtip();
         Require(StreamBurnCapacity.Resolve(2_297_888, 2_297_888, OpticalBurnMediaKind.DvdData) == 2_297_888,
             "an explicit DVD limit and reported free count are not reduced twice");
@@ -37,18 +36,6 @@ internal static class StreamBurnCapacityTests
         Console.WriteLine("stream-burn-capacity: passed (limits, alignment, captured calibration, BD-RE mapped streams)");
     }
 
-    private static void CheckDvdColorCapacity()
-    {
-        const long total = 2_298_496, output = 2_297_888;
-        Require(new OpticalMediaCapacity(total, total).SupportsDvdLayout(total, output)
-            && new OpticalMediaCapacity(total, output).SupportsDvdLayout(total, output),
-            "both DVD-R free-space reports in #452 cover the same fixed RGBK output");
-        Require(!new OpticalMediaCapacity(total, output - 1).SupportsDvdLayout(total, output)
-            && !new OpticalMediaCapacity(total, total + 1).SupportsDvdLayout(total, output)
-            && !new OpticalMediaCapacity(output, output).SupportsDvdLayout(total, output),
-            "DVD RGBK rejects insufficient space, invalid free counts and a different geometry");
-    }
-
     private static void CheckCdColorAtip()
     {
         CdAtipInfo preset = new("97m34s23f", "79m59s74f", 359_849, IsRewritable: true);
@@ -57,13 +44,12 @@ internal static class StreamBurnCapacityTests
         Require(CdRgbkProject.ResolveBurnAtip(preset, capacity) == loaded
             && CdRgbkProject.ResolveBurnAtip(null, capacity) == loaded,
             "the locked check gets the actual CD-RW lead-out for measured and custom projects");
-        Require(CdRgbkProject.ResolveBurnAtip(preset, new(359_849, 359_847)) == preset,
-            "a partial probe keeps the measured ATIP guard when the reported total matches");
+        Require(CdRgbkProject.ResolveBurnAtip(preset, capacity with { CdAtip = null }) == loaded,
+            "a missing lead-in does not replace the measured lead-out with the preset capacity");
         foreach (var incompatible in new[]
         {
             capacity with { CdAtip = loaded with { IsRewritable = false } },
             capacity with { CdAtip = loaded with { LeadInTime = "97m34s24f" } },
-            capacity with { CdAtip = null },
             capacity with { TotalSectors = 359_849 },
         })
         {

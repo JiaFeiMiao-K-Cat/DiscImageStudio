@@ -40,11 +40,6 @@ public enum BluRayRewritablePreparation
 /// </summary>
 public sealed record OpticalMediaCapacity(long TotalSectors, long WritableSectors)
 {
-    /// <summary>A calibrated DVD keeps its original geometry and fixed output length even when more space is free.</summary>
-    public bool SupportsDvdLayout(long geometrySectors, long outputSectors)
-        => TotalSectors == geometrySectors && outputSectors > 0
-            && WritableSectors >= outputSectors && WritableSectors <= TotalSectors;
-
     /// <summary>Writing this medium requires a separate erase confirmation.</summary>
     public bool RequiresErase { get; init; }
 
@@ -121,11 +116,11 @@ public sealed record OpticalBurnRequest(
 {
     public bool EjectOnSuccess { get; init; }
 
-    // If set, the burner verifies the DVD-RW media ID after preventing removal and before erasing or writing.
+    // Requires DVD-RW and checks the media ID when the recorder can report it.
     public string? RequiredDvdRwMediaId { get; init; }
 
-    // A calibrated write-once DVD uses its full physical geometry and starts on a blank single-layer DVD-R.
-    public uint? RequiredDvdRecordableTotalSectors { get; init; }
+    // The calibrated geometry is used by the producer. The recorder only needs the payload to fit.
+    public bool RequireBlankDvdR { get; init; }
 
     // Checked under the tray lock for CD-R and CD-RW color tracks.
     public CdAtipInfo? RequiredCdAtip { get; init; }
@@ -167,12 +162,10 @@ public sealed record OpticalBurnRequest(
             throw new ArgumentException("A DVD-RW media ID requires a DVD data burn.", nameof(RequiredDvdRwMediaId));
         }
 
-        if (RequiredDvdRecordableTotalSectors is uint dvdSectors
-            && (MediaKind != OpticalBurnMediaKind.DvdData || OverwriteRewritableMedia || RequiredDvdRwMediaId is not null
-                || dvdSectors < ContentLength / sectorBytes))
+        if (RequireBlankDvdR
+            && (MediaKind != OpticalBurnMediaKind.DvdData || OverwriteRewritableMedia || RequiredDvdRwMediaId is not null))
         {
-            throw new ArgumentException("A DVD-R geometry guard requires a write-once DVD data burn within the physical capacity.",
-                nameof(RequiredDvdRecordableTotalSectors));
+            throw new ArgumentException("A blank DVD-R requires a write-once DVD data burn.", nameof(RequireBlankDvdR));
         }
 
         if (RequiredCdAtip is { } atip && (MediaKind != OpticalBurnMediaKind.CdAudio

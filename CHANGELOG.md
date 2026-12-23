@@ -5,7 +5,10 @@
 ### 中文
 
 - WPF 页面和侧栏切换时平滑过渡。快速反向展开或收起面板时从当前位置继续，确认框退出期间忽略重复点击。关闭 Windows 动画或启用高对比度时，上述过渡以及提示条、保存描边和图层拖拽位移会直接显示最终状态。
-- 修复铼德 E 时代 DVD-R 的可写扇区数高于工程输出时无法彩色刻录的问题（#452）。威宝 43438 / 43480 的 CD 彩色刻录在盘种和 ATIP 引入地址匹配时可接受不同的引出地址。确认窗口会提示容量差异，锁盘后会复核实盘 ATIP。
+- 修复铼德 E 时代等 DVD-R 因光驱报告的扇区数与预设不同而无法彩色刻录的问题（#452）。空白单层 DVD-R 的可写容量足以容纳工程输出即可，预设几何和输出长度保持不变。
+- DVD-RW 彩色刻录在光驱读取介质识别码（MID）失败或未返回 MID 时可继续，读到的 MID 与预设不符时仍会停止（#466）。已封盘的可擦写盘按擦除后的预计容量做预检，擦除前仍需确认，写入前会再次检查可写容量。
+- 威宝 43438 / 43480 的 CD 彩色刻录按实盘 ATIP 引出地址计算容量，光驱读不到引入地址时也能接受与预设不同的容量。确认窗口会提示差异，锁盘后会复核盘种、引出地址和可读取的引入地址。
+- 蓝光刻录减少了两次可能导致兼容问题的查询。BD-R 通过 MMC 确认盘种后，跳过 Windows 的重复查询。已格式化且无备用区的 BD-RE 在确认可写后，直接覆写时跳过格式化能力查询。写保护和物理布局检查仍然生效。
 - 设置页新增「盘面分辨率」。CD、DVD 和蓝光导出与刻录默认使用 8192 × 8192，可选 16384 × 16384（16K）。生成时按图层尺寸重新读取原图，CD 和 DVD 的 RGBK 彩色绘图按合成图原始分辨率采样。
 - 蓝光彩色 ISO 导出和流式刻录改为每帧沿轨道分 28 段取样，减少细线丢失和斜边锯齿。纯色区域沿用原来的光栅模板。
 - CD 和 DVD 彩色绘图也改用帧内分段采样。CD 每帧按 28 个 F₂ 槽位取色，DVD 按每个有效载荷字取色。平坦区域保留原混色阈值和纹理相位。重新导出或直接刻录时自动生效。
@@ -22,7 +25,10 @@
 ### English
 
 - WPF pages and the project sidebar now slide into place. Panels reverse from their current height, and confirmation dialogs ignore repeated clicks while closing. With Windows animations off or high contrast on, these transitions plus toasts, the save trail and layer-drag movement settle immediately.
-- Fixed color burning on Ritek E-Series DVD-R when the drive reports more free sectors than the project needs (#452). Verbatim 43438 and 43480 CD color burns now accept different lead-out addresses when the disc type and ATIP lead-in match. The confirmation shows capacity differences, and the burner rechecks the observed ATIP after locking the tray.
+- Fixed color burns on Ritek E-Series and other DVD-R media when the drive reports a different sector count from the preset (#452). Blank single-layer DVD-R discs need enough writable sectors for the project. The preset geometry and output length stay unchanged.
+- DVD-RW color burns can continue if the drive fails to read the media ID (MID) or returns no ID. A known mismatch still stops the burn (#466). For finalized rewritable discs, the initial check estimates capacity after erasure. The app still asks before erasing and rechecks writable capacity before writing.
+- Verbatim 43438 and 43480 CD color burns use the disc's actual ATIP lead-out even when the drive cannot report the lead-in. The confirmation shows capacity differences. After locking the tray, the burner rechecks the disc type, lead-out and any readable lead-in.
+- Blu-ray burns skip two queries that can fail on some drives. BD-R identification uses the current MMC profile without requesting the Windows profile list again. Direct overwrites of formatted BD-RE discs with no spare area skip the formatting capability query once write access is confirmed. Write protection and physical layout checks still apply.
 - Added a disc artwork resolution setting for CD, DVD and Blu-ray export and burning. The default is 8192 × 8192, with an optional 16384 × 16384 (16K) canvas. Output uses the original bitmap at the layer’s target size, and CD and DVD RGBK artwork uses the full composite resolution.
 - Blu-ray color ISO export and streamed burns now sample 28 positions along each recording frame to preserve thin lines and reduce jagged edges. Uniform areas retain the original grating templates.
 - CD and DVD color export and streaming now sample individual positions within each frame. CD samples 28 F₂ slots and DVD samples each payload word, preserving the dither threshold and grating phase in uniform areas.

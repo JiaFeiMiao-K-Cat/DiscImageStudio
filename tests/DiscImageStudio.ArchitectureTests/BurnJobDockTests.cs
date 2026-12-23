@@ -314,10 +314,26 @@ internal static class BurnJobDockTests
         var dvd = presets.DvdPresets.Single(p => p.Id == "ritek-dvd-r-e-series");
         UseProject(ProjectDocument.DvdFamily, new(dvd.InnerRadiusMm, dvd.OuterRadiusMm, dvd.TotalSectors,
             dvd.PitchLinear, dvd.PitchQuadratic, dvd.PitchCubic, dvd.UsableSectors));
-        OpticalBurnRequest request = Record(new(2_298_496, 2_298_496));
-        Require(request is { MediaKind: OpticalBurnMediaKind.DvdData, RequiredDvdRecordableTotalSectors: 2_298_496 }
-            && request.ContentLength == 2_297_888L * 2048,
-            "extra DVD-R free sectors preserve the calibrated geometry and do not extend the RGBK payload");
+        foreach (var (total, free) in new[] { (2_298_496, 2_298_496), (2_298_496, 2_297_888), (2_297_888, 2_297_888) })
+        {
+            OpticalBurnRequest request = Record(new(total, free));
+            Require(request is { MediaKind: OpticalBurnMediaKind.DvdData, RequireBlankDvdR: true, RequiredDvdRwMediaId: null }
+                && request.ContentLength == 2_297_888L * 2048,
+                "all DVD-R capacity reports in #452 preserve the geometry and fixed RGBK payload");
+        }
+        OpticalBurnRequest previousRequest = burner.Request;
+        confirmation = string.Empty;
+        burner.CapacityQuery = _ => Task.FromResult(new OpticalMediaCapacity(2_298_496, 2_297_887));
+        Wait(Start(shell.Burn));
+        Require(ReferenceEquals(previousRequest, burner.Request) && confirmation.Length == 0,
+            "a one-sector shortage prevents confirmation and writing");
+
+        var rw = presets.DvdPresets.Single(p => p.Id == "verbatim-dvd-rw-43284-43285");
+        UseProject(ProjectDocument.DvdFamily, new(rw.InnerRadiusMm, rw.OuterRadiusMm, rw.TotalSectors,
+            rw.PitchLinear, rw.PitchQuadratic, rw.PitchCubic, rw.UsableSectors));
+        var rewrite = Record(WindowsImapiBurner.ReadDvdMediaCapacity(0xA, 0x4000, 2_297_888, 0, requiresErase: true));
+        Require(rewrite is { RequireBlankDvdR: false, RequiredDvdRwMediaId: "MCC 01RW4X", ConfirmDvdDataLoss: not null },
+            "a finalized DVD-RW in #466 reaches the recorder with MID and erase confirmation checks");
 
         var cd = presets.CdPresets.Single(p => p.Id == "verbatim-azo-43438");
         UseProject(ProjectDocument.CdFamily, new(cd.InnerRadiusMm, cd.OuterRadiusMm, cd.Sectors,
@@ -325,7 +341,7 @@ internal static class BurnJobDockTests
         foreach (var (leadOut, total, output) in new[] { ("79m59s74f", 359_849, 359_846), ("79m59s72f", 359_847, 359_845) })
         {
             CdAtipInfo actual = new("97m34s23f", leadOut, total, IsRewritable: false);
-            request = Record(new(total, total - 2) { CdAtip = actual });
+            OpticalBurnRequest request = Record(new(total, total - 2) { CdAtip = actual });
             Require(request.MediaKind == OpticalBurnMediaKind.CdAudio && request.RequiredCdAtip == actual
                 && request.ContentLength == output * 2352L,
                 "CD RGBK locks the loaded ATIP and respects both the preset and medium limits");

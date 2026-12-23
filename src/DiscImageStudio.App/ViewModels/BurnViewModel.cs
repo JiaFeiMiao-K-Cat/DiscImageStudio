@@ -787,8 +787,8 @@ public partial class BurnViewModel : ObservableObject
                     };
                 }
             }
-            if (rgbkOptions is not null && !capacity.SupportsDvdLayout(rgbkOptions.TotalSectors, rgbkOptions.OutputSectors))
-                throw new ArgumentException(L.T("DvdRgbk.MediaRequired"));
+            if (rgbkOptions is not null && capacity.WritableSectors < rgbkOptions.OutputSectors)
+                throw new ArgumentException(L.Format("DvdRgbk.MediaRequired", rgbkOptions.OutputSectors, capacity.WritableSectors));
             BluRayRewritablePreparation? bluRayPreparation = capacity.BluRayRewritablePreparation;
             if (calibration)
             {
@@ -861,7 +861,7 @@ public partial class BurnViewModel : ObservableObject
                         Produce, selectedWriteSpeed.Speed, OverwriteRewritableMedia: !recordable && AllowRewritableOverwrite)
                     {
                         RequiredDvdRwMediaId = recordable ? null : DvdRgbkStreamingGenerator.MediaId,
-                        RequiredDvdRecordableTotalSectors = recordable ? rgbkOptions.TotalSectors : null,
+                        RequireBlankDvdR = recordable,
                     };
                     contentDescription = L.T("ColorArtwork.Mode")
                         + L.F($" · {rgbkOptions.OutputSectors} 扇区 · {rgbkOptions.ContentLength / (1024.0 * 1024.0):F1} MiB");

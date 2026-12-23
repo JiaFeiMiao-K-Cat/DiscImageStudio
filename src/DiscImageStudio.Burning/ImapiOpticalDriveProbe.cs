@@ -165,8 +165,9 @@ public sealed class ImapiOpticalDriveProbe : IOpticalDriveProbe
         {
             mediaId = profile switch
             {
-                0x11 or 0x13 or 0x14 or 0x15 or 0x16 or 0x1a or 0x1b or 0x2a or 0x2b
-                    => ReadDvdMediaId(transport, profile),
+                0x11 or 0x13 or 0x14 or 0x15 or 0x16 => ReadDvdMinusMediaId(transport),
+                0x1a or 0x1b or 0x2a or 0x2b => OpticalDriveMediaParsers.ParseDvdPlusMediaId(
+                    ReadDiscStructure(transport, 0, 0x11, 34)),
                 0x41 or 0x42 or 0x43 => OpticalDriveMediaParsers.ParseBluRayMediaId(
                     ReadDiscStructure(transport, mediaType: 1, format: 0, allocationLength: 128),
                     rewritable: profile == 0x43),
@@ -357,12 +358,8 @@ public sealed class ImapiOpticalDriveProbe : IOpticalDriveProbe
         return result.Data;
     }
 
-    internal static string? ReadDvdMediaId(IMmcCommandTransport transport, int profile)
-    {
-        if (profile is 0x1a or 0x1b or 0x2a or 0x2b)
-            return OpticalDriveMediaParsers.ParseDvdPlusMediaId(ReadDiscStructure(transport, 0, 0x11, 34));
-        return OpticalDriveMediaParsers.ParseDvdMinusMediaId(ReadDiscStructure(transport, 0, 0x0e, 35));
-    }
+    internal static string? ReadDvdMinusMediaId(IMmcCommandTransport transport)
+        => OpticalDriveMediaParsers.ParseDvdMinusMediaId(ReadDiscStructure(transport, 0, 0x0e, 35));
 
     private static byte[] ReadDiscStructure(
         IMmcCommandTransport transport,

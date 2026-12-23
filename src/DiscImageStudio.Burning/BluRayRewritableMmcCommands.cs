@@ -87,7 +87,10 @@ internal sealed class BluRayRewritableMmcCommands(IMmcCommandTransport transport
                 throw new IOException("光驱未能确认当前 BD-RE 已解除写保护。", exception);
             writeProtected = false;
         }
-        bool canFormat = !writeProtected && noSpareDescriptor
+        // An existing no-spare layout still requires the write-protection check
+        // above and ReadLayout's mapping checks, but no format capability query.
+        bool needsFormat = !formatted || spareClusters != 0;
+        bool canFormat = needsFormat && !writeProtected && noSpareDescriptor
             && (formattable ?? ReadFeature(FormattableFeature)) is { Length: >= 5 } feature
             && (feature[2] & 1) != 0 && (feature[4] & 0x08) != 0; // Current, RENoSA
         return new(formatted, canFormat, writeProtected, currentSectors, spareClusters);

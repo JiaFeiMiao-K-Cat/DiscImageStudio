@@ -315,13 +315,13 @@
     "cs": "Vyberte úplnou naměřenou předvolbu pro DVD-R Verbatim 43533 / 43523, Ritek řady E nebo DVD-RW Verbatim 43284 / 43285."
   },
   "DvdRgbk.MediaRequired": {
-    "zh-CN": "请装入与工程预设类型和容量匹配的盘片。",
-    "en": "Insert a disc that matches the type and capacity of the project preset.",
-    "zh-TW": "請裝入與專案預設類型和容量相符的光碟。",
-    "ja": "プロジェクトのプリセットと種類および容量が一致するディスクを挿入してください。",
-    "tr": "Proje ön ayarının türüne ve kapasitesine uyan bir disk takın.",
-    "es": "Inserta un disco del tipo y la capacidad del ajuste del proyecto.",
-    "cs": "Vložte disk, který odpovídá typu a kapacitě předvolby projektu."
+    "zh-CN": "彩色刻录需要 {0:N0} 个扇区，当前 DVD 仅有 {1:N0} 个可写扇区。",
+    "en": "This color burn requires {0:N0} sectors. The DVD has only {1:N0} writable sectors.",
+    "zh-TW": "彩色燒錄需要 {0:N0} 個磁區，目前的 DVD 只有 {1:N0} 個可寫入磁區。",
+    "ja": "カラー書き込みには {0:N0} セクターが必要ですが、この DVD に書き込めるのは {1:N0} セクターです。",
+    "tr": "Renkli yazma işlemi için {0:N0} sektör gerekiyor. Bu DVD'de yalnızca {1:N0} yazılabilir sektör var.",
+    "es": "La grabación en color requiere {0:N0} sectores. Este DVD solo tiene {1:N0} sectores disponibles para grabar.",
+    "cs": "Barevné vypalování vyžaduje {0:N0} sektorů. Na tomto DVD je k zápisu k dispozici pouze {1:N0} sektorů."
   },
   "DvdRgbk.OutputInsideFileFolder": {
     "zh-CN": "请选择随盘文件目录之外的镜像输出路径。",
