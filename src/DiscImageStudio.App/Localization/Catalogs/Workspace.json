@@ -1583,6 +1583,24 @@
     "es": "Parámetros medidos: radio interior 24,012425 mm, radio exterior 58,075151 mm, 2.297.888 sectores; distribución cúbica del paso de pista. MID: MCC 03RG20. Código del anillo: 0190929091502B.",
     "cs": "Naměřené parametry: vnitřní poloměr 24,012425 mm, vnější poloměr 58,075151 mm, 2 297 888 sektorů; kubické rozložení rozteče stop. MID: MCC 03RG20. Kód vnitřního prstence: 0190929091502B."
   },
+  "Core Wave DVD-R 16X (RITEKF1)": {
+    "zh-CN": "Core Wave DVD-R 16X (RITEKF1)",
+    "en": "Core Wave DVD-R 16X (RITEKF1)",
+    "zh-TW": "Core Wave DVD-R 16X (RITEKF1)",
+    "ja": "Core Wave DVD-R 16X (RITEKF1)",
+    "tr": "Core Wave DVD-R 16X (RITEKF1)",
+    "es": "Core Wave DVD-R 16X (RITEKF1)",
+    "cs": "Core Wave DVD-R 16X (RITEKF1)"
+  },
+  "实测参数：内半径 24.015138 mm、外半径 58.118201 mm，共 2,297,888 个扇区；等轨距。MID 为 RITEKF1，圈码为 DR5F6O-50012。": {
+    "zh-CN": "实测参数：内半径 24.015138 mm、外半径 58.118201 mm，共 2,297,888 个扇区；等轨距。MID 为 RITEKF1，圈码为 DR5F6O-50012。",
+    "en": "Measured parameters: inner radius 24.015138 mm, outer radius 58.118201 mm, 2,297,888 sectors; constant track pitch. MID: RITEKF1. Ring code: DR5F6O-50012.",
+    "zh-TW": "實測參數：內半徑 24.015138 mm、外半徑 58.118201 mm，共 2,297,888 個磁區；等軌距。MID 為 RITEKF1，圈碼為 DR5F6O-50012。",
+    "ja": "実測パラメーター: 内半径 24.015138 mm、外半径 58.118201 mm、2,297,888 セクター。一定トラックピッチ。MID は RITEKF1、リングコードは DR5F6O-50012。",
+    "tr": "Ölçülen parametreler: iç yarıçap 24,015138 mm, dış yarıçap 58,118201 mm, 2.297.888 sektör; sabit iz aralığı. MID: RITEKF1. Halka kodu: DR5F6O-50012.",
+    "es": "Parámetros medidos: radio interior 24,015138 mm, radio exterior 58,118201 mm, 2.297.888 sectores; paso de pista constante. MID: RITEKF1. Código del anillo: DR5F6O-50012.",
+    "cs": "Naměřené parametry: vnitřní poloměr 24,015138 mm, vnější poloměr 58,118201 mm, 2 297 888 sektorů; konstantní rozteč stop. MID: RITEKF1. Kód vnitřního prstence: DR5F6O-50012."
+  },
   "PHILIPS DVD+R (CSMWP03-6849)": {
     "zh-CN": "PHILIPS DVD+R (CSMWP03-6849)",
     "en": "PHILIPS DVD+R (CSMWP03-6849)",
