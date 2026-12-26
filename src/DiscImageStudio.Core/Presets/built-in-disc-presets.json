@@ -230,6 +230,19 @@
       "contributor": "Doctor-shengru"
     },
     {
+      "id": "cmc-dvd-r-tyg03-0979",
+      "displayName": "CMC DVD-R TYG03 (CFMWM03-0979)",
+      "description": "实测参数：内半径 24.09639 mm、外半径 57.84352 mm，共 2,297,888 个扇区；等轨距。MID 为 TYG03，圈码为 CMDR47G-CFMWM03-0979。",
+      "totalSectors": 2297888,
+      "usableSectors": 2297888,
+      "innerRadiusMm": 24.09639,
+      "outerRadiusMm": 57.84352,
+      "channelBitLengthNm": 133.3,
+      "displayNameResourceKey": "DiscPreset_CmcDvdRTyg03_0979_DisplayName",
+      "descriptionResourceKey": "DiscPreset_CmcDvdRTyg03_0979_Description",
+      "contributor": "Mauville"
+    },
+    {
       "id": "philips-dvd-plus-r",
       "displayName": "PHILIPS DVD+R",
       "description": "PHILIPS DVD+R 实测标定参数：24.157724–57.881039 mm，共 2,295,104 个扇区；采用三次轨距分布。MID 为 CMC MAG-M01-00，圈码为 CPDR47G-CSMWP03-1239 L304。",

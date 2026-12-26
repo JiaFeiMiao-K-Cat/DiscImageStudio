@@ -470,7 +470,7 @@ static void TestDiscPresets()
 {
     DiscPresetJsonDocument builtIn = DiscPresetJsonStore.LoadBuiltIn();
     Equal(9, builtIn.CdPresets.Count, "built-in CD preset count");
-    Equal(23, builtIn.DvdPresets.Count, "built-in DVD preset count");
+    Equal(24, builtIn.DvdPresets.Count, "built-in DVD preset count");
     Equal(8, builtIn.BluRayPresets!.Count, "built-in Blu-ray preset count");
     Equal("zh-CN", builtIn.FallbackLanguage!, "built-in preset fallback language");
     True(
@@ -717,7 +717,7 @@ static void TestDiscPresets()
     [
         "verbatim-cd-r-cmc-43437", "verbatim-cd-r-cmc-97-26-66", "verbatim-cd-rw-95161",
         "ritek-cd-rw-excellent-x", "mrd-data-dvd-r-cmcmag-ae1", "ronever-dvd-r-cmcmag-am3",
-        "vpl-dvd-r-mcc-03rg20", "philips-dvd-plus-r-6849", "arita-dvd-plus-r-f16",
+        "vpl-dvd-r-mcc-03rg20", "cmc-dvd-r-tyg03-0979", "philips-dvd-plus-r-6849", "arita-dvd-plus-r-f16",
         "verbatim-dvd-plus-r-ze4302", "hp-dvd-plus-r-cmcmag-m01-5001", "banana-dvd-plus-r-16x",
         "sony-dvd-plus-r-16x", "lenovo-thinkplus-dvd-plus-r-1239", "verbatim-dvd-plus-rw-ze5852",
         "verbatim-dvd-plus-rw-ze5152",
@@ -778,6 +778,15 @@ static void TestDiscPresets()
         value => value.Id == "vpl-dvd-r-mcc-03rg20");
     Equal(24.012425302231147, vpl.InnerRadiusMm, "VPL DVD-R inner radius");
     True(vpl.Contributor == "Doctor-shengru", "VPL DVD-R contributor is recorded");
+
+    DvdDiscPresetDefinition cmcTyg03 = builtIn.DvdPresets.Single(
+        value => value.Id == "cmc-dvd-r-tyg03-0979");
+    Equal(2_297_888U, cmcTyg03.TotalSectors, "CMC DVD-R TYG03 sectors");
+    Equal(24.09639, cmcTyg03.InnerRadiusMm, "CMC DVD-R TYG03 inner radius");
+    Equal(57.84352, cmcTyg03.OuterRadiusMm, "CMC DVD-R TYG03 outer radius");
+    True(cmcTyg03.Contributor == "Mauville", "CMC DVD-R TYG03 contributor is recorded");
+    True(cmcTyg03.Description.Contains("CMDR47G-CFMWM03-0979", StringComparison.Ordinal),
+        "CMC DVD-R TYG03 preserves the measured disc's ring code");
 
     DvdDiscPresetDefinition verbatimRwZe5852 = builtIn.DvdPresets.Single(
         value => value.Id == "verbatim-dvd-plus-rw-ze5852");
@@ -850,7 +859,7 @@ static void TestDiscPresetJson()
 
         DiscPresetJsonDocument merged = DiscPresetJsonStore.Merge(builtIn, created);
         Equal(10, merged.CdPresets.Count, "merged CD preset count");
-        Equal(24, merged.DvdPresets.Count, "merged DVD preset count");
+        Equal(25, merged.DvdPresets.Count, "merged DVD preset count");
         Equal(9, merged.BluRayPresets!.Count, "merged Blu-ray preset count");
         DvdDiscPresetDefinition verbatim = merged.DvdPresets.Single(
             value => value.Id == "verbatim-dvd-r-azo-43533");

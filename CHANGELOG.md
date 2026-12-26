@@ -16,6 +16,7 @@
 - 蓝光黑白绘图也能在写出当前数据时并行生成后续数据。高分辨率图片沿短弧段批量定位，可能跨越黑白边界时仍逐字节精确计算。
 - 加速 CD 音轨、Mode 1 数据盘和 DVD 的图片采样。CD 彩色绘图分块准备颜色标签和 PCM，DVD 黑白及彩色绘图并行准备后续数据，按原顺序写出。
 - 从上游 Issue 与 Discussions「贡献参数」区收录 18 套同时提供 MID 与圈码的参数：4 套 CD、12 套 DVD 与 2 套蓝光，包括惠普、联想、PHILIPS、SONY、香蕉、RONEVER、VPL、Mr.DATA、徕德、威宝、三菱与铼德等盘片。
+- 新增 CMC DVD-R 实测内置预设（MID `TYG03`，圈码 `CMDR47G-CFMWM03-0979`）：内半径 24.09639 mm、外半径 57.84352 mm、2,297,888 扇区，等轨距。该参数已用一张同圈码新盘整盘刻录验证。
 - 内置预设按盘型分组排序：12 cm 标准盘在前、小尺寸标准盘在末尾，CD 按 CD-R/CD-RW、DVD 按 DVD-R/DVD+R/DVD-RW/DVD+RW、蓝光按 BD-R/BD-RE 排列，同组内按收录顺序排列。
 - 优化蓝光 EDC 校验、扰码和 LDC/BIS 纠错编码，减少重复计算和临时内存分配。
 - CD 音轨改用滑动窗口完成延迟交织和字节序转换，减少生成 RAW、WAV 及流式刻录时的逐字节计算。
@@ -36,6 +37,7 @@
 - Monochrome Blu-ray generation now overlaps sampling with output. High-resolution rasters share a tangent over short arcs and use exact byte positions wherever the black/white decision could change.
 - Accelerated raster sampling for CD audio, Mode 1 data and DVD. Color CD generation prepares labels and PCM in bounded chunks. Both DVD drawing modes can prepare upcoming data while writing earlier blocks in order.
 - Collected 18 measured parameter sets from the upstream Issues and Discussions "Contribute parameters" area that provide both MID and inner ring code: 4 CD, 12 DVD, and 2 Blu-ray presets covering HP, Lenovo, PHILIPS, SONY, Banana, RONEVER, VPL, Mr.DATA, ARITA, Verbatim, Mitsubishi, and RITEK media.
+- Added a measured built-in preset for the CMC DVD-R with MID `TYG03` and ring code `CMDR47G-CFMWM03-0979`: inner radius 24.09639 mm, outer radius 57.84352 mm, 2,297,888 sectors, constant track pitch. The parameters were verified with a full-disc burn on another disc with the same ring code.
 - Built-in presets are now grouped and ordered by disc type: 12 cm standard presets first, small standard presets last; CD by CD-R/CD-RW, DVD by DVD-R/DVD+R/DVD-RW/DVD+RW, and Blu-ray by BD-R/BD-RE, preserving contribution order within each group.
 - Optimized Blu-ray EDC, scrambling and LDC/BIS error correction to reduce repeated work and temporary allocations.
 - CD audio now uses a sliding window for delay interleaving and byte ordering, reducing per-byte work for RAW, WAV and streamed burns.

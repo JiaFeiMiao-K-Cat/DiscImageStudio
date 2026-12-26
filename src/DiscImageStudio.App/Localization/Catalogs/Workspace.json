@@ -1583,6 +1583,24 @@
     "es": "Parámetros medidos: radio interior 24,012425 mm, radio exterior 58,075151 mm, 2.297.888 sectores; distribución cúbica del paso de pista. MID: MCC 03RG20. Código del anillo: 0190929091502B.",
     "cs": "Naměřené parametry: vnitřní poloměr 24,012425 mm, vnější poloměr 58,075151 mm, 2 297 888 sektorů; kubické rozložení rozteče stop. MID: MCC 03RG20. Kód vnitřního prstence: 0190929091502B."
   },
+  "CMC DVD-R TYG03 (CFMWM03-0979)": {
+    "zh-CN": "CMC DVD-R TYG03 (CFMWM03-0979)",
+    "en": "CMC DVD-R TYG03 (CFMWM03-0979)",
+    "zh-TW": "CMC DVD-R TYG03 (CFMWM03-0979)",
+    "ja": "CMC DVD-R TYG03 (CFMWM03-0979)",
+    "tr": "CMC DVD-R TYG03 (CFMWM03-0979)",
+    "es": "CMC DVD-R TYG03 (CFMWM03-0979)",
+    "cs": "CMC DVD-R TYG03 (CFMWM03-0979)"
+  },
+  "实测参数：内半径 24.09639 mm、外半径 57.84352 mm，共 2,297,888 个扇区；等轨距。MID 为 TYG03，圈码为 CMDR47G-CFMWM03-0979。": {
+    "zh-CN": "实测参数：内半径 24.09639 mm、外半径 57.84352 mm，共 2,297,888 个扇区；等轨距。MID 为 TYG03，圈码为 CMDR47G-CFMWM03-0979。",
+    "en": "Measured parameters: inner radius 24.09639 mm, outer radius 57.84352 mm, 2,297,888 sectors; constant track pitch. MID: TYG03. Ring code: CMDR47G-CFMWM03-0979.",
+    "zh-TW": "實測參數：內半徑 24.09639 mm、外半徑 57.84352 mm，共 2,297,888 個磁區；等軌距。MID 為 TYG03，圈碼為 CMDR47G-CFMWM03-0979。",
+    "ja": "実測パラメーター: 内半径 24.09639 mm、外半径 57.84352 mm、2,297,888 セクター。一定トラックピッチ。MID は TYG03、リングコードは CMDR47G-CFMWM03-0979。",
+    "tr": "Ölçülen parametreler: iç yarıçap 24,09639 mm, dış yarıçap 57,84352 mm, 2.297.888 sektör; sabit iz aralığı. MID: TYG03. Halka kodu: CMDR47G-CFMWM03-0979.",
+    "es": "Parámetros medidos: radio interior 24,09639 mm, radio exterior 57,84352 mm, 2.297.888 sectores; paso de pista constante. MID: TYG03. Código del anillo: CMDR47G-CFMWM03-0979.",
+    "cs": "Naměřené parametry: vnitřní poloměr 24,09639 mm, vnější poloměr 57,84352 mm, 2 297 888 sektorů; konstantní rozteč stop. MID: TYG03. Kód vnitřního prstence: CMDR47G-CFMWM03-0979."
+  },
   "PHILIPS DVD+R (CSMWP03-6849)": {
     "zh-CN": "PHILIPS DVD+R (CSMWP03-6849)",
     "en": "PHILIPS DVD+R (CSMWP03-6849)",
