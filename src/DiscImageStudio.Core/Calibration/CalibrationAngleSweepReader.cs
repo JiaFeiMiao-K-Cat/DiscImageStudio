@@ -63,7 +63,7 @@ public static partial class CalibrationAngleSweepReader
                 double slope = (ro * ro - ri * ri) / (band.EndExclusive - band.Start);
                 double intercept = ri * ri - slope * band.Start;
                 var anchor = Locate(pilot, intercept, slope, spanSquared, directions, samplePhoto,
-                    target.Parameters.TrackLengthMm, token);
+                    target.Parameters.TrackLengthMm, target.HasCompactAngleSweep ? .38 : .48, token);
                 if (anchor is not null) points.Add(anchor);
             }
             maxStations = Math.Max(maxStations, points.Count);
@@ -150,11 +150,10 @@ public static partial class CalibrationAngleSweepReader
     }
 
     private static Observation? Locate(CalibrationAngleSweepStation station, double intercept, double slope, double slopeEstimate,
-        (double Sin, double Cos)[] directions, Func<double, double, Vector3> sample, double length, CancellationToken token)
+        (double Sin, double Cos)[] directions, Func<double, double, Vector3> sample, double length, double edgeMarginMm, CancellationToken token)
     {
         // The guard strip and the chirp have different mean reflectances. Exclude
         // their blurred transition so it cannot be mistaken for the turning point.
-        const double edgeMarginMm = .48;
         double lo = Math.Sqrt(intercept + slope * station.StartProgress) + edgeMarginMm;
         double hi = Math.Sqrt(intercept + slope * station.EndProgress) - edgeMarginMm;
         int n = (int)((hi - lo) / Step) + 1;

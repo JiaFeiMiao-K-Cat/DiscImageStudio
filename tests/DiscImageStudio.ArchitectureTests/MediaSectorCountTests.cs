@@ -87,7 +87,7 @@ internal static class MediaSectorCountTests
 
         var bdMedia = new BluRayReadOnlyTransport();
         Require(WindowsImapiBurner.ReadBluRayMediaCapacity(bdMedia)
-            == new OpticalMediaCapacity(12_219_392, 12_219_392));
+            == new OpticalMediaCapacity(12_219_392, 12_219_392) { BluRayPhysicalRadiusMm = 60 });
         Require(bdMedia.Commands.SequenceEqual(new byte[] { 0x46, 0x51, 0x23, 0x52 }));
         bdMedia.FreeBlocks -= 32;
         Throws<InvalidOperationException>(() => WindowsImapiBurner.ReadBluRayMediaCapacity(bdMedia));
@@ -95,10 +95,55 @@ internal static class MediaSectorCountTests
         bdMedia.FormatStatus = 2;
         bdMedia.SpareClusters = 0;
         Require(WindowsImapiBurner.ReadBluRayMediaCapacity(bdMedia)
-            == new OpticalMediaCapacity(12_219_392, 0));
+            == new OpticalMediaCapacity(12_219_392, 0) { BluRayPhysicalRadiusMm = 60 });
         bdMedia.SpareClusters = 4096;
         Throws<InvalidOperationException>(() => WindowsImapiBurner.ReadBluRayMediaCapacity(bdMedia));
+        CheckMiniBluRay();
         Console.WriteLine("calibration-media-capacity: separate geometry/payload limits, simulated CD-RW preparation, direct DVD Free, strict BD layout and read-only queries passed");
+    }
+
+    private static void CheckMiniBluRay()
+    {
+        const uint sectors = MiniBluRayFixture.Sectors;
+        BluRayReadOnlyTransport disc = new()
+        {
+            Blocks = sectors,
+            FreeBlocks = sectors,
+            Structure = MiniBluRayFixture.RecordableStructure(),
+        };
+        Require(WindowsImapiBurner.ReadBluRayMediaCapacity(disc)
+            == new OpticalMediaCapacity(sectors, sectors) { BluRayPhysicalRadiusMm = 40 });
+        Require(disc.Commands.SequenceEqual(new byte[] { 0x46, 0x51, 0x23, 0x52, 0xad }));
+        Require(WindowsImapiBurner.ReadBluRaySectorCount(disc) == sectors);
+        Throws<InvalidOperationException>(() => WindowsImapiBurner.ReadBluRaySectorCount(sectors, 1, 0));
+
+        BluRaySequentialMediaInfo media = new BluRayMmcCommands(disc).ReadMedia();
+        OpticalBurnRequest request = new("device", OpticalBurnMediaKind.BluRayData, sectors * 2048L, (_, _) => { })
+        {
+            BluRayPhysicalRadiusMm = 40,
+        };
+        WindowsImapiBurner.ValidateBluRaySequentialMedia(request, media);
+        Throws<InvalidOperationException>(() => WindowsImapiBurner.ValidateBluRaySequentialMedia(
+            request with { BluRayPhysicalRadiusMm = 60 }, media));
+        Throws<InvalidOperationException>(() => WindowsImapiBurner.ValidateBluRaySequentialMedia(
+            request with { ContentLength = (sectors + 32L) * 2048 }, media));
+        Throws<InvalidOperationException>(() => WindowsImapiBurner.ValidateBluRaySequentialMedia(
+            request, media with { FreeBlocks = sectors - 32 }));
+        Throws<InvalidOperationException>(() => WindowsImapiBurner.ValidateBluRaySequentialMedia(
+            request, media with { PhysicalZone = null }));
+        Throws<InvalidOperationException>(() => WindowsImapiBurner.ValidateBluRaySequentialMedia(
+            request, new BluRayMmcCommands(new BluRayReadOnlyTransport()).ReadMedia()));
+
+        foreach (int index in new[] { 0, 4, 14, 15, 16, 17, 29, 35 })
+        {
+            // Truncated declaration, bad DI signature, medium, diameter, layer,
+            // bit length, first ADIP or last ADIP cannot authorize the writer.
+            disc.Structure[index] ^= index switch { 15 => (byte)0x40, 17 => (byte)1, _ => (byte)0x10 };
+            Throws<InvalidOperationException>(() => WindowsImapiBurner.ReadBluRayMediaCapacity(disc));
+            disc.Structure = MiniBluRayFixture.RecordableStructure();
+        }
+        disc.Blocks = disc.FreeBlocks = sectors - 32;
+        Throws<InvalidOperationException>(() => WindowsImapiBurner.ReadBluRayMediaCapacity(disc));
     }
 
     private static void TestCdRwWriterSupport()
@@ -272,7 +317,9 @@ internal static class MediaSectorCountTests
 
     private sealed class BluRayReadOnlyTransport : IMmcCommandTransport
     {
+        internal uint Blocks = 12_219_392;
         internal uint FreeBlocks = 12_219_392;
+        internal byte[] Structure = [];
         internal byte FormatStatus = 1;
         internal int SpareClusters = 4096;
         internal List<byte> Commands { get; } = [];
@@ -280,6 +327,11 @@ internal static class MediaSectorCountTests
         public MmcCommandResult Execute(byte[] cdb, int allocationLength, uint timeoutSeconds)
         {
             Commands.Add(cdb[0]);
+            if (cdb[0] == 0xad)
+            {
+                Require(cdb.SequenceEqual(new byte[] { 0xad, 1, 0, 0, 0, 0, 0, 0, 0, 36, 0, 0 }) && allocationLength == 36);
+                return new(0, [], Structure[..allocationLength]);
+            }
             Require(allocationLength == BinaryPrimitives.ReadUInt16BigEndian(cdb.AsSpan(7, 2)));
             byte[] data;
             switch (cdb[0])
@@ -301,7 +353,7 @@ internal static class MediaSectorCountTests
                     data[9] = (byte)(SpareClusters >> 16);
                     data[10] = (byte)(SpareClusters >> 8);
                     data[11] = (byte)SpareClusters;
-                    BinaryPrimitives.WriteUInt32BigEndian(data.AsSpan(4), 12_219_392);
+                    BinaryPrimitives.WriteUInt32BigEndian(data.AsSpan(4), Blocks);
                     break;
                 case 0x52:
                     Require(cdb[1] == 1 && BinaryPrimitives.ReadUInt32BigEndian(cdb.AsSpan(2, 4)) == 1);
@@ -311,7 +363,7 @@ internal static class MediaSectorCountTests
                     data[6] = 0x40;
                     data[7] = 1;
                     BinaryPrimitives.WriteUInt32BigEndian(data.AsSpan(16), FreeBlocks);
-                    BinaryPrimitives.WriteUInt32BigEndian(data.AsSpan(24), 12_219_392);
+                    BinaryPrimitives.WriteUInt32BigEndian(data.AsSpan(24), Blocks);
                     break;
                 default:
                     throw new InvalidOperationException("Capacity read must not issue a writing or preparation command.");

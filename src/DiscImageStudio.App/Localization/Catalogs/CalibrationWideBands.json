@@ -8,14 +8,23 @@
     "es": "El patrón de bandas anchas requiere un CD estándar de 12 cm, de 70–85 minutos, a 1200 mm/s.",
     "cs": "Terč se širokými pásy vyžaduje standardní 12cm CD na 70–85 minut při rychlosti 1200 mm/s."
   },
-  "宽带测量需要 12 cm 盘片的矫正照片，用于估算下一张盘的初始半径。": {
-    "zh-CN": "宽带测量需要 12 cm 盘片的矫正照片，用于估算下一张盘的初始半径。",
-    "zh-TW": "寬帶量測需要 12 cm 碟片的校正照片，用於估算下一張碟的初始半徑。",
-    "en": "Broad-band measurements require a rectified photo of a 12 cm disc and provide initial radii for the next target.",
-    "ja": "太いリングの測定には12 cmディスクの補正済み写真が必要です。次のターゲットの初期半径を求めます。",
-    "tr": "Geniş bant ölçümü, 12 cm diskin düzeltilmiş fotoğrafını gerektirir ve sonraki hedefin başlangıç yarıçaplarını verir.",
-    "es": "Las medidas de bandas anchas requieren una foto rectificada de un disco de 12 cm y proporcionan los radios iniciales del siguiente patrón.",
-    "cs": "Měření širokých pásů vyžaduje rektifikovanou fotografii 12cm disku a určuje počáteční poloměry dalšího terče."
+  "宽带粗标靶需要 1200 mm/s 的 8 cm CD 或 70–85 分钟的 12 cm CD。": {
+    "zh-CN": "宽带粗标靶需要 1200 mm/s 的 8 cm CD 或 70–85 分钟的 12 cm CD。",
+    "en": "The broad-band target requires an 8 cm CD or a 70–85 minute 12 cm CD at 1200 mm/s.",
+    "zh-TW": "寬帶粗標定靶需要 1200 mm/s 的 8 cm CD 或 70–85 分鐘的 12 cm CD。",
+    "ja": "太いリングのターゲットには 1200 mm/s の 8 cm CD または 70～85 分の 12 cm CD が必要です。",
+    "tr": "Geniş bant hedefi için 1200 mm/s hızında 8 cm CD veya 70–85 dakikalık 12 cm CD gerekir.",
+    "es": "El patrón de bandas anchas requiere un CD de 8 cm o un CD de 12 cm de 70–85 minutos a 1200 mm/s.",
+    "cs": "Terč se širokými pásy vyžaduje 8cm CD nebo 12cm CD na 70–85 minut při rychlosti 1200 mm/s."
+  },
+  "宽带测量需要与标定靶尺寸一致的矫正照片。": {
+    "zh-CN": "照片尺寸与标定靶不符。请在照片矫正中核对 8 cm 或 12 cm 规格。",
+    "en": "The photo size does not match the target. Check the 8 cm or 12 cm disc size in photo rectification.",
+    "zh-TW": "照片尺寸與標定靶不符。請在照片校正中核對 8 cm 或 12 cm 規格。",
+    "ja": "写真のサイズがターゲットと一致しません。写真補正で 8 cm または 12 cm のサイズを確認してください。",
+    "tr": "Fotoğraf boyutu hedefle eşleşmiyor. Fotoğraf düzeltmede 8 cm veya 12 cm disk boyutunu kontrol edin.",
+    "es": "El tamaño de la foto no coincide con el patrón. Comprueba el tamaño del disco (8 cm o 12 cm) en la rectificación de la foto.",
+    "cs": "Velikost na fotografii neodpovídá terči. Při rektifikaci fotografie ověřte velikost disku (8 cm nebo 12 cm)."
   },
   "请量取最内和最外两条宽带靠盘心的边缘。": {
     "zh-CN": "请量取最内和最外两条宽带靠盘心的边缘。",
@@ -63,13 +72,13 @@
     "cs": "Dva okraje určují oba poloměry. Pro kontrolu změřte pás 2. Měřítko fotografie závisí na zarovnání skutečného obvodu a středového otvoru."
   },
   "WideBands.Size": {
-    "zh-CN": "这张标定盘适用于标准 12 cm CD。请返回照片矫正，核对实体尺寸。",
-    "zh-TW": "這張標定碟適用於標準 12 cm CD。請返回照片校正，核對實體尺寸。",
-    "en": "This target is for a standard 12 cm CD. Return to photo rectification to check the physical size.",
-    "ja": "このターゲットは標準の12 cm CD用です。写真補正に戻って実物のサイズを確認してください。",
-    "tr": "Bu hedef standart 12 cm CD içindir. Fiziksel boyutu kontrol etmek için fotoğraf düzeltmesine dönün.",
-    "es": "Este patrón es para un CD estándar de 12 cm. Vuelve a la rectificación de la foto para comprobar el tamaño físico.",
-    "cs": "Tento terč je určen pro standardní 12cm CD. Vraťte se k rektifikaci fotografie a ověřte skutečnou velikost."
+    "zh-CN": "照片尺寸与标定靶不符。请在照片矫正中核对 8 cm 或 12 cm 规格。",
+    "en": "The photo size does not match the target. Check the 8 cm or 12 cm disc size in photo rectification.",
+    "zh-TW": "照片尺寸與標定靶不符。請在照片校正中核對 8 cm 或 12 cm 規格。",
+    "ja": "写真のサイズがターゲットと一致しません。写真補正で 8 cm または 12 cm のサイズを確認してください。",
+    "tr": "Fotoğraf boyutu hedefle eşleşmiyor. Fotoğraf düzeltmede 8 cm veya 12 cm disk boyutunu kontrol edin.",
+    "es": "El tamaño de la foto no coincide con el patrón. Comprueba el tamaño del disco (8 cm o 12 cm) en la rectificación de la foto.",
+    "cs": "Velikost na fotografii neodpovídá terči. Při rektifikaci fotografie ověřte velikost disku (8 cm nebo 12 cm)."
   },
   "WideBands.FineHint": {
     "zh-CN": "这张盘用于量宽环。描十字线时，请用粗标定半径新建精细标定靶。",

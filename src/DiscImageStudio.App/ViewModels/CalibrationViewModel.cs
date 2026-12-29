@@ -120,8 +120,14 @@ public partial class CalibrationViewModel : ObservableObject
         string hint;
         try
         {
-            _supportsCoarseTarget = CalibrationWideBandPattern.SupportsAngleSweep(ReadSetup());
-            hint = L.T(_supportsCoarseTarget ? "AngleBands.Setup" : "AngleBands.Unsupported");
+            var artwork = CalibrationWideBandPattern.CoarseArtwork(ReadSetup());
+            _supportsCoarseTarget = artwork is not null;
+            hint = L.T(artwork switch
+            {
+                CalibrationArtwork.AngleSweepBands => "AngleBands.Setup",
+                CalibrationArtwork.WideAddressBands => "BandEdges.MiniSetup",
+                _ => "AngleBands.Unsupported",
+            });
         }
         catch (Exception ex) when (ex is FormatException or ArgumentException or OverflowException)
         {
@@ -369,14 +375,16 @@ public partial class CalibrationViewModel : ObservableObject
             var parameters = ReadSetup();
             var artwork = _stage switch
             {
-                CalibrationStage.Coarse => CalibrationArtwork.AngleSweepBands,
+                CalibrationStage.Coarse => CalibrationWideBandPattern.CoarseArtwork(parameters)
+                    ?? throw new ArgumentException(L.T("AngleBands.Unsupported")),
                 CalibrationStage.SingleLine => CalibrationArtwork.WavyBoundary,
                 CalibrationStage.Fine => CalibrationArtwork.ReferenceCross,
                 _ => throw new InvalidOperationException(),
             };
             InstallTarget(CalibrationTarget.Create(parameters, artwork: artwork,
                 dvdReadCompatibilityMode: _state.DvdReadCompatibilityMode),
-                new(RadiusRangeMm: artwork == CalibrationArtwork.WavyBoundary ? .01 : .02,
+                new(RadiusRangeMm: artwork == CalibrationArtwork.WavyBoundary
+                    ? (parameters.OuterRadiusMm <= DiscPhysicalSize.MiniRadiusMm ? .05 : .01) : .02,
                     AutoRange: artwork == CalibrationArtwork.WavyBoundary ? false : null), _state.CdInterleave);
             _sessionPath = null;
             OutputPath = string.Empty;
@@ -470,6 +478,8 @@ public partial class CalibrationViewModel : ObservableObject
         {
             _previewCancellation?.Cancel();
             _target = target;
+            double physicalRadius = DiscPhysicalSize.RadiusMm(target.Parameters.OuterRadiusMm);
+            SelectedPhysicalDiscSize = PhysicalDiscSizeChoices.Single(size => size.OuterRadiusMm == physicalRadius);
             ResetPhoto();
             _cdInterleave = interleave;
             _searchCenter = options?.SearchCenter ?? target.Parameters;
@@ -485,9 +495,7 @@ public partial class CalibrationViewModel : ObservableObject
                     ?? BoundarySearchRangeChoices[1]
                 : ResolveSearchRange(savedRange, autoRange);
             SelectedDiscType = DiscTypeName(target.Parameters.Kind);
-            // The 60 mm canvas is a disc-preview background; the target itself maps its
-            // reference pixels using the saved generation outer radius.
-            CanvasOuterRadiusMm = Math.Max(CalibrationReferencePattern.CanvasRadiusMm, target.Parameters.OuterRadiusMm);
+            CanvasOuterRadiusMm = Math.Max(physicalRadius, target.Parameters.OuterRadiusMm);
             InstallTargetPreview(target);
             InvalidateFit();
             OnPropertyChanged(nameof(Target));
@@ -933,7 +941,7 @@ public partial class CalibrationViewModel : ObservableObject
         await RunAsync(L.T("正在导出图案…"), async token =>
         {
             double canvas = CanvasOuterRadiusMm;
-            int size = target.HasAngleSweep ? CalibrationPatternRenderer.HighResolutionSize : CalibrationReferencePattern.PixelSize;
+            int size = target.HasWideAddressBands ? CalibrationPatternRenderer.HighResolutionSize : CalibrationReferencePattern.PixelSize;
             var cached = schematic && TargetImage?.PixelWidth == size ? TargetImage : null;
             await Task.Run(() =>
             {

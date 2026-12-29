@@ -31,7 +31,8 @@
                  bitmap so custom radii and file regions retain their physical bounds. -->
             <Grid x:Name="PreviewImageHost" Width="128" Height="128"
                   HorizontalAlignment="Center" VerticalAlignment="Center">
-                <Image x:Name="PreviewDisc" Source="{Binding TonePreviewImage}" Stretch="Uniform">
+                <controls:DiscPreviewImage x:Name="PreviewDisc" Source="{Binding TonePreviewImage}"
+                                           Geometry="{Binding PreviewGeometry}" Stretch="Uniform">
                     <Image.Style>
                         <Style TargetType="Image">
                             <Setter Property="Visibility" Value="Collapsed" />
@@ -42,7 +43,7 @@
                             </Style.Triggers>
                         </Style>
                     </Image.Style>
-                </Image>
+                </controls:DiscPreviewImage>
                 <Ellipse Fill="{DynamicResource Surface1Brush}">
                     <Ellipse.Style>
                         <Style TargetType="Ellipse">

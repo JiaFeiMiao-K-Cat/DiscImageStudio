@@ -20,10 +20,10 @@ public sealed record CalibrationSession(
         ConfirmedFit?.Validate(Target, Photo);
         if (Target.HasWideAddressBands && Photo?.UseRingSeed == true)
             throw new ArgumentException("宽带测量用于估算下一张盘的初始半径。");
-        bool wrongWideDiscSize = Target.Parameters.Kind == CalibrationDiscKind.Cd && Photo?.PhysicalOuterRadiusMm != 60;
+        bool wrongWideDiscSize = Photo is not null && !Target.CanMeasureWideBandsAt(Photo.PhysicalOuterRadiusMm);
         if (Target.HasWideAddressBands && wrongWideDiscSize && Photo is { } widePhoto
             && (widePhoto.RingObservations is { Count: > 0 } || widePhoto.ArcDraft is not null))
-            throw new ArgumentException("宽带测量需要 12 cm 盘片的矫正照片，用于估算下一张盘的初始半径。");
+            throw new ArgumentException("宽带测量需要与标定靶尺寸一致的矫正照片。");
         if (Photo?.RadialArcLengths is { } lengths) lengths.Validate(Target, Photo);
         if (Photo?.PreferredClockAngleDegrees is double angle &&
             (!Target.HasClockRuler || !double.IsFinite(angle) || angle < 0 || angle >= 360))

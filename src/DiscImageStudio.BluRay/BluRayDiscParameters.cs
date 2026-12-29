@@ -38,7 +38,7 @@ public sealed record BluRayDiscParameters(
     public void Validate()
     {
         if (LayerCount != 1)
-            throw new ArgumentOutOfRangeException(nameof(LayerCount), "Only single-layer 25 GB BD geometry is supported.");
+            throw new ArgumentOutOfRangeException(nameof(LayerCount), "Only single-layer BD geometry is supported.");
         if (TotalSectors == 0 || TotalSectors % SectorsPerCluster != 0 || TotalSectors > SectorsPerLayer)
             throw new ArgumentOutOfRangeException(nameof(TotalSectors),
                 $"BD total sectors must be a positive multiple of 32, no greater than {SectorsPerLayer}.");
@@ -134,6 +134,9 @@ public sealed record BluRayDiscPreset(string Id, string DisplayName, int LayerCo
                 new(12_219_392, 1, 23.987215945206195, 57.9887794672236,
                     PitchLinear: 9.828857433309327E-06, PitchQuadratic: -2.23099595737756E-05,
                     PitchCubic: 1.4515048946969683E-05, UsableSectors: 12_219_392), InvertMapping: false),
+            // Nominal 24–38 mm data zone, 0.32 µm pitch, rounded down to a cluster.
+            // Actual capacity comes from the inserted medium during calibration.
+            new("bd-80mm", "8 cm 单层 BD（约 7.8 GB）", 1, new(3_804_288, 1, 24, 38)),
         });
 
     public static BluRayDiscPreset Find(string id)

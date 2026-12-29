@@ -1,0 +1,65 @@
+{
+  "8 cm CD（约 21 分钟）": {
+    "zh-CN": "8 cm CD（约 21 分钟）",
+    "en": "8 cm CD (approx. 21 min)",
+    "zh-TW": "8 cm CD（約 21 分鐘）",
+    "ja": "8 cm CD（約 21 分）",
+    "tr": "8 cm CD (yaklaşık 21 dk)",
+    "es": "CD de 8 cm (aprox. 21 min)",
+    "cs": "8cm CD (přibližně 21 min)"
+  },
+  "8 cm CD 初值：24.5–38 mm，约 21 分钟。请从光盘读取实际扇区数。": {
+    "zh-CN": "8 cm CD 初值：24.5–38 mm，约 21 分钟。请从光盘读取实际扇区数。",
+    "en": "8 cm CD estimate, 24.5–38 mm, approx. 21 min. Read the actual sector count from the disc.",
+    "zh-TW": "8 cm CD 初值為 24.5–38 mm，約 21 分鐘。請從光碟讀取實際磁區數。",
+    "ja": "8 cm CD の初期値は 24.5–38 mm、約 21 分です。実際のセクター数はディスクから読み取ってください。",
+    "tr": "8 cm CD için başlangıç değeri 24,5–38 mm, yaklaşık 21 dk. Gerçek sektör sayısını diskten okuyun.",
+    "es": "Estimación para CD de 8 cm, 24,5–38 mm, aprox. 21 min. Lee el número real de sectores del disco.",
+    "cs": "Odhad pro 8cm CD, 24,5–38 mm, přibližně 21 min. Skutečný počet sektorů načtěte z disku."
+  },
+  "8 cm 单层 BD（约 7.8 GB）": {
+    "zh-CN": "8 cm 单层 BD（约 7.8 GB）",
+    "en": "8 cm single-layer BD (approx. 7.8 GB)",
+    "zh-TW": "8 cm 單層 BD（約 7.8 GB）",
+    "ja": "8 cm 1 層 BD（約 7.8 GB）",
+    "tr": "8 cm tek katmanlı BD (yaklaşık 7,8 GB)",
+    "es": "BD de una capa de 8 cm (aprox. 7,8 GB)",
+    "cs": "8cm jednovrstvý BD (přibližně 7,8 GB)"
+  },
+  "8 cm 单层 BD 初值：24–38 mm，约 7.8 GB。请从光盘读取实际扇区数。": {
+    "zh-CN": "8 cm 单层 BD 初值：24–38 mm，约 7.8 GB。请从光盘读取实际扇区数。",
+    "en": "8 cm single-layer BD estimate, 24–38 mm, approx. 7.8 GB. Read the actual sector count from the disc.",
+    "zh-TW": "8 cm 單層 BD 初值為 24–38 mm，約 7.8 GB。請從光碟讀取實際磁區數。",
+    "ja": "8 cm 1 層 BD の初期値は 24–38 mm、約 7.8 GB です。実際のセクター数はディスクから読み取ってください。",
+    "tr": "8 cm tek katmanlı BD için başlangıç değeri 24–38 mm, yaklaşık 7,8 GB. Gerçek sektör sayısını diskten okuyun.",
+    "es": "Estimación para BD de una capa de 8 cm, 24–38 mm, aprox. 7,8 GB. Lee el número real de sectores del disco.",
+    "cs": "Odhad pro 8cm jednovrstvý BD, 24–38 mm, přibližně 7,8 GB. Skutečný počet sektorů načtěte z disku."
+  },
+  "MiniDiscs.BdSizeMismatch": {
+    "zh-CN": "当前参数适用于 {0} cm BD，光驱内是 {1} cm BD。请检查预设和外半径，或更换盘片。",
+    "en": "The settings are for a {0} cm BD. The drive contains a {1} cm BD. Check the preset and outer radius or replace the disc.",
+    "zh-TW": "目前參數適用於 {0} cm BD，光碟機內是 {1} cm BD。請檢查預設和外半徑，或更換碟片。",
+    "ja": "設定は {0} cm BD 用ですが、ドライブには {1} cm BD が入っています。プリセットと外半径を確認するか、ディスクを交換してください。",
+    "tr": "Ayarlar {0} cm BD için. Sürücüde {1} cm BD var. Ön ayarı ve dış yarıçapı kontrol edin veya diski değiştirin.",
+    "es": "La configuración es para un BD de {0} cm. La unidad contiene un BD de {1} cm. Comprueba el preajuste y el radio exterior o cambia el disco.",
+    "cs": "Nastavení platí pro {0}cm BD. V mechanice je {1}cm BD. Zkontrolujte předvolbu a vnější poloměr nebo vyměňte disk."
+  },
+  "MiniDiscs.CheckSize": {
+    "zh-CN": "该容量可能对应 8 cm 盘。请核对盘片尺寸，小盘请先选 8 cm 预设再读取。",
+    "en": "This capacity may indicate an 8 cm disc. Check the size. For an 8 cm disc, choose the 8 cm preset and read again.",
+    "zh-TW": "此容量可能對應 8 cm 碟片。請核對碟片尺寸，小碟片請先選 8 cm 預設再讀取。",
+    "ja": "8 cm ディスクの可能性があります。サイズを確認し、8 cm の場合は 8 cm プリセットを選んで再度読み取ってください。",
+    "tr": "Bu kapasite 8 cm diske ait olabilir. Boyutu kontrol edin. Disk 8 cm ise 8 cm ön ayarını seçip yeniden okuyun.",
+    "es": "Esta capacidad puede corresponder a un disco de 8 cm. Comprueba el tamaño. Si es de 8 cm, elige el preajuste de 8 cm y vuelve a leer.",
+    "cs": "Kapacita může odpovídat 8cm disku. Ověřte velikost. Pro 8cm disk vyberte předvolbu 8 cm a načtěte údaje znovu."
+  },
+  "BandEdges.MiniSetup": {
+    "zh-CN": "8 cm 盘使用三条宽带估算半径。沿同一条半径从内向外点六个交界，无需读取角度标记。",
+    "en": "Use the three bands on the 8 cm disc to estimate the radii. Click all six edges along one radius from the centre outwards. No angle markers are needed.",
+    "zh-TW": "8 cm 碟片使用三條寬帶估算半徑。沿同一條半徑由內向外點選六個交界，無需讀取角度標記。",
+    "ja": "8 cm ディスクの 3 本の帯から半径を推定します。同じ半径上で内側から外側へ 6 つの境界をクリックしてください。角度マーカーの読み取りは不要です。",
+    "tr": "8 cm diskteki üç banttan yarıçapları tahmin edin. Aynı yarıçap boyunca içten dışa doğru altı kenarı tıklayın. Açı işaretlerini okumak gerekmez.",
+    "es": "Usa las tres bandas del disco de 8 cm para estimar los radios. Haz clic en los seis bordes sobre un mismo radio desde el centro hacia fuera. No se necesitan marcas angulares.",
+    "cs": "K odhadu poloměrů použijte tři pásy na 8cm disku. Podél jednoho poloměru klikněte na šest hran od středu ven. Úhlové značky nejsou potřeba."
+  }
+}

@@ -45,7 +45,7 @@ The physical size is used to restore the millimeter scale, while the burned-area
 
 Independent assisted calibration and the project page share the bottom task bar. Preparation, writing, and finalization for streaming burns, the amount to be written during device confirmation, live speed, and progress are shown in the bottom bar. Expand **Task Details** to view or copy the log, or cancel the burn from the bar. Progress remains visible when switching pages or returning home while a task is running; the log expands automatically on failure. Calibration solving and file generation are shown there as well. Calibration records and project output remain separate, and completing a burn does not display the last exported file as the result of the current task.
 
-CD-R/RW sector counts come from the pregroove lead-in address; single-layer recordable DVDs use the total sector count reported by the device. Automatic BD-R reading is limited to supported 25 GB single-layer sequential layouts without spare areas. If reading fails, check the media or enter the value manually.
+CD-R/RW sector counts come from the pregroove lead-in address; single-layer recordable DVDs use the total sector count reported by the device. BD reading requires a supported single-layer layout. For 8 cm BD the drive must also report verifiable physical disc information. If reading fails, check the media or enter the value manually.
 
 **Pattern preview and burning.** The page provides an 8192 × 8192 preview of the burn pattern. Wide-boundary and crosshair patterns can be exported as PNGs at the same size; the PNGs exported for wide bands and angle markers are disc-surface diagrams. For an actual burn, generate the audio track or image from the calibration page, or use streaming burn, so the disc pattern corresponds to the saved record.
 
@@ -68,7 +68,11 @@ If one coarse calibration does not produce a suitable initial value, repeat the 
 
 The image above shows the boundary-calibration example after three coarse rounds, reconstructed from the record with **17 segments and 169 points**. Colors only distinguish segments; dashed lines indicate the point order within a segment and are not fitted prediction lines. Generation parameters and detailed steps are described in the [supplementary walkthrough case](CALIBRATION_TUTORIAL.en.md).
 
-The drawing area must be wide enough to separate the three angle markers. The supported range for a standard 12 cm CD is 70–85 minutes (315000–382500 sectors), with a linear velocity of 1200 mm/s. Single-layer DVDs and BDs must also satisfy their respective capacity, sector-alignment, and band-width requirements. If an 8 cm CD or a small DVD with a narrow drawing area cannot create this pattern, check the preset or use an existing initial value to enter boundary calibration.
+For an **8 cm CD, single-layer DVD or single-layer BD**, choose the matching preset before reading the disc. The CD and BD capacities are starting estimates. Read the actual total and writable sector counts, then create the coarse target. The smaller target uses three compact bands with angle markers. Mark the six edges along a single radius, working outwards. When the angle signal is weak, the six edges still provide a radius estimate. With limited space the app can offer a plain three-band target. If the bands cannot be separated, check the geometry and writable range.
+
+The photo editor selects 8 cm for a mini target. Check the physical rim and centre hole before measuring. The complete track outer radius determines the disc body in design and preview. A radius up to 40 mm selects an 8 cm disc, even for a saved custom fit. Limiting the written sectors on a 12 cm disc keeps its physical diameter.
+
+Standard 12 cm CDs still use 70–85 minutes (315000–382500 sectors) at 1200 mm/s. Single-layer DVDs and BDs must meet their respective capacity, alignment and band-width requirements.
 
 ## Boundary Calibration: Trace the Light/Dark Boundary Continuously or in Segments
 

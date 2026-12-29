@@ -4,6 +4,8 @@
 
 ### 中文
 
+- 8 cm CD、单层 DVD 和单层 BD 可使用紧凑的角度粗标靶。照片矫正、设计画布、影调和盘面预览按 40 mm 实体半径显示，保留原始导出图的绘图区。新增小盘 CD、BD 预设，蓝光直刻会检查盘径和实际物理布局。
+
 - CD 彩色绘图统一将图案起点后移 111 帧，与交织标定音轨对齐。威宝 43438 和 43480 保持原有位置，其他工程重新导出或刻录时生效，音轨长度不变。
 - DVD 彩色绘图开放给全部单层 DVD 预设和自标定参数，包括 8 cm DVD。设计投影、ISO 导出和流式刻录使用相同的几何与容量检查。原有实测参数的盘型检查继续生效。
 - WPF 页面和侧栏切换时平滑过渡。快速反向展开或收起面板时从当前位置继续，确认框退出期间忽略重复点击。关闭 Windows 动画或启用高对比度时，上述过渡以及提示条、保存描边和图层拖拽位移会直接显示最终状态。
@@ -25,6 +27,8 @@
 - 刻录页在光驱无盘时提示放入空白盘片，停用速度选择和刻录按钮，不再显示误导性的保守回退警告；光驱正在准备盘片时单独提示并自动重试，重试用尽后提示手动读取。在工程模式下，光驱卡片轮询到插入、取出、更换盘片或光驱重新连接后会自动重新读取刻录速度；独立标定刻录页、同类型同 MID 的空白盘互换，以及一次轮询间隔内的取出再插入仍需点按「读取盘片」。有盘时读取速度失败仍沿用原有回退。
 
 ### English
+
+- Added compact coarse calibration for 8 cm CDs and single-layer DVDs and BDs. Photo rectification, design, tone and disc previews use the 40 mm physical radius. Exported artwork keeps its original extent. New mini CD and BD presets complement the mini DVD preset. Direct BD writing checks disc size and physical layout.
 
 - CD color artwork now starts 111 frames later on previously uncompensated presets and custom projects to align with interleaved calibration tracks. Verbatim 43438 and 43480 retain their existing placement. Track length stays unchanged.
 - DVD color artwork now accepts all single-layer presets and custom calibrations, including 8 cm DVDs. Design Projection, ISO export and streaming share geometry and capacity validation. Existing checks for measured media still apply.

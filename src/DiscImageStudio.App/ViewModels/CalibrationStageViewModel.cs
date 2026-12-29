@@ -26,7 +26,9 @@ public partial class CalibrationViewModel
         _ => _target is { HasAngleSweep: true } or { SchemaVersion: <= 12 },
     };
     public bool NeedsStageTarget => _target is not null && !TargetMatchesStage;
-    private bool CanUseStageTarget() => CanUseTarget() && TargetMatchesStage && (!IsCoarseMode || _target!.HasAngleSweep);
+    private bool CanUseStageTarget() => CanUseTarget() && TargetMatchesStage
+        && (!IsCoarseMode || _target!.HasAngleSweep || (_target.SchemaVersion == 12
+            && CalibrationWideBandPattern.CoarseArtwork(_target.Parameters) == CalibrationArtwork.WideAddressBands));
 
     public string TraceMarkingHint => (_target?.HasWavyBoundary == true ? L.T("WavyBoundary.Trace") + Environment.NewLine : string.Empty)
         + L.T(HasBoundarySegments ? "HalfDisc.Trace" : IsIntermediateMode ? "SingleLine.Trace" : "Xaml.PlacePointsEvenlyAlongAClearCurveFromInside");

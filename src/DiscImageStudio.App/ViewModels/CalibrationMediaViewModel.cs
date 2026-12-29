@@ -2,6 +2,8 @@ using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using DiscImageStudio.Burning;
+using DiscImageStudio.Core;
+using DiscImageStudio.Services;
 using DiscImageStudio.Localization;
 
 namespace DiscImageStudio.ViewModels;
@@ -70,6 +72,20 @@ public partial class CalibrationViewModel
                 int alignment = family switch { "DVD" => 16, "BD" => 32, _ => 1 };
                 writable -= writable % alignment;
 
+                // A drive-verified BD diameter is authoritative. CD/DVD sector
+                // counts alone are only a hint, never a reason to replace a fit.
+                string radiusText = family switch
+                {
+                    "DVD" => Parameters.DvdOuterRadius,
+                    "BD" => Parameters.BdOuterRadius,
+                    _ => Parameters.CdOuterRadius,
+                };
+                bool hasRadius = (double.TryParse(radiusText, NumberStyles.Float, CultureInfo.InvariantCulture, out double outerRadius)
+                    || double.TryParse(radiusText, NumberStyles.Float, CultureInfo.CurrentCulture, out outerRadius))
+                    && double.IsFinite(outerRadius) && outerRadius > 0;
+                if (family == "BD" && hasRadius)
+                    StreamBurnCapacity.CheckBluRaySize(outerRadius, capacity);
+
                 string value = sectors.ToString(CultureInfo.InvariantCulture);
                 // Recorded media can still describe geometry for a future blank
                 // disc. An empty limit uses the documented estimate; zero must
@@ -90,9 +106,14 @@ public partial class CalibrationViewModel
                         Parameters.CdUsableSectors = usable;
                         break;
                 }
-                _statusMessage = CapacityStatus = writable == 0
+                string message = writable == 0
                     ? L.Format("CalibrationMedia.ReadGeometryOnly", selected.DisplayName, family, sectors)
                     : L.Format("CalibrationMedia.Read", selected.DisplayName, family, sectors, writable);
+                if (hasRadius && outerRadius > DiscPhysicalSize.MiniRadiusMm
+                    && ((family == "CD" && sectors is >= 80_000 and <= 115_000)
+                        || (family == "DVD" && sectors is >= 690_000 and <= 740_000)))
+                    message += " " + L.T("MiniDiscs.CheckSize");
+                _statusMessage = CapacityStatus = message;
             }
             catch (OperationCanceledException)
             {

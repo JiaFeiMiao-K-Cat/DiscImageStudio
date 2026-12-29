@@ -234,9 +234,9 @@
                         <RowDefinition Height="*" />
                         <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
-                    <Image Source="{Binding ResultImage}" Margin="18" Stretch="Uniform"
-                           SnapsToDevicePixels="True"
-                           RenderOptions.BitmapScalingMode="HighQuality">
+                    <controls:DiscPreviewImage Source="{Binding ResultImage}" Geometry="{Binding PreviewGeometry}"
+                                               Margin="18" Stretch="Uniform" SnapsToDevicePixels="True"
+                                               RenderOptions.BitmapScalingMode="HighQuality">
                         <Image.Style>
                             <Style TargetType="Image">
                                 <Setter Property="Visibility" Value="Collapsed" />
@@ -247,7 +247,7 @@
                                 </Style.Triggers>
                             </Style>
                         </Image.Style>
-                    </Image>
+                    </controls:DiscPreviewImage>
                     <controls:EmptyStateCard IconKind="Disc"
                                              Description="{Binding ResultPreviewPlaceholderText}"
                                              ActionLabel="{Binding EmptyStateActionLabel}"

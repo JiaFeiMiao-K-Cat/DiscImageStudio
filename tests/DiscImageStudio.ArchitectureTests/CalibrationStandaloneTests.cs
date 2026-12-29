@@ -39,7 +39,20 @@ internal static class CalibrationStandaloneTests
 
         model.SelectedDiscType = "DVD";
         setup.SelectedDvdPreset = setup.DvdPresets.Single(p => p.Id == "dvd-5-80mm");
-        Require(!model.CreateTargetCommand.CanExecute(null), "mini DVD has insufficient space for the v13 angle sweep");
+        Require(model.CreateTargetCommand.CanExecute(null), "mini DVD has a dedicated coarse target");
+        model.CreateTargetCommand.Execute(null);
+        Require(model.Target is { HasAngleSweep: true, SchemaVersion: 17 } && model.CanvasOuterRadiusMm == 40
+            && model.SelectedPhysicalDiscSize.OuterRadiusMm == 40 && model.PhotoCanvasRadiusMm == 43
+            && model.GenerateImageCommand.CanExecute(null) && model.StreamBurnCommand.CanExecute(null),
+            "mini DVD coarse output and photo defaults use the 8 cm disc");
+        setup.DvdOuterRadius = "35";
+        Require(model.CoarseSetupHint == DiscImageStudio.Localization.L.T("BandEdges.MiniSetup")
+            && model.CreateTargetCommand.CanExecute(null), "narrow mini DVD explains the six-edge fallback");
+        model.CreateTargetCommand.Execute(null);
+        Require(model.Target is { HasWideAddressBands: true, HasAngleSweep: false }
+            && model.GenerateImageCommand.CanExecute(null) && model.StreamBurnCommand.CanExecute(null),
+            "the narrow mini DVD can export or stream the six-edge target");
+        setup.DvdOuterRadius = "38";
         model.SelectFineModeCommand.Execute(null);
         model.CreateTargetCommand.Execute(null);
         var target = model.Target ?? throw new InvalidOperationException(model.LastStatusMessage);

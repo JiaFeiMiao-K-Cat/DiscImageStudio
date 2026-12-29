@@ -10,6 +10,28 @@ using System.Runtime.InteropServices.ComTypes;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
+if (args is ["--test-mini-discs"])
+{
+    TestDiscPresets();
+    TestDiscPresetJson();
+    MiniDiscWorkflowTests.Run();
+    MiniDiscPreviewTests.Run();
+    DesignCanvasZoomTests.Run();
+    BluRayModuleTests.Run();
+    CalibrationEncoderTests.Run();
+    CalibrationCoreTests.Run();
+    CalibrationMediaReadTests.Run();
+    CalibrationWideBandArtworkTests.Run();
+    CalibrationAngleSweepReaderTests.Run();
+    CalibrationPhotoViewModelTests.Run();
+    CalibrationStandaloneTests.Run();
+    CalibrationPhotoTests.Run();
+    CalibrationPhotoCanvasTests.Run();
+    FilePlacementPreviewTests.Run();
+    TonePreviewTests.Run();
+    return;
+}
+
 if (args is ["--test-media-identification"])
 {
     MediaIdentificationTests.Run();
@@ -306,6 +328,8 @@ UsableSectorPersistenceTests.Run();
 StreamBurnCapacityTests.Run();
 TestDiscPresets();
 TestDiscPresetJson();
+MiniDiscWorkflowTests.Run();
+MiniDiscPreviewTests.Run();
 UserPresetDeleteTests.Run();
 ProjectDialogPresetTests.Run();
 PresetApplicationTests.Run();
@@ -469,9 +493,9 @@ static void RunStreamingGenerationTests()
 static void TestDiscPresets()
 {
     DiscPresetJsonDocument builtIn = DiscPresetJsonStore.LoadBuiltIn();
-    Equal(9, builtIn.CdPresets.Count, "built-in CD preset count");
+    Equal(10, builtIn.CdPresets.Count, "built-in CD preset count");
     Equal(23, builtIn.DvdPresets.Count, "built-in DVD preset count");
-    Equal(8, builtIn.BluRayPresets!.Count, "built-in Blu-ray preset count");
+    Equal(9, builtIn.BluRayPresets!.Count, "built-in Blu-ray preset count");
     Equal("zh-CN", builtIn.FallbackLanguage!, "built-in preset fallback language");
     True(
         builtIn.CdPresets.All(value =>
@@ -849,9 +873,9 @@ static void TestDiscPresetJson()
             "user preset JSON keeps the fixed speed and channel-bit fields");
 
         DiscPresetJsonDocument merged = DiscPresetJsonStore.Merge(builtIn, created);
-        Equal(10, merged.CdPresets.Count, "merged CD preset count");
+        Equal(11, merged.CdPresets.Count, "merged CD preset count");
         Equal(24, merged.DvdPresets.Count, "merged DVD preset count");
-        Equal(9, merged.BluRayPresets!.Count, "merged Blu-ray preset count");
+        Equal(10, merged.BluRayPresets!.Count, "merged Blu-ray preset count");
         DvdDiscPresetDefinition verbatim = merged.DvdPresets.Single(
             value => value.Id == "verbatim-dvd-r-azo-43533");
         Equal(2_297_888U, verbatim.TotalSectors, "merged Verbatim DVD sectors");

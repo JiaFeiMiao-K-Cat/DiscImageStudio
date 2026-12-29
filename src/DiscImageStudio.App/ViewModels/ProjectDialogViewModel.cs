@@ -188,7 +188,8 @@ public partial class ProjectDialogViewModel : ObservableObject
 
     /// <summary>Family chip for the edit mode's parameter card (create mode shows the family
     /// through the open tab and the selected card instead).</summary>
-    public string FamilyBadge => IsDvd ? "DVD" : IsBluRay ? "BD" : "CD";
+    public string FamilyBadge => (IsDvd ? "DVD" : IsBluRay ? "BD" : "CD")
+        + (DiscPhysicalSize.RadiusMm(OuterRadiusValue) == DiscPhysicalSize.MiniRadiusMm ? " · 8 cm" : " · 12 cm");
 
     /// <summary>Three-option segmented selector binding.</summary>
     public int FamilyIndex
@@ -206,7 +207,7 @@ public partial class ProjectDialogViewModel : ObservableObject
     private string _innerRadiusText = string.Empty;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(OuterRadiusValue))]
+    [NotifyPropertyChangedFor(nameof(OuterRadiusValue), nameof(FamilyBadge))]
     private string _outerRadiusText = string.Empty;
 
     [ObservableProperty]

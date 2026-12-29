@@ -4,42 +4,26 @@ using System.Runtime.InteropServices;
 namespace DiscImageStudio.Burning;
 
 internal readonly record struct BluRayRewritableMedia(
-    bool IsFormatted, bool CanFormatWithoutSpareArea, bool IsWriteProtected, long CurrentSectors, int SpareClusters);
+    bool IsFormatted, bool CanFormatWithoutSpareArea, bool IsWriteProtected, long CurrentSectors, int SpareClusters,
+    BluRayDataZone DataZone);
 
 internal readonly record struct BluRayRewritableLayout(uint FirstPhysicalSector, uint SectorCount);
 
-/// <summary>Preflight and layout verification for direct writes to 120 mm single-layer BD-RE.</summary>
+/// <summary>Preflight and layout verification for direct writes to 80 mm and 120 mm single-layer BD-RE.</summary>
 internal sealed class BluRayRewritableMmcCommands(IMmcCommandTransport transport)
 {
-    internal const uint SingleLayerSectors = 12_219_392;
     private const ushort BdReProfile = 0x0043;
     private const ushort FormattableFeature = 0x0023;
     private const byte NoSpareAreaFormat = 0x31;
     private const int SectorBytes = 2048;
-    private const uint FirstDataZoneAdip = 0x00020000;
-    private const uint LastDataZoneAdip = 0x00194E7E;
 
-    internal BluRayRewritableMedia ReadMedia() => ReadMedia(out _, out _);
-
-    private BluRayRewritableMedia ReadMedia(out uint firstDataZonePsn, out uint lastDataZonePsn)
+    internal BluRayRewritableMedia ReadMedia()
     {
         if (new BluRayMmcCommands(transport).ReadCurrentProfile() != BdReProfile)
             throw new InvalidOperationException("当前盘片不是 BD-RE。");
 
-        // ISO/IEC 30192:2021 §15.8.3 identifies diameter, layer count, channel-bit
-        // length and pregroove addresses in the physical Disc Information header.
-        ReadOnlySpan<byte> di = ReadDiscStructure(0x00, 32);
-        uint firstAdip = ReadUInt32(di, 24);
-        uint lastAdip = ReadUInt32(di, 28);
-        if (!di[..2].SequenceEqual("DI"u8) || !di.Slice(8, 3).SequenceEqual("BDW"u8)
-            || (di[3] & 7) != 0 || di[4] != 1 || (di[11] & 0xf0) != 0
-            || di[12] != 0x14 || (di[13] & 0x0f) != 1
-            || firstAdip != FirstDataZoneAdip || lastAdip != LastDataZoneAdip)
-            throw new InvalidOperationException("目前仅支持可确认物理布局的 120 mm 单层 25 GB BD-RE。");
-
-        // ISO/IEC 30192:2021 §17 maps these ADIP addresses to the physical Data Zone.
-        firstDataZonePsn = 8 * firstAdip;
-        lastDataZonePsn = 8 * lastAdip + 15;
+        BluRayDataZone zone = BluRayDataZone.ParseDiscInformation(ReadDiscStructure(0x00, 32), rewritable: true)
+            ?? throw new InvalidOperationException("目前仅支持可确认物理布局的 8 cm 或 12 cm 单层 BD-RE。");
 
         byte[] capacities = Read([0x23, 0, 0, 0, 0, 0, 0, 1, 0, 0], 256);
         if (capacities.Length < 12 || capacities[3] < 8 || capacities[3] % 8 != 0
@@ -57,15 +41,15 @@ internal sealed class BluRayRewritableMmcCommands(IMmcCommandTransport transport
         // For descriptor type 1 the spare count is a maximum, not an allocation.
         // For type 2 the user zone and already allocated spares partition the Data Zone.
         if (formatted
-            ? currentSectors == 0 || (ulong)currentSectors + (uint)spareClusters * 32UL != SingleLayerSectors
-            : currentSectors != SingleLayerSectors)
-            throw new IOException("BD-RE 格式容量与单层 25 GB 数据区不一致。");
+            ? currentSectors == 0 || (ulong)currentSectors + (uint)spareClusters * 32UL != zone.Sectors
+            : currentSectors != zone.Sectors)
+            throw new IOException("BD-RE 格式容量与物理数据区不一致。");
 
         bool noSpareDescriptor = false;
         for (int offset = 12; offset < 4 + capacities[3]; offset += 8)
         {
             if ((capacities[offset + 4] >> 2) != NoSpareAreaFormat) continue;
-            if (ReadUInt32(capacities, offset) == SingleLayerSectors
+            if (ReadUInt32(capacities, offset) == zone.Sectors
                 && ReadUInt24(capacities, offset + 5) == SectorBytes)
                 noSpareDescriptor = true;
         }
@@ -93,12 +77,12 @@ internal sealed class BluRayRewritableMmcCommands(IMmcCommandTransport transport
         bool canFormat = needsFormat && !writeProtected && noSpareDescriptor
             && (formattable ?? ReadFeature(FormattableFeature)) is { Length: >= 5 } feature
             && (feature[2] & 1) != 0 && (feature[4] & 0x08) != 0; // Current, RENoSA
-        return new(formatted, canFormat, writeProtected, currentSectors, spareClusters);
+        return new(formatted, canFormat, writeProtected, currentSectors, spareClusters, zone);
     }
 
     internal BluRayRewritableLayout ReadLayout()
     {
-        BluRayRewritableMedia media = ReadMedia(out uint firstDataZonePsn, out uint lastDataZonePsn);
+        BluRayRewritableMedia media = ReadMedia();
         if (media.IsWriteProtected)
             throw new InvalidOperationException("BD-RE 盘片处于写保护状态。");
         if (!media.IsFormatted || media.SpareClusters != 0)
@@ -109,7 +93,7 @@ internal sealed class BluRayRewritableMmcCommands(IMmcCommandTransport transport
         uint lastLsn = ReadUInt32(dds, 36);
         if (!dds[..2].SequenceEqual("DS"u8) || dds[2] != 0
             || ReadUInt32(dds, 40) != 0 || ReadUInt32(dds, 44) != 0 || ReadUInt32(dds, 48) != 0
-            || firstPsn != firstDataZonePsn || (ulong)firstPsn + lastLsn != lastDataZonePsn
+            || firstPsn != BluRayDataZone.FirstPhysicalSector || (ulong)lastLsn + 1 != media.DataZone.Sectors
             || (ulong)lastLsn + 1 != (ulong)media.CurrentSectors)
             throw new IOException("BD-RE 盘片定义结构未确认单层连续无备用区映射，不能刻录绘图。");
 
@@ -123,19 +107,23 @@ internal sealed class BluRayRewritableMmcCommands(IMmcCommandTransport transport
         return new(firstPsn, lastLsn + 1);
     }
 
-    internal BluRayRewritableLayout FormatWithoutSpareArea(CancellationToken cancellationToken)
+    internal BluRayRewritableLayout FormatWithoutSpareArea(
+        CancellationToken cancellationToken, BluRayDataZone? expectedZone = null)
     {
         cancellationToken.ThrowIfCancellationRequested();
         BluRayRewritableMedia media = ReadMedia();
         if (media.IsWriteProtected)
             throw new InvalidOperationException("BD-RE 盘片处于写保护状态。");
+        BluRayDataZone zone = media.DataZone;
+        if (expectedZone is not null && zone != expectedZone)
+            throw new InvalidOperationException("BD-RE 盘片已变化，请重新确认格式化。");
         if (!media.CanFormatWithoutSpareArea)
             throw new NotSupportedException("光驱和当前 BD-RE 未共同报告无备用区格式化能力（RENoSA／格式 31h）。");
 
         // MMC BD format code 001b, short format list and type 31h/subtype 00b.
         // Keep IMMED clear so the recorder holds the format command until completion.
         byte[] parameters = [0, 0, 0, 8, 0, 0, 0, 0, NoSpareAreaFormat << 2, 0, 0x08, 0];
-        BinaryPrimitives.WriteUInt32BigEndian(parameters.AsSpan(4, 4), SingleLayerSectors);
+        BinaryPrimitives.WriteUInt32BigEndian(parameters.AsSpan(4, 4), zone.Sectors);
         using AlignedMmcWriteBuffer buffer = new(parameters.Length, transport.GetWriteTransferLimits());
         Marshal.Copy(parameters, 0, buffer.Pointer, parameters.Length);
         cancellationToken.ThrowIfCancellationRequested();
@@ -144,7 +132,10 @@ internal sealed class BluRayRewritableMmcCommands(IMmcCommandTransport transport
 
         new BluRayMmcCommands(transport).WaitUntilReady();
         cancellationToken.ThrowIfCancellationRequested();
-        return ReadLayout();
+        BluRayRewritableLayout layout = ReadLayout();
+        if (layout.SectorCount != zone.Sectors)
+            throw new IOException("BD-RE 格式化前后的物理数据区不一致。");
+        return layout;
     }
 
     private byte[]? ReadFeature(ushort featureCode)

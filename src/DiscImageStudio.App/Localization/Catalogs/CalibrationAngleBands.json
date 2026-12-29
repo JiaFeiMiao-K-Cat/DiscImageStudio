@@ -107,7 +107,7 @@
     "es": "Las franjas no son suficientemente claras o las lecturas no coinciden. Solo está disponible la estimación por bordes. Pruebe a fotografiar el mismo disco con otra iluminación.",
     "cs": "Proužky jsou příliš slabé nebo se odečty neshodují. K dispozici je pouze odhad podle okrajů pásů. Zkuste stejný disk vyfotografovat při jiném osvětlení."
   },
-  "当前盘型、容量或绘图区不适用 v13 角度粗标。": {
+  "当前盘型、容量或绘图区不适用角度粗标。": {
     "zh-CN": "当前盘型、容量或绘图区不支持角度粗标定。",
     "zh-TW": "目前碟片類型、容量或繪圖區不支援角度粗校準。",
     "en": "This disc type, capacity or drawing range does not support coarse angle calibration.",

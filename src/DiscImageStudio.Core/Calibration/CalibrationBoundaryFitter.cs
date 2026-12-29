@@ -68,7 +68,7 @@ public static class CalibrationBoundaryFitter
         cancellationToken.ThrowIfCancellationRequested();
         if (!target.HasBoundaryPattern) return Failed("边界拟合需要对应的中标图案记录。");
         if (options.RadiusRangeMm > MaximumRadiusRangeMm)
-            return Failed("分段中标的半径搜索范围不能超过 ±0.05 mm，请先完成 v13 粗标。");
+            return Failed("分段中标的半径搜索范围不能超过 ±0.05 mm，请先完成角度粗标。");
         double drawingWidth = target.DrawingOuterRadiusMm - target.DrawingInnerRadiusMm;
         var continuousIds = segments.Where(s => s.Points.Distinct().Count() >= MinimumContinuousPoints)
             .Where(s => s.Points.Max(Radius) - s.Points.Min(Radius) >= drawingWidth * MinimumCoverage)

@@ -182,8 +182,8 @@ public partial class CalibrationViewModel
         ApplyVerifiedScaleCommand?.NotifyCanExecuteChanged();
     }
 
-    private bool CanMeasureAtPhotoSize => _target is not { HasWideAddressBands: true, Parameters.Kind: CalibrationDiscKind.Cd }
-        || SelectedPhysicalDiscSize.OuterRadiusMm == 60;
+    private bool CanMeasureAtPhotoSize =>
+        _target?.CanMeasureWideBandsAt(SelectedPhysicalDiscSize.OuterRadiusMm) != false;
     private bool CanMeasureRings() => CanUseTarget() && IsRingStep && _photoTransform is not null && CanMeasureAtPhotoSize;
     private bool CanMarkPoints() => !IsBandRayMode && CanMeasureRings() && ThreePointMode && !ShowTargetPreview
         && (uint)SelectedRingIndex < (uint)RingArcs.Count;

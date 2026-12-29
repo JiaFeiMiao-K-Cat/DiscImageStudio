@@ -29,6 +29,9 @@ internal static class TonePreviewTests
         Console.WriteLine("tone-preview: passed (CD/DVD/BD 512px masks, exact inner/outer file regions, automatic refresh, source isolation, stale-result clearing and offscreen panel)");
     }
 
+    internal static ShellViewModel CreateOfflineShell() =>
+        new(Dispatcher.CurrentDispatcher, new NoDeviceBurner(), new DiscImageStudio.SnapshotOpticalDriveProbe("none"));
+
     private static async Task CheckAsync(string directory)
     {
         string source = Path.Combine(directory, "source.png");
@@ -39,7 +42,7 @@ internal static class TonePreviewTests
         File.WriteAllBytes(Path.Combine(firstFolder, "payload.bin"), new byte[256 * 1024]);
         File.WriteAllBytes(Path.Combine(secondFolder, "larger.bin"), new byte[512 * 1024]);
         string originalLanguage = L.CurrentLanguage;
-        var shell = new ShellViewModel(Dispatcher.CurrentDispatcher, new NoDeviceBurner());
+        var shell = CreateOfflineShell();
         try
         {
             L.SetLanguage(L.English);
@@ -92,6 +95,13 @@ internal static class TonePreviewTests
                 }, familyName + " superseded requests");
                 CheckImage(tone.TonePreviewImage!, family, 30, 54,
                     DrawingRange(family, secondFolder, false, 30, 54), familyName + " latest request");
+
+                await Refresh(tone, () => SetGeometry(shell.State, family, "24", "38"), familyName + " 8 cm");
+                CheckImage(tone.TonePreviewImage!, family, 24, 38,
+                    DrawingRange(family, secondFolder, false, 24, 38), familyName + " 8 cm files");
+                Require(tone.PreviewGeometry.DiscRadiusMm == 40 && Math.Abs(tone.PreviewGeometry.ImageRadiusMm - 38) < 1e-6,
+                    familyName + ": mini-disc preview retains a 2 mm rim");
+                Snapshot(tone, familyName + "-8cm");
 
                 Require(SHA256.HashData(File.ReadAllBytes(source)).AsSpan().SequenceEqual(originalSource),
                     familyName + ": geometry and overlays never change the source layer");
@@ -240,7 +250,8 @@ internal static class TonePreviewTests
             host.Arrange(new Rect(new Point(), dimensions));
             host.UpdateLayout();
         }
-        Require(panel.FindName("PreviewDisc") is Image { Source: not null, Stretch: Stretch.Uniform, Clip: null },
+        Require(panel.FindName("PreviewDisc") is DiscPreviewImage { Source: not null, Stretch: Stretch.Uniform, Clip: null } disc
+                && disc.Geometry == tone.PreviewGeometry,
             "the tone panel displays the whole alpha bitmap without a fixed circular crop");
         UiLayoutSnapshot.Save(host, "tone-" + name);
     }

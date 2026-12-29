@@ -122,7 +122,7 @@ public partial class CalibrationViewModel
     partial void OnSelectedPhysicalDiscSizeChanged(PhotoDiscSize value)
     {
         PhotoCanvasRadiusMm = value.OuterRadiusMm + 3;
-        if (_restoringPhoto) return;
+        if (_restoringPhoto || _installing) return;
         InvalidatePhotoRectification();
     }
 
@@ -189,10 +189,11 @@ public partial class CalibrationViewModel
     {
         await RunAsync(L.T("正在读取照片…"), async token =>
         {
+            double physicalRadius = SelectedPhysicalDiscSize.OuterRadiusMm;
             var result = await Task.Run(() =>
             {
                 var image = CalibrationPhotoService.Load(path, cancellationToken: token);
-                var contours = CalibrationPhotoService.SuggestContours(image, 8, token);
+                var contours = CalibrationPhotoService.SuggestContours(image, 8, token, physicalRadius);
                 return (Image: image, Contours: contours, Png: EncodePhoto(image));
             }, token);
             token.ThrowIfCancellationRequested();

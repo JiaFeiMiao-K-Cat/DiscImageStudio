@@ -364,6 +364,10 @@ internal static class OpticalDriveProbeTests
 
     private static void TestBluRayLayoutGate()
     {
+        const uint mini = MiniBluRayFixture.Sectors;
+        RequireBluRayUsable(1, 0, (int)mini, mini, mini, "80 mm DI confirms the entire BD-R track",
+            MiniBluRayFixture.RecordableStructure());
+        RequireBluRayUsable(1, 0, (int)mini, mini, 0, "a small BD-R capacity alone is insufficient");
         RequireBluRayUsable(formatStatus: 2, spareClusters: 0,
             trackSize: 12_219_392, blocks: 12_219_392, expectedUsable: 0,
             "formatted BD-R does not advertise writable sectors");
@@ -381,12 +385,13 @@ internal static class OpticalDriveProbeTests
         int trackSize,
         uint blocks,
         long expectedUsable,
-        string message)
+        string message,
+        byte[]? structure = null)
     {
         FakeTransport transport = new();
         transport.Expect(ReadCdb(0x46, 8), 8, 30, Ok(Configuration(0x41)));
         transport.Expect(ReadCdb(0x51, 64), 64, 30, Ok(DiscInformation(0, erasable: false, 0, 1)));
-        transport.Expect(BluRayDiCdb(), 128, 30, Failed(5, 0x24, 0));
+        transport.Expect(BluRayDiCdb(), 128, 30, structure is null ? Failed(5, 0x24, 0) : Ok(structure));
         transport.Expect(TrackCdb(1), 48, 30,
             Ok(TrackInformation(0, (int)blocks, trackSize: trackSize)));
 

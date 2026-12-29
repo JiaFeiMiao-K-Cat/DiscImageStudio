@@ -32,7 +32,6 @@ public sealed class WindowsImapiBurner : IOpticalDiscBurner
     private const int BluRayRewritableMediaType = 0x13;
     private const int BluRaySequentialProfile = 0x41;
     private const int BluRayRewritableProfile = 0x43;
-    private const uint BluRaySingleLayerSectors = 12_219_392;
 
     public Task<IReadOnlyList<OpticalBurnDevice>> GetDevicesAsync(
         CancellationToken cancellationToken = default)
@@ -124,24 +123,25 @@ public sealed class WindowsImapiBurner : IOpticalDiscBurner
 
     internal static long ReadBluRaySectorCount(IMmcCommandTransport transport)
     {
-        var (blocks, status, spareClusters) = new BluRayMmcCommands(transport).ReadFormatCapacity();
-        return ReadBluRaySectorCount(blocks, status, spareClusters);
+        BluRayMmcCommands commands = new(transport);
+        var (blocks, status, spareClusters) = commands.ReadFormatCapacity();
+        return ReadBluRaySectorCount(blocks, status, spareClusters, commands.ReadRecordableZone(blocks));
     }
 
-    internal static long ReadBluRaySectorCount(uint blocks, int status, int spareClusters)
+    internal static long ReadBluRaySectorCount(uint blocks, int status, int spareClusters, BluRayDataZone? zone = null)
     {
-        if (!TryReadBluRaySectorCount(blocks, status, spareClusters, out long total, out string reason))
+        if (!TryReadBluRaySectorCount(blocks, status, spareClusters, zone, out long total, out string reason))
             throw new InvalidOperationException(reason);
         return total;
     }
 
     private static bool TryReadBluRaySectorCount(uint blocks, int status, int spareClusters,
-        out long total, out string reason)
+        BluRayDataZone? zone, out long total, out string reason)
     {
         // Type 1 counts data-zone blocks; spareClusters is the possible maximum.
         // Type 2 counts user blocks; spareClusters is actually allocated space.
         // Smaller drawing ranges can be authored, but the recorder requires the
-        // complete physical layout of the supported no-spare 25 GB single layer.
+        // complete physical layout of a supported no-spare single layer.
         total = 0;
         if (status is not (1 or 2))
         {
@@ -153,9 +153,9 @@ public sealed class WindowsImapiBurner : IOpticalDiscBurner
             reason = "BD-R 已分配备用区，逻辑容量不能用于无备用区标定。";
             return false;
         }
-        if (blocks != BluRaySingleLayerSectors)
+        if (blocks != (zone ?? BluRayDataZone.Standard).Sectors)
         {
-            reason = $"BD-R 报告 {blocks:N0} 扇区，当前标定仅支持 25 GB 单层无备用区的 12,219,392 扇区布局。";
+            reason = $"BD-R 报告 {blocks:N0} 扇区，无法确认 8 cm 或 12 cm 单层无备用区布局。";
             return false;
         }
         total = blocks;
@@ -211,13 +211,14 @@ public sealed class WindowsImapiBurner : IOpticalDiscBurner
     internal static OpticalMediaCapacity ReadBluRayMediaCapacity(IMmcCommandTransport transport)
     {
         BluRaySequentialMediaInfo media = new BluRayMmcCommands(transport).ReadMedia();
-        long total = ReadBluRaySectorCount(media.MaximumBlocks, media.FormatStatus, media.SpareClusters);
+        BluRayDataZone zone = media.PhysicalZone ?? BluRayDataZone.Standard;
+        long total = ReadBluRaySectorCount(media.MaximumBlocks, media.FormatStatus, media.SpareClusters, zone);
         // A recorded no-spare disc can still supply its geometry, but is not an
         // available destination for our blank-disc sequential recording workflow.
         if (media.FormatStatus != 1 || !media.DiscIsBlank)
-            return new(total, 0);
+            return new(total, 0) { BluRayPhysicalRadiusMm = zone.RadiusMm };
         ValidateBluRaySequentialLayout(media);
-        return new(total, media.FreeBlocks);
+        return new(total, media.FreeBlocks) { BluRayPhysicalRadiusMm = zone.RadiusMm };
     }
 
     internal static long ReadDvdSectorCount(int physicalMediaType, long totalSectorsOnMedia)
@@ -1057,8 +1058,10 @@ public sealed class WindowsImapiBurner : IOpticalDiscBurner
         ValidateBluRaySequentialLayout(media);
 
         long requiredSectors = request.ContentLength / 2048;
-        if (requiredSectors % 32 != 0 || requiredSectors > BluRaySingleLayerSectors)
-            throw new InvalidOperationException("蓝光绘图总扇区数必须是 32 的倍数，且不超过 12,219,392。");
+        if ((request.BluRayPhysicalRadiusMm ?? 60) != (media.PhysicalZone ?? BluRayDataZone.Standard).RadiusMm)
+            throw new InvalidOperationException("BD-R 盘片直径与预检不一致，请重新检查盘片。");
+        if (requiredSectors % 32 != 0)
+            throw new InvalidOperationException("蓝光绘图总扇区数必须是 32 的倍数。");
         if (media.FreeBlocks < requiredSectors)
             throw new InvalidOperationException(
                 $"蓝光盘容量不足：需要 {requiredSectors:N0} 扇区，原始轨道可写 {media.FreeBlocks:N0} 扇区。不会自动缩小绘图容量。");
@@ -1075,7 +1078,7 @@ public sealed class WindowsImapiBurner : IOpticalDiscBurner
     internal static bool IsBluRaySequentialWritable(BluRaySequentialMediaInfo media, out string reason)
     {
         if (!TryReadBluRaySectorCount(media.MaximumBlocks, media.FormatStatus,
-            media.SpareClusters, out _, out reason))
+            media.SpareClusters, media.PhysicalZone, out _, out reason))
             return false;
         if (media.Profile != BluRaySequentialProfile)
         {
@@ -1094,11 +1097,10 @@ public sealed class WindowsImapiBurner : IOpticalDiscBurner
             return false;
         }
 
-        if (media.MaximumBlocks != BluRaySingleLayerSectors
-            || media.TrackSize != media.MaximumBlocks || media.FreeBlocks != media.TrackSize)
+        if (media.TrackSize != media.MaximumBlocks || media.FreeBlocks != media.TrackSize)
         {
             reason = $"盘片原始容量或轨道布局不符合单层无备用区 BD-R：最大 {media.MaximumBlocks:N0}、"
-                + $"轨道 {media.TrackSize:N0}、可写 {media.FreeBlocks:N0} 扇区；需要完整的 12,219,392 扇区布局。";
+                + $"轨道 {media.TrackSize:N0}、可写 {media.FreeBlocks:N0} 扇区；需要完整的单层数据区。";
             return false;
         }
 

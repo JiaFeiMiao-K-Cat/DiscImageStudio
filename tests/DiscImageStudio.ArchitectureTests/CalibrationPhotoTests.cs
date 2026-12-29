@@ -122,6 +122,11 @@ internal static class CalibrationPhotoTests
                 "rectification bilinearly samples the projective source coordinate with the preview's Y-down pixel-centre convention");
         }
         CalibrationPhotoContours contours = CalibrationPhotoService.SuggestContours(source);
+        var miniContours = CalibrationPhotoService.SuggestContours(source, physicalRadiusMm: 40);
+        Require(contours.Outer.SequenceEqual(miniContours.Outer)
+            && Math.Abs((miniContours.Hole[4].Y - miniContours.Hole[0].Y)
+                / (miniContours.Outer[4].Y - miniContours.Outer[0].Y) - 7.5 / 40) < 1e-10,
+            "8 cm initial handles retain the standard 15 mm hole");
         Require(contours.Outer.Count == 8 && contours.Hole.Count == 8,
             "initial boundary handles provide both editable contours");
         Require(contours.Outer.Concat(contours.Hole).All(p => p.X >= 0 && p.Y >= 0

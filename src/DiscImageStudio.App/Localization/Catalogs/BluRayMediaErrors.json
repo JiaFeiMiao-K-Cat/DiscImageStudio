@@ -1,0 +1,74 @@
+{
+  "BD-R 盘片直径与预检不一致，请重新检查盘片。": {
+    "zh-CN": "BD-R 盘片直径与预检不一致，请重新检查盘片。",
+    "en": "The BD-R diameter differs from the preflight check. Check the disc again.",
+    "zh-TW": "BD-R 光碟直徑與預檢結果不符，請重新檢查光碟。",
+    "ja": "BD-R の直径が事前確認時と異なります。ディスクを再確認してください。",
+    "tr": "BD-R çapı ön kontroldeki değerden farklı. Diski yeniden kontrol edin.",
+    "es": "El diámetro del BD-R difiere del detectado en la comprobación previa. Vuelve a comprobar el disco.",
+    "cs": "Průměr disku BD-R se liší od předběžné kontroly. Zkontrolujte disk znovu."
+  },
+  "BD-RE 盘片直径与预检不一致，请重新检查盘片。": {
+    "zh-CN": "BD-RE 盘片直径与预检不一致，请重新检查盘片。",
+    "en": "The BD-RE diameter differs from the preflight check. Check the disc again.",
+    "zh-TW": "BD-RE 光碟直徑與預檢結果不符，請重新檢查光碟。",
+    "ja": "BD-RE の直径が事前確認時と異なります。ディスクを再確認してください。",
+    "tr": "BD-RE çapı ön kontroldeki değerden farklı. Diski yeniden kontrol edin.",
+    "es": "El diámetro del BD-RE difiere del detectado en la comprobación previa. Vuelve a comprobar el disco.",
+    "cs": "Průměr disku BD-RE se liší od předběžné kontroly. Zkontrolujte disk znovu."
+  },
+  "蓝光绘图总扇区数必须是 32 的倍数。": {
+    "zh-CN": "蓝光绘图总扇区数必须是 32 的倍数。",
+    "en": "The total sector count for Blu-ray drawing must be a multiple of 32.",
+    "zh-TW": "藍光繪圖的總磁區數必須是 32 的倍數。",
+    "ja": "Blu-ray 描画の総セクター数は 32 の倍数にしてください。",
+    "tr": "Blu-ray çizimi için toplam sektör sayısı 32’nin katı olmalıdır.",
+    "es": "El número total de sectores del dibujo en Blu-ray debe ser múltiplo de 32.",
+    "cs": "Celkový počet sektorů pro kreslení na Blu-ray musí být násobkem 32."
+  },
+  "目前仅支持可确认物理布局的 8 cm 或 12 cm 单层 BD-RE。": {
+    "zh-CN": "目前仅支持可确认物理布局的 8 cm 或 12 cm 单层 BD-RE。",
+    "en": "Only single-layer 8 cm and 12 cm BD-RE discs with a verifiable physical layout are supported.",
+    "zh-TW": "目前僅支援可確認實體配置的 8 cm 或 12 cm 單層 BD-RE。",
+    "ja": "物理配置を確認できる 8 cm または 12 cm の 1 層 BD-RE のみに対応しています。",
+    "tr": "Yalnızca fiziksel düzeni doğrulanabilen 8 cm ve 12 cm tek katmanlı BD-RE diskler desteklenir.",
+    "es": "Solo se admiten BD-RE de una capa de 8 o 12 cm cuya disposición física se pueda verificar.",
+    "cs": "Podporovány jsou pouze jednovrstvé disky BD-RE o průměru 8 nebo 12 cm s ověřitelným fyzickým rozložením."
+  },
+  "BD-RE 格式容量与物理数据区不一致。": {
+    "zh-CN": "BD-RE 格式容量与物理数据区不一致。",
+    "en": "The BD-RE format capacity does not match the physical data area.",
+    "zh-TW": "BD-RE 格式容量與實體資料區不符。",
+    "ja": "BD-RE のフォーマット容量が物理データ領域と一致しません。",
+    "tr": "BD-RE biçimlendirme kapasitesi fiziksel veri alanıyla eşleşmiyor.",
+    "es": "La capacidad de formato del BD-RE no coincide con el área física de datos.",
+    "cs": "Kapacita formátu BD-RE neodpovídá fyzické datové oblasti."
+  },
+  "BD-RE 盘片数据区已变化，请重新检查盘片。": {
+    "zh-CN": "BD-RE 盘片数据区已变化，请重新检查盘片。",
+    "en": "The BD-RE data area has changed. Check the disc again.",
+    "zh-TW": "BD-RE 資料區已變更，請重新檢查光碟。",
+    "ja": "BD-RE のデータ領域が変わりました。ディスクを再確認してください。",
+    "tr": "BD-RE veri alanı değişti. Diski yeniden kontrol edin.",
+    "es": "El área de datos del BD-RE ha cambiado. Vuelve a comprobar el disco.",
+    "cs": "Datová oblast disku BD-RE se změnila. Zkontrolujte disk znovu."
+  },
+  "BD-RE 盘片已变化，请重新确认格式化。": {
+    "zh-CN": "BD-RE 盘片已变化，请重新确认格式化。",
+    "en": "The BD-RE disc has changed. Confirm formatting again.",
+    "zh-TW": "BD-RE 光碟已變更，請重新確認格式化。",
+    "ja": "BD-RE が変わりました。フォーマットを再確認してください。",
+    "tr": "BD-RE diski değişti. Biçimlendirmeyi yeniden onaylayın.",
+    "es": "El BD-RE ha cambiado. Vuelve a confirmar el formateo.",
+    "cs": "Disk BD-RE se změnil. Znovu potvrďte formátování."
+  },
+  "BD-RE 格式化前后的物理数据区不一致。": {
+    "zh-CN": "BD-RE 格式化前后的物理数据区不一致。",
+    "en": "The physical data area of the BD-RE changed during formatting.",
+    "zh-TW": "BD-RE 格式化前後的實體資料區不符。",
+    "ja": "BD-RE の物理データ領域がフォーマット前後で一致しません。",
+    "tr": "BD-RE fiziksel veri alanı biçimlendirme sırasında değişti.",
+    "es": "El área física de datos del BD-RE cambió durante el formateo.",
+    "cs": "Fyzická datová oblast disku BD-RE se během formátování změnila."
+  }
+}

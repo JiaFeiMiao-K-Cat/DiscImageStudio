@@ -99,7 +99,15 @@ internal sealed class BluRayMmcCommands(IMmcCommandTransport transport, Action<i
             BinaryPrimitives.ReadUInt32BigEndian(track.AsSpan(12, 4)),
             BinaryPrimitives.ReadUInt32BigEndian(track.AsSpan(16, 4)),
             BinaryPrimitives.ReadUInt32BigEndian(track.AsSpan(24, 4)),
-            maximumBlocks, returnedTrack, spareClusters);
+            maximumBlocks, returnedTrack, spareClusters, ReadRecordableZone(maximumBlocks));
+    }
+
+    internal BluRayDataZone? ReadRecordableZone(uint blocks)
+    {
+        // Preserve the existing fixed 120 mm layout on drives with no DI support.
+        if (!BluRayDataZone.IsMiniCandidate(blocks)) return null;
+        byte[] structure = ImapiOpticalDriveProbe.ReadDiscStructure(transport, mediaType: 1, format: 0, allocationLength: 36);
+        return BluRayDataZone.ParseRecordableStructure(structure);
     }
 
     internal (uint Blocks, int Status, int SpareClusters) ReadFormatCapacity()

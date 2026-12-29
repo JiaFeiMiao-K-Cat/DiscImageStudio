@@ -187,7 +187,7 @@ public sealed record CalibrationCell(
 
 public sealed class CalibrationTarget
 {
-    public const int CurrentSchemaVersion = 16;
+    public const int CurrentSchemaVersion = 17;
     public const double SingleRadialLineWidthMm = 6;
     private readonly CalibrationAngularPattern? _angularPattern;
     private readonly Dictionary<string, CalibrationCell> _byId;
@@ -319,6 +319,13 @@ public sealed class CalibrationTarget
     [JsonIgnore]
     public bool HasWideAddressBands => Artwork is CalibrationArtwork.WideAddressBands or CalibrationArtwork.AngleSweepBands;
 
+    // Legacy DVD/BD records may have used a manually selected disc size.
+    public bool CanMeasureWideBandsAt(double physicalRadiusMm) => !HasWideAddressBands
+        || (SchemaVersion is 12 or 13 && Parameters.Kind != CalibrationDiscKind.Cd)
+        || physicalRadiusMm == DiscPhysicalSize.RadiusMm(Parameters.OuterRadiusMm);
+
+    internal bool HasCompactAngleSweep => SchemaVersion == 17;
+
     [JsonIgnore]
     public bool HasAngleSweep => Artwork == CalibrationArtwork.AngleSweepBands;
 
@@ -435,7 +442,7 @@ public sealed class CalibrationTarget
             CalibrationArtwork.ClockRuler => 8,
             CalibrationArtwork.RadialArcDashes => 10,
             CalibrationArtwork.WideAddressBands => 12,
-            CalibrationArtwork.AngleSweepBands => 13,
+            CalibrationArtwork.AngleSweepBands => parameters.OuterRadiusMm <= DiscPhysicalSize.MiniRadiusMm ? 17 : 13,
             CalibrationArtwork.ReferenceCross or CalibrationArtwork.SingleRadialLine => 14,
             CalibrationArtwork.HalfDisc => 15,
             CalibrationArtwork.WavyBoundary => 16,
@@ -444,7 +451,7 @@ public sealed class CalibrationTarget
         // CD coarse bands keep their frozen full-track byte addresses. A new
         // target needs the last edge and at least one complete light sector after
         // it; loading an existing target must retain its original address map.
-        if (parameters.Kind == CalibrationDiscKind.Cd && version is 12 or 13
+        if (parameters.Kind == CalibrationDiscKind.Cd && version is 12 or 13 or 17
             && parameters.OutputSectors <= CalibrationWideBandPattern.ForVersion(version)[^1]
                 .UnitRange(parameters.Sectors).EndExclusive)
             throw new ArgumentException("CD 粗标的可用扇区数不足以包含最外侧固定地址边界及其后的留白。请增加可用扇区数，或使用边界标定。");
@@ -462,7 +469,7 @@ public sealed class CalibrationTarget
             || ((SchemaVersion == 8) != HasClockRuler)
             || ((SchemaVersion is 9 or 10) != HasRadialArcDashes)
             || ((SchemaVersion is 11 or 12) != (Artwork == CalibrationArtwork.WideAddressBands))
-            || ((SchemaVersion == 13) != HasAngleSweep)
+            || ((SchemaVersion is 13 or 17) != HasAngleSweep)
             || ((SchemaVersion == 14) != (Artwork is CalibrationArtwork.ReferenceCross or CalibrationArtwork.SingleRadialLine))
             || ((SchemaVersion == 15) != HasHalfDisc)
             || ((SchemaVersion == 16) != HasWavyBoundary))
@@ -475,13 +482,15 @@ public sealed class CalibrationTarget
             throw new ArgumentException("时钟尺粗标靶需要 70–85 分钟、1200 mm/s 的标准 12 cm CD。");
         if (HasRadialArcDashes && !CalibrationRadialArcPattern.Supports(Parameters))
             throw new ArgumentException("圆弧粗标靶需要 70–85 分钟、1200 mm/s 的标准 12 cm CD。");
-        if (HasWideAddressBands && (SchemaVersion == 11 || Parameters.Kind == CalibrationDiscKind.Cd)
+        if (HasWideAddressBands && (SchemaVersion == 11 || SchemaVersion == 13 && Parameters.Kind == CalibrationDiscKind.Cd)
             && !CalibrationClockRulerPattern.Supports(Parameters))
             throw new ArgumentException("宽带粗标靶需要 70–85 分钟、1200 mm/s 的标准 12 cm CD。");
-        if (HasWideAddressBands && SchemaVersion == 12 && !CalibrationWideBandPattern.Supports(Parameters))
-            throw new ArgumentException("宽带粗标靶需要完整的 DVD 扇区块或蓝光簇，且绘图区须足以分辨六个交界并估算全盘半径。");
-        if (HasAngleSweep && !CalibrationWideBandPattern.SupportsAngleSweep(Parameters))
-            throw new ArgumentException("当前盘型、容量或绘图区不适用 v13 角度粗标。");
+        if (SchemaVersion == 12 && !CalibrationWideBandPattern.Supports(Parameters))
+            throw new ArgumentException(Parameters.Kind == CalibrationDiscKind.Cd
+                ? "宽带粗标靶需要 1200 mm/s 的 8 cm CD 或 70–85 分钟的 12 cm CD。"
+                : "宽带粗标靶需要完整的 DVD 扇区块或蓝光簇，且绘图区须足以分辨六个交界并估算全盘半径。");
+        if (HasAngleSweep && !CalibrationWideBandPattern.SupportsAngleSweep(Parameters, HasCompactAngleSweep))
+            throw new ArgumentException("当前盘型、容量或绘图区不适用角度粗标。");
         Options.Validate();
         if (Cells.Count > 20_000 || Cells.Any(cell => cell is null))
             throw new ArgumentException("标定图案控制块数量无效。");

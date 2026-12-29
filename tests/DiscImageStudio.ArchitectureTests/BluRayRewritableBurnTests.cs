@@ -2,10 +2,10 @@ using DiscImageStudio.Burning;
 
 internal static class BluRayRewritableBurnTests
 {
-    private const uint FullCapacity = BluRayRewritableMmcCommands.SingleLayerSectors;
-    private static readonly BluRayRewritableMedia Unformatted = new(false, true, false, FullCapacity, 0);
-    private static readonly BluRayRewritableMedia WithSpareArea = new(true, true, false, FullCapacity - 32, 1);
-    private static readonly BluRayRewritableMedia WithoutSpareArea = new(true, false, false, FullCapacity, 0);
+    private const uint FullCapacity = BluRayDataZone.StandardSectors;
+    private static readonly BluRayRewritableMedia Unformatted = new(false, true, false, FullCapacity, 0, BluRayDataZone.Standard);
+    private static readonly BluRayRewritableMedia WithSpareArea = new(true, true, false, FullCapacity - 32, 1, BluRayDataZone.Standard);
+    private static readonly BluRayRewritableMedia WithoutSpareArea = new(true, false, false, FullCapacity, 0, BluRayDataZone.Standard);
 
     internal static void Run()
     {
@@ -13,6 +13,7 @@ internal static class BluRayRewritableBurnTests
             && !WindowsImapiBurner.IsWritableMedia(OpticalBurnMediaKind.BluRayData, 0x13, [0x41])
             && !WindowsImapiBurner.IsWritableBluRayMedia(0x13, [0x43]),
             "BD-RE has a separate route from the BD-R sequential writer");
+        CheckMiniBluRay();
         CheckPreparation(Unformatted, BluRayRewritablePreparation.Format, "media", "confirm", "report", "format");
         CheckPreparation(WithSpareArea, BluRayRewritablePreparation.Reformat, "media", "confirm", "report", "format");
         CheckPreparation(WithoutSpareArea, BluRayRewritablePreparation.Overwrite, "media", "layout", "confirm");
@@ -54,6 +55,30 @@ internal static class BluRayRewritableBurnTests
         Console.WriteLine("blu-ray-rewritable-burn: passed (separate profile, distinct consent, verified mapping and no fallback)");
     }
 
+    private static void CheckMiniBluRay()
+    {
+        byte[] data = MiniBluRayFixture.RecordableStructure();
+        data[8] = 1;
+        data[14] = (byte)'W';
+        data[15] = 0x42;
+        data[16] = 0x14;
+        BluRayDataZone zone = BluRayDataZone.ParseDiscInformation(data.AsSpan(4), rewritable: true)
+            ?? throw new InvalidOperationException("Invalid 80 mm BD-RE fixture.");
+        BluRayRewritableMedia disc = Unformatted with { CurrentSectors = zone.Sectors, DataZone = zone };
+        CheckPreparation(disc, BluRayRewritablePreparation.Format, "media", "confirm", "report", "format");
+        CheckPreparation(disc with { IsFormatted = true, SpareClusters = 1, CurrentSectors = zone.Sectors - 32 },
+            BluRayRewritablePreparation.Reformat, "media", "confirm", "report", "format");
+        CheckPreparation(disc with { IsFormatted = true, CanFormatWithoutSpareArea = false },
+            BluRayRewritablePreparation.Overwrite, "media", "layout", "confirm");
+        FakeSession session = new(disc);
+        OpticalBurnRequest request = Request(BluRayRewritablePreparation.Format, _ =>
+            throw new Exception("Wrong diameter or oversized content cannot request consent."));
+        Throws<InvalidOperationException>(() => BluRayRewritableBurn.Prepare(session, request, default, _ => { }));
+        Throws<InvalidOperationException>(() => BluRayRewritableBurn.Prepare(session,
+            request with { BluRayPhysicalRadiusMm = 40, ContentLength = (zone.Sectors + 32L) * 2048 }, default, _ => { }));
+        Require(session.Operations.SequenceEqual(["media", "media"]), "unsafe 80 mm format stopped before consent");
+    }
+
     private static void CheckPreparation(BluRayRewritableMedia media, BluRayRewritablePreparation preparation,
         params string[] expected)
     {
@@ -63,7 +88,7 @@ internal static class BluRayRewritableBurnTests
             Require(operation == preparation, "consent indicates the actual operation");
             session.Operations.Add("confirm");
             return true;
-        });
+        }) with { BluRayPhysicalRadiusMm = media.DataZone.RadiusMm };
         BluRayRewritableLayout layout = BluRayRewritableBurn.Prepare(
             session, request, default, _ => session.Operations.Add("report"));
         Require(layout == session.Layout && session.Operations.SequenceEqual(expected),
@@ -93,7 +118,7 @@ internal static class BluRayRewritableBurnTests
     private sealed class FakeSession(BluRayRewritableMedia media) : IBluRayRewritablePreparationSession
     {
         public List<string> Operations { get; } = [];
-        public BluRayRewritableLayout Layout { get; } = new(0x100020, FullCapacity - 32);
+        public BluRayRewritableLayout Layout { get; } = new(0x100000, media.DataZone.Sectors);
 
         public BluRayRewritableMedia ReadRewritableMedia()
         {
@@ -107,8 +132,9 @@ internal static class BluRayRewritableBurnTests
             return Layout;
         }
 
-        public BluRayRewritableLayout FormatRewritableWithoutSpareArea(CancellationToken cancellationToken)
+        public BluRayRewritableLayout FormatRewritableWithoutSpareArea(BluRayDataZone expectedZone, CancellationToken cancellationToken)
         {
+            Require(expectedZone == media.DataZone, "format request retains the verified physical extent");
             Operations.Add("format");
             return Layout;
         }

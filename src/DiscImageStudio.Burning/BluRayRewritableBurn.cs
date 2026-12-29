@@ -4,7 +4,7 @@ internal interface IBluRayRewritablePreparationSession
 {
     BluRayRewritableMedia ReadRewritableMedia();
     BluRayRewritableLayout ReadRewritableLayout();
-    BluRayRewritableLayout FormatRewritableWithoutSpareArea(CancellationToken cancellationToken);
+    BluRayRewritableLayout FormatRewritableWithoutSpareArea(BluRayDataZone expectedZone, CancellationToken cancellationToken);
 }
 
 internal static class BluRayRewritableBurn
@@ -12,12 +12,14 @@ internal static class BluRayRewritableBurn
     internal static OpticalMediaCapacity ReadCapacity(IMmcCommandTransport transport)
     {
         BluRayRewritableMmcCommands commands = new(transport);
-        BluRayRewritablePreparation preparation = GetPreparation(commands.ReadMedia());
-        uint writable = preparation == BluRayRewritablePreparation.Overwrite
-            ? commands.ReadLayout().SectorCount
-            : BluRayRewritableMmcCommands.SingleLayerSectors;
-        return new(BluRayRewritableMmcCommands.SingleLayerSectors, writable)
+        BluRayRewritableMedia media = commands.ReadMedia();
+        BluRayRewritablePreparation preparation = GetPreparation(media);
+        uint sectors = media.DataZone.Sectors;
+        if (preparation == BluRayRewritablePreparation.Overwrite && commands.ReadLayout().SectorCount != sectors)
+            throw new IOException("BD-RE 盘片数据区已变化，请重新检查盘片。");
+        return new(sectors, sectors)
         {
+            BluRayPhysicalRadiusMm = media.DataZone.RadiusMm,
             BluRayRewritablePreparation = preparation,
         };
     }
@@ -28,7 +30,10 @@ internal static class BluRayRewritableBurn
         CancellationToken cancellationToken, Action<string> reportOperation)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        BluRayRewritablePreparation preparation = GetPreparation(session.ReadRewritableMedia());
+        BluRayRewritableMedia media = session.ReadRewritableMedia();
+        if ((request.BluRayPhysicalRadiusMm ?? 60) != media.DataZone.RadiusMm)
+            throw new InvalidOperationException("BD-RE 盘片直径与预检不一致，请重新检查盘片。");
+        BluRayRewritablePreparation preparation = GetPreparation(media);
         if (request.BluRayRewritablePreparation != preparation
             || request.ConfirmBluRayRewritable is not { } confirm
             || request.ProduceMappedBluRayContent is null)
@@ -36,7 +41,9 @@ internal static class BluRayRewritableBurn
 
         bool overwrite = preparation == BluRayRewritablePreparation.Overwrite;
         BluRayRewritableLayout existing = overwrite ? session.ReadRewritableLayout() : default;
-        ValidateLength(request, overwrite ? existing.SectorCount : BluRayRewritableMmcCommands.SingleLayerSectors);
+        if (overwrite && existing.SectorCount != media.DataZone.Sectors)
+            throw new IOException("BD-RE 盘片数据区已变化，请重新检查盘片。");
+        ValidateLength(request, media.DataZone.Sectors);
 
         cancellationToken.ThrowIfCancellationRequested();
         if (!confirm(preparation)) throw new OperationCanceledException("已取消 BD-RE 格式化或覆写。");
@@ -45,7 +52,7 @@ internal static class BluRayRewritableBurn
         if (overwrite) return existing;
 
         reportOperation("正在无备用区格式化 BD-RE（请等待完成）");
-        BluRayRewritableLayout layout = session.FormatRewritableWithoutSpareArea(cancellationToken);
+        BluRayRewritableLayout layout = session.FormatRewritableWithoutSpareArea(media.DataZone, cancellationToken);
         ValidateLength(request, layout.SectorCount);
         return layout;
     }

@@ -72,6 +72,9 @@ public partial class ToneViewModel : ObservableObject
     private BitmapSource? _tonePreviewImage;
 
     [ObservableProperty]
+    private DiscPreviewGeometry _previewGeometry;
+
+    [ObservableProperty]
     private bool _hasTonePreview;
 
     [ObservableProperty]
@@ -289,10 +292,12 @@ public partial class ToneViewModel : ObservableObject
             cancellationToken.ThrowIfCancellationRequested();
 
             int samplesPerSector;
+            DiscPreviewGeometry geometry;
             bool hasFileRegionOverlay;
             if (IsBluRay)
             {
                 BluRayDiscParameters parameters = ReadBluRayPreviewParameters();
+                geometry = DiscPreviewGeometry.From(parameters);
                 bool invert = _state.BdInvertMapping;
                 ToneProfile tone = _state.BluRayTone;
                 string dataDirectory = _state.BdDataDirectory.Trim();
@@ -328,6 +333,7 @@ public partial class ToneViewModel : ObservableObject
             else if (IsDvd)
             {
                 DvdStreamingOptions options = ReadDvdPreviewOptions();
+                geometry = DiscPreviewGeometry.From(options);
                 string dataDirectory = _state.DvdDataDirectory.Trim();
                 string volumeLabel = dataDirectory.Length > 0
                     ? _state.ResolveVolumeLabel(OpticalDiscFamily.Dvd)
@@ -364,6 +370,7 @@ public partial class ToneViewModel : ObservableObject
                 // Fit the output to the recording radius without changing the source
                 // image's physical scale used by the CD generator.
                 CdDiscParameters display = parameters with { ImageOuterRadiusMm = parameters.OutputOuterRadiusMm };
+                geometry = DiscPreviewGeometry.From(display);
                 ToneProfile tone = _state.Tone;
                 samplesPerSector = TonePreviewSamplesPerSector;
                 string dataDirectory = _state.CdDataDirectory.Trim();
@@ -418,6 +425,7 @@ public partial class ToneViewModel : ObservableObject
             string? previousPath = _lastTonePreviewPath;
             _lastTonePreviewPath = outputPath;
             keepOutput = true;
+            PreviewGeometry = geometry;
             TonePreviewImage = bitmap;
             HasTonePreview = true;
             HasFileRegionOverlay = hasFileRegionOverlay;
@@ -438,6 +446,7 @@ public partial class ToneViewModel : ObservableObject
                 _tonePreviewRendering = false;
                 _tonePreviewError = exception.Message;
                 TonePreviewImage = null;
+                PreviewGeometry = default;
                 HasTonePreview = false;
                 HasFileRegionOverlay = false;
                 _tonePreviewReady = false;
@@ -475,6 +484,7 @@ public partial class ToneViewModel : ObservableObject
         // revision keeps its completion from writing the status back.
         _tonePreviewRevision++;
         TonePreviewImage = null;
+        PreviewGeometry = default;
         HasTonePreview = false;
         HasFileRegionOverlay = false;
         _tonePreviewReady = false;

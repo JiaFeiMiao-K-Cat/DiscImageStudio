@@ -684,13 +684,13 @@
     "cs": "Přerušení, výpadek napájení nebo příliš pomalé generování dat při vypalování mohou způsobit nečitelnost disku."
   },
   "Xaml.BluRayStreamingMedia": {
-    "zh-CN": "支持空白单层 BD-R，以及能验证无备用区布局的 25 GB 单层 BD-RE。格式化或覆写 BD-RE 前会另行确认。",
-    "en": "Supports blank single-layer BD-R and 25 GB single-layer BD-RE with a verifiable layout without spare areas. Formatting or overwriting BD-RE requires separate confirmation.",
-    "zh-TW": "支援空白單層 BD-R，以及能驗證無備用區配置的 25 GB 單層 BD-RE。格式化或覆寫 BD-RE 前會另行確認。",
-    "ja": "空の 1 層 BD-R と、予備領域のない配置を検証できる 25 GB の 1 層 BD-RE に対応します。BD-RE のフォーマットや上書きの前に個別の確認が必要です。",
-    "tr": "Boş tek katmanlı BD-R ve yedek alansız düzeni doğrulanabilen 25 GB tek katmanlı BD-RE desteklenir. BD-RE'yi biçimlendirme veya üzerine yazma için ayrı onay gerekir.",
-    "es": "Admite BD-R vírgenes de una capa y BD-RE de 25 GB de una capa con una disposición verificable sin áreas de reserva. El formateo o la sobrescritura de BD-RE requiere una confirmación aparte.",
-    "cs": "Podporovány jsou prázdné jednovrstvé disky BD-R a 25 GB jednovrstvé disky BD-RE s ověřitelným rozložením bez náhradních oblastí. Formátování nebo přepis BD-RE vyžaduje samostatné potvrzení."
+    "zh-CN": "支持空白单层 BD-R，以及能验证无备用区布局的单层 BD-RE。格式化或覆写 BD-RE 前会另行确认。",
+    "en": "Supports blank single-layer BD-R and single-layer BD-RE with a verifiable layout without spare areas. Formatting or overwriting BD-RE requires separate confirmation.",
+    "zh-TW": "支援空白單層 BD-R，以及能驗證無備用區配置的單層 BD-RE。格式化或覆寫 BD-RE 前會另行確認。",
+    "ja": "空の 1 層 BD-R と、予備領域のない配置を検証できる 1 層 BD-RE に対応します。BD-RE のフォーマットや上書きの前に個別の確認が必要です。",
+    "tr": "Boş tek katmanlı BD-R ve yedek alansız düzeni doğrulanabilen tek katmanlı BD-RE desteklenir. BD-RE'yi biçimlendirme veya üzerine yazma için ayrı onay gerekir.",
+    "es": "Admite BD-R vírgenes de una capa y BD-RE de una capa con una disposición verificable sin áreas de reserva. El formateo o la sobrescritura de BD-RE requiere una confirmación aparte.",
+    "cs": "Podporovány jsou prázdné jednovrstvé disky BD-R a jednovrstvé disky BD-RE s ověřitelným rozložením bez náhradních oblastí. Formátování nebo přepis BD-RE vyžaduje samostatné potvrzení."
   },
   "Xaml.EjectDiscAfterBurn": {
     "zh-CN": "刻录完成后弹出光盘",

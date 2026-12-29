@@ -38,6 +38,8 @@ internal static class CalibrationMediaReadTests
         Require(backend.Queries.SequenceEqual([("a", OpticalBurnMediaKind.DvdData)])
             && model.Parameters.DvdTotalSectors == "714546" && model.Parameters.DvdUsableSectors == "713936",
             "one recorder preserves raw geometry and records the separate writable count without subtracting 608 again");
+        Require(model.CapacityStatus.Contains("8 cm") && model.Parameters.DvdOuterRadius.StartsWith("58", StringComparison.Ordinal),
+            "a small DVD capacity suggests the matching preset without changing geometry");
         Require(ReferenceEquals(model.Target, existing) && existing.Parameters.Sectors == 2295104
             && shell.State.DvdTotalSectors == projectSectors && !shell.IsDirty, "reading a disc does not change a burn snapshot or drawing project");
         model.CreateTargetCommand.Execute(null);
@@ -77,6 +79,17 @@ internal static class CalibrationMediaReadTests
             && model.Parameters.GetUsableSectors(DiscImageStudio.Core.OpticalDiscFamily.Dvd) == 713952
             && !string.IsNullOrWhiteSpace(model.CapacityStatus),
             "a recorded disc still supplies geometry, clears a stale writable limit, and explicitly uses the default estimate");
+        model.SelectedDiscType = "BD";
+        backend.Read = () => Task.FromResult(new OpticalMediaCapacity(3_800_000, 3_799_990)
+            { BluRayPhysicalRadiusMm = 40 });
+        string original = model.Parameters.BdTotalSectors;
+        model.ReadDiscSectorsCommand.ExecuteAsync(null).GetAwaiter().GetResult();
+        Require(model.Parameters.BdTotalSectors == original && model.CapacityStatus.Contains("8")
+            && model.CapacityStatus.Contains("12"), "verified 8 cm BD cannot silently populate 12 cm settings");
+        model.Parameters.BdOuterRadius = "37.966";
+        model.ReadDiscSectorsCommand.ExecuteAsync(null).GetAwaiter().GetResult();
+        Require(model.Parameters.BdTotalSectors == "3800000" && model.Parameters.BdUsableSectors == "3799968"
+            && model.Parameters.BdOuterRadius == "37.966", "reading an 8 cm BD preserves its fit and aligns output");
         model.OnWindowClosed();
     }
 

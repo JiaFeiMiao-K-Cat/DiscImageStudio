@@ -50,7 +50,7 @@ internal static class FilePlacementPreviewTests
             VerifyCubicGeometry(directory);
             VerifyReadbackRange(directory);
 
-            shell = new ShellViewModel(Dispatcher.CurrentDispatcher);
+            shell = TonePreviewTests.CreateOfflineShell();
             VerifyCdPreview(shell, directory, source, files);
             VerifyLegacyCdAudioMetadata(shell, directory, source);
             VerifyDvdPreview(shell, directory, source, files);
@@ -72,7 +72,7 @@ internal static class FilePlacementPreviewTests
             preview.ShowResultPreview(source);
             string invalid = Path.Combine(directory, "invalid.png");
             File.WriteAllText(invalid, "invalid image");
-            Invoke(preview, "PublishPreview", [invalid, source, "invalid preview", true]);
+            Invoke(preview, "PublishPreview", [invalid, source, "invalid preview", default(DiscPreviewGeometry), true]);
             Require(!preview.HasFileRegionOverlay, "failed image decoding cannot attach a file legend to the previous image");
         }
         finally
@@ -141,6 +141,8 @@ internal static class FilePlacementPreviewTests
         preview.IsCalibrationPreview = false;
         RunPreview(preview);
         RequirePreview(preview, true, "CD ISO custom CLI geometry readback");
+        Require(preview.PreviewGeometry == new DiscPreviewGeometry(56.8, 61),
+            "CD sidecar image radius is independent of the physical disc");
         string customPreview = Path.Combine(directory, "cd-custom-expected.png");
         CdDataImageGenerator.PreviewTrack(customIso, customPreview, customDisc, 256, 1024);
         FileRegionPreviewOverlay.ApplyCd(customPreview, customDisc,
@@ -165,9 +167,11 @@ internal static class FilePlacementPreviewTests
         state.CdSectors = "256";
         state.CdUsableSectors = "256";
         preview.IsCalibrationPreview = false;
+        state.CdOuterRadius = "38";
         File.WriteAllText(state.CdTrackPath + ".json", "invalid sidecar");
         RunPreview(preview);
         RequirePreview(preview, false, "CD ISO readback without valid layout metadata");
+        Require(preview.PreviewGeometry.DiscRadiusMm == 40, "CD ISO readback uses the measured mini-disc size");
         state.CdTrackPath = Path.Combine(directory, "audio.wav");
         Require(preview.Inspector.IsCdAudioArtifact, "CD audio readback restores interleave controls");
     }
@@ -274,9 +278,11 @@ internal static class FilePlacementPreviewTests
         state.DvdTotalSectors = "256";
         state.DvdUsableSectors = "256";
         preview.IsCalibrationPreview = false;
+        state.DvdOuterRadius = "38";
         File.WriteAllText(state.DvdIsoPath + ".json", "invalid sidecar");
         RunPreview(preview);
         RequirePreview(preview, false, "DVD readback without valid layout metadata");
+        Require(preview.PreviewGeometry.DiscRadiusMm == 40, "DVD readback uses the measured mini-disc size");
     }
 
     private static void VerifyBluRayPreview(ShellViewModel shell, string directory, string source, string files)
@@ -332,9 +338,11 @@ internal static class FilePlacementPreviewTests
         state.BdTotalSectors = "1024";
         state.BdUsableSectors = "1024";
         preview.IsCalibrationPreview = false;
+        state.BdActualOuterRadius = "38";
         File.WriteAllText(state.BdIsoPath + ".json", "invalid sidecar");
         RunPreview(preview);
         RequirePreview(preview, false, "BD readback without valid layout metadata");
+        Require(preview.PreviewGeometry.DiscRadiusMm == 40, "BD readback uses the measured mini-disc size");
     }
 
     private static void VerifyCubicGeometry(string directory)
@@ -399,7 +407,7 @@ internal static class FilePlacementPreviewTests
                 outerRadiusMm = disc.OuterRadiusMm, pitchCubic = disc.PitchCubic },
         }));
 
-    private static void RunPreview(LivePreviewViewModel preview)
+    internal static void RunPreview(LivePreviewViewModel preview)
     {
         FieldInfo revision = typeof(LivePreviewViewModel).GetField("_livePreviewRevision", BindingFlags.Instance | BindingFlags.NonPublic)!;
         revision.SetValue(preview, (int)revision.GetValue(preview)! + 1);
@@ -457,7 +465,7 @@ internal static class FilePlacementPreviewTests
         return BitmapDecoder.Create(stream, BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnLoad).Frames[0];
     }
 
-    private static void WritePng(string path, int size, Color color)
+    internal static void WritePng(string path, int size, Color color)
     {
         byte[] pixels = new byte[size * size * 4];
         for (int i = 0; i < pixels.Length; i += 4)

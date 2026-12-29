@@ -42,12 +42,15 @@ public sealed class CalibrationAngleSweepStation
     internal static IReadOnlyList<CalibrationAngleSweepStation> Create(CalibrationTarget target, CalibrationGeometry geometry)
     {
         var stations = new CalibrationAngleSweepStation[target.WideAddressBands.Count];
+        // Reduce the virtual radius excursion with the shorter modulation
+        // window so the turning point remains visible through photographic blur.
+        bool compact = target.HasCompactAngleSweep;
         for (int i = 0; i < stations.Length; i++)
         {
             var band = target.WideBandProgress(i);
-            double guard = .14 * (band.EndExclusive - band.Start);
+            double guard = (compact ? .12 : .14) * (band.EndExclusive - band.Start);
             double start = band.Start + guard, end = band.EndExclusive - guard;
-            double offset = i % 2 == 0 ? .65 : -.65;
+            double offset = (i % 2 == 0 ? 1 : -1) * (compact ? .35 : .65);
             stations[i] = new(start, end, geometry.AtProgress(start).Radius - offset,
                 geometry.AtProgress(end).Radius + offset, target.Parameters.TrackLengthMm);
         }
@@ -55,7 +58,7 @@ public sealed class CalibrationAngleSweepStation
     }
 }
 
-/// <summary>Frozen v13 clock transitions in physical address order. Backends can map
+/// <summary>Frozen angular clock transitions in physical address order. Backends can map
 /// these once to their own address grid and advance a cursor during sequential writes.</summary>
 public sealed class CalibrationAngleSweepSampler
 {
@@ -66,7 +69,7 @@ public sealed class CalibrationAngleSweepSampler
     public CalibrationAngleSweepSampler(CalibrationTarget target)
     {
         ArgumentNullException.ThrowIfNull(target);
-        if (!target.HasAngleSweep) throw new ArgumentException("Expected a v13 angle-sweep target.", nameof(target));
+        if (!target.HasAngleSweep) throw new ArgumentException("Expected an angle-sweep target.", nameof(target));
         _bands = Enumerable.Range(0, target.WideAddressBands.Count).Select(target.WideBandProgress).ToArray();
         var changes = new List<(double, byte?)>();
         foreach (var station in target.AngleSweepStations)

@@ -22,7 +22,9 @@ internal static class CalibrationPhotoViewModelTests
             TestWorkflow(directory); TestObservedRadiusDomain(directory); TestRingWorkflow(directory);
             TestHighResolutionSession(directory);
             TestClockWorkflow(directory); TestArcWorkflow(directory); TestWideBands(directory);
+            TestDataDiscWideBands(directory, "CD", 40);
             TestDataDiscWideBands(directory, "DVD", 40);
+            TestDataDiscWideBands(directory, "BD", 40);
             TestDataDiscWideBands(directory, "BD", 60);
         }
         finally { Directory.Delete(directory, recursive: true); }
@@ -480,33 +482,27 @@ internal static class CalibrationPhotoViewModelTests
         state.LoadPresets();
         var model = CreateModel(state);
         model.SelectedDiscType = family;
-        if (family == "DVD")
+        if (family == "CD")
+            state.SelectedCdPreset = state.CdPresets.Single(p => p.Id == "cd-80mm");
+        else if (family == "DVD")
         {
             state.SelectedDvdPreset = state.DvdPresets.Single(p => p.Id == "dvd-5-80mm");
             state.DvdPitchLinear = "0.0001";
         }
         else
         {
-            state.SelectedBluRayPreset = state.BluRayPresets.Single(p => p.Id == "bd-r-sl-25gb");
+            state.SelectedBluRayPreset = state.BluRayPresets.Single(p =>
+                p.Id == (physicalRadius == 40 ? "bd-80mm" : "bd-r-sl-25gb"));
             state.BdInvertMapping = true;
         }
-        CalibrationTarget target;
-        if (physicalRadius == 40)
-        {
-            Require(!model.CreateTargetCommand.CanExecute(null) && model.CoarseSetupHint.Length > 0,
-                "narrow DVD cannot silently generate a retired coarse pattern");
-            // Open the v12 target already burned on a mini DVD.
-            target = CalibrationTarget.Create(new(CalibrationDiscKind.Dvd, 24, 38, 714544, 133.3, PitchLinear: .0001),
-                artwork: CalibrationArtwork.WideAddressBands);
-        }
-        else
-        {
-            Require(model.CreateTargetCommand.CanExecute(null), family + " supports v13");
-            model.CreateTargetCommand.Execute(null);
-            target = model.Target ?? throw new InvalidOperationException(model.LastStatusMessage);
-            Require(target.HasAngleSweep, family + " creates a v13 target");
-        }
-        string path = Path.Combine(directory, family + "-v12.calibration.json");
+        Require(model.CreateTargetCommand.CanExecute(null), family + " supports angular coarse calibration");
+        model.CreateTargetCommand.Execute(null);
+        var target = model.Target ?? throw new InvalidOperationException(model.LastStatusMessage);
+        Require(target.HasAngleSweep && target.SchemaVersion == (physicalRadius == 40 ? 17 : 13)
+            && model.CanvasOuterRadiusMm == physicalRadius && model.SelectedPhysicalDiscSize.OuterRadiusMm == physicalRadius
+            && model.GenerateImageCommand.CanExecute(null) && model.StreamBurnCommand.CanExecute(null),
+            family + " prepares a writable angular target at the correct physical size");
+        string path = Path.Combine(directory, $"{family}-{physicalRadius}.calibration.json");
         CalibrationSessionJson.Save(path, new(target, [], Photo: BlankRectifiedPhoto(physicalRadius)));
         Await(model, "LoadSessionFromAsync", path);
         Require(model.IsRingStep && model.IsBandRayMode && model.SelectedPhysicalDiscSize.OuterRadiusMm == physicalRadius,
@@ -516,8 +512,13 @@ internal static class CalibrationPhotoViewModelTests
         double outer = physicalRadius - 2.3;
         foreach (int id in new[] { 0, 3, 1, 4, 2, 5 })
         {
-            var range = target.WideBandSectorRanges[id % 3];
-            double q = (id < 3 ? range.Start : range.EndExclusive) / (double)target.Parameters.Sectors;
+            var band = target.WideAddressBands[id % 3];
+            double q = id < 3 ? band.StartProgress : band.EndProgress;
+            if (target.Parameters.Kind != CalibrationDiscKind.Cd)
+            {
+                var range = target.WideBandSectorRanges[id % 3];
+                q = (id < 3 ? range.Start : range.EndExclusive) / (double)target.Parameters.Sectors;
+            }
             double radius = Math.Sqrt((1-q) * inner * inner + q * outer * outer);
             var point = new CalibrationPoint(radius * Math.Cos(angle), radius * Math.Sin(angle));
             Require(model.SelectedRingIndex == id && model.BandRayPointCommand.CanExecute(point),
@@ -539,10 +540,15 @@ internal static class CalibrationPhotoViewModelTests
         {
             state.DvdPitchLinear = "-0.0002"; state.DvdPitchQuadratic = "0.0003"; state.DvdPitchCubic = "-0.0001";
         }
-        else state.BdInvertMapping = false;
+        else if (family == "BD") state.BdInvertMapping = false;
         model.ApplyCoarseParametersCommand.Execute(null);
         Require(model.Target!.Id == target.Id && model.Target.Parameters == target.Parameters,
             family + " keeps the measured generation snapshot intact");
+        model.SelectIntermediateModeCommand.Execute(null);
+        model.CreateTargetCommand.Execute(null);
+        Require(model.Target is { HasWavyBoundary: true } && model.CanvasOuterRadiusMm == physicalRadius
+            && model.SelectedCoarseSearchRange.RadiusRangeMm == (physicalRadius == 40 ? .05 : .01),
+            family + " provides a boundary search window appropriate to the measured disc");
         model.SelectFineModeCommand.Execute(null);
         model.CreateTargetCommand.Execute(null);
         var fine = model.Target!;
@@ -554,7 +560,7 @@ internal static class CalibrationPhotoViewModelTests
         if (family == "DVD")
             Require(fine.Parameters.PitchLinear == -.0002 && fine.Parameters.PitchQuadratic == .0003
                 && fine.Parameters.PitchCubic == -.0001, "DVD coarse fitting preserves edited fine pitch");
-        else
+        else if (family == "BD")
             Require(fine.Parameters.BluRayInvertMapping, "BD coarse fitting restores the recorded texture polarity");
         Invoke(model, "OnWindowClosed");
     }

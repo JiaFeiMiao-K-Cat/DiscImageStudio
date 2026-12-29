@@ -23,8 +23,6 @@ namespace DiscImageStudio.ViewModels;
 /// (same debounce as the live preview) at preview quality; export quality renders on demand.</summary>
 public partial class DesignViewModel : ObservableObject
 {
-    public const double DiscRadiusMm = 60.0;
-    public const double HubRadiusMm = 15.0;
     private const int PreviewCompositeSize = 2048;
     private const int MaxPendingCompositeDeletes = 64;
     private static readonly TimeSpan CompositeDebounce = TimeSpan.FromMilliseconds(450);
@@ -171,6 +169,7 @@ public partial class DesignViewModel : ObservableObject
 
     // Geometry snapshot: parsed from State with last-valid-value fallback so the canvas and
     // composer keep working while a field is mid-edit.
+    public double DiscRadiusMm { get; private set; } = DiscPhysicalSize.StandardRadiusMm;
     public double ContentInnerRadiusMm { get; private set; } = 24.5;
     public double ContentOuterRadiusMm { get; private set; } = 56.8;
 
@@ -399,6 +398,8 @@ public partial class DesignViewModel : ObservableObject
             ContentOuterRadiusMm = defaultOuter;
         }
 
+        DiscRadiusMm = DiscPhysicalSize.RadiusMm(ContentOuterRadiusMm);
+
         // The physical track still spans the saved geometry. Only the writable
         // portion is shown as the artwork canvas and used as the source-image scale.
         try
@@ -432,6 +433,7 @@ public partial class DesignViewModel : ObservableObject
         {
             // Fields can be temporarily incomplete while a project or preset is applied.
         }
+        OnPropertyChanged(nameof(DiscRadiusMm));
         OnPropertyChanged(nameof(CanvasOuterRadiusMm));
         CanvasChanged?.Invoke();
         ScheduleComposite();

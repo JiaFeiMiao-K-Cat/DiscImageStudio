@@ -47,6 +47,9 @@ public sealed record OpticalMediaCapacity(long TotalSectors, long WritableSector
     public CdAtipInfo? CdAtip { get; init; }
 
     public BluRayRewritablePreparation? BluRayRewritablePreparation { get; init; }
+
+    /// <summary>Physical BD radius in mm from preflight, checked again under the recorder lock.</summary>
+    public int? BluRayPhysicalRadiusMm { get; init; }
 }
 
 public sealed record OpticalWriteSpeed(
@@ -134,6 +137,9 @@ public sealed record OpticalBurnRequest(
     // Expected operation from preflight, checked again under the media lock.
     public BluRayRewritablePreparation? BluRayRewritablePreparation { get; init; }
 
+    /// <summary>Physical BD radius in mm from preflight, checked again under the recorder lock.</summary>
+    public int? BluRayPhysicalRadiusMm { get; init; }
+
     // Invoked on the burn worker under the media lock, before formatting or overwriting.
     public Func<BluRayRewritablePreparation, bool>? ConfirmBluRayRewritable { get; init; }
 
@@ -174,6 +180,9 @@ public sealed record OpticalBurnRequest(
         {
             throw new ArgumentException("A CD ATIP guard requires a CD-DA stream within the usable capacity.", nameof(RequiredCdAtip));
         }
+
+        if (BluRayPhysicalRadiusMm is { } radius && (MediaKind != OpticalBurnMediaKind.BluRayData || radius is not (40 or 60)))
+            throw new ArgumentException("Expected an 80 mm or 120 mm Blu-ray disc.", nameof(BluRayPhysicalRadiusMm));
 
         if (BluRayRewritablePreparation is not null
             && (MediaKind != OpticalBurnMediaKind.BluRayData || ProduceMappedBluRayContent is null

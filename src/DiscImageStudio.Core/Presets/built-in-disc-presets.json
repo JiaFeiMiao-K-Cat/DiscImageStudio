@@ -122,6 +122,18 @@
       "linearVelocityMmPerSecond": 1200,
       "displayNameResourceKey": "DiscPreset_Cd74_DisplayName",
       "descriptionResourceKey": "DiscPreset_Cd74_Description"
+    },
+    {
+      "id": "cd-80mm",
+      "displayName": "8 cm CD（约 21 分钟）",
+      "description": "8 cm CD 初值：24.5–38 mm，约 21 分钟。请从光盘读取实际扇区数。",
+      "sectors": 94500,
+      "usableSectors": 94498,
+      "innerRadiusMm": 24.5,
+      "outerRadiusMm": 38.0,
+      "linearVelocityMmPerSecond": 1200,
+      "displayNameResourceKey": "DiscPreset_Cd80Mm_DisplayName",
+      "descriptionResourceKey": "DiscPreset_Cd80Mm_Description"
     }
   ],
   "dvdPresets": [
@@ -572,6 +584,16 @@
       "pitchLinear": 9.828857433309327E-06,
       "pitchQuadratic": -2.23099595737756E-05,
       "pitchCubic": 1.4515048946969683E-05,
+      "invertMapping": false
+    },
+    {
+      "id": "bd-80mm",
+      "displayName": "8 cm 单层 BD（约 7.8 GB）",
+      "description": "8 cm 单层 BD 初值：24–38 mm，约 7.8 GB。请从光盘读取实际扇区数。",
+      "totalSectors": 3804288,
+      "usableSectors": 3804288,
+      "innerRadiusMm": 24.0,
+      "outerRadiusMm": 38.0,
       "invertMapping": false
     }
   ]

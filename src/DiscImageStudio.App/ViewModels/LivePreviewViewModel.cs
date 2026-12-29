@@ -145,6 +145,9 @@ public partial class LivePreviewViewModel : ObservableObject
     private System.Windows.Media.Imaging.BitmapSource? _resultImage;
 
     [ObservableProperty]
+    private DiscPreviewGeometry _previewGeometry;
+
+    [ObservableProperty]
     private bool _hasResultImage;
 
     [ObservableProperty]
@@ -613,6 +616,7 @@ public partial class LivePreviewViewModel : ObservableObject
     private void ClearResult()
     {
         HasFileRegionOverlay = false;
+        PreviewGeometry = default;
         ResultImage = null;
         HasResultImage = false;
         ResultPreviewPath = string.Empty;
@@ -859,7 +863,7 @@ public partial class LivePreviewViewModel : ObservableObject
                 return;
             }
 
-            PublishPreview(outputPath, trackPath, "预览 - CD", overlay);
+            PublishPreview(outputPath, trackPath, "预览 - CD", DiscPreviewGeometry.From(parameters), overlay);
             keepOutput = true;
             SetReadyStatus(() => L.F($"已实时更新 · 读回模拟 · {(dataImage ? L.T("CD 数据盘") : deinterleave ? L.T("逆交织") : L.T("纯音轨"))}")
                 + L.F($" · {outputSize} px · 每扇区 {samplesPerSector} 个采样"));
@@ -937,7 +941,7 @@ public partial class LivePreviewViewModel : ObservableObject
                 return;
             }
 
-            PublishPreview(outputPath, imagePath, "预览 - CD", plan is not null);
+            PublishPreview(outputPath, imagePath, "预览 - CD", DiscPreviewGeometry.From(actual), plan is not null);
             keepOutput = true;
             SetReadyStatus(() => L.F($"已实时更新 · 标定预览 · 灰度 {tone.Levels} 级")
                 + L.F($" · 抖动 {tone.DitherStrength * 100:0}% · {outputSize} px")
@@ -1029,7 +1033,7 @@ public partial class LivePreviewViewModel : ObservableObject
                 return;
             }
 
-            PublishPreview(outputPath, isoPath, "预览 - DVD", overlay);
+            PublishPreview(outputPath, isoPath, "预览 - DVD", DiscPreviewGeometry.From(actual), overlay);
             keepOutput = true;
             SetReadyStatus(() => L.F($"已实时更新 · 读回模拟 · CW · {outputSize} px · 每扇区 {samplesPerSector} 个采样"));
         }
@@ -1083,6 +1087,7 @@ public partial class LivePreviewViewModel : ObservableObject
             int outputSize = Math.Clamp(ParameterParser.ParsePositiveInt(cd ? _state.CdPreviewSize : _state.DvdPreviewSize,
                 L.T("预览尺寸")), 256, MaximumPreviewSize);
             Action<string> render;
+            DiscPreviewGeometry geometry;
             bool hasFileOverlay = false;
             if (cd)
             {
@@ -1092,6 +1097,7 @@ public partial class LivePreviewViewModel : ObservableObject
                     return;
                 }
                 CdDiscParameters options = CdRgbkProject.ReadOptions(_shell.CurrentProject, _state);
+                geometry = new(options.OuterRadiusMm, CdRgbkStreamingGenerator.GetArtworkFitRadiusMm(options));
                 render = path => CdRgbkStreamingGenerator.RenderPreview(imagePath, path, options,
                     outputSize, cancellationToken);
             }
@@ -1103,6 +1109,7 @@ public partial class LivePreviewViewModel : ObservableObject
                     return;
                 }
                 DvdStreamingOptions options = DvdRgbkProject.ReadOptions(_shell.CurrentProject, _state);
+                geometry = DiscPreviewGeometry.From(options);
                 DvdHybridStreamingPlan? plan = DvdRgbkProject.PrepareHybrid(options, _state);
                 hasFileOverlay = plan is not null;
                 render = path =>
@@ -1133,7 +1140,7 @@ public partial class LivePreviewViewModel : ObservableObject
                 return;
             }
 
-            PublishPreview(previewPath, imagePath, "Preview.ColorArtworkTitle", hasFileOverlay);
+            PublishPreview(previewPath, imagePath, "Preview.ColorArtworkTitle", geometry, hasFileOverlay);
             keepOutput = true;
             SetReadyStatus(() => ColorArtworkModelHint(cd ? OpticalDiscFamily.CompactDisc : OpticalDiscFamily.Dvd));
         }
@@ -1192,7 +1199,7 @@ public partial class LivePreviewViewModel : ObservableObject
                 return;
             }
 
-            PublishPreview(outputPath, imagePath, L.T("预览 - DVD"), filePlan is not null);
+            PublishPreview(outputPath, imagePath, L.T("预览 - DVD"), DiscPreviewGeometry.From(actual), filePlan is not null);
             keepOutput = true;
             SetReadyStatus(() => L.F($"已实时更新 · 标定预览 · CW · 抖动 {_state.DvdTone.DitherStrength * 100:0}%")
                 + L.F($" · {outputSize} px · 每扇区 {samplesPerSector} 个采样"));
@@ -1306,7 +1313,8 @@ public partial class LivePreviewViewModel : ObservableObject
                 return;
             }
 
-            PublishPreview(outputPath, imagePath, diffraction ? "Preview.ColorArtworkTitle" : "预览 - BD", plan.HasFileSystem);
+            PublishPreview(outputPath, imagePath, diffraction ? "Preview.ColorArtworkTitle" : "预览 - BD",
+                DiscPreviewGeometry.From(actual), plan.HasFileSystem);
             keepOutput = true;
             SetReadyStatus(diffraction ? () => ColorArtworkModelHint(OpticalDiscFamily.BluRay)
                 : () => L.F($"已实时更新 · 设计投影 · 3T/6T 类别图")
@@ -1391,7 +1399,7 @@ public partial class LivePreviewViewModel : ObservableObject
                 return;
             }
 
-            PublishPreview(outputPath, isoPath, "预览 - BD", overlay);
+            PublishPreview(outputPath, isoPath, "预览 - BD", DiscPreviewGeometry.From(actual), overlay);
             keepOutput = true;
             SetReadyStatus(() => L.F($"已实时更新 · 成品读回 · 3T/6T 类别图（非反射亮度） · {outputSize} px"));
         }
@@ -1463,12 +1471,12 @@ public partial class LivePreviewViewModel : ObservableObject
     /// <summary>Adopts a rendered preview as the canvas content and the export source, and
     /// retires the previous temporary file.</summary>
     private void PublishPreview(string outputPath, string inputPath, string titleKey,
-        bool hasFileRegionOverlay = false)
+        DiscPreviewGeometry geometry, bool hasFileRegionOverlay)
     {
         string? previousPath = _lastLivePreviewPath;
         _lastLivePreviewPath = outputPath;
         _downloadablePreview = true;
-        bool loaded = ShowResultPreview(outputPath);
+        bool loaded = ShowResultPreview(outputPath, geometry);
         HasFileRegionOverlay = hasFileRegionOverlay && loaded;
         _isLivePreviewReady = true;
         _resultTitleKey = titleKey;
@@ -1768,6 +1776,7 @@ public partial class LivePreviewViewModel : ObservableObject
     internal void PrepareResultPreview(string outputPath)
     {
         HasFileRegionOverlay = false;
+        PreviewGeometry = default;
         ResultImage = null;
         HasResultImage = false;
         // The job output replaces the live result, so its completion line must not be
@@ -1782,7 +1791,7 @@ public partial class LivePreviewViewModel : ObservableObject
             : L.T("当前任务生成文件，不包含可视图片预览。");
     }
 
-    internal bool ShowResultPreview(string outputPath)
+    internal bool ShowResultPreview(string outputPath, DiscPreviewGeometry geometry = default)
     {
         HasFileRegionOverlay = false;
         if (!ShellViewModel.IsPngPath(outputPath))
@@ -1800,6 +1809,7 @@ public partial class LivePreviewViewModel : ObservableObject
             bitmap.EndInit();
             bitmap.Freeze();
 
+            PreviewGeometry = geometry;
             ResultImage = bitmap;
             HasResultImage = true;
             ResultPreviewPath = Path.GetFileName(outputPath);

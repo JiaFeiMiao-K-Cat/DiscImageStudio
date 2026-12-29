@@ -5,11 +5,12 @@ using DiscImageStudio.Burning;
 
 internal static class BluRayRewritableMmcTests
 {
-    private const uint FullCount = BluRayRewritableMmcCommands.SingleLayerSectors;
+    private const uint FullCount = BluRayDataZone.StandardSectors;
 
     internal static void Run()
     {
         VerifyFormatAndLayout();
+        CheckMiniBluRay();
         CheckOverwriteFeatureQueries();
         CheckOptionalWriteProtectionQuery();
         CheckUnformattedWriteProtectionQuery();
@@ -32,6 +33,41 @@ internal static class BluRayRewritableMmcTests
             "successful FORMAT UNIT waits through the three Windows in-progress HRESULTs before layout verification");
         Require(commands.ReadLayout() == layout && transport.FormatCount == 1,
             "an already verified no-spare disc is read without reformatting");
+    }
+
+    private static void CheckMiniBluRay()
+    {
+        const uint sectors = MiniBluRayFixture.Sectors;
+        MediaTransport disc = new()
+        {
+            DiscSizeAndClass = 0x42,
+            LastDataZoneAdip = MiniBluRayFixture.LastAdip,
+            Sectors = sectors,
+        };
+        OpticalMediaCapacity capacity = BluRayRewritableBurn.ReadCapacity(disc);
+        Require(capacity.BluRayPhysicalRadiusMm == 40 && capacity.TotalSectors == sectors
+            && capacity.WritableSectors == sectors && capacity.BluRayRewritablePreparation == BluRayRewritablePreparation.Format,
+            "80 mm BD-RE uses the measured data zone even before formatting");
+        BluRayRewritableMmcCommands commands = new(disc);
+        Throws<InvalidOperationException>(() => commands.FormatWithoutSpareArea(default, BluRayDataZone.Standard));
+        Require(disc.FormatCount == 0, "a disc change never triggers formatting");
+        BluRayRewritableLayout layout = commands.FormatWithoutSpareArea(default, commands.ReadMedia().DataZone);
+        Require(layout == new BluRayRewritableLayout(0x100000, sectors) && disc.FormatCount == 1,
+            "format parameters and DDS retain the measured 80 mm extent");
+        Require(BluRayRewritableBurn.ReadCapacity(disc) == (capacity with
+            { BluRayRewritablePreparation = BluRayRewritablePreparation.Overwrite }),
+            "formatted 80 mm BD-RE is writable with the same no-spare layout");
+        MediaTransport mismatched = new()
+        {
+            DiscSizeAndClass = 0x42,
+            LastDataZoneAdip = MiniBluRayFixture.LastAdip,
+            Sectors = sectors - 32,
+        };
+        Throws<IOException>(() => new BluRayRewritableMmcCommands(mismatched).FormatWithoutSpareArea(default));
+        Require(mismatched.FormatCount == 0, "format descriptor must exactly match the physical 80 mm extent");
+        ForbidFormat(new() { DiscSizeAndClass = 0x42, LastDataZoneAdip = MiniBluRayFixture.LastAdip, Sectors = sectors, LayerCount = 2 });
+        ForbidFormat(new() { DiscSizeAndClass = 0x42, LastDataZoneAdip = MiniBluRayFixture.LastAdip, Sectors = sectors, WriteProtected = true });
+        ForbidFormat(new() { DiscSizeAndClass = 0x42, LastDataZoneAdip = MiniBluRayFixture.LastAdip, Sectors = sectors, NoSpareDescriptor = false });
     }
 
     private static void CheckOverwriteFeatureQueries()
@@ -169,6 +205,7 @@ internal static class BluRayRewritableMmcTests
     private sealed class MediaTransport : IMmcCommandTransport
     {
         internal ushort Profile { get; init; } = 0x43;
+        internal uint Sectors { get; init; } = FullCount;
         internal bool Formatted { get; set; }
         internal bool NoSpareFeature { get; init; } = true;
         internal bool NoSpareDescriptor { get; init; } = true;
@@ -201,8 +238,9 @@ internal static class BluRayRewritableMmcTests
                 "one aligned FORMAT UNIT with BD format code 1");
             byte[] format = new byte[bufferLength];
             Marshal.Copy(buffer, format, 0, format.Length);
-            Require(format.AsSpan().SequenceEqual(new byte[]
-                { 0x00, 0x00, 0x00, 0x08, 0x00, 0xba, 0x74, 0x00, 0xc4, 0x00, 0x08, 0x00 }),
+            byte[] expected = [0, 0, 0, 8, 0, 0, 0, 0, 0xc4, 0, 8, 0];
+            PutUInt32(expected, 4, Sectors);
+            Require(format.AsSpan().SequenceEqual(expected),
                 "exact synchronous format parameters for 31h subtype 00b and 2048-byte sectors");
             FormatCount++;
             Formatted = true;
@@ -249,16 +287,16 @@ internal static class BluRayRewritableMmcTests
             bool withSpares = Formatted && ReportSparesAfterFormat;
             byte[] data = new byte[NoSpareDescriptor ? 28 : 20];
             data[3] = (byte)(data.Length - 4);
-            PutUInt32(data, 4, withSpares ? FullCount - 4096 * 32 : FullCount);
+            PutUInt32(data, 4, withSpares ? Sectors - 4096 * 32 : Sectors);
             data[8] = Formatted ? (byte)2 : (byte)1;
             PutUInt24(data, 9, withSpares ? 4096 : Formatted ? 0 : 20480);
 
             // Descriptor 00h for default format precedes optional descriptor 31h.
-            PutUInt32(data, 12, FullCount - 12288 * 32);
+            PutUInt32(data, 12, Sectors - 12288 * 32);
             PutUInt24(data, 17, 12288);
             if (NoSpareDescriptor)
             {
-                PutUInt32(data, 20, FullCount);
+                PutUInt32(data, 20, Sectors);
                 data[24] = 0xc4;
                 PutUInt24(data, 25, NoSpareDescriptorBlockBytes);
             }
@@ -268,7 +306,7 @@ internal static class BluRayRewritableMmcTests
         private byte[] ReadCapacity()
         {
             byte[] data = new byte[8];
-            PutUInt32(data, 0, FullCount - 1);
+            PutUInt32(data, 0, Sectors - 1);
             PutUInt32(data, 4, ReadCapacityBlockBytes);
             return data;
         }
@@ -325,7 +363,7 @@ internal static class BluRayRewritableMmcTests
                         "the DDS is read only after post-format readiness");
                     "DS"u8.CopyTo(payload);
                     PutUInt32(payload, 32, FirstPhysicalSector);
-                    PutUInt32(payload, 36, FullCount - 1);
+                    PutUInt32(payload, 36, Sectors - 1);
                     PutUInt32(payload, 40, DdsSpareClusters);
                     break;
                 case 0xc0:

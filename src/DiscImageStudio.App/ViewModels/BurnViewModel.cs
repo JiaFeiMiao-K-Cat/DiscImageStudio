@@ -761,6 +761,7 @@ public partial class BurnViewModel : ObservableObject
             BurnWriteSpeedOption selectedWriteSpeed = SelectedSpeed ?? BurnWriteSpeedOption.Automatic;
             bool ejectOnSuccess = EjectOnSuccess;
             OpticalBurnRequest request;
+            int? bluRayPhysicalRadiusMm = null;
             string contentDescription;
             OpticalMediaCapacity capacity = await _opticalDiscBurner.GetMediaCapacityAsync(device.Id, mediaKind);
             if (preparationRevision != _burnPreparationRevision || !ConfirmChecked)
@@ -794,6 +795,8 @@ public partial class BurnViewModel : ObservableObject
             {
                 CalibrationTarget target = _shell.Calibration.Target
                     ?? throw new ArgumentException(L.T("请先在标定工作区创建图案。"));
+                if (bluRay)
+                    bluRayPhysicalRadiusMm = StreamBurnCapacity.CheckBluRaySize(target.Parameters.OuterRadiusMm, capacity);
                 bool interleave = _shell.Calibration.CdInterleave;
                 if (!_shell.Calibration.EnsureSessionSavedForBurn())
                 {
@@ -826,6 +829,7 @@ public partial class BurnViewModel : ObservableObject
                 if (bluRay)
                 {
                     BluRayDiscParameters disc = BluRayDiffractionProject.ReadParameters(_state);
+                    bluRayPhysicalRadiusMm = StreamBurnCapacity.CheckBluRaySize(disc.OuterRadiusMm, capacity);
                     double imageOuterRadiusMm = UseBluRayDiffraction
                         ? BluRayDiffractionProject.ReadImageOuterRadius(_state, disc)
                         : disc.OutputOuterRadiusMm;
@@ -956,7 +960,11 @@ public partial class BurnViewModel : ObservableObject
             if (dvdCompatibilitySummary is not null)
                 contentDescription += Environment.NewLine + dvdCompatibilitySummary;
 
-            request = request with { EjectOnSuccess = ejectOnSuccess };
+            request = request with
+            {
+                EjectOnSuccess = ejectOnSuccess,
+                BluRayPhysicalRadiusMm = bluRayPhysicalRadiusMm,
+            };
 
             // In-app danger modal; default focus sits on the refusing button.
             bool confirmed = await _shell.ConfirmAsync(
@@ -1064,7 +1072,7 @@ public partial class BurnViewModel : ObservableObject
             string title = L.T("Burn.PreparationFailed");
             if (ownsBusyState) _shell.AbortDockJob(title, expandLog: true);
             _shell.AppendLog(JobDiagnostics.FormatLog(title, exception));
-            _shell.ShowLogToast(title, exception.Message, ToastKind.Error);
+            _shell.ShowLogToast(title, L.Error(exception), ToastKind.Error);
         }
         catch (OperationCanceledException exception)
         {
@@ -1076,7 +1084,7 @@ public partial class BurnViewModel : ObservableObject
         catch (Exception exception)
         {
             if (ownsBusyState) _shell.AbortDockJob(L.T("失败：流式刻录"), expandLog: true);
-            _shell.AppendLog(L.F($"[{DateTime.Now:HH:mm:ss}] 流式刻录失败：{exception.Message}\n"));
+            _shell.AppendLog(L.F($"[{DateTime.Now:HH:mm:ss}] 流式刻录失败：{L.Error(exception)}\n"));
             _shell.AppendLog(OpticalBurnDiagnostics.FormatException(exception) + "\n");
             _shell.ShowLogToast(
                 L.T("流式刻录未完成"),

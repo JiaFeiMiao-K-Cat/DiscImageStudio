@@ -2,6 +2,7 @@ using DiscImageStudio.Localization;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
+using DiscImageStudio.Core;
 using DiscImageStudio.Services;
 using DiscImageStudio.ViewModels;
 
@@ -181,11 +182,13 @@ public class DiscDesignCanvas : FrameworkElement
 
     // ---- Coordinate mapping ----
 
+    private double DiscRadiusMm => _design?.DiscRadiusMm ?? DiscPhysicalSize.StandardRadiusMm;
+
     private double FitScale
     {
         get
         {
-            double radiusMm = DesignViewModel.DiscRadiusMm + ViewMarginMm;
+            double radiusMm = DiscRadiusMm + ViewMarginMm;
             return Math.Min(ActualWidth / (2 * radiusMm), ActualHeight / (2 * radiusMm));
         }
     }
@@ -284,17 +287,13 @@ public class DiscDesignCanvas : FrameworkElement
             return;
         }
 
-        double discRadius = ScreenLength(DesignViewModel.DiscRadiusMm);
-        double hubRadius = ScreenLength(DesignViewModel.HubRadiusMm);
+        double discRadius = ScreenLength(DiscRadiusMm);
+        double hubRadius = ScreenLength(DiscPhysicalSize.HoleRadiusMm);
         double innerRadius = ScreenLength(_design.ContentInnerRadiusMm);
-        double outerRadius = ScreenLength(Math.Min(
-            _design.ContentOuterRadiusMm,
-            DesignViewModel.DiscRadiusMm));
+        double outerRadius = ScreenLength(Math.Min(_design.ContentOuterRadiusMm, DiscRadiusMm));
         Point center = ViewCenter;
 
         DiscRenderCore.DrawDiscBody(drawingContext, center, discRadius, hubRadius);
-        DiscRenderCore.DrawGuideCircles(drawingContext, center, discRadius, outerRadius, innerRadius);
-        DiscRenderCore.DrawOriginCross(drawingContext, center, 5);
 
         // Bottom-up: the layer list stores the panel order with index 0 on top, so painting
         // walks it backwards to match what the exporter composites and the hit test selects.
@@ -304,6 +303,8 @@ public class DiscDesignCanvas : FrameworkElement
         }
 
         DrawDimMask(drawingContext, center, outerRadius, innerRadius);
+        DiscRenderCore.DrawGuideCircles(drawingContext, center, discRadius, outerRadius, innerRadius);
+        DiscRenderCore.DrawOriginCross(drawingContext, center, 5);
 
         if (_design.SelectedLayer is { } selected)
         {
@@ -621,7 +622,7 @@ public class DiscDesignCanvas : FrameworkElement
             return default;
         }
 
-        double maxLength = fit * ZoomFactor * DesignViewModel.DiscRadiusMm;
+        double maxLength = fit * ZoomFactor * DiscRadiusMm;
         return pan.Length > maxLength ? pan * (maxLength / pan.Length) : pan;
     }
 

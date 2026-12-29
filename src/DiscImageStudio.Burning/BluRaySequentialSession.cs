@@ -15,7 +15,8 @@ internal sealed record BluRaySequentialMediaInfo(
     uint TrackSize,
     uint MaximumBlocks,
     int TrackNumber,
-    int SpareClusters = 0);
+    int SpareClusters = 0,
+    BluRayDataZone? PhysicalZone = null);
 
 internal interface IBluRaySequentialSession : IDisposable
 {
@@ -101,10 +102,10 @@ internal sealed class DynamicBluRaySequentialSession : IBluRaySequentialSession,
         return new BluRayRewritableMmcCommands(_transport).ReadLayout();
     }
 
-    public BluRayRewritableLayout FormatRewritableWithoutSpareArea(CancellationToken cancellationToken)
+    public BluRayRewritableLayout FormatRewritableWithoutSpareArea(BluRayDataZone expectedZone, CancellationToken cancellationToken)
     {
         RequireAcquired();
-        return new BluRayRewritableMmcCommands(_transport).FormatWithoutSpareArea(cancellationToken);
+        return new BluRayRewritableMmcCommands(_transport).FormatWithoutSpareArea(cancellationToken, expectedZone);
     }
 
     public OpticalWriteSpeed ConfigureWrite(OpticalWriteSpeed? requested)

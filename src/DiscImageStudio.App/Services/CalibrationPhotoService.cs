@@ -2,6 +2,7 @@ using DiscImageStudio.Localization;
 using System.IO;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using DiscImageStudio.Core;
 using DiscImageStudio.Core.Calibration;
 
 namespace DiscImageStudio.Services;
@@ -53,7 +54,7 @@ public static class CalibrationPhotoService
     }
 
     public static CalibrationPhotoContours SuggestContours(BitmapSource image, int count = 8,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default, double physicalRadiusMm = DiscPhysicalSize.StandardRadiusMm)
     {
         ArgumentNullException.ThrowIfNull(image);
         cancellationToken.ThrowIfCancellationRequested();
@@ -67,7 +68,9 @@ public static class CalibrationPhotoService
             double angle = -Math.PI / 2 + 2 * Math.PI * index / count;
             return new CalibrationPoint(cx + rx * ratio * Math.Cos(angle), cy + ry * ratio * Math.Sin(angle));
         }).ToArray();
-        return new(Array.AsReadOnly(Make(1)), Array.AsReadOnly(Make(0.125)));
+        if (physicalRadiusMm is not (DiscPhysicalSize.StandardRadiusMm or DiscPhysicalSize.MiniRadiusMm))
+            throw new ArgumentOutOfRangeException(nameof(physicalRadiusMm));
+        return new(Array.AsReadOnly(Make(1)), Array.AsReadOnly(Make(DiscPhysicalSize.HoleRadiusMm / physicalRadiusMm)));
     }
 
     public static BitmapSource Rectify(BitmapSource image, CalibrationPhotoTransform transform,

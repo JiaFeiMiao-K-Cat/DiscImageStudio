@@ -161,6 +161,7 @@ public sealed class ImapiOpticalDriveProbe : IOpticalDriveProbe
             }
         }
 
+        byte[]? bluRayStructure = null;
         try
         {
             mediaId = profile switch
@@ -169,7 +170,7 @@ public sealed class ImapiOpticalDriveProbe : IOpticalDriveProbe
                 0x1a or 0x1b or 0x2a or 0x2b => OpticalDriveMediaParsers.ParseDvdPlusMediaId(
                     ReadDiscStructure(transport, 0, 0x11, 34)),
                 0x41 or 0x42 or 0x43 => OpticalDriveMediaParsers.ParseBluRayMediaId(
-                    ReadDiscStructure(transport, mediaType: 1, format: 0, allocationLength: 128),
+                    bluRayStructure = ReadDiscStructure(transport, mediaType: 1, format: 0, allocationLength: 128),
                     rewritable: profile == 0x43),
                 _ => mediaId,
             };
@@ -237,7 +238,7 @@ public sealed class ImapiOpticalDriveProbe : IOpticalDriveProbe
                 if (trackFree is not null) free = trackFree;
                 // BD-RE's writable limit depends on the layout verified by burn preflight.
                 usable = isBdRe ? null : ReadBluRayUsableSectors(
-                    profile, disc.State, blocks, status, spareClusters, trackData);
+                    profile, disc.State, blocks, status, spareClusters, trackData, bluRayStructure);
             }
             catch (Exception exception) when (exception is IOException or COMException)
             {
@@ -317,7 +318,8 @@ public sealed class ImapiOpticalDriveProbe : IOpticalDriveProbe
         uint maximumBlocks,
         int formatStatus,
         int spareClusters,
-        byte[]? trackData)
+        byte[]? trackData,
+        byte[]? bluRayStructure)
     {
         // The card must advertise exactly the capacity the sequential BD-R writer accepts;
         // anything else stays informational with zero writable sectors.
@@ -336,7 +338,8 @@ public sealed class ImapiOpticalDriveProbe : IOpticalDriveProbe
             track.TrackSize,
             maximumBlocks,
             track.TrackNumber,
-            spareClusters);
+            spareClusters,
+            BluRayDataZone.ParseRecordableStructure(bluRayStructure));
         return WindowsImapiBurner.IsBluRaySequentialWritable(layout, out _) ? layout.FreeBlocks : 0;
     }
 
@@ -361,7 +364,7 @@ public sealed class ImapiOpticalDriveProbe : IOpticalDriveProbe
     internal static string? ReadDvdMinusMediaId(IMmcCommandTransport transport)
         => OpticalDriveMediaParsers.ParseDvdMinusMediaId(ReadDiscStructure(transport, 0, 0x0e, 35));
 
-    private static byte[] ReadDiscStructure(
+    internal static byte[] ReadDiscStructure(
         IMmcCommandTransport transport,
         byte mediaType,
         byte format,

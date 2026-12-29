@@ -53,14 +53,14 @@
     "es": "El ajuste por límites requiere el registro del patrón de calibración por límites correspondiente.",
     "cs": "Proložení podle hranic vyžaduje odpovídající záznam hraničního kalibračního terče."
   },
-  "分段中标的半径搜索范围不能超过 ±0.05 mm，请先完成 v13 粗标。": {
-    "zh-CN": "分段中标的半径搜索范围不能超过 ±0.05 mm，请先完成 v13 粗标。",
-    "en": "Segmented boundary fitting supports a radius search range of at most ±0.05 mm. Complete v13 coarse calibration first.",
-    "zh-TW": "分段邊界校準的半徑搜尋範圍不能超過 ±0.05 mm，請先完成 v13 粗校準。",
-    "ja": "分割境界フィットでサポートされる半径検索範囲は最大 ±0.05 mm です。先に v13 の概略校正を完了してください。",
-    "tr": "Bölümlenmiş sınır uydurması en fazla ±0,05 mm yarıçap arama aralığını destekler. Önce v13 kaba kalibrasyonunu tamamlayın.",
-    "es": "El ajuste por límites por segmentos admite un intervalo de búsqueda de radio de como máximo ±0,05 mm. Complete antes la calibración inicial v13.",
-    "cs": "Segmentované proložení podle hranic podporuje rozsah hledání poloměru nejvýše ±0,05 mm. Nejprve dokončete hrubou kalibraci v13."
+  "分段中标的半径搜索范围不能超过 ±0.05 mm，请先完成角度粗标。": {
+    "zh-CN": "分段中标的半径搜索范围不能超过 ±0.05 mm，请先完成角度粗标。",
+    "en": "Segmented boundary fitting supports a radius search range of at most ±0.05 mm. Complete coarse angle calibration first.",
+    "zh-TW": "分段邊界校準的半徑搜尋範圍不能超過 ±0.05 mm，請先完成角度粗校準。",
+    "ja": "分割境界フィットでサポートされる半径検索範囲は最大 ±0.05 mm です。先に 角度による概略校正を完了してください。",
+    "tr": "Bölümlenmiş sınır uydurması en fazla ±0,05 mm yarıçap arama aralığını destekler. Önce kaba açı kalibrasyonunu tamamlayın.",
+    "es": "El ajuste por límites por segmentos admite un intervalo de búsqueda de radio de como máximo ±0,05 mm. Complete antes la calibración angular inicial.",
+    "cs": "Segmentované proložení podle hranic podporuje rozsah hledání poloměru nejvýše ±0,05 mm. Nejprve dokončete hrubou úhlovou kalibraci."
   },
   "边界片段需覆盖至少 55% 的绘图半径范围，请在更靠内、靠外的位置各补一段。": {
     "zh-CN": "边界片段需覆盖至少 55% 的绘图半径范围，请在更靠内、靠外的位置各补一段。",

@@ -77,7 +77,7 @@ internal static class BluRaySequentialWriter
     internal const int SectorsPerWrite = 32;
     internal const int BytesPerWrite = SectorBytes * SectorsPerWrite;
     internal const uint WriteTimeoutSeconds = 200;
-    private const uint MaximumSectors = 12_219_392;
+    private const uint MaximumSectors = BluRayDataZone.StandardSectors;
     private const int DiagnosticHistoryCapacity = 8;
 
     // libburn's normal BD-R path uses 64 KiB writes and a 200000 ms timeout:
