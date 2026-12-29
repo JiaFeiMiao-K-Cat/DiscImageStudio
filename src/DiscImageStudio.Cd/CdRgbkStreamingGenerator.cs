@@ -11,7 +11,11 @@ public static class CdRgbkStreamingGenerator
     public const string PresetId = "verbatim-cd-rw-43480";
     public const string CdR43438PresetId = "verbatim-azo-43438";
     public const double ReferenceIncidenceDegrees = 20.0;
-    public const int LegacyPlacementDelayFrames = 111;
+    // The interleaved calibration track puts a logical frame at 111 - d in PCM
+    // for a CIRC path of delay d. The RGBK encoder already accounts for d, so
+    // the common F2 origin must be shifted once, independently of disc geometry.
+    public const int PlacementDelayFrames = CddaInterleaveTable.FramesPerCycle - 1;
+    public const int LegacyPlacementDelayFrames = PlacementDelayFrames;
 
     private const double SectorsPerSecond = 75.0;
     private const int SectorsPerChunk = 128;
@@ -63,8 +67,12 @@ public static class CdRgbkStreamingGenerator
         return profile?.Preset.LinearVelocityMmPerSecond == parameters.LinearVelocityMmPerSecond ? profile : null;
     }
 
-    /// <summary>Returns the placement correction attached to a measured geometry, or zero for a new geometry.</summary>
-    public static int GetPlacementDelayFrames(CdDiscParameters parameters) => FindProfile(parameters)?.PlacementDelayFrames ?? 0;
+    /// <summary>All CD RGBK tracks share the interleaved calibration track's frame origin.</summary>
+    public static int GetPlacementDelayFrames(CdDiscParameters parameters)
+    {
+        ArgumentNullException.ThrowIfNull(parameters);
+        return PlacementDelayFrames;
+    }
 
     /// <summary>Returns the image fit used by the color encoder before a burn shortens the write range.</summary>
     public static double GetArtworkFitRadiusMm(CdDiscParameters parameters)
@@ -92,8 +100,8 @@ public static class CdRgbkStreamingGenerator
         var presets = DiscPresetJsonStore.LoadBuiltIn().CdPresets;
         return
         [
-            new(presets.Single(preset => preset.Id == PresetId), IsRewritable: true, LegacyPlacementDelayFrames),
-            new(presets.Single(preset => preset.Id == CdR43438PresetId), IsRewritable: false, LegacyPlacementDelayFrames),
+            new(presets.Single(preset => preset.Id == PresetId), IsRewritable: true, PlacementDelayFrames),
+            new(presets.Single(preset => preset.Id == CdR43438PresetId), IsRewritable: false, PlacementDelayFrames),
         ];
     }
 

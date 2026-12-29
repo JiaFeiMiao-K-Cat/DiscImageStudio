@@ -31,6 +31,7 @@ internal static class CdRgbkProjectTests
                 directory.FullName);
             WpfTestHost.Run(() => CheckCustomWorkflow(custom, directory.FullName));
             RgbkNativeSamplingTests.Run(directory.FullName);
+            CheckInterleavedPlacement();
             CheckLineBetweenFrameCenters(directory.FullName);
             CheckChunkTails(directory.FullName, presets.Single(item => item.Id == CdRgbkStreamingGenerator.PresetId));
             Console.WriteLine($"cd-rgbk-project: passed ({presets.Count} built-in presets and custom project workflow)");
@@ -38,6 +39,23 @@ internal static class CdRgbkProjectTests
         finally
         {
             directory.Delete(recursive: true);
+        }
+    }
+
+    private static void CheckInterleavedPlacement()
+    {
+        // Follow the 24 monochrome data lanes from a logical frame to PCM and
+        // back through the forward CIRC delays. F2 slots 12..15 carry C2 parity.
+        ReadOnlySpan<int> pcmLanes = [0, 1, 8, 9, 16, 17, 2, 3, 10, 11, 18, 19,
+            4, 5, 12, 13, 20, 21, 6, 7, 14, 15, 22, 23];
+        for (int lane = 0; lane < pcmLanes.Length; lane++)
+        {
+            int slot = lane < 12 ? lane : lane + 4;
+            int forward = (slot < 12 ? 2 : 0) + 4 * slot + (slot % 2 == 0 ? 1 : 0);
+            int pcm = lane + CddaInterleaveTable.FileOffsetFor(lane);
+            Require(pcm % CdRgbkPcmEncoder.FrameBytes == pcmLanes[lane]
+                && pcm / CdRgbkPcmEncoder.FrameBytes + forward == CdRgbkStreamingGenerator.PlacementDelayFrames,
+                $"RGBK and interleaved calibration share the same origin on data lane {lane}");
         }
     }
 
@@ -50,7 +68,7 @@ internal static class CdRgbkProjectTests
         RasterCodec.SavePng(image, side, side, pixels, grayscale: true);
 
         // Each frame spans 1.44 pixels. Cross the white row's midpoint exactly at the frame boundary.
-        var disc = new CdDiscParameters(24.5, 56.8, 359_847, UsableSectors: 2, SourceImageOuterRadiusMm: 58);
+        var disc = new CdDiscParameters(24.5, 56.8, 359_847, UsableSectors: 3, SourceImageOuterRadiusMm: 58);
         var (radius, angle) = disc.PolarFromByte(frame * bytes);
         disc = disc with { StartAngleRadians = Math.Asin(58 / (side * radius)) - angle };
         using var legacy = new MemoryStream();
@@ -64,7 +82,8 @@ internal static class CdRgbkProjectTests
 
         // Fixed CIRC slots 0 and 11 arrive 3 and 46 frames after their respective PCM bytes.
         // On turn zero white selects R. The later slot has already crossed back into K.
-        int early = (frame - 3) * bytes + 1, late = (frame - 46) * bytes + 18;
+        const int physicalFrame = frame + 111;
+        int early = (physicalFrame - 3) * bytes + 1, late = (physicalFrame - 46) * bytes + 18;
         Require(pcm[early] == 0xb6 && pcm[early] != old[early] && pcm[late] == old[late]
             && pcm[early - bytes] == old[early - bytes] && pcm[early + bytes] == old[early + bytes],
             "the one-pixel line affects only the expected portion of the physical frame");
@@ -79,6 +98,7 @@ internal static class CdRgbkProjectTests
         ], grayscale: false);
         var artwork = CdRgbkArtwork.Load(image, CancellationToken.None);
         var encoder = new CdRgbkPcmEncoder(default, protectDarkInteriors: true);
+        CheckMiniDisc(directory, image, artwork, encoder);
         foreach (int sectors in new[] { 127, 128, 129, 1137 })
         {
             var disc = new CdDiscParameters(preset.InnerRadiusMm, preset.OuterRadiusMm, preset.Sectors,
@@ -100,12 +120,43 @@ internal static class CdRgbkProjectTests
         }
     }
 
+    private static void CheckMiniDisc(string directory, string image, CdRgbkArtwork artwork, CdRgbkPcmEncoder encoder)
+    {
+        var mini = new CdDiscParameters(24.5, 38, 94_500, ImageOuterRadiusMm: 38,
+            PitchLinear: .001, PitchQuadratic: -.0004, PitchCubic: .0002, SourceImageOuterRadiusMm: 38);
+        Require(CdRgbkStreamingGenerator.FindProfile(mini) is null
+            && CdRgbkStreamingGenerator.GetPlacementDelayFrames(mini) == 111,
+            "an unprofiled 8 cm CD uses the same placement as a measured CD");
+
+        // A one-sector output ends inside the leading K padding. The second
+        // sector reaches the first image frames. Neither case may grow the track.
+        foreach (int sectors in new[] { 1, 2, 129 })
+        {
+            var clipped = mini with { UsableSectors = sectors };
+            byte[] expected = new byte[clipped.TotalBytes];
+            EncodeReference(encoder, SampleSlots(artwork, clipped, sectors * CdRgbkPcmEncoder.FramesPerSector), expected);
+            using var output = new MemoryStream();
+            CdRgbkStreamingGenerator.Generate(image, output, clipped);
+            Require(output.ToArray().AsSpan().SequenceEqual(expected), $"mini CD placement at {sectors} sectors");
+        }
+
+        var disc = mini with { UsableSectors = 129 };
+        string wave = Path.Combine(directory, "mini.wav");
+        CdRgbkTrackExporter.ExportWave(image, wave, disc, writeCue: false);
+        using var stream = new MemoryStream();
+        CdRgbkStreamingGenerator.Generate(image, stream, disc);
+        Require(File.ReadAllBytes(wave).AsSpan(CdWaveFile.HeaderBytes).SequenceEqual(stream.ToArray()),
+            "mini CD export and streaming use identical PCM");
+        Require(CdTrackMetadata.TryLoad(wave) is { IsRgbk: true, GeometryPresetId: null, PlacementDelayFrames: 111 } metadata
+            && metadata.CreateParameters() == disc, "mini CD sidecar records placement and clipping without a profile");
+    }
+
     private static ulong[] SampleSlots(CdRgbkArtwork artwork, CdDiscParameters disc, int frames)
     {
         var spiral = new CdRgbkStreamingGenerator.ReferenceSpiral(disc);
         ulong[] labels = new ulong[frames + CdRgbkPcmEncoder.RankedLookaheadFrames];
         Array.Fill(labels, 0x00ff_ffff_ffff_ffffUL);
-        const int delay = CdRgbkStreamingGenerator.LegacyPlacementDelayFrames;
+        const int delay = 111;
         int centerInterval = 0, slotInterval = 0;
         for (int frame = 0; frame < frames - delay; frame++)
         {
@@ -218,6 +269,8 @@ internal static class CdRgbkProjectTests
     {
         Require(CdRgbkProject.IsAvailable(project, state), $"{project.Name} allows CD color artwork");
         CdDiscParameters options = CdRgbkProject.ReadOptions(project, state);
+        Require(CdRgbkStreamingGenerator.GetPlacementDelayFrames(options) == 111,
+            $"{project.Name} uses the interleaved CD frame origin");
         ProjectGeometry geometry = project.Geometry;
         Require(options.Sectors == geometry.Sectors && options.OutputSectors == geometry.UsableSectors
             && options.InnerRadiusMm == geometry.InnerRadiusMm && options.OuterRadiusMm == geometry.OuterRadiusMm

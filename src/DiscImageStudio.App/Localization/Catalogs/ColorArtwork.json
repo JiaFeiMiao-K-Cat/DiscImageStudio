@@ -108,13 +108,13 @@
     "cs": "Při výšce světla {0:0} cm nad diskem jej posuňte přibližně o {1:0.0} cm po tečně z místa přímo nad pozorovaným bodem."
   },
   "ColorArtwork.CdInterleaveHint": {
-    "zh-CN": "彩色编码会补偿 CIRC 延迟，并在盘片预设有标定值时应用图案起点补偿。",
-    "en": "Color encoding compensates for CIRC delays and applies calibrated start compensation when available.",
-    "zh-TW": "彩色編碼會補償 CIRC 延遲，並在光碟預設有校準值時套用圖案起點補償。",
-    "ja": "カラーエンコードは CIRC の遅延を補正し、利用できる場合は校正済みの開始補正も適用します。",
-    "tr": "Renkli kodlama CIRC gecikmelerini telafi eder ve varsa kalibre edilmiş başlangıç düzeltmesini uygular.",
-    "es": "La codificación en color compensa los retardos de CIRC y aplica la corrección de inicio calibrada si está disponible.",
-    "cs": "Barevné kódování kompenzuje zpoždění CIRC a použije kalibrovanou korekci začátku, pokud je k dispozici."
+    "zh-CN": "所有 CD 彩色绘图都会补偿 CIRC 延迟，并将图案起点后移 111 帧，与交织标定音轨对齐。",
+    "en": "All CD color artwork compensates for CIRC delays and starts 111 frames later to align with the interleaved calibration track.",
+    "zh-TW": "所有 CD 彩色繪圖都會補償 CIRC 延遲，並將圖案起點後移 111 幀，與交錯編碼的校準音軌對齊。",
+    "ja": "すべての CD カラー描画で CIRC の遅延を補正し、インターリーブ済みの校正トラックに合わせて描画開始位置を 111 フレーム遅らせます。",
+    "tr": "Tüm renkli CD çizimlerinde CIRC gecikmesi telafi edilir ve çizim, serpiştirilmiş kalibrasyon iziyle hizalanması için 111 kare sonra başlar.",
+    "es": "En todos los CD, el dibujo en color compensa los retardos de CIRC y empieza 111 tramas más tarde para coincidir con la pista de calibración entrelazada.",
+    "cs": "Barevná kresba na všech CD kompenzuje zpoždění CIRC a začíná o 111 rámců později, aby odpovídala prokládané kalibrační stopě."
   },
   "Preview.ColorArtworkTitle": {
     "zh-CN": "彩色预览",
