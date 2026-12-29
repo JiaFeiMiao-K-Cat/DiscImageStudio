@@ -1,4 +1,14 @@
 {
+  "AutoCalibration.SpeedResetFailed": {
+    "zh-CN": "无法解除光驱读速限制。",
+    "zh-TW": "無法解除光碟機讀速限制。",
+    "en": "Could not reset the drive read speed."
+  },
+  "AutoCalibration.UnlockFailed": {
+    "zh-CN": "无法解锁光驱托盘，请检查设备。",
+    "zh-TW": "無法解鎖光碟機托盤，請檢查裝置。",
+    "en": "Could not unlock the tray. Check the drive."
+  },
   "AutoCalibration.Title": {
     "zh-CN": "自动标定（实验性）",
     "zh-TW": "自動標定（實驗性）",

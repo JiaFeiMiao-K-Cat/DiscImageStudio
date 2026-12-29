@@ -3,7 +3,10 @@ using DiscImageStudio.Core.Calibration;
 
 namespace DiscImageStudio.AutoCalibration;
 
-public sealed record DvdCompletionMatch(int OffsetSectors, TimedGeometry Geometry, double RmsDegrees);
+public sealed record DvdCompletionMatch(int OffsetSectors, TimedGeometry Geometry, double RmsDegrees)
+{
+    public double SeparationDegrees { get; init; }
+}
 
 public static class DvdCompletionCheck
 {
@@ -76,7 +79,8 @@ public static class DvdCompletionCheck
         }
 
         DvdCompletionMatch[] ranked = candidates.OrderBy(candidate => candidate.RmsDegrees).Take(2).ToArray();
-        return ranked.Length == 2 && ranked[0].RmsDegrees <= MaximumRmsDegrees
-            && ranked[1].RmsDegrees - ranked[0].RmsDegrees >= MinimumSeparationDegrees ? ranked[0] : null;
+        if (ranked.Length < 2 || ranked[0].RmsDegrees > MaximumRmsDegrees) return null;
+        double gap = ranked[1].RmsDegrees - ranked[0].RmsDegrees;
+        return gap >= MinimumSeparationDegrees ? ranked[0] with { SeparationDegrees = gap } : null;
     }
 }

@@ -7,8 +7,9 @@ Run(TimedDiscFamily.Dvd, "FUA", requireHigherSpeed: false, CalibrationQuality.St
 Run(TimedDiscFamily.Dvd, "Flush", requireHigherSpeed: false, CalibrationQuality.Standard);
 Run(TimedDiscFamily.Dvd, "Far seek", requireHigherSpeed: true, CalibrationQuality.Standard);
 Run(TimedDiscFamily.Cd, "FUA", requireHigherSpeed: true, CalibrationQuality.Standard);
+CheckSpindleSettles();
 CheckRefusals();
-foreach (int offset in new[] { 0, 16, -16, 32 }) CheckDvdCompletion(offset);
+foreach (int offset in new[] { 0, 16, -16, 32, -32 }) CheckDvdCompletion(offset);
 Console.WriteLine("C# automatic calibration tests passed.");
 
 static void Run(TimedDiscFamily family, string cache, bool requireHigherSpeed, CalibrationQuality quality)
@@ -57,6 +58,19 @@ static void CheckIso()
     byte[] damaged = image.AsSpan(16 * 2048, 2048).ToArray();
     damaged[85] ^= 1;
     Check(CalibrationImage.ReadDeclaredSectors(damaged) == 0, "invalid descriptor endian pair");
+}
+
+static void CheckSpindleSettles()
+{
+    TimedDiscLayout layout = Layout(TimedDiscFamily.Dvd);
+    var simulator = new OpticalSimulator(layout, fua: true, firstClv: false, settleAfter: 20);
+    var geometry = TimingCalibrator.Measure(simulator, layout, CalibrationQuality.Standard, null,
+        CancellationToken.None);
+    Check(simulator.Changes == 1, "a drive that settles should keep its first read speed");
+    Check(Math.Abs(geometry.Rotation.Rpm - 60 / 0.028) < 5, "settled rotation");
+    Check(geometry.RepeatErrorDeg < 0.6, "settled geometry");
+    Console.WriteLine($"Spindle settles after 20 reads: {geometry.Rotation.Rpm:F0} RPM, "
+        + $"independent {geometry.RepeatErrorDeg:F3}°.");
 }
 
 static void CheckRefusals()
@@ -126,7 +140,8 @@ static void CheckDvdCompletion(int actualOffset)
     DvdCompletionMatch? match = DvdCompletionCheck.Match(roundTrip, null, session);
     Check(match?.OffsetSectors == actualOffset && match.RmsDegrees < 1,
         $"offset {actualOffset:+0;-0;0}: expected a photo match, got {match}");
-    Console.WriteLine($"DVD completion offset {actualOffset:+0;-0;0}: photo RMS {match!.RmsDegrees:F3}°.");
+    Check(match!.SeparationDegrees >= 3, "DVD candidate separation");
+    Console.WriteLine($"DVD completion offset {actualOffset:+0;-0;0}: photo RMS {match.RmsDegrees:F3}°, gap {match.SeparationDegrees:F3}°.");
 
     if (actualOffset != 16) return;
     CalibrationPoint[] distorted = trace.Select((point, index) =>
@@ -166,13 +181,14 @@ internal sealed class OpticalSimulator : ITimedDisc
     internal const double TrueLinear = -0.0000185716, TrueQuadratic = 0.0001191945, TrueCubic = -0.0001373621;
     private readonly TimedDiscLayout _layout;
     private readonly bool _fua, _firstClv, _alwaysClv, _flush, _timerOnly;
-    private readonly int _completionOffset;
+    private readonly int _completionOffset, _settleAfter;
+    private int _forcedReads;
     private readonly Random _noise = new(539);
     private double _now;
     private uint? _cached;
 
     internal OpticalSimulator(TimedDiscLayout layout, bool fua, bool firstClv, bool alwaysClv = false,
-        bool flush = false, bool timerOnly = false, int completionOffset = 0)
+        bool flush = false, bool timerOnly = false, int completionOffset = 0, int settleAfter = 0)
     {
         _layout = layout;
         _fua = fua;
@@ -181,6 +197,7 @@ internal sealed class OpticalSimulator : ITimedDisc
         _flush = flush;
         _timerOnly = timerOnly;
         _completionOffset = completionOffset;
+        _settleAfter = settleAfter;
         double inner = layout.Family == TimedDiscFamily.Dvd ? 24.173325346 : 24.9;
         double outer = layout.Family == TimedDiscFamily.Dvd ? 57.878686008 : 58.1;
         Truth = DvdTrackGeometry.Create(inner, outer, layout.Sectors * layout.MillimetresPerSector,
@@ -190,7 +207,11 @@ internal sealed class OpticalSimulator : ITimedDisc
     internal DvdTrackGeometry Truth { get; }
     internal int Changes { get; private set; }
 
-    public void SetReadSpeed(int kilobytesPerSecond) => Changes++;
+    public void SetReadSpeed(int kilobytesPerSecond)
+    {
+        Changes++;
+        _forcedReads = 0;
+    }
 
     public void FlushReadCache(uint sector)
     {
@@ -223,6 +244,12 @@ internal sealed class OpticalSimulator : ITimedDisc
         _cached = sector;
         double period = _alwaysClv || _firstClv && Changes == 1
             ? 0.019 + 0.009 * sector / _layout.Sectors : 0.028;
+        if (forceUnitAccess && _settleAfter > 0)
+        {
+            _forcedReads++;
+            if (_forcedReads <= _settleAfter) period = 0.0212;
+            if (_forcedReads == _settleAfter) _now += 0.78;
+        }
         double endpoint = _layout.ReadEndMillimetres(sector) + _completionOffset * _layout.MillimetresPerSector;
         double cycles = Truth.AngleAtArcLength(endpoint) / (2 * Math.PI);
         double phase = cycles - Math.Floor(cycles);

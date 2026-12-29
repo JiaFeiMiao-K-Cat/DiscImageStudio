@@ -30,6 +30,7 @@ public static partial class TimingCalibrator
         private double _qualifiedPeriod;
         private CacheStrategy _cacheStrategy;
         private double _cacheHitThreshold;
+        private const int ZoneAttempts = 3;
 
         internal TimingMeasurement Run(CalibrationQuality quality)
         {
@@ -267,6 +268,19 @@ public static partial class TimingCalibrator
             Read(distant, false);
         }
         private (double Period, double Jitter) CheckZone(uint sector)
+        {
+            // Some drives start fast and settle to a lower spindle speed after a
+            // run of forced reads. A window that straddles the change looks
+            // unstable, so measure again before rejecting the speed.
+            for (int attempt = 1; ; attempt++)
+            {
+                try { return MeasureZone(sector); }
+                catch (TimingCalibrationException error)
+                    when (error.Reason == "UnstableRead" && attempt < ZoneAttempts) { }
+            }
+        }
+
+        private (double Period, double Jitter) MeasureZone(uint sector)
         {
             var (low, high) = layout.PeriodRange;
             // A deliberately irregular delay avoids locking the host schedule to

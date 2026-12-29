@@ -16,6 +16,8 @@ internal sealed class UnixTimingDisc : ITimedDisc, IDisposable
     private readonly Stopwatch _clock = Stopwatch.StartNew();
     private readonly byte[] _sector = new byte[CalibrationImage.SectorBytes];
     private bool _locked;
+    private bool _speedChanged;
+    private bool _disposed;
 
     internal UnixTimingDisc(string device)
     {
@@ -73,7 +75,9 @@ internal sealed class UnixTimingDisc : ITimedDisc, IDisposable
         if (Send([0x25, 0, 0, 0, 0, 0, 0, 0, 0, 0], data) != data.Length ||
             BinaryPrimitives.ReadUInt32BigEndian(data[4..]) != CalibrationImage.SectorBytes)
             throw new IOException("The optical disc does not expose 2048-byte data sectors.");
-        return checked(BinaryPrimitives.ReadUInt32BigEndian(data) + 1);
+        uint last = BinaryPrimitives.ReadUInt32BigEndian(data);
+        if (last == uint.MaxValue) throw new IOException("Unexpected optical sector capacity or block size.");
+        return last + 1;
     }
 
     public void SetReadSpeed(int kilobytesPerSecond)
@@ -81,6 +85,7 @@ internal sealed class UnixTimingDisc : ITimedDisc, IDisposable
         Span<byte> command = [0xbb, 0, 0, 0, 0xff, 0xff, 0, 0, 0, 0, 0, 0];
         BinaryPrimitives.WriteUInt16BigEndian(command[2..], checked((ushort)kilobytesPerSecond));
         Send(command, []);
+        _speedChanged = true;
     }
 
     public void FlushReadCache(uint sector) => Read12(sector, true, []);
@@ -129,12 +134,23 @@ internal sealed class UnixTimingDisc : ITimedDisc, IDisposable
 
     public void Dispose()
     {
+        if (_disposed) return;
+        _disposed = true;
+        void Attempt(string key, Action action)
+        {
+            try { action(); }
+            catch (Exception ex) when (ex is IOException or NotSupportedException)
+            {
+                Console.Error.WriteLine($"Warning: {key}: {ex.Message}");
+            }
+        }
+
         try
         {
-            if (_locked) Send([0x1e, 0, 0, 0, 0, 0], []);
+            // MMC 0xffff releases the measurement speed limit.
+            if (_speedChanged) Attempt("SpeedResetFailed", () => SetReadSpeed(ushort.MaxValue));
+            if (_locked) Attempt("UnlockFailed", () => Send([0x1e, 0, 0, 0, 0, 0], []));
         }
-        catch (IOException) { }
-        catch (NotSupportedException) { }
         finally { _transport.Dispose(); }
     }
 }

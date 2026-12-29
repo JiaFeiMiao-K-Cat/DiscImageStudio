@@ -16,6 +16,9 @@ public sealed class OpticalTimingSession : IDisposable
     private readonly Stopwatch _clock = Stopwatch.StartNew();
     private readonly byte[] _read = [0xA8, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0];
     private bool _trayLocked;
+    private bool _speedChanged;
+    private bool _disposed;
+    public Action<string, string>? CleanupWarning { get; set; }
 
     private OpticalTimingSession(OpticalBurnDevice drive)
     {
@@ -70,6 +73,7 @@ public sealed class OpticalTimingSession : IDisposable
         byte[] command = [0xBB, 0, 0, 0, 0xFF, 0xFF, 0, 0, 0, 0, 0, 0];
         BinaryPrimitives.WriteUInt16BigEndian(command.AsSpan(2), (ushort)kbps);
         Send(command, 0);
+        _speedChanged = true;
     }
 
     public byte[] ReadData(uint sector) => ReadCore(sector, false);
@@ -118,11 +122,23 @@ public sealed class OpticalTimingSession : IDisposable
 
     public void Dispose()
     {
+        if (_disposed) return;
+        _disposed = true;
+        void Attempt(string key, Action action)
+        {
+            try { action(); }
+            catch (Exception ex) when (ex is IOException or NotSupportedException or COMException)
+            {
+                CleanupWarning?.Invoke(key, ex.Message);
+            }
+        }
+
         try
         {
-            if (_trayLocked) Send([0x1E, 0, 0, 0, 0, 0], 0);
+            // MMC 0xffff releases the measurement speed limit.
+            if (_speedChanged) Attempt("SpeedResetFailed", () => SetReadSpeed(ushort.MaxValue));
+            if (_trayLocked) Attempt("UnlockFailed", () => Send([0x1E, 0, 0, 0, 0, 0], 0));
         }
-        catch (Exception ex) when (ex is IOException or NotSupportedException or COMException) { }
         finally
         {
             _direct?.Dispose();
@@ -132,6 +148,7 @@ public sealed class OpticalTimingSession : IDisposable
 
     private sealed class NativeTransport(SafeFileHandle handle) : IMmcCommandTransport, IDisposable
     {
+        // IOCTL access bits require both read and write access even for data-in commands.
         private const uint ScsiPassThroughDirect = 0x4D014;
         private readonly AlignedMmcWriteBuffer _buffer = new(4096, new(0, 4096));
 

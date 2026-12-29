@@ -104,3 +104,10 @@ Linux/macOS CI 用解包后的 CLI 检查命令路由、ISO 生成、现有文�
 Verify-Upstream.ps1 逐个比较原始 DiscImageStudio-1.8.0.zip 和仓库同路径文件的 MD5。可用 -Archive 指定原始 ZIP 的位置。默认报告路径为 artifacts/verification/upstream-md5.csv。
 
 自动标定沿用原应用的预设目录。已有标定盘可只读测量，制作标定盘或覆盖可擦写盘仍需用户勾选确认。CD 的绝对沿轨角度仍需拍照精调。
+
+## Review and hardware checks
+
+- Rotation checks retry only unstable sample windows, up to three attempts per zone. Adapted from [sn41lz's patch](https://github.com/jenovavey/DiscImageStudio/pull/1).
+- Windows SPTI requires read/write handle access for IOCTL 0x4D014. Measurement sends no media writes. After a speed change, cleanup requests unrestricted speed (0xffff). This cannot reconstruct a previous custom speed limit. Check warnings for reset or tray unlock failures.
+- Before merging, repeat macOS hardware measurements and verify the burned image against the actual disc. Record drive, firmware, media code, speed, fit and independent RMS, and visible twist. The SE-208GB report confirms successful commands but does not establish picture accuracy.
+- Before distributing signed macOS builds, verify bridge loading and device access under hardened runtime and notarization.

@@ -120,6 +120,17 @@ jobs:
       - name: Build
         run: dotnet build DiscImageStudio.slnx --configuration Release --no-restore
 
+      - name: Test optional calibration core
+        if: hashFiles('extensions/AutoCalibration/Tests/*.csproj') != ''
+        shell: pwsh
+        run: |
+          $dll = 'DiscImageStudio.AutoCalibration.dll'
+          $expected = (Get-FileHash "extensions/AutoCalibration/Core/bin/Release/net10.0/$dll").Hash
+          foreach ($path in @("src/DiscImageStudio.App/bin/Release/net10.0-windows/$dll", "src/DiscImageStudio.Cli/bin/Release/net10.0/$dll")) {
+            if ((Get-FileHash $path).Hash -ne $expected) { throw "Unexpected calibration assembly in $path" }
+          }
+          dotnet run --project extensions/AutoCalibration/Tests --configuration Release
+
       - name: Test module architecture
         run: dotnet run --project tests/DiscImageStudio.ArchitectureTests --configuration Release --no-build -- --skip-calibration-boundary
 

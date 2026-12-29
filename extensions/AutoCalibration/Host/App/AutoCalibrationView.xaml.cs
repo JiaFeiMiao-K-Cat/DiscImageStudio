@@ -33,7 +33,18 @@ public partial class AutoCalibrationView : UserControl
     internal AutoCalibrationView(ShellViewModel shell, Func<string, string, string, Task<bool>> confirmDesign, bool probeOnLoad)
     {
         _shell = shell;
-        _calibration = new AutoCalibrationService(shell.OpticalBurner);
+        _calibration = new AutoCalibrationService(shell.OpticalBurner,
+            (drive, media) => Dispatcher.InvokeAsync(() => shell.ConfirmAsync(
+                L.T("确认清除盘片数据"),
+                L.F($"光驱：{drive}\n盘片：{media}\n\n")
+                    + L.T("继续刻录将先擦除盘片，原有数据将丢失。是否继续？"),
+                L.T("擦除并刻录"))).Task.Unwrap().GetAwaiter().GetResult(),
+            (key, detail) => Dispatcher.InvokeAsync(() =>
+            {
+                string message = L.T("AutoCalibration." + key);
+                shell.AppendLog($"{message} {detail}\n");
+                shell.ShowToast(L.T("AutoCalibration.Title"), message, ToastKind.Warning);
+            }));
         _confirmDesign = confirmDesign;
         _probeOnLoad = probeOnLoad;
         InitializeComponent();

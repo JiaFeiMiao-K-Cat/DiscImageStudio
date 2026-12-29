@@ -18,7 +18,7 @@ internal sealed record AutoCalibrationDisc(OpticalBurnDevice Device, OpticalDriv
 internal sealed record AutoCalibrationResult(TimedDiscFamily Family, TimedGeometry Geometry, uint? UsableSectors,
     string Transport, TimingMeasurement? Measurement = null);
 
-internal sealed class AutoCalibrationService(IOpticalDiscBurner burner)
+internal sealed class AutoCalibrationService(IOpticalDiscBurner burner, Func<string, string, bool> confirmErase, Action<string, string> warn)
 {
     private readonly ImapiOpticalDriveProbe _probe = new();
 
@@ -64,6 +64,7 @@ internal sealed class AutoCalibrationService(IOpticalDiscBurner burner)
 
             return await OpticalTimingSession.RunAsync(expected.Device, session =>
             {
+                session.CleanupWarning = warn;
                 session.LockTray();
                 uint count = Verify(session, current.ImageSectors, family, report, token);
                 TimingMeasurement measurement = TimingCalibrator.MeasureWithRecord(new TimingDrive(session), new(family, count),
@@ -137,7 +138,8 @@ internal sealed class AutoCalibrationService(IOpticalDiscBurner burner)
         {
             RequiredDvdRwMediaId = allowErase && disc.Media?.Profile is 0x13 or 0x14 ? disc.Media.MediaId : null,
             RequiredCdAtip = family == TimedDiscFamily.Cd ? capacity.CdAtip : null,
-            ConfirmDvdDataLoss = allowErase ? _ => true : null,
+            ConfirmDvdDataLoss = allowErase ? media => !token.IsCancellationRequested
+                && confirmErase(disc.DisplayName, media) && !token.IsCancellationRequested : null,
         };
         report(new("Burn", 0));
         await burner.BurnAsync(request, new BurnProgress(report), token);

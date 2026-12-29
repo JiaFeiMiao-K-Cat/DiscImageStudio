@@ -1,4 +1,8 @@
 <Project>
+  <!-- Optional projects are outside the solution. Preserve the caller's configuration. -->
+  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'DiscImageStudio.ArchitectureTests' or '$(MSBuildProjectName)' == 'DiscImageStudio.App' or '$(MSBuildProjectName)' == 'DiscImageStudio.Cli'">
+    <ShouldUnsetParentConfigurationAndPlatform>false</ShouldUnsetParentConfigurationAndPlatform>
+  </PropertyGroup>
   <PropertyGroup Condition="'$(MSBuildProjectName)' == 'DiscImageStudio.App' or '$(MSBuildProjectName)' == 'DiscImageStudio.Burning'">
     <DiscImageStudioAutoCalibrationEnabled>true</DiscImageStudioAutoCalibrationEnabled>
   </PropertyGroup>
