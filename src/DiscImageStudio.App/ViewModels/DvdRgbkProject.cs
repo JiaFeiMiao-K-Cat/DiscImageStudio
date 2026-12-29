@@ -31,13 +31,8 @@ internal static class DvdRgbkProject
         if (project?.IsDvd != true)
             throw new ArgumentException(L.T("DvdRgbk.ProjectRequired"));
 
-        ProjectGeometry geometry = ProjectSession.CaptureGeometry(project, state);
-        if (!DvdRgbkStreamingGenerator.IsSupportedGeometry(geometry))
-            throw new ArgumentException(L.T("DvdRgbk.ProjectRequired"));
-
-        return new DvdStreamingOptions(checked((uint)geometry.Sectors), geometry.InnerRadiusMm,
-            geometry.OuterRadiusMm, PitchLinear: geometry.PitchLinear, PitchQuadratic: geometry.PitchQuadratic,
-            PitchCubic: geometry.PitchCubic, UsableSectors: checked((uint)(geometry.UsableSectors ?? geometry.Sectors)));
+        return DvdRgbkStreamingGenerator.TryCreateOptions(ProjectSession.CaptureGeometry(project, state))
+            ?? throw new ArgumentException(L.T("DvdRgbk.ProjectRequired"));
     }
 
     internal static DvdHybridStreamingPlan? PrepareHybrid(DvdStreamingOptions options, DiscParametersState state)

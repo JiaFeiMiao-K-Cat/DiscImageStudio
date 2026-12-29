@@ -4,6 +4,7 @@
 
 ### 中文
 
+- DVD 彩色绘图开放给全部单层 DVD 预设和自标定参数，包括 8 cm DVD。设计投影、ISO 导出和流式刻录使用相同的几何与容量检查。原有实测参数的盘型检查继续生效。
 - WPF 页面和侧栏切换时平滑过渡。快速反向展开或收起面板时从当前位置继续，确认框退出期间忽略重复点击。关闭 Windows 动画或启用高对比度时，上述过渡以及提示条、保存描边和图层拖拽位移会直接显示最终状态。
 - 修复铼德 E 时代等 DVD-R 因光驱报告的扇区数与预设不同而无法彩色刻录的问题（#452）。空白单层 DVD-R 的可写容量足以容纳工程输出即可，预设几何和输出长度保持不变。
 - DVD-RW 彩色刻录在光驱读取介质识别码（MID）失败或未返回 MID 时可继续，读到的 MID 与预设不符时仍会停止（#466）。已封盘的可擦写盘按擦除后的预计容量做预检，擦除前仍需确认，写入前会再次检查可写容量。
@@ -24,6 +25,7 @@
 
 ### English
 
+- DVD color artwork now accepts all single-layer presets and custom calibrations, including 8 cm DVDs. Design Projection, ISO export and streaming share geometry and capacity validation. Existing checks for measured media still apply.
 - WPF pages and the project sidebar now slide into place. Panels reverse from their current height, and confirmation dialogs ignore repeated clicks while closing. With Windows animations off or high contrast on, these transitions plus toasts, the save trail and layer-drag movement settle immediately.
 - Fixed color burns on Ritek E-Series and other DVD-R media when the drive reports a different sector count from the preset (#452). Blank single-layer DVD-R discs need enough writable sectors for the project. The preset geometry and output length stay unchanged.
 - DVD-RW color burns can continue if the drive fails to read the media ID (MID) or returns no ID. A known mismatch still stops the burn (#466). For finalized rewritable discs, the initial check estimates capacity after erasure. The app still asks before erasing and rechecks writable capacity before writing.

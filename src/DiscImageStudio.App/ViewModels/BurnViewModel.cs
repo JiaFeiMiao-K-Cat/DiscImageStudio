@@ -849,7 +849,7 @@ public partial class BurnViewModel : ObservableObject
                 else if (rgbkOptions is not null)
                 {
                     DvdHybridStreamingPlan? plan = DvdRgbkProject.PrepareHybrid(rgbkOptions, _state);
-                    bool recordable = DvdRgbkStreamingGenerator.GetMediaKind(rgbkOptions) == DvdRgbkMediaKind.DvdR;
+                    DvdRgbkMediaKind? measuredMedia = DvdRgbkStreamingGenerator.GetMediaKind(rgbkOptions);
                     void Produce(Stream output, CancellationToken token)
                     {
                         if (plan is null)
@@ -858,10 +858,11 @@ public partial class BurnViewModel : ObservableObject
                             DvdRgbkStreamingGenerator.GenerateHybrid(compositePath, output, rgbkOptions, plan, cancellationToken: token);
                     }
                     request = new OpticalBurnRequest(device.Id, OpticalBurnMediaKind.DvdData, rgbkOptions.ContentLength,
-                        Produce, selectedWriteSpeed.Speed, OverwriteRewritableMedia: !recordable && AllowRewritableOverwrite)
+                        Produce, selectedWriteSpeed.Speed,
+                        OverwriteRewritableMedia: measuredMedia != DvdRgbkMediaKind.DvdR && AllowRewritableOverwrite)
                     {
-                        RequiredDvdRwMediaId = recordable ? null : DvdRgbkStreamingGenerator.MediaId,
-                        RequireBlankDvdR = recordable,
+                        RequiredDvdRwMediaId = measuredMedia == DvdRgbkMediaKind.DvdRw ? DvdRgbkStreamingGenerator.MediaId : null,
+                        RequireBlankDvdR = measuredMedia == DvdRgbkMediaKind.DvdR,
                     };
                     contentDescription = L.T("ColorArtwork.Mode")
                         + L.F($" · {rgbkOptions.OutputSectors} 扇区 · {rgbkOptions.ContentLength / (1024.0 * 1024.0):F1} MiB");

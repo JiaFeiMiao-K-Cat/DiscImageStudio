@@ -39,7 +39,9 @@ public static class DvdRgbkStreamingGenerator
     private const double BlockLengthMm = DvdEccBlockEncoder.ChannelBitsPerBlock * BitLengthMm;
     private const int ChunkBlocks = 8;
 
-    private static readonly DvdDiscPresetDefinition[] SupportedPresets = DiscPresetJsonStore.LoadBuiltIn().DvdPresets
+    // These measurements identify discs with extra burn safeguards. Other geometries
+    // use the normal single-layer DVD media checks, including rewritable confirmation.
+    private static readonly DvdDiscPresetDefinition[] MeasuredMedia = DiscPresetJsonStore.LoadBuiltIn().DvdPresets
         .Where(preset => preset.Id is PresetId or "verbatim-dvd-r-azo-43533" or "verbatim-dvd-r-azo-43523"
             or "ritek-dvd-r-e-series")
         .ToArray();
@@ -52,10 +54,35 @@ public static class DvdRgbkStreamingGenerator
         RepeatRow("9EEE"),
     ];
 
-    public static bool IsSupportedGeometry(ProjectGeometry geometry) => GetMediaKind(geometry).HasValue;
+    public static bool IsSupportedGeometry(ProjectGeometry geometry) => TryCreateOptions(geometry) is not null;
 
-    public static bool IsSupported(DvdStreamingOptions options) => GetMediaKind(options).HasValue;
+    public static DvdStreamingOptions? TryCreateOptions(ProjectGeometry geometry)
+    {
+        ArgumentNullException.ThrowIfNull(geometry);
+        if (geometry.Sectors is <= 0 or > uint.MaxValue || geometry.UsableSectors is <= 0 or > uint.MaxValue)
+            return null;
 
+        var options = new DvdStreamingOptions((uint)geometry.Sectors, geometry.InnerRadiusMm, geometry.OuterRadiusMm,
+            PitchLinear: geometry.PitchLinear, PitchQuadratic: geometry.PitchQuadratic,
+            PitchCubic: geometry.PitchCubic, UsableSectors: (uint?)geometry.UsableSectors);
+        return IsSupported(options) ? options : null;
+    }
+
+    public static bool IsSupported(DvdStreamingOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        try
+        {
+            ValidateOptions(options);
+            return true;
+        }
+        catch (Exception ex) when (ex is ArgumentException or OverflowException)
+        {
+            return false;
+        }
+    }
+
+    /// <summary>Returns a measured media match, or null when the project does not identify the physical medium.</summary>
     public static DvdRgbkMediaKind? GetMediaKind(ProjectGeometry geometry)
     {
         ArgumentNullException.ThrowIfNull(geometry);
@@ -75,7 +102,7 @@ public static class DvdRgbkStreamingGenerator
     private static DvdRgbkMediaKind? MatchMediaKind(long sectors, long usable, double inner, double outer,
         double pitchLinear, double pitchQuadratic, double pitchCubic, double channelBitLengthNm)
     {
-        foreach (DvdDiscPresetDefinition preset in SupportedPresets)
+        foreach (DvdDiscPresetDefinition preset in MeasuredMedia)
         {
             if (sectors == preset.TotalSectors && usable == (preset.UsableSectors ?? preset.TotalSectors)
                 && inner == preset.InnerRadiusMm && outer == preset.OuterRadiusMm
@@ -242,13 +269,9 @@ public static class DvdRgbkStreamingGenerator
 
     private static void ValidateOptions(DvdStreamingOptions options)
     {
-        if (!IsSupported(options))
-        {
-            throw new ArgumentException(
-                "DVD RGBK requires a supported calibrated DVD-R or DVD-RW preset with its full writable capacity and read compatibility disabled.",
-                nameof(options));
-        }
-
+        ArgumentNullException.ThrowIfNull(options);
+        if (options.ReadCompatibility || options.ChannelBitLengthNm != DvdStreamingOptions.StandardChannelBitLengthNm)
+            throw new ArgumentException("DVD RGBK requires 133.3 nm channel bits and read compatibility disabled.", nameof(options));
         options.Validate();
     }
 

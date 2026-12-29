@@ -24,13 +24,16 @@ internal static class DvdRgbkSegmentTests
             BinaryPrimitives.WriteUInt32LittleEndian(pixels.AsSpan((y * width + x) * 4),
                 colors[(x + side * colors.Length - y) % colors.Length]);
         var source = new BgraRaster(width, side, pixels);
-        int tested = 0;
-        foreach (var p in DiscPresetJsonStore.LoadBuiltIn().DvdPresets)
+        var presets = DiscPresetJsonStore.LoadBuiltIn().DvdPresets;
+        foreach (var p in presets)
         {
             var options = new DvdStreamingOptions(p.TotalSectors, p.InnerRadiusMm, p.OuterRadiusMm,
                 p.ChannelBitLengthNm, StartAngleDegrees: -37.25, PitchLinear: p.PitchLinear,
                 PitchQuadratic: p.PitchQuadratic, PitchCubic: p.PitchCubic, UsableSectors: p.UsableSectors);
-            if (!DvdRgbkStreamingGenerator.IsSupported(options)) continue;
+            var project = new ProjectGeometry(p.InnerRadiusMm, p.OuterRadiusMm, p.TotalSectors,
+                p.PitchLinear, p.PitchQuadratic, p.PitchCubic, p.UsableSectors);
+            if (!DvdRgbkStreamingGenerator.IsSupported(options) || !DvdRgbkStreamingGenerator.IsSupportedGeometry(project))
+                throw new InvalidDataException($"DVD RGBK rejected built-in preset {p.Id}.");
             var map = new DvdRgbkColorMap(source, options.SamplingImageOuterRadiusMm);
             var sampler = new DvdRgbkStreamingGenerator.TextureSampler(options, map);
             var geometry = DvdTrackGeometry.Create(p.InnerRadiusMm, p.OuterRadiusMm,
@@ -51,10 +54,27 @@ internal static class DvdRgbkSegmentTests
             new DvdRgbkStreamingGenerator.TextureSampler(options, flat).FillScrambledBlock(count / 2, actual);
             if (!actual.AsSpan().SequenceEqual(reference))
                 throw new InvalidDataException("A flat DVD RGBK field changed motif or dither phase.");
-            tested++;
         }
-        if (tested < 4) throw new InvalidDataException("Missing calibrated DVD RGBK presets.");
-        Console.WriteLine($"dvd-rgbk-segments: passed ({tested} presets, exact word positions and flat fields)");
+        CheckGeometryValidation();
+        Console.WriteLine($"dvd-rgbk-segments: passed ({presets.Count} presets, exact word positions and flat fields)");
+    }
+
+    private static void CheckGeometryValidation()
+    {
+        var custom = new ProjectGeometry(24.013, 37.995, 714_544, PitchLinear: 0.00012, UsableSectors: 713_920);
+        var options = new DvdStreamingOptions((uint)custom.Sectors, custom.InnerRadiusMm, custom.OuterRadiusMm,
+            PitchLinear: custom.PitchLinear, UsableSectors: (uint?)custom.UsableSectors);
+        if (!DvdRgbkStreamingGenerator.IsSupportedGeometry(custom) || !DvdRgbkStreamingGenerator.IsSupported(options))
+            throw new InvalidDataException("A recalibrated mini DVD with a shorter writable region must support RGBK.");
+
+        if (DvdRgbkStreamingGenerator.IsSupported(options with { ReadCompatibility = true })
+            || DvdRgbkStreamingGenerator.IsSupported(options with { ChannelBitLengthNm = 134 })
+            || DvdRgbkStreamingGenerator.IsSupported(options with { UsableSectors = 713_919 })
+            || DvdRgbkStreamingGenerator.IsSupportedGeometry(custom with { UsableSectors = custom.Sectors + 16 })
+            || DvdRgbkStreamingGenerator.IsSupportedGeometry(custom with { InnerRadiusMm = custom.OuterRadiusMm })
+            || DvdRgbkStreamingGenerator.IsSupportedGeometry(custom with { OuterRadiusMm = double.NaN })
+            || DvdRgbkStreamingGenerator.IsSupportedGeometry(custom with { Sectors = custom.Sectors + (1L << 32) }))
+            throw new InvalidDataException("DVD RGBK accepted incompatible options or invalid project geometry.");
     }
 
     private static void CheckWords(int block, byte[] actual, DvdStreamingOptions options,

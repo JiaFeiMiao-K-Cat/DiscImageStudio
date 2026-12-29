@@ -321,12 +321,7 @@ internal static class BurnJobDockTests
                 && request.ContentLength == 2_297_888L * 2048,
                 "all DVD-R capacity reports in #452 preserve the geometry and fixed RGBK payload");
         }
-        OpticalBurnRequest previousRequest = burner.Request;
-        confirmation = string.Empty;
-        burner.CapacityQuery = _ => Task.FromResult(new OpticalMediaCapacity(2_298_496, 2_297_887));
-        Wait(Start(shell.Burn));
-        Require(ReferenceEquals(previousRequest, burner.Request) && confirmation.Length == 0,
-            "a one-sector shortage prevents confirmation and writing");
+        RejectShortDisc(new(2_298_496, 2_297_887));
 
         var rw = presets.DvdPresets.Single(p => p.Id == "verbatim-dvd-rw-43284-43285");
         UseProject(ProjectDocument.DvdFamily, new(rw.InnerRadiusMm, rw.OuterRadiusMm, rw.TotalSectors,
@@ -334,6 +329,33 @@ internal static class BurnJobDockTests
         var rewrite = Record(WindowsImapiBurner.ReadDvdMediaCapacity(0xA, 0x4000, 2_297_888, 0, requiresErase: true));
         Require(rewrite is { RequireBlankDvdR: false, RequiredDvdRwMediaId: "MCC 01RW4X", ConfirmDvdDataLoss: not null },
             "a finalized DVD-RW in #466 reaches the recorder with MID and erase confirmation checks");
+
+        var mini = presets.DvdPresets.Single(p => p.Id == "dvd-5-80mm");
+        UseProject(ProjectDocument.DvdFamily, new(mini.InnerRadiusMm, mini.OuterRadiusMm, mini.TotalSectors,
+            UsableSectors: mini.UsableSectors));
+        shell.State.DvdUseRgbk = false;
+        Require(shell.Export.CanEditDvdRgbkMode && shell.Burn.CanEditDvdRgbkMode,
+            "the 8 cm DVD preset allows enabling color in both workspaces");
+        shell.Export.State.DvdUseRgbk = true;
+        Require(shell.Export.GenerateCommand.CanExecute(null) && shell.Burn.IsDvdRgbk
+            && shell.LivePreview.IsDvdRgbkDesignPreview && !shell.Burn.CanEditDvdReadCompatibility,
+            "8 cm color mode is shared by export, burn and design projection and excludes read compatibility");
+        var blank = Record(WindowsImapiBurner.ReadDvdMediaCapacity(0x6, 0x2, 714_544, 713_936));
+        Require(blank is { MediaKind: OpticalBurnMediaKind.DvdData, RequireBlankDvdR: false, RequiredDvdRwMediaId: null,
+                OverwriteRewritableMedia: false, ConfirmDvdDataLoss: null } && blank.ContentLength == 713_936L * 2048,
+            "a blank 8 cm DVD+R accepts the complete RGBK output without a measured media requirement");
+        RejectShortDisc(WindowsImapiBurner.ReadDvdMediaCapacity(0x6, 0x2, 714_544, 713_935));
+
+        // A new measurement must not inherit the original preset's DVD-RW media ID.
+        UseProject(ProjectDocument.DvdFamily, new(rw.InnerRadiusMm, rw.OuterRadiusMm - .01, rw.TotalSectors,
+            rw.PitchLinear, rw.PitchQuadratic, rw.PitchCubic, rw.UsableSectors));
+        foreach (int mediaType in new[] { 0x7, 0xA }) // DVD+RW and DVD-RW
+        {
+            var used = Record(WindowsImapiBurner.ReadDvdMediaCapacity(mediaType, 0x1, 2_297_888, 0, requiresErase: true));
+            Require(used is { RequireBlankDvdR: false, RequiredDvdRwMediaId: null,
+                    OverwriteRewritableMedia: false, ConfirmDvdDataLoss: not null } && used.ContentLength == 2_297_888L * 2048,
+                "custom DVD RGBK retains the output length and requires separate confirmation for used DVD±RW media");
+        }
 
         var cd = presets.CdPresets.Single(p => p.Id == "verbatim-azo-43438");
         UseProject(ProjectDocument.CdFamily, new(cd.InnerRadiusMm, cd.OuterRadiusMm, cd.Sectors,
@@ -360,7 +382,18 @@ internal static class BurnJobDockTests
             typeof(ShellViewModel).GetProperty(nameof(ShellViewModel.CurrentProject))!.SetValue(shell, project);
             shell.IsProjectOpen = true;
             shell.Design.SetDiscFamily(project.Family);
+            shell.LivePreview.SetDiscType(project.Family, clearResult: true);
             ProjectSession.ApplyToState(project, shell.State);
+        }
+
+        void RejectShortDisc(OpticalMediaCapacity capacity)
+        {
+            OpticalBurnRequest previous = burner.Request;
+            confirmation = string.Empty;
+            burner.CapacityQuery = _ => Task.FromResult(capacity);
+            Wait(Start(shell.Burn));
+            Require(ReferenceEquals(previous, burner.Request) && confirmation.Length == 0,
+                "a one-sector shortage prevents confirmation and writing");
         }
 
         OpticalBurnRequest Record(OpticalMediaCapacity capacity)

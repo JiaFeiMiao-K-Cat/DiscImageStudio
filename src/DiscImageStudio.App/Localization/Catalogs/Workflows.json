@@ -306,13 +306,13 @@
     "cs": "Nastavení kompatibility čtení platí pouze pro standardní kresbu na DVD."
   },
   "DvdRgbk.ProjectRequired": {
-    "zh-CN": "请选择威宝 43533 / 43523、铼德 E 时代 DVD-R，或威宝 43284 / 43285 DVD-RW 的完整实测预设。",
-    "en": "Choose the full measured preset for Verbatim 43533 / 43523, Ritek E-series DVD-R, or Verbatim 43284 / 43285 DVD-RW.",
-    "zh-TW": "請選擇威寶 43533 / 43523、錸德 E 時代 DVD-R，或威寶 43284 / 43285 DVD-RW 的完整實測預設。",
-    "ja": "Verbatim 43533 / 43523、Ritek E シリーズ DVD-R、または Verbatim 43284 / 43285 DVD-RW の全容量の実測プリセットを選択してください。",
-    "tr": "Verbatim 43533 / 43523, Ritek E serisi DVD-R veya Verbatim 43284 / 43285 DVD-RW için tam ölçülmüş ön ayarı seçin.",
-    "es": "Selecciona el ajuste medido de capacidad completa para el DVD-R Verbatim 43533 / 43523, Ritek serie E o el DVD-RW Verbatim 43284 / 43285.",
-    "cs": "Vyberte úplnou naměřenou předvolbu pro DVD-R Verbatim 43533 / 43523, Ritek řady E nebo DVD-RW Verbatim 43284 / 43285."
+    "zh-CN": "请检查单层 DVD 工程的半径、轨距和容量。可用扇区数须为 16 的倍数。",
+    "en": "Check the radii, track pitch and capacity of the single-layer DVD project. The usable sector count must be a multiple of 16.",
+    "zh-TW": "請檢查單層 DVD 專案的半徑、軌距和容量。可用磁區數須為 16 的倍數。",
+    "ja": "単層 DVD プロジェクトの半径、トラックピッチ、容量を確認してください。使用可能なセクター数は 16 の倍数にしてください。",
+    "tr": "Tek katmanlı DVD projesinin yarıçaplarını, iz aralığını ve kapasitesini kontrol edin. Kullanılabilir sektör sayısı 16’nın katı olmalıdır.",
+    "es": "Comprueba los radios, el paso de pista y la capacidad del proyecto de DVD de una capa. La cantidad de sectores utilizables debe ser múltiplo de 16.",
+    "cs": "Zkontrolujte poloměry, rozteč stop a kapacitu projektu jednovrstvého DVD. Počet využitelných sektorů musí být násobkem 16."
   },
   "DvdRgbk.MediaRequired": {
     "zh-CN": "彩色刻录需要 {0:N0} 个扇区，当前 DVD 仅有 {1:N0} 个可写扇区。",

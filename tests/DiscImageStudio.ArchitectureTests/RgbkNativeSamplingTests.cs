@@ -28,6 +28,7 @@ internal static class RgbkNativeSamplingTests
         DvdRgbkStreamingGenerator.RenderPreview(first, preview, dvd, PreviewSide);
         // DVD aligns its first and last pixels, so x=18 and x=20 map to 313 and 348.
         CheckStripe(preview, "DVD", brightX: 18, darkX: 20);
+        CheckMiniDvd(first, preview);
 
         using var track = new MemoryStream();
         using var shiftedTrack = new MemoryStream();
@@ -54,6 +55,26 @@ internal static class RgbkNativeSamplingTests
                 throw new InvalidDataException("DVD RGBK hybrid drawing did not preserve physical addresses.");
         }
         Console.WriteLine("rgbk-native-sampling: passed (CD and DVD previews and one-pixel stripe shifts)");
+    }
+
+    private static void CheckMiniDvd(string source, string preview)
+    {
+        var mini = DiscPresetJsonStore.LoadBuiltIn().DvdPresets.Single(p => p.Id == "dvd-5-80mm");
+        var options = new DvdStreamingOptions(mini.TotalSectors, mini.InnerRadiusMm, mini.OuterRadiusMm,
+            UsableSectors: mini.UsableSectors);
+        DvdRgbkStreamingGenerator.RenderPreview(source, preview, options, PreviewSide);
+        CheckStripe(preview, "8 cm DVD", brightX: 18, darkX: 20);
+        // At x=50 the radius is 60% of the outer radius, inside the hole for this geometry.
+        var image = RasterCodec.LoadBgra32(preview);
+        if (image.Pixels[(PreviewSide / 2 * PreviewSide + 50) * 4 + 3] != 0)
+            throw new InvalidDataException("Mini DVD preview drew inside its inner radius.");
+
+        // Finish a short stream including an incomplete final chunk, without creating a full ISO.
+        var custom = options with { OuterRadiusMm = 37.995, PitchLinear = 0.00012, UsableSectors = 272 };
+        using var output = new MemoryStream();
+        var result = DvdRgbkStreamingGenerator.Generate(source, output, custom);
+        if (result.Sectors != 272 || result.BytesWritten != 272 * 2048 || output.Length != result.BytesWritten)
+            throw new InvalidDataException("Custom DVD RGBK output ignored the shortened writable region.");
     }
 
     private static string WriteStripes(string directory, int column)

@@ -442,7 +442,12 @@ public partial class ExportViewModel : ObservableObject
                 fillSectors = plan?.DrawingSectors ?? result.Sectors,
                 totalSectors = options.TotalSectors,
                 sectorBytes = 2048,
-                replayMedia = DvdRgbkStreamingGenerator.GetMediaKind(options) == DvdRgbkMediaKind.DvdR ? "dvd-r" : "dvd-rw",
+                replayMedia = DvdRgbkStreamingGenerator.GetMediaKind(options) switch
+                {
+                    DvdRgbkMediaKind.DvdR => "dvd-r",
+                    DvdRgbkMediaKind.DvdRw => "dvd-rw",
+                    _ => null,
+                },
                 filesAtOuterRing = plan?.FilesAtOuterRing ?? false,
                 iso = plan is null ? null : new
                 {
