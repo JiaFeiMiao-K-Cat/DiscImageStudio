@@ -119,6 +119,16 @@ public sealed record OpticalBurnRequest(
 {
     public bool EjectOnSuccess { get; init; }
 
+    /// <summary>Full medium capacity returned by preflight, independent of free
+    /// space, artwork geometry and requested write length.</summary>
+    public long? ExpectedMediaTotalSectors { get; init; }
+
+    internal void VerifyMediaTotalSectors(long? totalSectors)
+    {
+        if (ExpectedMediaTotalSectors is long expected && totalSectors != expected)
+            throw new InvalidOperationException("盘片总扇区数与预检不一致，请重新检查盘片。");
+    }
+
     // Requires DVD-RW and checks the media ID when the recorder can report it.
     public string? RequiredDvdRwMediaId { get; init; }
 
@@ -161,6 +171,9 @@ public sealed record OpticalBurnRequest(
                 nameof(ContentLength),
                 $"Stream length must be a positive multiple of {sectorBytes} bytes.");
         }
+
+        if (ExpectedMediaTotalSectors is <= 0)
+            throw new ArgumentOutOfRangeException(nameof(ExpectedMediaTotalSectors));
 
         if (RequiredDvdRwMediaId is not null
             && (MediaKind != OpticalBurnMediaKind.DvdData || string.IsNullOrWhiteSpace(RequiredDvdRwMediaId)))

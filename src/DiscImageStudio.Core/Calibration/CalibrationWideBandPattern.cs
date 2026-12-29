@@ -31,12 +31,13 @@ public static class CalibrationWideBandPattern
     public static bool Supports(CalibrationParameters parameters)
     {
         if (parameters.Kind == CalibrationDiscKind.Cd)
-            return CalibrationClockRulerPattern.Supports(parameters)
-                // A 70–85 minute CD count paired with mini radii is a stale full-size setup.
-                || (parameters.OuterRadiusMm <= DiscPhysicalSize.MiniRadiusMm
-                    && parameters.InnerRadiusMm >= DiscPhysicalSize.HoleRadiusMm
-                    && parameters.LinearDensity == 1200 && parameters.Sectors is > 0 and < 315_000
-                    && parameters.OutputSectors > CompactBands[^1].UnitRange(parameters.Sectors).EndExclusive);
+        {
+            bool mini = parameters.OuterRadiusMm <= DiscPhysicalSize.MiniRadiusMm
+                && parameters.InnerRadiusMm >= DiscPhysicalSize.HoleRadiusMm
+                && parameters.LinearDensity == 1200 && parameters.Sectors is > 0 and < 315_000;
+            return (mini || CalibrationClockRulerPattern.Supports(parameters))
+                && parameters.OutputSectors >= 23 && parameters.OutputSectors >= .30 * parameters.Sectors;
+        }
         if (parameters.Kind is not (CalibrationDiscKind.Dvd or CalibrationDiscKind.BluRay)
             || parameters.Sectors <= 0 || parameters.Sectors > uint.MaxValue || parameters.OuterRadiusMm > 60)
             return false;
@@ -63,13 +64,8 @@ public static class CalibrationWideBandPattern
         }).ToArray());
     }
 
-    internal static IReadOnlyList<CalibrationAddressBand> ForVersion(int schemaVersion) => schemaVersion switch
-    {
-        11 => Bands,
-        12 or 13 => AlternatingBands,
-        17 => CompactBands,
-        _ => throw new ArgumentOutOfRangeException(nameof(schemaVersion)),
-    };
+    internal static IReadOnlyList<CalibrationAddressBand> ForTarget(CalibrationTarget target) =>
+        target.SchemaVersion == 11 ? Bands : target.HasCompactAngleSweep ? CompactBands : AlternatingBands;
 
     // A shortened write limit or calibrated narrower annulus may leave too little
     // space for the pilots. Keep all six measurable edges in that case.
@@ -95,10 +91,7 @@ public static class CalibrationWideBandPattern
         if (!Supports(p) || p.InnerRadiusMm < 7.5 || p.OuterRadiusMm > 60 || p.OuterRadiusMm <= p.InnerRadiusMm)
             return false;
         double q0 = p.DrawingStartSector / (double)p.Sectors;
-        // CD bands have fixed full-track addresses. Preserve the original v13
-        // qualification even for archived targets with a shorter output limit.
-        double qLength = p.Kind == CalibrationDiscKind.Cd && p.OuterRadiusMm <= DiscPhysicalSize.MiniRadiusMm
-            ? 1 : p.EffectiveDrawingEndSectorExclusive / (double)p.Sectors - q0;
+        double qLength = p.EffectiveDrawingEndSectorExclusive / (double)p.Sectors - q0;
         // Bound the radial guard strips, the space for the optical lobe, and the number
         // of carrier cycles. CD/DVD/BD recordable presets lie comfortably inside this range.
         double r2 = p.InnerRadiusMm * p.InnerRadiusMm;

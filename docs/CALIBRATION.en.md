@@ -51,7 +51,16 @@ CD-R/RW sector counts come from the pregroove lead-in address; single-layer reco
 
 ## Coarse Calibration: Estimate the Radii with Wide Bands and Angle Markers
 
-The three wide bands occupy 3.5%–17%, 30.5%–51%, and 70.5%–95.5% of the drawing-area addresses, respectively, and each band contains angle markers. First measure the band edges; the program then reads the stripes inside the bands to further correct the radius estimate.
+**Read the disc before creating a coarse target.** Total sectors determine track geometry. Writable sectors determine the target span. New CD targets place bands within the usable byte range. DVD and BD use the drawable sectors or whole clusters. Existing CD records retain their original full-track addresses. Reading a disc leaves existing targets unchanged. If the disc cannot hold a saved target, writing stops to protect the last edge. Read the capacity again, create a fresh target and save its record.
+
+| Coarse angle target | First band | Second band | Third band |
+|---|---|---|---|
+| 8 cm compact | 2.5%–25.5% | 31%–58% | 65%–95.5% |
+| 12 cm standard | 3.5%–17% | 30.5%–51% | 70.5%–95.5% |
+
+All percentages refer to drawable addresses. Mark the edges first. The program then reads the stripes inside the bands to refine the radii. The plain three-band fallback for a narrower drawing area uses the standard fractions.
+
+Calibration and artwork burns check disc diameter. BD uses the verified physical diameter. CD and DVD use the total capacity reported by the drive to recognize common sizes. Free space and project output length do not determine size. If total capacity changes between preflight and locking, the write is stopped.
 
 <img src="images/verbatim-azo-20261104/01-coarse-points.png" alt="Actual coarse-calibration points: six edges of three wide bands marked along one radius on a rectified photo" width="800">
 

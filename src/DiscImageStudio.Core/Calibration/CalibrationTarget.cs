@@ -187,7 +187,7 @@ public sealed record CalibrationCell(
 
 public sealed class CalibrationTarget
 {
-    public const int CurrentSchemaVersion = 17;
+    public const int CurrentSchemaVersion = 18;
     public const double SingleRadialLineWidthMm = 6;
     private readonly CalibrationAngularPattern? _angularPattern;
     private readonly Dictionary<string, CalibrationCell> _byId;
@@ -210,7 +210,7 @@ public sealed class CalibrationTarget
         Cells = Array.AsReadOnly(cells?.ToArray() ?? throw new ArgumentNullException(nameof(cells)));
         Validate();
         _generatedGeometry = new(ParametersForGeometry(Parameters));
-        WideAddressBands = HasWideAddressBands ? CalibrationWideBandPattern.ForVersion(SchemaVersion) : [];
+        WideAddressBands = HasWideAddressBands ? CalibrationWideBandPattern.ForTarget(this) : [];
         WideBandSectorRanges = HasWideAddressBands && Parameters.Kind != CalibrationDiscKind.Cd
             ? CalibrationWideBandPattern.SectorRanges(Parameters, WideAddressBands) : [];
         AngleSweepStations = HasAngleSweep ? CalibrationAngleSweepStation.Create(this, _generatedGeometry) : [];
@@ -324,7 +324,19 @@ public sealed class CalibrationTarget
         || (SchemaVersion is 12 or 13 && Parameters.Kind != CalibrationDiscKind.Cd)
         || physicalRadiusMm == DiscPhysicalSize.RadiusMm(Parameters.OuterRadiusMm);
 
-    internal bool HasCompactAngleSweep => SchemaVersion == 17;
+    internal bool HasCompactAngleSweep => SchemaVersion == 17
+        || (SchemaVersion == 18 && HasAngleSweep && Parameters.OuterRadiusMm <= DiscPhysicalSize.MiniRadiusMm);
+
+    // Earlier CD records addressed the entire track, even when the output was shorter.
+    // Never reinterpret an existing photograph using a different set of addresses.
+    [JsonIgnore]
+    public long CdBandSectors => SchemaVersion == 18 ? Parameters.OutputSectors : Parameters.Sectors;
+
+    [JsonIgnore]
+    public bool HasCompleteWideBands => !HasWideAddressBands || (Parameters.Kind == CalibrationDiscKind.Cd
+        ? Parameters.OutputSectors > WideAddressBands[^1].UnitRange(CdBandSectors).EndExclusive
+        : Parameters.OutputSectors >= WideBandSectorRanges[^1].EndExclusive
+            + (Parameters.Kind == CalibrationDiscKind.BluRay ? CalibrationParameters.BluRaySectorsPerCluster : 1));
 
     [JsonIgnore]
     public bool HasAngleSweep => Artwork == CalibrationArtwork.AngleSweepBands;
@@ -345,7 +357,8 @@ public sealed class CalibrationTarget
         if (Parameters.Kind == CalibrationDiscKind.Cd)
         {
             var band = WideAddressBands[bandIndex];
-            return (band.StartProgress, band.EndProgress);
+            double fraction = CdBandSectors / (double)Parameters.Sectors;
+            return (band.StartProgress * fraction, band.EndProgress * fraction);
         }
         var range = WideBandSectorRanges[bandIndex];
         return (range.Start / (double)Parameters.Sectors, range.EndExclusive / (double)Parameters.Sectors);
@@ -441,6 +454,8 @@ public sealed class CalibrationTarget
         {
             CalibrationArtwork.ClockRuler => 8,
             CalibrationArtwork.RadialArcDashes => 10,
+            CalibrationArtwork.WideAddressBands or CalibrationArtwork.AngleSweepBands
+                when parameters.Kind == CalibrationDiscKind.Cd && parameters.OutputSectors < parameters.Sectors => 18,
             CalibrationArtwork.WideAddressBands => 12,
             CalibrationArtwork.AngleSweepBands => parameters.OuterRadiusMm <= DiscPhysicalSize.MiniRadiusMm ? 17 : 13,
             CalibrationArtwork.ReferenceCross or CalibrationArtwork.SingleRadialLine => 14,
@@ -448,13 +463,6 @@ public sealed class CalibrationTarget
             CalibrationArtwork.WavyBoundary => 16,
             _ => 7,
         };
-        // CD coarse bands keep their frozen full-track byte addresses. A new
-        // target needs the last edge and at least one complete light sector after
-        // it; loading an existing target must retain its original address map.
-        if (parameters.Kind == CalibrationDiscKind.Cd && version is 12 or 13 or 17
-            && parameters.OutputSectors <= CalibrationWideBandPattern.ForVersion(version)[^1]
-                .UnitRange(parameters.Sectors).EndExclusive)
-            throw new ArgumentException("CD 粗标的可用扇区数不足以包含最外侧固定地址边界及其后的留白。请增加可用扇区数，或使用边界标定。");
         return new(version, Guid.NewGuid().ToString("N"), parameters, options,
             BuildCells(parameters), artwork,
             parameters.Kind == CalibrationDiscKind.Dvd && parameters.DvdReadCompatibility
@@ -468,8 +476,10 @@ public sealed class CalibrationTarget
         if (!Enum.IsDefined(Artwork) || (SchemaVersion == 6 && Artwork != default)
             || ((SchemaVersion == 8) != HasClockRuler)
             || ((SchemaVersion is 9 or 10) != HasRadialArcDashes)
-            || ((SchemaVersion is 11 or 12) != (Artwork == CalibrationArtwork.WideAddressBands))
-            || ((SchemaVersion is 13 or 17) != HasAngleSweep)
+            || ((SchemaVersion is 11 or 12 or 13 or 17 or 18) != HasWideAddressBands)
+            || (SchemaVersion is 11 or 12 && HasAngleSweep)
+            || (SchemaVersion is 13 or 17 && !HasAngleSweep)
+            || (SchemaVersion == 18 && Parameters.Kind != CalibrationDiscKind.Cd)
             || ((SchemaVersion == 14) != (Artwork is CalibrationArtwork.ReferenceCross or CalibrationArtwork.SingleRadialLine))
             || ((SchemaVersion == 15) != HasHalfDisc)
             || ((SchemaVersion == 16) != HasWavyBoundary))
@@ -485,11 +495,17 @@ public sealed class CalibrationTarget
         if (HasWideAddressBands && (SchemaVersion == 11 || SchemaVersion == 13 && Parameters.Kind == CalibrationDiscKind.Cd)
             && !CalibrationClockRulerPattern.Supports(Parameters))
             throw new ArgumentException("宽带粗标靶需要 70–85 分钟、1200 mm/s 的标准 12 cm CD。");
-        if (SchemaVersion == 12 && !CalibrationWideBandPattern.Supports(Parameters))
+        // Legacy CD bands were validated on the full geometry. Keep truncated
+        // records readable for analysis while refusing to write incomplete bands.
+        var bandArea = SchemaVersion is 12 or 17 && Parameters.Kind == CalibrationDiscKind.Cd
+            ? Parameters with { UsableSectors = null } : Parameters;
+        if (SchemaVersion == 18 && !CalibrationWideBandPattern.Supports(bandArea))
+            throw new ArgumentException("CD 粗标的可用扇区数不足，无法分辨六个交界。请增加可用扇区数，或使用边界标定。");
+        if (SchemaVersion == 12 && !CalibrationWideBandPattern.Supports(bandArea))
             throw new ArgumentException(Parameters.Kind == CalibrationDiscKind.Cd
                 ? "宽带粗标靶需要 1200 mm/s 的 8 cm CD 或 70–85 分钟的 12 cm CD。"
                 : "宽带粗标靶需要完整的 DVD 扇区块或蓝光簇，且绘图区须足以分辨六个交界并估算全盘半径。");
-        if (HasAngleSweep && !CalibrationWideBandPattern.SupportsAngleSweep(Parameters, HasCompactAngleSweep))
+        if (HasAngleSweep && !CalibrationWideBandPattern.SupportsAngleSweep(bandArea, HasCompactAngleSweep))
             throw new ArgumentException("当前盘型、容量或绘图区不适用角度粗标。");
         Options.Validate();
         if (Cells.Count > 20_000 || Cells.Any(cell => cell is null))

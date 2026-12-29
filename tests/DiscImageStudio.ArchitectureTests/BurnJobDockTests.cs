@@ -27,7 +27,7 @@ internal static class BurnJobDockTests
         thread.Start();
         thread.Join();
         if (error is not null) ExceptionDispatchInfo.Capture(error).Throw();
-        Console.WriteLine("burn-job-dock: passed (standalone telemetry, navigation, cancellation, failure, output isolation, late callbacks, artwork preparation, CD/DVD color capacity and CD-RW erase confirmation; no device access)");
+        Console.WriteLine("burn-job-dock: passed (standalone telemetry, navigation, cancellation, failure, output isolation, late callbacks, artwork preparation, CD/DVD color capacity, 8/12 cm artwork checks and CD-RW erase confirmation; no device access)");
     }
 
     private static void RunOnSta()
@@ -321,7 +321,7 @@ internal static class BurnJobDockTests
                 && request.ContentLength == 2_297_888L * 2048,
                 "all DVD-R capacity reports in #452 preserve the geometry and fixed RGBK payload");
         }
-        RejectShortDisc(new(2_298_496, 2_297_887));
+        RejectDisc(new(2_298_496, 2_297_887));
 
         var rw = presets.DvdPresets.Single(p => p.Id == "verbatim-dvd-rw-43284-43285");
         UseProject(ProjectDocument.DvdFamily, new(rw.InnerRadiusMm, rw.OuterRadiusMm, rw.TotalSectors,
@@ -344,7 +344,7 @@ internal static class BurnJobDockTests
         Require(blank is { MediaKind: OpticalBurnMediaKind.DvdData, RequireBlankDvdR: false, RequiredDvdRwMediaId: null,
                 OverwriteRewritableMedia: false, ConfirmDvdDataLoss: null } && blank.ContentLength == 713_936L * 2048,
             "a blank 8 cm DVD+R accepts the complete RGBK output without a measured media requirement");
-        RejectShortDisc(WindowsImapiBurner.ReadDvdMediaCapacity(0x6, 0x2, 714_544, 713_935));
+        RejectDisc(WindowsImapiBurner.ReadDvdMediaCapacity(0x6, 0x2, 714_544, 713_935));
 
         // A new measurement must not inherit the original preset's DVD-RW media ID.
         UseProject(ProjectDocument.DvdFamily, new(rw.InnerRadiusMm, rw.OuterRadiusMm - .01, rw.TotalSectors,
@@ -372,12 +372,32 @@ internal static class BurnJobDockTests
                 "the confirmation reports the capacity difference and warns of cropping only for shortened artwork");
         }
 
-        void UseProject(string family, ProjectGeometry geometry)
+        foreach (var sample in BurnDiameterCase.All())
+        foreach (bool color in new[] { false, true })
+        {
+            // A partial write on a 12 cm disc can fit on a mini disc. Reject that
+            // mismatch by diameter even when the RGBK capacity check would pass.
+            ProjectGeometry geometry = sample.Mini ? sample.Geometry
+                : sample.Geometry with { UsableSectors = 65_536 };
+            UseProject(sample.Family, geometry, color);
+            string context = sample.Name + (color ? " color" : " monochrome");
+            Require((shell.Burn.IsCdRgbk || shell.Burn.IsDvdRgbk || shell.Burn.UseBluRayDiffraction) == color,
+                context + " uses the selected drawing mode");
+            RejectDisc(sample.WrongSize, context + " wrong-size disc rejected before confirmation");
+            var accepted = Record(sample.MatchingSize);
+            Require(accepted.MediaKind == sample.Kind && accepted.ContentLength == geometry.UsableSectors * sample.SectorBytes
+                && accepted.ExpectedMediaTotalSectors == sample.MatchingSize.TotalSectors,
+                context + " same-size disc preserves the requested length");
+        }
+
+        void UseProject(string family, ProjectGeometry geometry, bool color = true)
         {
             bool cdProject = family == ProjectDocument.CdFamily;
             ProjectDocument project = new(ProjectJsonStore.CurrentSchemaVersion, "RGBK", family, geometry, [],
                 new(Path.Combine(directory, cdProject ? "color.wav" : "color.iso"), cdProject, "", "RGBK", cdProject,
-                    DvdUseRgbk: !cdProject, CdUseRgbk: cdProject), null, null, DateTimeOffset.UnixEpoch, DateTimeOffset.UnixEpoch);
+                    DvdUseRgbk: color && family == ProjectDocument.DvdFamily, CdUseRgbk: color && cdProject),
+                null, null, DateTimeOffset.UnixEpoch, DateTimeOffset.UnixEpoch,
+                BluRay: family == ProjectDocument.BluRayFamily ? new(UseDiffraction: color) : null);
             // Keep the existing tiny artwork and avoid adding the fixture to recent projects.
             typeof(ShellViewModel).GetProperty(nameof(ShellViewModel.CurrentProject))!.SetValue(shell, project);
             shell.IsProjectOpen = true;
@@ -386,14 +406,13 @@ internal static class BurnJobDockTests
             ProjectSession.ApplyToState(project, shell.State);
         }
 
-        void RejectShortDisc(OpticalMediaCapacity capacity)
+        void RejectDisc(OpticalMediaCapacity capacity, string reason = "a one-sector shortage prevents confirmation and writing")
         {
             OpticalBurnRequest previous = burner.Request;
             confirmation = string.Empty;
             burner.CapacityQuery = _ => Task.FromResult(capacity);
             Wait(Start(shell.Burn));
-            Require(ReferenceEquals(previous, burner.Request) && confirmation.Length == 0,
-                "a one-sector shortage prevents confirmation and writing");
+            Require(ReferenceEquals(previous, burner.Request) && confirmation.Length == 0, reason);
         }
 
         OpticalBurnRequest Record(OpticalMediaCapacity capacity)
@@ -403,7 +422,7 @@ internal static class BurnJobDockTests
             burner.CapacityQuery = _ => Task.FromResult(capacity);
             burner.WriteStarted = burner.Succeed;
             Wait(Start(shell.Burn));
-            Require(!ReferenceEquals(previous, burner.Request) && shell.JobHasResult, "the memory recorder accepted the color request");
+            Require(!ReferenceEquals(previous, burner.Request) && shell.JobHasResult, "the memory recorder accepted the artwork request");
             Require(ProjectSession.CaptureGeometry(shell.CurrentProject!, shell.State) == shell.CurrentProject!.Geometry,
                 "the loaded medium does not change project geometry or its saved output limit");
             return burner.Request;

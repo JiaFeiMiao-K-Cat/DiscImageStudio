@@ -71,13 +71,13 @@
     "es": "Los sectores utilizables de la calibración deben ser positivos, no superar el total de sectores y cumplir la alineación de escritura del medio.",
     "cs": "Využitelné sektory kalibrace musí být kladné, nesmí překročit celkový počet sektorů a musí odpovídat zarovnání zápisu média."
   },
-  "CD 粗标的可用扇区数不足以包含最外侧固定地址边界及其后的留白。请增加可用扇区数，或使用边界标定。": {
-    "zh-CN": "CD 粗标的可用扇区数不足以包含最外侧固定地址边界及其后的留白。请增加可用扇区数，或使用边界标定。",
-    "en": "The usable CD capacity does not cover the outermost fixed-address calibration edge and the light area after it. Increase usable sectors or use boundary calibration.",
-    "zh-TW": "CD 粗校準的可用磁區數不足以包含最外側固定位址邊界及其後的留白。請增加可用磁區數，或使用邊界校準。",
-    "ja": "CD の概略校正では、使用可能なセクター数が最外周の固定アドレス境界とその後ろの余白を覆うのに足りません。使用可能なセクター数を増やすか、境界校正を使用してください。",
-    "tr": "CD kaba kalibrasyonunda kullanılabilir sektör sayısı, en dıştaki sabit adres sınırını ve ardından gelen boş alanı kapsamaya yetmiyor. Kullanılabilir sektör sayısını artırın veya sınır kalibrasyonunu kullanın.",
-    "es": "La capacidad utilizable del CD no cubre el borde de calibración de dirección fija más externo ni la zona clara posterior. Aumente los sectores utilizables o use la calibración por límites.",
-    "cs": "Využitelná kapacita CD nepokrývá nejvzdálenější hranici kalibrace s pevnou adresou ani světlou oblast za ní. Zvyšte počet využitelných sektorů nebo použijte kalibraci podle hranic."
+  "CD 粗标的可用扇区数不足，无法分辨六个交界。请增加可用扇区数，或使用边界标定。": {
+    "zh-CN": "CD 粗标的可用扇区数不足，无法分辨六个交界。请增加可用扇区数，或使用边界标定。",
+    "en": "Too few writable CD sectors to distinguish all six edges. Increase the usable sector count or use boundary calibration.",
+    "zh-TW": "CD 粗標定的可用磁區數不足，無法分辨六個交界。請增加可用磁區數，或使用邊界標定。",
+    "ja": "CD の書き込み可能なセクターが少なく、6 つの境界を識別できません。使用可能なセクター数を増やすか、境界校正を使用してください。",
+    "tr": "CD üzerindeki yazılabilir sektörler altı kenarı ayırt etmeye yetmiyor. Kullanılabilir sektör sayısını artırın veya sınır kalibrasyonunu kullanın.",
+    "es": "No hay suficientes sectores grabables en el CD para distinguir los seis bordes. Aumenta el número de sectores utilizables o usa la calibración por límites.",
+    "cs": "Zapisovatelné sektory CD nestačí k rozlišení všech šesti hran. Zvyšte počet dostupných sektorů nebo použijte kalibraci podle hranic."
   }
 }

@@ -4,6 +4,7 @@
 
 ### 中文
 
+- 黑白、彩色及标定刻录会拦截可识别的 8 cm 与 12 cm 盘径错配，锁盘后复核总扇区数。CD 新粗标靶按可用范围安排宽带，旧记录保留原地址。盘片放不下已生成的粗标靶时停止写入。
 - 8 cm CD、单层 DVD 和单层 BD 可使用紧凑的角度粗标靶。照片矫正、设计画布、影调和盘面预览按 40 mm 实体半径显示，保留原始导出图的绘图区。新增小盘 CD、BD 预设，蓝光直刻会检查盘径和实际物理布局。
 
 - CD 彩色绘图统一将图案起点后移 111 帧，与交织标定音轨对齐。威宝 43438 和 43480 保持原有位置，其他工程重新导出或刻录时生效，音轨长度不变。
@@ -28,6 +29,7 @@
 
 ### English
 
+- Monochrome, color and calibration burns reject detected 8 cm and 12 cm diameter mismatches and recheck capacity under the tray lock. New CD coarse targets use the writable span. Saved targets retain their address maps and cannot be truncated during direct writing.
 - Added compact coarse calibration for 8 cm CDs and single-layer DVDs and BDs. Photo rectification, design, tone and disc previews use the 40 mm physical radius. Exported artwork keeps its original extent. New mini CD and BD presets complement the mini DVD preset. Direct BD writing checks disc size and physical layout.
 
 - CD color artwork now starts 111 frames later on previously uncompensated presets and custom projects to align with interleaved calibration tracks. Verbatim 43438 and 43480 retain their existing placement. Track length stays unchanged.

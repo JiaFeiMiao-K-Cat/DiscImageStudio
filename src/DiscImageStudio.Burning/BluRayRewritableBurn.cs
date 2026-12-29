@@ -31,6 +31,7 @@ internal static class BluRayRewritableBurn
     {
         cancellationToken.ThrowIfCancellationRequested();
         BluRayRewritableMedia media = session.ReadRewritableMedia();
+        request.VerifyMediaTotalSectors(media.DataZone.Sectors);
         if ((request.BluRayPhysicalRadiusMm ?? 60) != media.DataZone.RadiusMm)
             throw new InvalidOperationException("BD-RE 盘片直径与预检不一致，请重新检查盘片。");
         BluRayRewritablePreparation preparation = GetPreparation(media);

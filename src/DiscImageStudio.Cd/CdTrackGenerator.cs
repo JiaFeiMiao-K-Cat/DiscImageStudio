@@ -244,7 +244,10 @@ public static class CdTrackGenerator
 
     private static Func<long, byte> WideBandSampler(CalibrationTarget target, long totalBytes)
     {
-        var ranges = target.WideAddressBands.Select(band => band.ByteRange(totalBytes)).ToArray();
+        // Band fractions use the target's frozen recording span. Angle switches
+        // are already in full-track progress, so scale them by the complete geometry.
+        long bandBytes = checked(target.CdBandSectors * CdDiscParameters.BytesPerSector);
+        var ranges = target.WideAddressBands.Select(band => band.ByteRange(bandBytes)).ToArray();
         var changes = target.HasAngleSweep ? new CalibrationAngleSweepSampler(target).Switches
             .Select(s => (Position: (long)Math.Ceiling(s.Progress * totalBytes), s.Luminance)).ToArray() : [];
         // One cursor per job. GenerateSamplesToStream visits every logical byte in order.

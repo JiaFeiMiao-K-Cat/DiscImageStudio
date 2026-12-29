@@ -51,8 +51,8 @@ internal static class MiniDiscWorkflowTests
                 "BD command line geometry matches the editor");
             var mini = new OpticalMediaCapacity(bd.TotalSectors, bd.OutputSectors) { BluRayPhysicalRadiusMm = 40 };
             var standard = new OpticalMediaCapacity(12_219_392, 12_219_392) { BluRayPhysicalRadiusMm = 60 };
-            Require(StreamBurnCapacity.CheckBluRaySize(37.98, mini) == 40
-                && StreamBurnCapacity.CheckBluRaySize(58, standard) == 60, "matching BD sizes");
+            Require(StreamBurnCapacity.CheckDiscSize(OpticalBurnMediaKind.BluRayData, 37.98, mini) == 40
+                && StreamBurnCapacity.CheckDiscSize(OpticalBurnMediaKind.BluRayData, 58, standard) == 60, "matching BD sizes");
             Reject(58, mini);
             Reject(38, standard);
         }
@@ -62,7 +62,7 @@ internal static class MiniDiscWorkflowTests
 
     private static void Reject(double radius, OpticalMediaCapacity capacity)
     {
-        try { StreamBurnCapacity.CheckBluRaySize(radius, capacity); }
+        try { StreamBurnCapacity.CheckDiscSize(OpticalBurnMediaKind.BluRayData, radius, capacity); }
         catch (ArgumentException) { return; }
         throw new InvalidOperationException("Mismatched BD size accepted.");
     }

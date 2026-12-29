@@ -23,11 +23,11 @@ public partial class CalibrationViewModel
         CalibrationStage.SingleLine => _target?.HasSingleRadialLine == true || HasBoundarySegments,
         CalibrationStage.Fine => _target is { HasCrossArms: true, HasSingleRadialLine: false, HasBoundaryPattern: false },
         // Old combination targets could be used both for ring measurements and cross fitting.
-        _ => _target is { HasAngleSweep: true } or { SchemaVersion: <= 12 },
+        _ => _target is { HasWideAddressBands: true } or { SchemaVersion: <= 12 },
     };
     public bool NeedsStageTarget => _target is not null && !TargetMatchesStage;
     private bool CanUseStageTarget() => CanUseTarget() && TargetMatchesStage
-        && (!IsCoarseMode || _target!.HasAngleSweep || (_target.SchemaVersion == 12
+        && (!IsCoarseMode || _target!.HasAngleSweep || (_target.SchemaVersion is 12 or 18
             && CalibrationWideBandPattern.CoarseArtwork(_target.Parameters) == CalibrationArtwork.WideAddressBands));
 
     public string TraceMarkingHint => (_target?.HasWavyBoundary == true ? L.T("WavyBoundary.Trace") + Environment.NewLine : string.Empty)

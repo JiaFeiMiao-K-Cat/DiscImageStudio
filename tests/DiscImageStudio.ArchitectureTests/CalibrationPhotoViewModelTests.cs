@@ -298,7 +298,7 @@ internal static class CalibrationPhotoViewModelTests
         model.SelectCoarseModeCommand.Execute(null);
         model.CreateTargetCommand.Execute(null);
         Require(model.Target?.HasAngleSweep == true && !model.HasClockTarget,
-            "creating a coarse target after a legacy clock session always generates v13");
+            "creating a coarse target after a legacy clock session generates a new angle target");
         Invoke(model, "OnWindowClosed");
     }
 
@@ -358,7 +358,7 @@ internal static class CalibrationPhotoViewModelTests
         var model = CreateModel(state);
         model.CreateTargetCommand.Execute(null);
         var target = model.Target!;
-        Require(target.SchemaVersion == 13 && model.HasWideBandTarget && model.IsBandRayMode && !model.IsDragRingMode
+        Require(target.SchemaVersion == 18 && model.HasWideBandTarget && model.IsBandRayMode && !model.IsDragRingMode
             && model.IsPhotoStep && model.RingChoices.Select(c => c.Index).SequenceEqual(new[] { 0, 3, 1, 4, 2, 5 }),
             "a new standard CD offers all six physical boundaries in order and defaults to radial clicks");
         var photo = CalibrationSessionJson.Load(Path.Combine(directory, "clock.calibration.json")).Photo!
@@ -498,7 +498,7 @@ internal static class CalibrationPhotoViewModelTests
         Require(model.CreateTargetCommand.CanExecute(null), family + " supports angular coarse calibration");
         model.CreateTargetCommand.Execute(null);
         var target = model.Target ?? throw new InvalidOperationException(model.LastStatusMessage);
-        Require(target.HasAngleSweep && target.SchemaVersion == (physicalRadius == 40 ? 17 : 13)
+        Require(target.HasAngleSweep && target.SchemaVersion == (family == "CD" ? 18 : physicalRadius == 40 ? 17 : 13)
             && model.CanvasOuterRadiusMm == physicalRadius && model.SelectedPhysicalDiscSize.OuterRadiusMm == physicalRadius
             && model.GenerateImageCommand.CanExecute(null) && model.StreamBurnCommand.CanExecute(null),
             family + " prepares a writable angular target at the correct physical size");
@@ -514,7 +514,9 @@ internal static class CalibrationPhotoViewModelTests
         {
             var band = target.WideAddressBands[id % 3];
             double q = id < 3 ? band.StartProgress : band.EndProgress;
-            if (target.Parameters.Kind != CalibrationDiscKind.Cd)
+            if (target.Parameters.Kind == CalibrationDiscKind.Cd)
+                q *= target.Parameters.OutputSectors / (double)target.Parameters.Sectors;
+            else
             {
                 var range = target.WideBandSectorRanges[id % 3];
                 q = (id < 3 ? range.Start : range.EndExclusive) / (double)target.Parameters.Sectors;

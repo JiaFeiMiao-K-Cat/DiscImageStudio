@@ -23,7 +23,7 @@ internal static class CalibrationBurnSourceTests
         thread.Start();
         thread.Join();
         if (error is not null) ExceptionDispatchInfo.Capture(error).Throw();
-        Console.WriteLine("calibration-burn-source: passed (CD/DVD/BD labels, saved BD parameters, speed routing, confirmation and memory-only burn request)");
+        Console.WriteLine("calibration-burn-source: passed (CD/DVD/BD labels, saved BD parameters, speed routing, 8/12 cm checks and memory-only burn request)");
     }
 
     private static void RunOnSta()
@@ -148,6 +148,49 @@ internal static class CalibrationBurnSourceTests
             Require(burn.SourceDetails.Contains("标准 3T/6T", StringComparison.Ordinal)
                 && burn.SourceDetails.Contains("绘图 LBA 0–95", StringComparison.Ordinal),
                 "a new BD target updates its polarity and range");
+
+            foreach (var sample in BurnDiameterCase.All())
+            {
+                shell.Calibration.SelectedDiscType = sample.Family.ToUpperInvariant();
+                shell.Calibration.SelectCoarseModeCommand.Execute(null);
+                var geometry = sample.Geometry;
+                state.CdInnerRadius = state.DvdInnerRadius = state.BdInnerRadius =
+                    geometry.InnerRadiusMm.ToString(CultureInfo.InvariantCulture);
+                state.CdOuterRadius = state.DvdOuterRadius = state.BdOuterRadius =
+                    geometry.OuterRadiusMm.ToString(CultureInfo.InvariantCulture);
+                state.CdSectors = state.DvdTotalSectors = state.BdTotalSectors =
+                    geometry.Sectors.ToString(CultureInfo.InvariantCulture);
+                state.CdUsableSectors = state.DvdUsableSectors = state.BdUsableSectors =
+                    geometry.UsableSectors!.Value.ToString(CultureInfo.InvariantCulture);
+                shell.Calibration.CreateTargetCommand.Execute(null);
+                var target = shell.Calibration.Target!;
+                Require(target.HasAngleSweep && target.Parameters.Sectors == geometry.Sectors,
+                    sample.Name + " coarse target created");
+                shell.Calibration.SaveSessionTo(Path.Combine(directory, target.Id + ".calibration.json"));
+
+                // The frozen source controls the size, even if the setup was edited since.
+                state.CdOuterRadius = state.DvdOuterRadius = state.BdOuterRadius = sample.Mini ? "58" : "38";
+                OpticalBurnRequest? previous = burner.Request;
+                confirmation = null;
+                burner.Capacity = sample.WrongSize;
+                burn.ConfirmChecked = true;
+                burn.StartBurnCommand.ExecuteAsync(null).GetAwaiter().GetResult();
+                Require(confirmation is null && ReferenceEquals(previous, burner.Request),
+                    sample.Name + " wrong-size disc rejected before calibration confirmation");
+                burner.Capacity = sample.MatchingSize with { WritableSectors = geometry.UsableSectors!.Value - 1 };
+                burn.ConfirmChecked = true;
+                burn.StartBurnCommand.ExecuteAsync(null).GetAwaiter().GetResult();
+                Require(confirmation is null && ReferenceEquals(previous, burner.Request),
+                    sample.Name + " cannot truncate a frozen target when the drive reports a shorter write range");
+                burner.Capacity = sample.MatchingSize;
+                burn.ConfirmChecked = true;
+                burn.StartBurnCommand.ExecuteAsync(null).GetAwaiter().GetResult();
+                Require(confirmation is not null && !ReferenceEquals(previous, burner.Request)
+                    && burner.Request?.MediaKind == sample.Kind
+                    && burner.Request.ExpectedMediaTotalSectors == sample.MatchingSize.TotalSectors
+                    && burner.Request.ContentLength == geometry.UsableSectors * sample.SectorBytes,
+                    sample.Name + " same-size disc accepts the frozen calibration range");
+            }
         }
         finally
         {
@@ -194,6 +237,7 @@ internal static class CalibrationBurnSourceTests
     private sealed class RecordingBurner : IOpticalDiscBurner
     {
         internal List<OpticalBurnMediaKind> SpeedQueries { get; } = [];
+        internal OpticalMediaCapacity Capacity { get; set; } = new(96, 96);
         internal OpticalBurnRequest? Request { get; private set; }
 
         public Task<IReadOnlyList<OpticalBurnDevice>> GetDevicesAsync(CancellationToken cancellationToken = default)
@@ -203,7 +247,7 @@ internal static class CalibrationBurnSourceTests
             CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
         public Task<OpticalMediaCapacity> GetMediaCapacityAsync(string deviceId, OpticalBurnMediaKind mediaKind,
-            CancellationToken cancellationToken = default) => Task.FromResult(new OpticalMediaCapacity(96, 96));
+            CancellationToken cancellationToken = default) => Task.FromResult(Capacity);
 
         public Task<IReadOnlyList<OpticalWriteSpeed>> GetSupportedWriteSpeedsAsync(string deviceId,
             OpticalBurnMediaKind mediaKind, CancellationToken cancellationToken = default)
@@ -221,5 +265,39 @@ internal static class CalibrationBurnSourceTests
             return Task.FromResult(new OpticalBurnResult(request.DeviceId, request.MediaKind,
                 request.ContentLength, TimeSpan.FromSeconds(1)));
         }
+    }
+}
+
+/// <summary>Drive reports intentionally differ slightly from the nominal project geometry.</summary>
+internal sealed record BurnDiameterCase(string Family, OpticalBurnMediaKind Kind, ProjectGeometry Geometry,
+    OpticalMediaCapacity MatchingSize, OpticalMediaCapacity WrongSize)
+{
+    internal bool Mini => Geometry.OuterRadiusMm <= 40;
+    internal int SectorBytes => Kind == OpticalBurnMediaKind.CdAudio ? 2352 : 2048;
+    internal string Name => $"{Family} {(Mini ? 8 : 12)} cm";
+
+    internal static IEnumerable<BurnDiameterCase> All()
+    {
+        var cdMini = new OpticalMediaCapacity(94_502, 94_500)
+            { CdAtip = new("97m26s66f", "21m02s02f", 94_502, false) };
+        var cdFull = new OpticalMediaCapacity(359_849, 359_847)
+            { CdAtip = new("97m26s66f", "79m59s74f", 359_849, false) };
+        var dvdMini = new OpticalMediaCapacity(714_546, 713_951);
+        var dvdFull = new OpticalMediaCapacity(2_298_496, 2_297_888);
+        var bdMini = new OpticalMediaCapacity(3_804_320, 3_804_320) { BluRayPhysicalRadiusMm = 40 };
+        var bdFull = new OpticalMediaCapacity(12_219_392, 12_219_392) { BluRayPhysicalRadiusMm = 60 };
+
+        yield return new(ProjectDocument.CdFamily, OpticalBurnMediaKind.CdAudio,
+            new(24.5, 38, 94_500, UsableSectors: 94_498), cdMini, cdFull);
+        yield return new(ProjectDocument.CdFamily, OpticalBurnMediaKind.CdAudio,
+            new(24.5, 58, 359_848, UsableSectors: 359_846), cdFull, cdMini);
+        yield return new(ProjectDocument.DvdFamily, OpticalBurnMediaKind.DvdData,
+            new(24, 38, 714_544, UsableSectors: 713_936), dvdMini, dvdFull);
+        yield return new(ProjectDocument.DvdFamily, OpticalBurnMediaKind.DvdData,
+            new(24, 58, 2_295_104, UsableSectors: 2_295_104), dvdFull, dvdMini);
+        yield return new(ProjectDocument.BluRayFamily, OpticalBurnMediaKind.BluRayData,
+            new(24, 38, 3_804_288, UsableSectors: 3_804_288), bdMini, bdFull);
+        yield return new(ProjectDocument.BluRayFamily, OpticalBurnMediaKind.BluRayData,
+            new(24, 58, 12_219_392, UsableSectors: 12_219_392), bdFull, bdMini);
     }
 }

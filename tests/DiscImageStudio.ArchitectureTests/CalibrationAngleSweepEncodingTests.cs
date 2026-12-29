@@ -11,7 +11,8 @@ internal static class CalibrationAngleSweepEncodingTests
 {
     internal static void Run()
     {
-        CheckCd();
+        CheckCd(new(CalibrationDiscKind.Cd, 24.5, 56.8, 359848, 1200));
+        CheckCd(new(CalibrationDiscKind.Cd, 24.5, 38, 94500, 1200, UsableSectors: 93600));
         CheckDvd();
         CheckBluRay();
         Console.WriteLine("calibration-angle-sweep-encoding: CD byte, DVD sector and BD interleaved payload positions passed");
@@ -20,9 +21,8 @@ internal static class CalibrationAngleSweepEncodingTests
     private static byte Mark(CalibrationAngleSweepStation station, double progress) =>
         ((long)Math.Floor(station.PhaseAt(progress) / Math.PI) & 1) == 0 ? (byte)0 : (byte)255;
 
-    private static void CheckCd()
+    private static void CheckCd(CalibrationParameters p)
     {
-        var p = new CalibrationParameters(CalibrationDiscKind.Cd, 24.5, 56.8, 359848, 1200);
         var target = CalibrationTarget.Create(p, artwork: CalibrationArtwork.AngleSweepBands);
         long totalBytes = p.Sectors * CdDiscParameters.BytesPerSector;
         var station = target.AngleSweepStations[0];
@@ -39,6 +39,9 @@ internal static class CalibrationAngleSweepEncodingTests
         }
         catch (OperationCanceledException) when (stop.IsCancellationRequested) { }
         if (output.Length < end) throw new InvalidOperationException("Missing CD angle sample");
+        int edge = checked((int)target.WideAddressBands[0].ByteRange(p.OutputSectors * CdDiscParameters.BytesPerSector).Start);
+        if (output.GetBuffer()[edge - 1] != 0xaa || output.GetBuffer()[edge] != 0x0d)
+            throw new InvalidOperationException("CD first edge does not match the frozen usable byte range.");
         int changes = 0;
         byte previous = 0x0d;
         for (int b = first - 2048; b < end; b++)

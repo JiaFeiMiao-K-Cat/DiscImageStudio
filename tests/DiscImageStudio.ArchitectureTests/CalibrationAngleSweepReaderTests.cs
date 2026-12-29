@@ -10,6 +10,7 @@ internal static class CalibrationAngleSweepReaderTests
     {
         Check(new(CalibrationDiscKind.Dvd, 24.0378339, 57.6530471, 2297888, 133.3), 23.99146063, 57.96489366);
         Check(new(CalibrationDiscKind.Cd, 24.5, 38, 94500, 1200), 24.55, 37.92);
+        Check(new(CalibrationDiscKind.Cd, 24.5, 38, 94500, 1200, UsableSectors: 93600), 24.55, 37.92);
         Check(new(CalibrationDiscKind.Dvd, 24, 38, 714544, 133.3), 24.05, 37.92);
         Check(new(CalibrationDiscKind.BluRay, 24, 38, 3804288, 74.5), 24.05, 37.92);
         Console.WriteLine("calibration-angle-sweep-reader: same-side angular estimate and missing/conflicting evidence passed");
@@ -17,7 +18,8 @@ internal static class CalibrationAngleSweepReaderTests
 
     private static (double Start, double End) Range(CalibrationTarget target, int i) =>
         target.Parameters.Kind == CalibrationDiscKind.Cd
-        ? (target.WideAddressBands[i].StartProgress, target.WideAddressBands[i].EndProgress)
+        ? (target.WideAddressBands[i].StartProgress * target.CdBandSectors / target.Parameters.Sectors,
+            target.WideAddressBands[i].EndProgress * target.CdBandSectors / target.Parameters.Sectors)
         : (target.WideBandSectorRanges[i].Start / (double)target.Parameters.Sectors,
             target.WideBandSectorRanges[i].EndExclusive / (double)target.Parameters.Sectors);
 

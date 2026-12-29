@@ -35,15 +35,6 @@
     "es": "Estimación para BD de una capa de 8 cm, 24–38 mm, aprox. 7,8 GB. Lee el número real de sectores del disco.",
     "cs": "Odhad pro 8cm jednovrstvý BD, 24–38 mm, přibližně 7,8 GB. Skutečný počet sektorů načtěte z disku."
   },
-  "MiniDiscs.BdSizeMismatch": {
-    "zh-CN": "当前参数适用于 {0} cm BD，光驱内是 {1} cm BD。请检查预设和外半径，或更换盘片。",
-    "en": "The settings are for a {0} cm BD. The drive contains a {1} cm BD. Check the preset and outer radius or replace the disc.",
-    "zh-TW": "目前參數適用於 {0} cm BD，光碟機內是 {1} cm BD。請檢查預設和外半徑，或更換碟片。",
-    "ja": "設定は {0} cm BD 用ですが、ドライブには {1} cm BD が入っています。プリセットと外半径を確認するか、ディスクを交換してください。",
-    "tr": "Ayarlar {0} cm BD için. Sürücüde {1} cm BD var. Ön ayarı ve dış yarıçapı kontrol edin veya diski değiştirin.",
-    "es": "La configuración es para un BD de {0} cm. La unidad contiene un BD de {1} cm. Comprueba el preajuste y el radio exterior o cambia el disco.",
-    "cs": "Nastavení platí pro {0}cm BD. V mechanice je {1}cm BD. Zkontrolujte předvolbu a vnější poloměr nebo vyměňte disk."
-  },
   "MiniDiscs.CheckSize": {
     "zh-CN": "该容量可能对应 8 cm 盘。请核对盘片尺寸，小盘请先选 8 cm 预设再读取。",
     "en": "This capacity may indicate an 8 cm disc. Check the size. For an 8 cm disc, choose the 8 cm preset and read again.",
@@ -61,5 +52,32 @@
     "tr": "8 cm diskteki üç banttan yarıçapları tahmin edin. Aynı yarıçap boyunca içten dışa doğru altı kenarı tıklayın. Açı işaretlerini okumak gerekmez.",
     "es": "Usa las tres bandas del disco de 8 cm para estimar los radios. Haz clic en los seis bordes sobre un mismo radio desde el centro hacia fuera. No se necesitan marcas angulares.",
     "cs": "K odhadu poloměrů použijte tři pásy na 8cm disku. Podél jednoho poloměru klikněte na šest hran od středu ven. Úhlové značky nejsou potřeba."
+  },
+  "MiniDiscs.SizeMismatch": {
+    "zh-CN": "工程或标定靶为 {0} cm，光驱内的盘片为 {1} cm。请更换盘片，或选择正确的预设后重新生成。",
+    "en": "The project or calibration target is for a {0} cm disc. The drive contains a {1} cm disc. Change the disc or choose the matching preset and regenerate.",
+    "zh-TW": "工程或標定靶為 {0} cm，光碟機內的碟片為 {1} cm。請更換碟片，或選擇正確的預設後重新產生。",
+    "ja": "プロジェクトまたは校正ターゲットは {0} cm 用ですが、ドライブには {1} cm ディスクが入っています。ディスクを交換するか、適切なプリセットを選んで再生成してください。",
+    "tr": "Proje veya kalibrasyon hedefi {0} cm disk içindir. Sürücüde {1} cm disk var. Diski değiştirin veya doğru ön ayarı seçip yeniden oluşturun.",
+    "es": "El proyecto o patrón de calibración es para un disco de {0} cm. La unidad contiene un disco de {1} cm. Cambia el disco o elige el preajuste adecuado y vuelve a generar el patrón.",
+    "cs": "Projekt nebo kalibrační terč je pro {0}cm disk. V mechanice je {1}cm disk. Vyměňte disk nebo vyberte správnou předvolbu a vygenerujte data znovu."
+  },
+  "MiniDiscs.CoarseCapacity": {
+    "zh-CN": "当前盘片无法完整写入已保存的粗标靶。请在辅助标定中重新读取盘片容量，再创建粗标靶。",
+    "en": "The saved coarse target cannot be written in full. Read the disc capacity again in Assisted Calibration and create a new target.",
+    "zh-TW": "目前碟片無法完整寫入已儲存的粗標定靶。請在輔助標定中重新讀取碟片容量，再建立粗標定靶。",
+    "ja": "保存済みの概略校正ターゲットを最後まで書き込めません。校正支援でディスク容量を読み直し、ターゲットを再作成してください。",
+    "tr": "Kaydedilen kaba kalibrasyon hedefinin tamamı yazılamıyor. Yardımlı kalibrasyonda disk kapasitesini tekrar okuyup yeni bir hedef oluşturun.",
+    "es": "No se puede grabar el patrón inicial completo. Vuelve a leer la capacidad del disco en Calibración asistida y crea un nuevo patrón.",
+    "cs": "Uložený terč pro hrubou kalibraci nelze zapsat celý. V asistované kalibraci znovu načtěte kapacitu disku a vytvořte nový terč."
+  },
+  "盘片总扇区数与预检不一致，请重新检查盘片。": {
+    "zh-CN": "盘片总扇区数与预检不一致，请重新检查盘片。",
+    "en": "The total sector count differs from the preflight check. Check the disc again.",
+    "zh-TW": "碟片總磁區數與預檢不一致，請重新檢查碟片。",
+    "ja": "総セクター数が事前確認時と異なります。ディスクを再確認してください。",
+    "tr": "Toplam sektör sayısı ön kontrolden farklı. Diski yeniden kontrol edin.",
+    "es": "El número total de sectores difiere del comprobado al inicio. Vuelve a comprobar el disco.",
+    "cs": "Celkový počet sektorů se liší od předběžné kontroly. Znovu zkontrolujte disk."
   }
 }

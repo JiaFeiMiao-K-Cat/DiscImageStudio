@@ -84,7 +84,7 @@ public partial class CalibrationViewModel
                     || double.TryParse(radiusText, NumberStyles.Float, CultureInfo.CurrentCulture, out outerRadius))
                     && double.IsFinite(outerRadius) && outerRadius > 0;
                 if (family == "BD" && hasRadius)
-                    StreamBurnCapacity.CheckBluRaySize(outerRadius, capacity);
+                    StreamBurnCapacity.CheckDiscSize(kind, outerRadius, capacity);
 
                 string value = sectors.ToString(CultureInfo.InvariantCulture);
                 // Recorded media can still describe geometry for a future blank
@@ -110,8 +110,7 @@ public partial class CalibrationViewModel
                     ? L.Format("CalibrationMedia.ReadGeometryOnly", selected.DisplayName, family, sectors)
                     : L.Format("CalibrationMedia.Read", selected.DisplayName, family, sectors, writable);
                 if (hasRadius && outerRadius > DiscPhysicalSize.MiniRadiusMm
-                    && ((family == "CD" && sectors is >= 80_000 and <= 115_000)
-                        || (family == "DVD" && sectors is >= 690_000 and <= 740_000)))
+                    && StreamBurnCapacity.MediaRadiusMm(kind, capacity) == DiscPhysicalSize.MiniRadiusMm)
                     message += " " + L.T("MiniDiscs.CheckSize");
                 _statusMessage = CapacityStatus = message;
             }

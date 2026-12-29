@@ -13,48 +13,50 @@ internal static class CalibrationAngleSweepArtworkTests
         Check(new(CalibrationDiscKind.BluRay, 24, 38, 3804288, 74.5,
             DrawingStartSector: 32 * 1200, DrawingEndSectorExclusive: 32 * 118000));
         CheckCdUsableBoundary();
-        var mini = new CalibrationParameters(CalibrationDiscKind.Cd, 24.5, 38, 94500, 1200);
-        long edge = (mini.Sectors * 955 + 999) / 1000;
-        Require(CalibrationWideBandPattern.CoarseArtwork(mini with { UsableSectors = edge }) is null
-            && CalibrationWideBandPattern.CoarseArtwork(mini with { UsableSectors = edge + 1 }) == CalibrationArtwork.AngleSweepBands,
-            "the compact CD target requires a complete light sector after the last fixed edge");
     }
 
     private static void CheckCdUsableBoundary()
     {
-        var p = new CalibrationParameters(CalibrationDiscKind.Cd, 24.5, 56.8, 359849, 1200);
-        // The last fixed CD band ends at 95.5% of the geometry, independent of
-        // the output limit. One whole light sector must follow its rounded edge.
-        long finalEdgeSector = (p.Sectors * 955 + 999) / 1000;
-        foreach (var artwork in new[] { CalibrationArtwork.WideAddressBands, CalibrationArtwork.AngleSweepBands })
+        foreach (var p in new[] {
+            new CalibrationParameters(CalibrationDiscKind.Cd, 24.5, 56.8, 359849, 1200),
+            new CalibrationParameters(CalibrationDiscKind.Cd, 24.5, 38, 94500, 1200),
+        })
         {
-            var full = CalibrationTarget.Create(p, artwork: artwork);
-            foreach (long usable in new[] { 287872L, finalEdgeSector })
-            {
-                try
-                {
-                    CalibrationTarget.Create(p with { UsableSectors = usable }, artwork: artwork);
-                    throw new InvalidOperationException("Incomplete fixed CD bands were accepted.");
-                }
-                catch (ArgumentException) { }
-            }
+            // A previously created full-track target must not be silently clipped to
+            // the shorter medium. A fresh target uses the new address span throughout.
+            long writable = p.Sectors == 94500 ? 89998 : 340000;
+            var limited = p with { UsableSectors = writable };
+            var artwork = CalibrationWideBandPattern.CoarseArtwork(limited)
+                ?? throw new InvalidOperationException("Usable CD area should support coarse calibration.");
+            var target = CalibrationTarget.Create(limited, artwork: artwork);
+            var restored = CalibrationSessionJson.Deserialize(CalibrationSessionJson.Serialize(new(target, []))).Target;
+            var outer = restored.VisibleRings[^1];
+            double q = .955 * writable / p.Sectors;
+            double expected = Math.Sqrt((1 - q) * p.InnerRadiusMm * p.InnerRadiusMm + q * p.OuterRadiusMm * p.OuterRadiusMm);
+            Require(restored.SchemaVersion == 18 && restored.CdBandSectors == writable
+                && Math.Abs(outer.InnerRadiusMm + outer.WidthMm - expected) < 1e-9
+                && restored.HasCompleteWideBands && restored.VisibleRings.SequenceEqual(target.VisibleRings),
+                "CD outer edge follows 95.5% of the frozen usable span");
+            var observations = restored.VisibleRings.SelectMany((ring, i) => new[] {
+                new CalibrationRingObservation(i, ring.InnerRadiusMm),
+                new CalibrationRingObservation(i + 3, ring.InnerRadiusMm + ring.WidthMm) }).ToArray();
+            var fit = CalibrationRingFitter.Fit(restored, observations);
+            Require(fit.Succeeded && fit.BestParameters is { } values
+                && Math.Abs(values.InnerRadiusMm - p.InnerRadiusMm) < 1e-5
+                && Math.Abs(values.OuterRadiusMm - p.OuterRadiusMm) < 1e-5,
+                "the fit still recovers the complete CD track from a shorter drawing");
 
-            foreach (long usable in new[] { finalEdgeSector + 1, p.Sectors - 2 })
+            foreach (var mode in new[] { CalibrationArtwork.WideAddressBands, CalibrationArtwork.AngleSweepBands })
             {
-                var limited = CalibrationTarget.Create(p with { UsableSectors = usable }, artwork: artwork);
-                Require(limited.VisibleRings.SequenceEqual(full.VisibleRings)
-                    && limited.VisibleRings.All(r => r.RadiusMm + r.WidthMm / 2 < limited.DrawingOuterRadiusMm),
-                    "sufficient output preserves every fixed CD edge without rescaling");
+                var full = CalibrationTarget.Create(p, artwork: mode);
+                var old = new CalibrationTarget(full.SchemaVersion, full.Id, limited,
+                    full.Options, full.Cells, mode);
+                var legacy = CalibrationSessionJson.Deserialize(CalibrationSessionJson.Serialize(new(old, []))).Target;
+                Require(legacy.CdBandSectors == p.Sectors && legacy.VisibleRings.SequenceEqual(full.VisibleRings)
+                    && !legacy.HasCompleteWideBands, "old CD sessions keep their original full-track addresses");
             }
-
-            // Deserialization bypasses new-target qualification so saved artwork
-            // remains reproducible, including a previously saved truncated output.
-            var frozen = new CalibrationTarget(full.SchemaVersion, full.Id,
-                p with { UsableSectors = 287872 }, full.Options, full.Cells, artwork);
-            var restored = CalibrationSessionJson.Deserialize(CalibrationSessionJson.Serialize(new(frozen, []))).Target;
-            Require(restored.Parameters.UsableSectors == 287872
-                && restored.VisibleRings.SequenceEqual(full.VisibleRings),
-                "frozen CD records retain their original limits and full-track addresses");
+            Require(CalibrationWideBandPattern.CoarseArtwork(p with { UsableSectors = 20 }) is null,
+                "an isolated patch cannot carry a usable coarse target");
         }
     }
 

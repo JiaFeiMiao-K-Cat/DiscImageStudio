@@ -437,7 +437,9 @@ public sealed class WindowsImapiBurner : IOpticalDiscBurner
                 produceContent = (output, token) => mappedProducer(output, layout.FirstPhysicalSector, layout.SectorCount, token);
             }
 
-            if (request.MediaKind != OpticalBurnMediaKind.DvdData && !cdRwNeedsErase && expectedCdAtip?.IsRewritable != true)
+            bool checkCd = cdDao && (cdRwNeedsErase || expectedCdAtip is not null || request.ExpectedMediaTotalSectors.HasValue);
+            bool prepareCdRw = checkCd && physicalMediaType == CdRewritableMediaType;
+            if (request.MediaKind != OpticalBurnMediaKind.DvdData && !prepareCdRw)
                 SelectAutomaticWriteSpeed();
 
             using GeneratedContentComStream content = new(
@@ -483,34 +485,23 @@ public sealed class WindowsImapiBurner : IOpticalDiscBurner
             OpticalWriteSpeed? actualWriteSpeed;
             if (cdDao)
             {
-                if (expectedCdAtip is { IsRewritable: false })
+                if (checkCd && physicalMediaType == CdRecordableMediaType)
                 {
                     ReportOperation("锁定并检查 CD-R 盘片");
-                    cancellationToken.ThrowIfCancellationRequested();
-                    var transport = new ImapiMmcCommandTransport((object)recorder);
-                    var commands = new BluRayMmcCommands(transport);
-                    commands.PreventRemoval(true);
-                    removalProtection = commands;
-                    if (ValidateRequestedMedia(request.MediaKind, (object)recorder, (object)format) != CdRecordableMediaType
-                        || !(bool)format.MediaPhysicallyBlank)
-                        throw new InvalidOperationException("此彩色工程需要空白 CD-R。");
-                    ValidateCdAtip(transport, expectedCdAtip);
+                    var transport = LockMedium(physicalMediaType);
+                    if (!(bool)format.MediaPhysicallyBlank)
+                        throw new InvalidOperationException("CD 不是空白盘，已取消刻录。");
+                    request.VerifyMediaTotalSectors(ReadLockedCdSectorCount(transport, expectedCdAtip));
                 }
-                else if (cdRwNeedsErase || expectedCdAtip is not null)
+                else if (prepareCdRw)
                 {
                     ReportOperation("锁定并检查 CD-RW 盘片");
-                    cancellationToken.ThrowIfCancellationRequested();
-                    var transport = new ImapiMmcCommandTransport((object)recorder);
-                    var commands = new BluRayMmcCommands(transport);
-                    commands.PreventRemoval(true);
-                    removalProtection = commands;
-
+                    var transport = LockMedium(physicalMediaType);
                     PrepareCdRwForBurn(request, () =>
                     {
                         if (ValidateRequestedMedia(request.MediaKind, (object)recorder, (object)format!) != CdRewritableMediaType)
                             throw new InvalidOperationException("盘片已更换，请重新开始刻录。");
-                        long sectors = expectedCdAtip is { } expected
-                            ? ValidateCdAtip(transport, expected) : ReadCdAtipSectorCount(transport);
+                        long sectors = ReadLockedCdSectorCount(transport, expectedCdAtip);
                         return ReadCdMediaCapacity(sectors,
                             Convert.ToBoolean(format!.MediaPhysicallyBlank), CdRewritableMediaType);
                     }, () =>
@@ -593,30 +584,20 @@ public sealed class WindowsImapiBurner : IOpticalDiscBurner
             else
             {
                 currentOperation = "准备 DVD 盘片";
-                int mediaType = Convert.ToInt32(format.CurrentPhysicalMediaType);
+                int mediaType = physicalMediaType;
                 if (request.RequiredDvdRwMediaId is not null && mediaType != DvdMinusRw)
                     throw new InvalidOperationException($"需要装入 {request.RequiredDvdRwMediaId} DVD-RW。");
-                if (request.RequireBlankDvdR)
+                if (!IsRewritableDvd(mediaType) && (request.RequireBlankDvdR || request.ExpectedMediaTotalSectors.HasValue))
                 {
-                    var transport = new ImapiMmcCommandTransport((object)recorder);
-                    var commands = new BluRayMmcCommands(transport);
-                    commands.PreventRemoval(true);
-                    removalProtection = commands;
-                    if (ValidateRequestedMedia(request.MediaKind, (object)recorder, (object)format) != DvdMinusR)
-                        throw new InvalidOperationException("此彩色工程需要单层 DVD-R。");
+                    LockMedium(mediaType);
                     int mediaState = Convert.ToInt32(format.CurrentMediaStatus);
+                    long total = ReadDvdSectorCount(mediaType, Convert.ToInt64(format.TotalSectorsOnMedia));
                     long free = Convert.ToInt64(format.FreeSectorsOnMedia);
-                    ValidateDataMedia(request, mediaState, free);
+                    ValidateDataMedia(request, mediaState, free, total);
                 }
                 else if (IsRewritableDvd(mediaType))
                 {
-                    var transport = new ImapiMmcCommandTransport((object)recorder);
-                    var commands = new BluRayMmcCommands(transport);
-                    commands.PreventRemoval(true);
-                    removalProtection = commands;
-                    if (ValidateRequestedMedia(request.MediaKind, (object)recorder, (object)format) != mediaType)
-                        throw new InvalidOperationException("盘片已更换，请重新开始刻录。");
-
+                    var transport = LockMedium(mediaType);
                     long capacity = ReadDvdSectorCount(mediaType, Convert.ToInt64(format.TotalSectorsOnMedia));
                     ValidateDataMedia(request, BlankMediaState, capacity, capacity);
                     if (request.RequiredDvdRwMediaId is string requiredId)
@@ -722,6 +703,18 @@ public sealed class WindowsImapiBurner : IOpticalDiscBurner
             request.ContentLength,
             request.ContentLength));
         return result!;
+
+        ImapiMmcCommandTransport LockMedium(int expectedType)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var transport = new ImapiMmcCommandTransport((object)recorder);
+            var commands = new BluRayMmcCommands(transport);
+            commands.PreventRemoval(true);
+            removalProtection = commands;
+            if (ValidateRequestedMedia(request.MediaKind, (object)recorder, (object)format!) != expectedType)
+                throw new InvalidOperationException("盘片已更换，请重新开始刻录。");
+            return transport;
+        }
 
         DynamicBluRaySequentialSession CreateBluRaySession()
             => new((object)recorder, (object)format!, writeProgress.ReportAcceptedBytes,
@@ -1058,6 +1051,7 @@ public sealed class WindowsImapiBurner : IOpticalDiscBurner
         ValidateBluRaySequentialLayout(media);
 
         long requiredSectors = request.ContentLength / 2048;
+        request.VerifyMediaTotalSectors(media.MaximumBlocks);
         if ((request.BluRayPhysicalRadiusMm ?? 60) != (media.PhysicalZone ?? BluRayDataZone.Standard).RadiusMm)
             throw new InvalidOperationException("BD-R 盘片直径与预检不一致，请重新检查盘片。");
         if (requiredSectors % 32 != 0)
@@ -1638,6 +1632,7 @@ public sealed class WindowsImapiBurner : IOpticalDiscBurner
 
         void ValidateCapacity(OpticalMediaCapacity media)
         {
+            request.VerifyMediaTotalSectors(media.TotalSectors);
             if (media.WritableSectors < requiredSectors)
                 throw new InvalidOperationException(
                     $"CD-RW 容量不足：需要 {requiredSectors:N0} 扇区，可写 {media.WritableSectors:N0} 扇区。");
@@ -1646,6 +1641,9 @@ public sealed class WindowsImapiBurner : IOpticalDiscBurner
 
     private static int CdMediaType(CdAtipInfo expected)
         => expected.IsRewritable ? CdRewritableMediaType : CdRecordableMediaType;
+
+    internal static long ReadLockedCdSectorCount(IMmcCommandTransport transport, CdAtipInfo? expected)
+        => expected is null ? ReadCdAtipSectorCount(transport) : ValidateCdAtip(transport, expected);
 
     internal static long ValidateCdAtip(IMmcCommandTransport transport, CdAtipInfo expected)
     {
@@ -1681,16 +1679,16 @@ public sealed class WindowsImapiBurner : IOpticalDiscBurner
             && request.OverwriteRewritableMedia
             && (mediaState & BlankMediaState) == 0;
 
-    internal static void ValidateDataMedia(OpticalBurnRequest request, int mediaState, long freeSectors)
-        => ValidateDataMedia(request, mediaState, freeSectors, freeSectors);
-
     internal static void ValidateDataMedia(OpticalBurnRequest request, int mediaState, long freeSectors,
-        long totalSectors)
+        long? totalSectors = null)
     {
+        // FreeSectorsOnMedia includes recorder overhead and can be zero on a
+        // rewritable disc. Only TotalSectorsOnMedia can identify a capacity change.
+        request.VerifyMediaTotalSectors(totalSectors);
         bool overwrite = CanOverwriteMedia(request, mediaState);
         // Overwriting a formatted disc starts again at LBA 0, so the whole data area
         // is available instead of the free tail behind the previous recording.
-        long writableSectors = overwrite ? totalSectors : freeSectors;
+        long writableSectors = overwrite ? totalSectors ?? freeSectors : freeSectors;
         string mediaName = ValidateWritableDataCapacity(request.MediaKind, mediaState, writableSectors, overwrite);
         long requiredSectors = request.ContentLength / 2048;
         if (writableSectors < requiredSectors)

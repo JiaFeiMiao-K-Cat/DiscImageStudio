@@ -35,6 +35,7 @@ internal static class MediaSectorCountTests
         Require(WindowsImapiBurner.ReadCdMediaCapacity(359845, physicallyBlank: false, physicalMediaType: 0x3)
             == new OpticalMediaCapacity(359845, 359843) { RequiresErase = true });
         Throws<IOException>(() => WindowsImapiBurner.ReadCdMediaCapacity(2, physicallyBlank: false, physicalMediaType: 0x3));
+        TestLockedMediaCapacity();
         TestCdRwWriterSupport();
         TestCdRwPreparation();
 
@@ -102,6 +103,48 @@ internal static class MediaSectorCountTests
         Console.WriteLine("calibration-media-capacity: separate geometry/payload limits, simulated CD-RW preparation, direct DVD Free, strict BD layout and read-only queries passed");
     }
 
+    private static void TestLockedMediaCapacity()
+    {
+        // A small payload fits either size. Compare preflight and locked totals,
+        // including when a CD drive does not supply an ATIP lead-in fingerprint.
+        byte[] data = new byte[28];
+        data[1] = 26;
+        data[8] = 255;
+        data[12] = 21;
+        data[13] = 2;
+        var cd = new ReadOnlyTransport([0x43, 2, 4, 0, 0, 0, 0, 0, 64, 0], data);
+        OpticalMediaCapacity preflight = WindowsImapiBurner.ReadCdMediaCapacity(cd, true, 0x2);
+        Require(preflight is { TotalSectors: 94_500, WritableSectors: 94_498, CdAtip: null });
+        foreach (var kind in new[] { OpticalBurnMediaKind.CdAudio, OpticalBurnMediaKind.CdData })
+        {
+            OpticalBurnRequest request = new("cd", kind, 1024L * OpticalBurnMedia.GetSectorBytes(kind), (_, _) => { })
+            {
+                ExpectedMediaTotalSectors = preflight.TotalSectors,
+            };
+            request.Validate();
+            request.VerifyMediaTotalSectors(WindowsImapiBurner.ReadLockedCdSectorCount(cd, null));
+            data[12] = 80;
+            Throws<InvalidOperationException>(() =>
+                request.VerifyMediaTotalSectors(WindowsImapiBurner.ReadLockedCdSectorCount(cd, null)));
+            data[12] = 21;
+        }
+
+        OpticalBurnRequest dvd = new("dvd", OpticalBurnMediaKind.DvdData, 1024L * 2048, (_, _) => { })
+        {
+            ExpectedMediaTotalSectors = 714_546,
+        };
+        Throws<ArgumentOutOfRangeException>(() => (dvd with { ExpectedMediaTotalSectors = 0 }).Validate());
+        WindowsImapiBurner.ValidateDataMedia(dvd, 0x2, 713_936, 714_546);
+        Throws<InvalidOperationException>(() => WindowsImapiBurner.ValidateDataMedia(dvd, 0x2, 714_546));
+        Throws<InvalidOperationException>(() => WindowsImapiBurner.ValidateDataMedia(dvd, 0x2, 714_546, 2_295_104));
+        var large = dvd with { ExpectedMediaTotalSectors = 2_295_104 };
+        WindowsImapiBurner.ValidateDataMedia(large, 0x2, 713_936, 2_295_104);
+        Throws<InvalidOperationException>(() => WindowsImapiBurner.ValidateDataMedia(large, 0x2, 713_936, 714_546));
+        var rewrite = dvd with { OverwriteRewritableMedia = true };
+        WindowsImapiBurner.ValidateDataMedia(rewrite, 0x1, 0, 714_546);
+        Throws<InvalidOperationException>(() => WindowsImapiBurner.ValidateDataMedia(rewrite, 0x1, 0, 2_295_104));
+    }
+
     private static void CheckMiniBluRay()
     {
         const uint sectors = MiniBluRayFixture.Sectors;
@@ -121,8 +164,11 @@ internal static class MediaSectorCountTests
         OpticalBurnRequest request = new("device", OpticalBurnMediaKind.BluRayData, sectors * 2048L, (_, _) => { })
         {
             BluRayPhysicalRadiusMm = 40,
+            ExpectedMediaTotalSectors = sectors,
         };
         WindowsImapiBurner.ValidateBluRaySequentialMedia(request, media);
+        Throws<InvalidOperationException>(() => WindowsImapiBurner.ValidateBluRaySequentialMedia(
+            request with { ExpectedMediaTotalSectors = sectors + 32 }, media));
         Throws<InvalidOperationException>(() => WindowsImapiBurner.ValidateBluRaySequentialMedia(
             request with { BluRayPhysicalRadiusMm = 60 }, media));
         Throws<InvalidOperationException>(() => WindowsImapiBurner.ValidateBluRaySequentialMedia(
@@ -212,13 +258,13 @@ internal static class MediaSectorCountTests
 
     private static void TestCdRwPreparation()
     {
-        const long atipSectors = 100;
+        const long atipSectors = 94_500;
         OpticalMediaCapacity used = WindowsImapiBurner.ReadCdMediaCapacity(atipSectors, physicallyBlank: false, physicalMediaType: 0x3);
         OpticalMediaCapacity blank = WindowsImapiBurner.ReadCdMediaCapacity(atipSectors, physicallyBlank: true, physicalMediaType: 0x3);
         OpticalMediaCapacity media = used;
         List<string> calls = [];
         OpticalBurnRequest audio = new("simulated-cd", OpticalBurnMediaKind.CdAudio,
-            blank.WritableSectors * 2352, (_, _) => { }) { ConfirmCdRwErase = Confirm };
+            blank.WritableSectors * 2352, (_, _) => { }) { ConfirmCdRwErase = Confirm, ExpectedMediaTotalSectors = atipSectors };
         OpticalBurnRequest data = audio with
         {
             MediaKind = OpticalBurnMediaKind.CdData,
@@ -261,6 +307,7 @@ internal static class MediaSectorCountTests
         {
             WindowsImapiBurner.ReadCdMediaCapacity(atipSectors, physicallyBlank: false, physicalMediaType: 0x2),
             used with { WritableSectors = used.WritableSectors - 1 },
+            WindowsImapiBurner.ReadCdMediaCapacity(359_849, physicallyBlank: false, physicalMediaType: 0x3),
         })
         {
             calls.Clear();
@@ -268,10 +315,15 @@ internal static class MediaSectorCountTests
             Throws<InvalidOperationException>(() => WindowsImapiBurner.PrepareCdRwForBurn(
                 audio, ReadCapacity, Erase, CancellationToken.None));
             Require(calls.SequenceEqual(new[] { "read capacity" }),
-                "a used write-once CD-R or undersized CD-RW is rejected before confirmation or erase");
+                "a used CD-R, undersized CD-RW or swapped disc is rejected before confirmation or erase");
         }
 
-        foreach (OpticalMediaCapacity unusable in new[] { used, blank with { WritableSectors = blank.WritableSectors - 1 } })
+        foreach (OpticalMediaCapacity unusable in new[]
+        {
+            used,
+            blank with { WritableSectors = blank.WritableSectors - 1 },
+            WindowsImapiBurner.ReadCdMediaCapacity(359_849, physicallyBlank: true, physicalMediaType: 0x3),
+        })
         {
             calls.Clear();
             media = used;

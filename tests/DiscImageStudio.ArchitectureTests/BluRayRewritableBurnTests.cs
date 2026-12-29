@@ -76,7 +76,9 @@ internal static class BluRayRewritableBurnTests
         Throws<InvalidOperationException>(() => BluRayRewritableBurn.Prepare(session, request, default, _ => { }));
         Throws<InvalidOperationException>(() => BluRayRewritableBurn.Prepare(session,
             request with { BluRayPhysicalRadiusMm = 40, ContentLength = (zone.Sectors + 32L) * 2048 }, default, _ => { }));
-        Require(session.Operations.SequenceEqual(["media", "media"]), "unsafe 80 mm format stopped before consent");
+        Throws<InvalidOperationException>(() => BluRayRewritableBurn.Prepare(session,
+            request with { BluRayPhysicalRadiusMm = 40, ExpectedMediaTotalSectors = zone.Sectors + 32 }, default, _ => { }));
+        Require(session.Operations.SequenceEqual(["media", "media", "media"]), "unsafe 80 mm format stopped before consent");
     }
 
     private static void CheckPreparation(BluRayRewritableMedia media, BluRayRewritablePreparation preparation,
@@ -88,7 +90,7 @@ internal static class BluRayRewritableBurnTests
             Require(operation == preparation, "consent indicates the actual operation");
             session.Operations.Add("confirm");
             return true;
-        }) with { BluRayPhysicalRadiusMm = media.DataZone.RadiusMm };
+        }) with { BluRayPhysicalRadiusMm = media.DataZone.RadiusMm, ExpectedMediaTotalSectors = media.DataZone.Sectors };
         BluRayRewritableLayout layout = BluRayRewritableBurn.Prepare(
             session, request, default, _ => session.Operations.Add("report"));
         Require(layout == session.Layout && session.Operations.SequenceEqual(expected),

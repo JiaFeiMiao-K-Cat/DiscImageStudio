@@ -13,6 +13,7 @@ internal static class StreamBurnCapacityTests
     internal static void Run()
     {
         CheckCdColorAtip();
+        CheckCoarseCapacity();
         Require(StreamBurnCapacity.Resolve(2_297_888, 2_297_888, OpticalBurnMediaKind.DvdData) == 2_297_888,
             "an explicit DVD limit and reported free count are not reduced twice");
         Require(StreamBurnCapacity.Resolve(359_843, 359_843, OpticalBurnMediaKind.CdAudio) == 359_843,
@@ -34,6 +35,28 @@ internal static class StreamBurnCapacityTests
         CheckBdReDesignRequest();
         CheckBdReCalibrationRequest();
         Console.WriteLine("stream-burn-capacity: passed (limits, alignment, captured calibration, BD-RE mapped streams)");
+    }
+
+    private static void CheckCoarseCapacity()
+    {
+        foreach (var p in new[] {
+            new CalibrationParameters(CalibrationDiscKind.Cd, 24.5, 38, 94500, 1200, UsableSectors: 94498),
+            new CalibrationParameters(CalibrationDiscKind.Dvd, 24, 38, 714544, 133.3, UsableSectors: 713936),
+            new CalibrationParameters(CalibrationDiscKind.BluRay, 24, 38, 3804288, 74.5, UsableSectors: 3804288),
+        })
+        {
+            var target = CalibrationTarget.Create(p, artwork: CalibrationArtwork.AngleSweepBands);
+            int bytes = p.Kind == CalibrationDiscKind.Cd ? 2352 : 2048;
+            var request = BurnViewModel.CreateCalibrationBurnRequest(target, true, "offline", null, p.OutputSectors);
+            Require(request.ContentLength == p.OutputSectors * bytes, "coarse target fits the reported capacity");
+            try
+            {
+                BurnViewModel.CreateCalibrationBurnRequest(target, true, "offline", null,
+                    p.Kind == CalibrationDiscKind.Cd ? 89998 : p.OutputSectors - 1);
+                throw new InvalidOperationException("A frozen coarse target was clipped to the loaded medium.");
+            }
+            catch (ArgumentException) { }
+        }
     }
 
     private static void CheckCdColorAtip()

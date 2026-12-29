@@ -8,12 +8,34 @@ namespace DiscImageStudio.Services;
 /// Both inputs already exclude any reserved sectors; do not subtract them again.</summary>
 internal static class StreamBurnCapacity
 {
-    internal static int CheckBluRaySize(double outerRadiusMm, OpticalMediaCapacity capacity)
+    // CD lead-out and DVD full-track capacity identify common physical sizes.
+    // Never infer a diameter from free space, the image size or a user write limit.
+    // Nonstandard capacities outside these bands have no reliable size indication.
+    internal static int? MediaRadiusMm(OpticalBurnMediaKind kind, OpticalMediaCapacity capacity) =>
+        kind switch
+        {
+            OpticalBurnMediaKind.CdAudio or OpticalBurnMediaKind.CdData => capacity.TotalSectors switch
+            {
+                >= 15 * 60 * 75 and <= 30 * 60 * 75 => 40,
+                >= 60 * 60 * 75 => 60,
+                _ => null,
+            },
+            OpticalBurnMediaKind.DvdData => capacity.TotalSectors switch
+            {
+                >= 600_000 and <= 850_000 => 40,
+                >= 2_000_000 => 60,
+                _ => null,
+            },
+            OpticalBurnMediaKind.BluRayData => capacity.BluRayPhysicalRadiusMm,
+            _ => null,
+        };
+
+    internal static int CheckDiscSize(OpticalBurnMediaKind kind, double outerRadiusMm, OpticalMediaCapacity capacity)
     {
         static int DiameterCm(int radiusMm) => 2 * radiusMm / 10;
         int expected = (int)DiscPhysicalSize.RadiusMm(outerRadiusMm);
-        if (capacity.BluRayPhysicalRadiusMm is int actual && actual != expected)
-            throw new ArgumentException(L.Format("MiniDiscs.BdSizeMismatch", DiameterCm(expected), DiameterCm(actual)));
+        if (MediaRadiusMm(kind, capacity) is int actual && actual != expected)
+            throw new ArgumentException(L.Format("MiniDiscs.SizeMismatch", DiameterCm(expected), DiameterCm(actual)));
         return expected;
     }
 

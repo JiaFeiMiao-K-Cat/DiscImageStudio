@@ -761,11 +761,18 @@ public partial class BurnViewModel : ObservableObject
             BurnWriteSpeedOption selectedWriteSpeed = SelectedSpeed ?? BurnWriteSpeedOption.Automatic;
             bool ejectOnSuccess = EjectOnSuccess;
             OpticalBurnRequest request;
-            int? bluRayPhysicalRadiusMm = null;
             string contentDescription;
             OpticalMediaCapacity capacity = await _opticalDiscBurner.GetMediaCapacityAsync(device.Id, mediaKind);
             if (preparationRevision != _burnPreparationRevision || !ConfirmChecked)
                 return;
+            // Use the frozen target or the complete project track, before any
+            // capacity clipping. Calibration editor fields can already describe a different disc.
+            CalibrationTarget? burnTarget = calibration
+                ? _shell.Calibration.Target ?? throw new ArgumentException(L.T("请先在标定工作区创建图案。"))
+                : null;
+            double outerRadius = burnTarget?.Parameters.OuterRadiusMm ?? ParameterParser.ParsePositiveDouble(
+                bluRay ? _state.BdOuterRadius : dvd ? _state.DvdOuterRadius : _state.CdOuterRadius, L.T("外半径"));
+            int expectedRadius = StreamBurnCapacity.CheckDiscSize(mediaKind, outerRadius, capacity);
             CdAtipInfo? cdRgbkAtip = null;
             string cdCapacityWarning = string.Empty;
             if (cdRgbkOptions is not null)
@@ -791,12 +798,8 @@ public partial class BurnViewModel : ObservableObject
             if (rgbkOptions is not null && capacity.WritableSectors < rgbkOptions.OutputSectors)
                 throw new ArgumentException(L.Format("DvdRgbk.MediaRequired", rgbkOptions.OutputSectors, capacity.WritableSectors));
             BluRayRewritablePreparation? bluRayPreparation = capacity.BluRayRewritablePreparation;
-            if (calibration)
+            if (burnTarget is { } target)
             {
-                CalibrationTarget target = _shell.Calibration.Target
-                    ?? throw new ArgumentException(L.T("请先在标定工作区创建图案。"));
-                if (bluRay)
-                    bluRayPhysicalRadiusMm = StreamBurnCapacity.CheckBluRaySize(target.Parameters.OuterRadiusMm, capacity);
                 bool interleave = _shell.Calibration.CdInterleave;
                 if (!_shell.Calibration.EnsureSessionSavedForBurn())
                 {
@@ -829,7 +832,6 @@ public partial class BurnViewModel : ObservableObject
                 if (bluRay)
                 {
                     BluRayDiscParameters disc = BluRayDiffractionProject.ReadParameters(_state);
-                    bluRayPhysicalRadiusMm = StreamBurnCapacity.CheckBluRaySize(disc.OuterRadiusMm, capacity);
                     double imageOuterRadiusMm = UseBluRayDiffraction
                         ? BluRayDiffractionProject.ReadImageOuterRadius(_state, disc)
                         : disc.OutputOuterRadiusMm;
@@ -963,7 +965,8 @@ public partial class BurnViewModel : ObservableObject
             request = request with
             {
                 EjectOnSuccess = ejectOnSuccess,
-                BluRayPhysicalRadiusMm = bluRayPhysicalRadiusMm,
+                BluRayPhysicalRadiusMm = bluRay ? expectedRadius : null,
+                ExpectedMediaTotalSectors = capacity.TotalSectors,
             };
 
             // In-app danger modal; default focus sits on the refusing button.
@@ -1209,6 +1212,11 @@ public partial class BurnViewModel : ObservableObject
         BluRayRewritablePreparation? bluRayPreparation = null)
     {
         ArgumentNullException.ThrowIfNull(target);
+        // A coarse target and its saved photo record share an address map.
+        // Truncating it here can drop the last boundary or its trailing light area.
+        if (target.HasWideAddressBands &&
+            (writableSectors < target.Parameters.OutputSectors || !target.HasCompleteWideBands))
+            throw new ArgumentException(L.T("MiniDiscs.CoarseCapacity"));
         if (target.Parameters.Kind == CalibrationDiscKind.BluRay)
         {
             BluRayDiscParameters disc = CalibrationViewModel.BluRayParameters(target.Parameters);
