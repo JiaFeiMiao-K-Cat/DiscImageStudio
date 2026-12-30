@@ -10,6 +10,13 @@ public partial class AutoCalibrationView
 {
     private DvdOffsetRecord? _dvdOffsetRecord;
     private bool _offsetOperation;
+    private Func<string>? _offsetMessage;
+
+    private void SetOffsetMessage(Func<string>? message = null)
+    {
+        _offsetMessage = message;
+        OffsetStatusText.Text = message?.Invoke() ?? string.Empty;
+    }
 
     private void RememberDvdMeasurement(AutoCalibrationResult result, string driveName)
     {
@@ -20,7 +27,7 @@ public partial class AutoCalibrationView
         try { record.Save(); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or TimingCalibrationException)
         {
-            OffsetStatusText.Text = L.T("AutoCalibration.OffsetRecordWriteFailed");
+            SetOffsetMessage(() => L.T("AutoCalibration.OffsetRecordWriteFailed"));
             _shell.AppendLog($"{OffsetStatusText.Text} {L.Error(ex)}\n");
         }
     }
@@ -30,9 +37,9 @@ public partial class AutoCalibrationView
         _dvdOffsetRecord = record;
         DvdOffsetBox.ItemsSource = DvdCompletionCheck.Offsets;
         DvdOffsetBox.SelectedItem = record.Measurement.CompletionOffsetSectors;
-        OffsetRecordText.Text = $"{record.CapturedAt:g} · {record.DriveName}";
+        OffsetRecordText.Text = $"{record.CapturedAt:g} 路 {record.DriveName}";
         OffsetRecordControls.Visibility = Visibility.Visible;
-        OffsetStatusText.Text = string.Empty;
+        SetOffsetMessage();
     }
 
     private void UpdateOffsetControls(bool idle)
@@ -75,7 +82,7 @@ public partial class AutoCalibrationView
             _savedPreset = null;
             _percent = 100;
             _rotation = geometry.Rotation;
-            OffsetStatusText.Text = L.Format("AutoCalibration.OffsetRefitReady", offset);
+            SetOffsetMessage(() => L.Format("AutoCalibration.OffsetRefitReady", offset));
             UpdateResult();
         });
     }
@@ -90,7 +97,7 @@ public partial class AutoCalibrationView
         {
             var target = DvdCompletionCheck.CreateTarget(record);
             CalibrationSessionJson.Save(path, new CalibrationSession(target, []));
-            OffsetStatusText.Text = L.T("AutoCalibration.OffsetCheckInstructions");
+            SetOffsetMessage(() => L.T("AutoCalibration.OffsetCheckInstructions"));
         }
         catch (Exception ex) { ReportOffsetError(ex); }
     }
@@ -108,17 +115,17 @@ public partial class AutoCalibrationView
             token.ThrowIfCancellationRequested();
             if (match is null)
             {
-                OffsetStatusText.Text = L.T("AutoCalibration.OffsetAmbiguous");
+                SetOffsetMessage(() => L.T("AutoCalibration.OffsetAmbiguous"));
                 return;
             }
             DvdOffsetBox.SelectedItem = match.OffsetSectors;
-            OffsetStatusText.Text = L.Format("AutoCalibration.OffsetMatch", match.OffsetSectors, match.RmsDegrees);
+            SetOffsetMessage(() => L.Format("AutoCalibration.OffsetMatch", match.OffsetSectors, match.RmsDegrees));
         });
     }
 
     private async Task RunOffsetAsync(Func<CancellationToken, Task> action)
     {
-        OffsetStatusText.Text = string.Empty;
+        SetOffsetMessage();
         _offsetOperation = true;
         try
         {
@@ -141,6 +148,5 @@ public partial class AutoCalibrationView
         }
     }
 
-    private void ReportOffsetError(Exception ex) => OffsetStatusText.Text = ex is TimingCalibrationException timing
-        ? L.T($"AutoCalibration.{timing.Reason}") : L.Error(ex);
+    private void ReportOffsetError(Exception ex) => SetOffsetMessage(() => CalibrationError(ex));
 }

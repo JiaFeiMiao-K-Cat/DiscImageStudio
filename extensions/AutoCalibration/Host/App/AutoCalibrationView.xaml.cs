@@ -28,7 +28,7 @@ public partial class AutoCalibrationView : UserControl
     private CalibrationStage _stage;
     private double _percent;
     private string _statusKey = "AutoCalibration.Idle";
-    private string? _error;
+    private Exception? _error;
 
     internal AutoCalibrationView(ShellViewModel shell, Func<string, string, string, Task<bool>> confirmDesign, bool probeOnLoad)
     {
@@ -230,14 +230,20 @@ public partial class AutoCalibrationView : UserControl
     private void SetError(Exception ex)
     {
         if (_result is null && _savedPreset is null) _stage = CalibrationStage.Stopped;
-        _error = ex is TimingCalibrationException timing
-            ? L.T($"AutoCalibration.{timing.Reason}") : L.Error(ex);
+        _error = ex;
         UpdateStatus();
+    }
+
+    private static string CalibrationError(Exception ex)
+    {
+        if (ex is not TimingCalibrationException timing) return L.Error(ex);
+        string message = L.T($"AutoCalibration.{timing.Reason}");
+        return string.IsNullOrEmpty(timing.Message) ? message : $"{message}\n{timing.Message}";
     }
 
     private void UpdateStatus()
     {
-        string status = _error ?? L.T(_statusKey);
+        string status = _error is null ? L.T(_statusKey) : CalibrationError(_error);
         if (status != StatusText.Text)
         {
             StatusText.Text = status;
@@ -355,6 +361,7 @@ public partial class AutoCalibrationView : UserControl
         UpdateStatus();
         UpdateSelection();
         UpdateResult();
+        SetOffsetMessage(_offsetMessage);
     }
 
     private bool CanStart() => !_shell.IsBusy && !_needsRefresh && _result is null && _savedPreset is null && (Selected?.Mode switch

@@ -1,7 +1,6 @@
 using System.Diagnostics;
 using System.IO;
 using DiscImageStudio.Burning;
-using DiscImageStudio.Localization;
 
 namespace DiscImageStudio.AutoCalibration;
 
@@ -44,40 +43,32 @@ internal sealed class AutoCalibrationService(IOpticalDiscBurner burner, Func<str
     internal async Task<AutoCalibrationResult> CalibrateAsync(AutoCalibrationDisc expected,
         CalibrationQuality quality, Action<TimingProgress> report, CancellationToken token)
     {
-        try
+        AutoCalibrationDisc current = await InspectAsync(expected.Device, token);
+        if (!Matches(expected, current)) throw new TimingCalibrationException("MediaChanged");
+        TimedDiscFamily family = expected.Media?.Family switch
         {
-            AutoCalibrationDisc current = await InspectAsync(expected.Device, token);
-            if (!Matches(expected, current)) throw new TimingCalibrationException("MediaChanged");
-            TimedDiscFamily family = expected.Media?.Family switch
-            {
-                OpticalDriveMediaFamily.Cd => TimedDiscFamily.Cd,
-                OpticalDriveMediaFamily.Dvd => TimedDiscFamily.Dvd,
-                _ => throw new TimingCalibrationException("WrongDisc"),
-            };
-            uint? writtenSectors = null;
-            if (current.Mode is AutoCalibrationMode.Blank or AutoCalibrationMode.Erase)
-            {
-                writtenSectors = await BurnAsync(current, family, report, token);
-                current = await WaitForDiscAsync(current.Device, family, writtenSectors.Value, report, token);
-            }
-            if (current.Mode != AutoCalibrationMode.Ready) throw new TimingCalibrationException("WrongDisc");
+            OpticalDriveMediaFamily.Cd => TimedDiscFamily.Cd,
+            OpticalDriveMediaFamily.Dvd => TimedDiscFamily.Dvd,
+            _ => throw new TimingCalibrationException("WrongDisc"),
+        };
+        uint? writtenSectors = null;
+        if (current.Mode is AutoCalibrationMode.Blank or AutoCalibrationMode.Erase)
+        {
+            writtenSectors = await BurnAsync(current, family, report, token);
+            current = await WaitForDiscAsync(current.Device, family, writtenSectors.Value, report, token);
+        }
+        if (current.Mode != AutoCalibrationMode.Ready) throw new TimingCalibrationException("WrongDisc");
 
-            return await OpticalTimingSession.RunAsync(expected.Device, session =>
-            {
-                session.CleanupWarning = warn;
-                session.LockTray();
-                uint count = Verify(session, current.ImageSectors, family, report, token);
-                TimingMeasurement measurement = TimingCalibrator.MeasureWithRecord(new TimingDrive(session), new(family, count),
-                    quality, report, token);
-                return new AutoCalibrationResult(family, measurement.Geometry, writtenSectors, session.Transport,
-                    family == TimedDiscFamily.Dvd ? measurement : null);
-            }, token);
-        }
-        catch (TimingCalibrationException ex)
+        return await OpticalTimingSession.RunAsync(expected.Device, session =>
         {
-            string message = L.T($"AutoCalibration.{ex.Reason}");
-            throw new InvalidOperationException(string.IsNullOrEmpty(ex.Message) ? message : $"{message}\n{ex.Message}", ex);
-        }
+            session.CleanupWarning = warn;
+            session.LockTray();
+            uint count = Verify(session, current.ImageSectors, family, report, token);
+            TimingMeasurement measurement = TimingCalibrator.MeasureWithRecord(new TimingDrive(session), new(family, count),
+                quality, report, token);
+            return new AutoCalibrationResult(family, measurement.Geometry, writtenSectors, session.Transport,
+                family == TimedDiscFamily.Dvd ? measurement : null);
+        }, token);
     }
 
     private async Task<AutoCalibrationDisc> InspectAsync(OpticalBurnDevice device, CancellationToken token)
