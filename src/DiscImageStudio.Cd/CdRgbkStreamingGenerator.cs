@@ -105,16 +105,16 @@ public static class CdRgbkStreamingGenerator
         ];
     }
 
-    public static CdGenerationSummary Generate(string imagePath, Stream output, CdDiscParameters options,
+    public static CdGenerationSummary Generate(RasterSource imagePath, Stream output, CdDiscParameters options,
         Action<CdProgress>? progress = null, CancellationToken cancellationToken = default)
         => GenerateCore(imagePath, output, options, default, true, progress, cancellationToken);
 
     // Recreate the historical 20° whole-frame recording for readback verification.
-    internal static CdGenerationSummary GenerateFrameReference(string imagePath, Stream output, CdDiscParameters options,
+    internal static CdGenerationSummary GenerateFrameReference(RasterSource imagePath, Stream output, CdDiscParameters options,
         Action<CdProgress>? progress = null, CancellationToken cancellationToken = default)
         => GenerateCore(imagePath, output, options, default, false, progress, cancellationToken);
 
-    internal static CdGenerationSummary GenerateWithPalette(string imagePath, Stream output, CdDiscParameters options,
+    internal static CdGenerationSummary GenerateWithPalette(RasterSource imagePath, Stream output, CdDiscParameters options,
         ReadOnlySpan<byte> palette, Action<CdProgress>? progress = null, CancellationToken cancellationToken = default)
     {
         if (palette.IsEmpty)
@@ -122,17 +122,17 @@ public static class CdRgbkStreamingGenerator
         return GenerateCore(imagePath, output, options, palette, false, progress, cancellationToken);
     }
 
-    private static CdGenerationSummary GenerateCore(string imagePath, Stream output, CdDiscParameters options,
+    private static CdGenerationSummary GenerateCore(RasterSource imagePath, Stream output, CdDiscParameters options,
         ReadOnlySpan<byte> referencePalette, bool segmented, Action<CdProgress>? progress, CancellationToken cancellationToken)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(imagePath);
+        ArgumentException.ThrowIfNullOrWhiteSpace(imagePath.Path, nameof(imagePath));
         ArgumentNullException.ThrowIfNull(output);
         if (!output.CanWrite)
             throw new ArgumentException("CD output stream must be writable.", nameof(output));
         ValidateOptions(options);
         cancellationToken.ThrowIfCancellationRequested();
 
-        string source = Path.GetFullPath(imagePath);
+        RasterSource source = imagePath.WithFullPath();
         Stopwatch clock = Stopwatch.StartNew();
         progress?.Invoke(new CdProgress(0, options.TotalBytes, clock.Elapsed));
         bool useCalibratedPalette = referencePalette.IsEmpty;
@@ -194,23 +194,23 @@ public static class CdRgbkStreamingGenerator
 
         CdBlockPipeline.RunBlocks(outputSectors, CdDiscParameters.BytesPerSector, SectorsPerChunk,
             Fill, Write, cancellationToken);
-        return new CdGenerationSummary(source, "direct-burn-stream", outputSectors, written,
+        return new CdGenerationSummary(source.Path, "direct-burn-stream", outputSectors, written,
             Interleaved: true, clock.Elapsed);
     }
 
     /// <summary>Renders the calibrated texture area mixture in the design coordinates.</summary>
-    public static void RenderPreview(string imagePath, string outputPath, CdDiscParameters options, int outputSize,
+    public static void RenderPreview(RasterSource imagePath, string outputPath, CdDiscParameters options, int outputSize,
         CancellationToken cancellationToken = default)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(imagePath);
+        ArgumentException.ThrowIfNullOrWhiteSpace(imagePath.Path, nameof(imagePath));
         ArgumentException.ThrowIfNullOrWhiteSpace(outputPath);
         ArgumentOutOfRangeException.ThrowIfLessThan(outputSize, 2);
         ValidateOptions(options);
         cancellationToken.ThrowIfCancellationRequested();
 
-        string source = Path.GetFullPath(imagePath);
+        RasterSource source = imagePath.WithFullPath();
         string target = Path.GetFullPath(outputPath);
-        if (source.Equals(target, StringComparison.OrdinalIgnoreCase))
+        if (source.Path.Equals(target, StringComparison.OrdinalIgnoreCase))
             throw new ArgumentException("The preview must not replace the source image.", nameof(outputPath));
 
         CdRgbkArtwork artwork = CdRgbkArtwork.Load(source, cancellationToken);

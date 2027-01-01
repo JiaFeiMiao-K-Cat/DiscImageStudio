@@ -1,5 +1,6 @@
 using System.Text.Json;
 using DiscImageStudio.Core;
+using DiscImageStudio.ImageIO;
 using DvdImageSolver.Encoding;
 
 namespace DvdImageSolver.Solver;
@@ -9,7 +10,7 @@ namespace DvdImageSolver.Solver;
 public static class FastDvdImageFileWriter
 {
     public static FastDispersionWriteResult Write(
-        string imagePath, string outputPath, MultiBlockSolveOptions options,
+        RasterSource imagePath, string outputPath, MultiBlockSolveOptions options,
         HybridIsoImageWriter.LayoutPlan? layout = null,
         Action<FastDispersionProgress>? progress = null,
         CancellationToken cancellationToken = default)
@@ -25,7 +26,7 @@ public static class FastDvdImageFileWriter
     }
 
     internal static FastDispersionWriteResult WritePrepared(
-        string imagePath, string outputPath, MultiBlockSolveOptions options,
+        RasterSource imagePath, string outputPath, MultiBlockSolveOptions options,
         HybridIsoWriteSummary? hybrid, Action<FastDispersionProgress>? progress = null,
         CancellationToken cancellationToken = default)
     {
@@ -36,7 +37,7 @@ public static class FastDvdImageFileWriter
         var metadata = new
         {
             format = "dvd-nrzi-disc-fill-v2",
-            sourceImage = Path.GetFullPath(imagePath),
+            sourceImage = imagePath.WithFullPath().Path,
             isoOutput = Path.GetFullPath(outputPath),
             startLba = options.StartLba,
             filesAtOuterRing = hybrid?.FilesAtOuterRing ?? false,

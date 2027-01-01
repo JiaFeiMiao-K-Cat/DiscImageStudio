@@ -52,6 +52,7 @@ public partial class MainWindow : Window
             Dialogs = new FileDialogService(() => this),
         };
         _shell.State.GenerationCanvasSize = _settings.GenerationCanvasSize;
+        _shell.State.UseNearestNeighbor = _settings.UseNearestNeighbor;
         _shell.ConfirmHandler = (title, message, confirmLabel)
             => BurnConfirmModal.ShowAsync(title, message, confirmLabel);
         _shell.SaveConfirmationHandler = (title, message, confirmLabel, neutralLabel)
@@ -770,6 +771,7 @@ public partial class MainWindow : Window
     {
         bool languageChanged = _settings.Language != settings.Language;
         _shell.State.GenerationCanvasSize = settings.GenerationCanvasSize;
+        _shell.State.UseNearestNeighbor = settings.UseNearestNeighbor;
         _settings = settings;
         if (Application.Current is { } application)
         {

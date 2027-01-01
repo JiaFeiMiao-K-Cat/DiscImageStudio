@@ -1,3 +1,4 @@
+using DiscImageStudio.ImageIO;
 using DiscImageStudio.Localization;
 using System.IO;
 using System.Numerics;
@@ -24,7 +25,7 @@ public static class BluRayPreviewRenderer
     /// <summary>Projects the source picture through one disc geometry and the current tone
     /// and polarity: the design-side preview. The tone profile is already applied to the
     /// raster; the only remaining step is the 128 threshold and 3T/6T swap.</summary>
-    public static void RenderProjection(string sourcePath, string outputPath,
+    public static void RenderProjection(RasterSource sourcePath, string outputPath,
         BluRayDiscParameters disc, int outputSize, bool invert, ToneProfile? tone,
         CancellationToken cancellationToken = default)
     {
@@ -32,7 +33,9 @@ public static class BluRayPreviewRenderer
         disc.Validate();
         Validate(disc, outputSize);
         cancellationToken.ThrowIfCancellationRequested();
-        BluRayGray8Raster source = BluRayImageLoader.Load(sourcePath, tone, cancellationToken);
+        BluRayGray8Raster source = sourcePath.InMemory
+            ? BluRayCompositeLoader.Load(sourcePath, tone, cancellationToken)
+            : BluRayImageLoader.Load(sourcePath, tone, cancellationToken);
         BluRayTrackGeometry geometry = new(disc);
         double imageOuterRadiusMm = disc.OutputOuterRadiusMm;
         PixelProjection projection = new(disc, outputSize);
@@ -52,7 +55,7 @@ public static class BluRayPreviewRenderer
         WritePng(outputPath, outputSize, pixels, cancellationToken);
     }
 
-    public static void RenderCalibration(string sourcePath, string outputPath,
+    public static void RenderCalibration(RasterSource sourcePath, string outputPath,
         BluRayDiscParameters generated, BluRayDiscParameters actual,
         uint drawingStartSector, uint drawingEndSectorExclusive, int outputSize,
         bool invert, CancellationToken cancellationToken = default, ToneProfile? tone = null)
@@ -63,7 +66,9 @@ public static class BluRayPreviewRenderer
         if (drawingStartSector >= drawingEndSectorExclusive || drawingEndSectorExclusive > generated.OutputSectors)
             throw new ArgumentOutOfRangeException(nameof(drawingEndSectorExclusive), "The drawing range must lie inside the generated disc.");
         cancellationToken.ThrowIfCancellationRequested();
-        BluRayGray8Raster source = BluRayImageLoader.Load(sourcePath, tone, cancellationToken);
+        BluRayGray8Raster source = sourcePath.InMemory
+            ? BluRayCompositeLoader.Load(sourcePath, tone, cancellationToken)
+            : BluRayImageLoader.Load(sourcePath, tone, cancellationToken);
         BluRayTrackGeometry sourceGeometry = new(generated);
         double imageOuterRadiusMm = generated.OutputOuterRadiusMm;
         PixelProjection projection = new(actual, outputSize);
@@ -88,13 +93,14 @@ public static class BluRayPreviewRenderer
     }
 
     /// <summary>Projects the same diffraction area mixture and drawing interval used for the ISO.</summary>
-    public static void RenderDiffractionProjection(string sourcePath, string outputPath, BluRayIsoPlan plan,
+    public static void RenderDiffractionProjection(RasterSource sourcePath, string outputPath, BluRayIsoPlan plan,
         double imageOuterRadiusMm, int outputSize, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(plan);
         Validate(plan.Disc, outputSize);
-        BluRayDiffractionArtwork artwork = BluRayImageLoader.LoadDiffraction(
-            sourcePath, plan.Disc, imageOuterRadiusMm, cancellationToken);
+        BluRayDiffractionArtwork artwork = sourcePath.InMemory
+            ? BluRayCompositeLoader.LoadDiffraction(sourcePath, plan.Disc, imageOuterRadiusMm, cancellationToken)
+            : BluRayImageLoader.LoadDiffraction(sourcePath, plan.Disc, imageOuterRadiusMm, cancellationToken);
         BluRayTrackGeometry geometry = new(plan.Disc);
         PixelProjection projection = new(plan.Disc, outputSize);
         byte[] pixels = new byte[checked(outputSize * outputSize * 4)];

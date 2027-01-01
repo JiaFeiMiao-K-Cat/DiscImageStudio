@@ -88,6 +88,17 @@
                                            TextWrapping="Wrap" Margin="0,6,0,0" />
                             </StackPanel>
                         </controls:SectionCard>
+                        <controls:SectionCard Header="{loc:Text Settings.LayerSampling}" IconKind="Crosshair" Margin="0,16,0,0">
+                            <StackPanel>
+                                <controls:SegmentedControl LabelA="{loc:Text Settings.Bilinear}"
+                                                           LabelB="{loc:Text Settings.NearestNeighbor}"
+                                                           IsSecondSelected="{Binding UseNearestNeighbor, Mode=TwoWay}"
+                                                           AutomationProperties.Name="{loc:Text Settings.LayerSampling}"
+                                                           ToolTip="{loc:Text Settings.LayerSamplingScope}" />
+                                <TextBlock Text="{loc:Text Settings.LayerSamplingHint}" Style="{StaticResource CompactHint}"
+                                           TextWrapping="Wrap" Margin="0,6,0,0" />
+                            </StackPanel>
+                        </controls:SectionCard>
                     </StackPanel>
 
                     <StackPanel x:Name="StoragePanel" Visibility="Collapsed">

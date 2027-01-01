@@ -20,9 +20,9 @@ internal sealed class RasterImage
 
     internal bool HasBinaryGrayscalePalette { get; }
 
-    internal static RasterImage Load(string path)
+    internal static RasterImage Load(RasterSource path)
     {
-        var raster = RasterCodec.LoadBgra32(path);
+        var raster = path.LoadBgra32();
         return new RasterImage(raster.Width, raster.Height, raster.Pixels);
     }
 

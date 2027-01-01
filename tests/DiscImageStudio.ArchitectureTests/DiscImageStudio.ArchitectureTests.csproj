@@ -8,6 +8,8 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
   <ItemGroup>
+    <!-- SettingsWindow resolves the application icon against the entry assembly. -->
+    <Resource Include="..\..\src\DiscImageStudio.App\Assets\DiscImageStudio-256.png" Link="Assets\DiscImageStudio-256.png" />
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
     <ProjectReference Include="..\..\src\DiscImageStudio.Burning\DiscImageStudio.Burning.csproj" />
     <ProjectReference Include="..\..\src\DiscImageStudio.Core\DiscImageStudio.Core.csproj" />

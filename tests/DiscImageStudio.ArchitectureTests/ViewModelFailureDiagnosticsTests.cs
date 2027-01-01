@@ -100,10 +100,13 @@ internal static class ViewModelFailureDiagnosticsTests
                 "tone cache setup failure is caught and logged before rendering begins");
 
             shell.ClearLog();
-            InvokeTask(shell.Design, "RenderPreviewCompositeAsync");
-            Require(shell.LogText.Contains("System.IO.", StringComparison.Ordinal)
-                && shell.Toasts.Last().Kind == ToastKind.Error,
-                "design cache setup failure reaches the visible error path");
+            string? composite = null;
+            shell.Design.CompositeRendered += path => composite = path;
+            int toastCount = shell.Toasts.Count;
+            shell.Design.RenderPreviewCompositeAsync().GetAwaiter().GetResult();
+            Require(composite is not null && shell.Design.PreviewSource(composite).InMemory
+                && shell.Toasts.Count == toastCount && !shell.LogText.Contains("System.IO.", StringComparison.Ordinal),
+                "the in-memory design composite remains available when the cache directory is inaccessible");
 
             shell.ClearLog();
             string? thumbnail = shell.Design.RenderThumbnailAsync().GetAwaiter().GetResult();

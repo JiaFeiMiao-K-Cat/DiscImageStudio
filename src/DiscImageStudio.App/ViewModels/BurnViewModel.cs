@@ -11,6 +11,7 @@ using DiscImageStudio.Core;
 using DiscImageStudio.Core.Calibration;
 using DiscImageStudio.Dvd;
 using DiscImageStudio.Services;
+using DiscImageStudio.ImageIO;
 
 namespace DiscImageStudio.ViewModels;
 
@@ -729,6 +730,7 @@ public partial class BurnViewModel : ObservableObject
             return;
         }
 
+        RasterSource? preparedArtwork = null;
         bool ownsBusyState = false;
         _isPreparingBurn = true;
         OnPropertyChanged(nameof(IsSetupEnabled));
@@ -827,8 +829,9 @@ public partial class BurnViewModel : ObservableObject
             {
                 // Layout and capacity determine the confirmation text. Only the write
                 // callbacks need the pixels, so defer the full render until confirmed.
-                string compositePath = _design.GetExportCompositePath();
-                expectedArtwork = compositePath;
+                expectedArtwork = _design.GetExportCompositeName();
+                var artwork = new RasterSource(expectedArtwork, () => preparedArtwork?.LoadBgra32()
+                    ?? throw new InvalidOperationException("Artwork has not been prepared."));
                 if (bluRay)
                 {
                     BluRayDiscParameters disc = BluRayDiffractionProject.ReadParameters(_state);
@@ -842,9 +845,9 @@ public partial class BurnViewModel : ObservableObject
                     BluRayIsoPlan plan = BluRayDiffractionProject.PrepareDrawing(_state, disc);
                     bool invert = _state.BdInvertMapping;
                     request = UseBluRayDiffraction
-                        ? CreateBluRayDiffractionBurnRequest(compositePath, plan, imageOuterRadiusMm,
+                        ? CreateBluRayDiffractionBurnRequest(artwork, plan, imageOuterRadiusMm,
                             device.Id, selectedWriteSpeed.Speed, bluRayPreparation)
-                        : CreateBluRayBurnRequest(compositePath, plan, imageOuterRadiusMm,
+                        : CreateBluRayBurnRequest(artwork, plan, imageOuterRadiusMm,
                             _state.BluRayTone, invert, device.Id, selectedWriteSpeed.Speed, bluRayPreparation);
                     contentDescription = media + $" · {plan.ContentLength / (1024.0 * 1024.0):F1} MiB"
                         + L.F($" · 绘图 LBA {plan.DrawingStartSector}–{plan.DrawingEndSectorExclusive - 1}")
@@ -859,9 +862,9 @@ public partial class BurnViewModel : ObservableObject
                     void Produce(Stream output, CancellationToken token)
                     {
                         if (plan is null)
-                            DvdRgbkStreamingGenerator.Generate(compositePath, output, rgbkOptions, cancellationToken: token);
+                            DvdRgbkStreamingGenerator.Generate(artwork, output, rgbkOptions, cancellationToken: token);
                         else
-                            DvdRgbkStreamingGenerator.GenerateHybrid(compositePath, output, rgbkOptions, plan, cancellationToken: token);
+                            DvdRgbkStreamingGenerator.GenerateHybrid(artwork, output, rgbkOptions, plan, cancellationToken: token);
                     }
                     request = new OpticalBurnRequest(device.Id, OpticalBurnMediaKind.DvdData, rgbkOptions.ContentLength,
                         Produce, selectedWriteSpeed.Speed,
@@ -900,7 +903,7 @@ public partial class BurnViewModel : ObservableObject
                             if (hybridPlan is null)
                             {
                                 DvdStreamingGenerator.Generate(
-                                    compositePath,
+                                    artwork,
                                     output,
                                     options,
                                     cancellationToken: cancellationToken);
@@ -908,7 +911,7 @@ public partial class BurnViewModel : ObservableObject
                             else
                             {
                                 DvdStreamingGenerator.GenerateHybrid(
-                                    compositePath,
+                                    artwork,
                                     output,
                                     options,
                                     hybridPlan,
@@ -926,7 +929,7 @@ public partial class BurnViewModel : ObservableObject
                 else if (cdRgbkOptions is { } cdColor)
                 {
                     request = new OpticalBurnRequest(device.Id, OpticalBurnMediaKind.CdAudio, cdColor.TotalBytes,
-                        (output, token) => CdRgbkStreamingGenerator.Generate(compositePath, output, cdColor,
+                        (output, token) => CdRgbkStreamingGenerator.Generate(artwork, output, cdColor,
                             cancellationToken: token), selectedWriteSpeed.Speed)
                     {
                         RequiredCdAtip = cdRgbkAtip,
@@ -943,7 +946,7 @@ public partial class BurnViewModel : ObservableObject
                         UsableSectors = StreamBurnCapacity.Resolve(parameters.OutputSectors, capacity.WritableSectors, mediaKind),
                     };
                     request = CreateCdBurnRequest(
-                        compositePath,
+                        artwork,
                         parameters,
                         _state.CdDataDirectory,
                         _state.ResolveVolumeLabel(OpticalDiscFamily.CompactDisc),
@@ -1008,10 +1011,10 @@ public partial class BurnViewModel : ObservableObject
                 _shell.JobStatusText = L.T("Burn.PreparingArtwork");
                 await Dispatcher.Yield(DispatcherPriority.Background);
                 burnCancellation.Token.ThrowIfCancellationRequested();
-                string rendered = await _design.EnsureExportCompositeAsync();
+                preparedArtwork = await _design.EnsureExportCompositeAsync(burnCancellation.Token);
                 burnCancellation.Token.ThrowIfCancellationRequested();
                 if (confirmedRevision != _burnPreparationRevision || artworkRevision != _design.CompositeRevision
-                    || !string.Equals(expectedArtwork, rendered, StringComparison.OrdinalIgnoreCase))
+                    || !string.Equals(expectedArtwork, preparedArtwork.Value.Path, StringComparison.OrdinalIgnoreCase))
                     throw new InvalidOperationException(L.T("刻录来源或选项已变化，请重新确认后开始。"));
             }
 
@@ -1098,6 +1101,8 @@ public partial class BurnViewModel : ObservableObject
         {
             _burnCancellation?.Dispose();
             _burnCancellation = null;
+            // A recorder may retain the request callbacks after the job has ended.
+            preparedArtwork = null;
             IsBurnRunning = false;
             InvalidateConfirmation();
             _isPreparingBurn = false;
@@ -1125,7 +1130,7 @@ public partial class BurnViewModel : ObservableObject
     }
 
     internal static OpticalBurnRequest CreateBluRayBurnRequest(
-        string imagePath,
+        RasterSource imagePath,
         BluRayIsoPlan plan,
         double imageOuterRadiusMm,
         ToneProfile tone,
@@ -1153,7 +1158,7 @@ public partial class BurnViewModel : ObservableObject
     }
 
     internal static OpticalBurnRequest CreateBluRayDiffractionBurnRequest(
-        string imagePath, BluRayIsoPlan plan, double imageOuterRadiusMm, string deviceId,
+        RasterSource imagePath, BluRayIsoPlan plan, double imageOuterRadiusMm, string deviceId,
         OpticalWriteSpeed? writeSpeed, BluRayRewritablePreparation? preparation)
     {
         void Write(Stream output, BluRayIsoPlan writePlan, CancellationToken token)
@@ -1173,7 +1178,7 @@ public partial class BurnViewModel : ObservableObject
 
     // Build the layout before physical writing and capture all generation options.
     internal static OpticalBurnRequest CreateCdBurnRequest(
-        string imagePath,
+        RasterSource imagePath,
         CdDiscParameters parameters,
         string? dataDirectory,
         string volumeLabel,

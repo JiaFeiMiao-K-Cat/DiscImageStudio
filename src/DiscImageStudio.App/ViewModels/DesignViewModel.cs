@@ -14,17 +14,17 @@ using DiscImageStudio.Cd;
 using DiscImageStudio.Dvd;
 using DiscImageStudio.Core;
 using DiscImageStudio.Services;
+using DiscImageStudio.ImageIO;
 
 namespace DiscImageStudio.ViewModels;
 
 /// <summary>Design page state: the layer stack, the selection, the geometry snapshot the
 /// canvas draws with, and the composite pipeline that turns layers into the source picture
-/// the export/burn/preview pages consume. The composite renders 450 ms after the last edit
-/// (same debounce as the live preview) at preview quality; export quality renders on demand.</summary>
+/// the export/burn/preview pages consume. The tone panel uses interaction images.
+/// Full-resolution artwork is prepared only when one of those pages requests it.</summary>
 public partial class DesignViewModel : ObservableObject
 {
-    private const int PreviewCompositeSize = 2048;
-    private const int MaxPendingCompositeDeletes = 64;
+    private const int PreviewCompositeSize = DesignProxyCache.PreviewSize;
     private static readonly TimeSpan CompositeDebounce = TimeSpan.FromMilliseconds(450);
     private static readonly TimeSpan DataRegionDebounce = TimeSpan.FromMilliseconds(300);
 
@@ -32,14 +32,19 @@ public partial class DesignViewModel : ObservableObject
     private readonly DiscParametersState _state;
     private readonly DispatcherTimer _compositeTimer;
     private readonly DispatcherTimer _dataRegionTimer;
-    private readonly List<string> _pendingDeleteCompositePaths = [];
     private readonly InFlightTaskTracker _inFlightWork = new();
     private long _compositeRevision;
     private long _previewRenderSequence;
-    private long _exportRenderedRevision = -1;
-    private (string Path, long Length, DateTime ModifiedUtc)[] _exportBitmapFiles = [];
-    private string? _lastPreviewCompositePath;
-    private string? _previousPreviewCompositePath;
+    private bool _initialPreview;
+    private CancellationTokenSource? _previewCancellation;
+    private CancellationTokenSource? _originalWarmup;
+    internal Task FirstCanvasFrame { get; set; } = Task.CompletedTask;
+    private readonly DesignArtworkCache _artworkCache = new();
+    internal bool HasCachedArtwork => _artworkCache.HasCachedFrame;
+    internal bool IsPreparingFirstPreview => _preview is null && (_compositeTimer.IsEnabled || _previewCancellation is not null)
+        && Layers.Any(layer => layer.IsVisible && layer.HasImage);
+    private RasterSource? _preview;
+
     private bool _suppressLayerEvents;
     private bool _windowClosed;
     private bool _isImportingImages;
@@ -60,7 +65,7 @@ public partial class DesignViewModel : ObservableObject
         _compositeTimer.Tick += (_, _) =>
         {
             _compositeTimer.Stop();
-            _ = RenderPreviewCompositeAsync();
+            _ = _inFlightWork.Track(RenderPreviewCompositeCoreAsync(_initialPreview));
         };
         _dataRegionTimer.Tick += (_, _) =>
         {
@@ -81,8 +86,7 @@ public partial class DesignViewModel : ObservableObject
         RefreshDataRegionText();
     }
 
-    /// <summary>The right rail's tone module: its preview projects the same composite this
-    /// page renders through the engines' tone mapping.</summary>
+    /// <summary>The right rail's tone module uses the interaction composite.</summary>
     public ToneViewModel Tone { get; }
 
     /// <summary>The design page itself builds its text from XAML; only the tone module and
@@ -185,6 +189,7 @@ public partial class DesignViewModel : ObservableObject
 
     private void Layers_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
+        CancelOriginalWarmup();
         OnPropertyChanged(nameof(HasLayers));
         if (!_suppressLayerEvents)
         {
@@ -203,6 +208,9 @@ public partial class DesignViewModel : ObservableObject
             {
                 return;
             }
+
+            if (propertyName is nameof(DesignLayerViewModel.IsVisible) or nameof(DesignLayerViewModel.ImagePath))
+                CancelOriginalWarmup();
 
             // Selection-independent visuals always repaint the canvas.
             CanvasChanged?.Invoke();
@@ -320,6 +328,7 @@ public partial class DesignViewModel : ObservableObject
             if (firstAdded is not null)
             {
                 SelectedLayer = firstAdded;
+                ScheduleInitialPreview();
             }
 
             if (failed.Count > 0)
@@ -385,6 +394,7 @@ public partial class DesignViewModel : ObservableObject
     /// shell when geometry-affecting State properties change.</summary>
     public void RefreshGeometry()
     {
+        double previousRadius = ContentOuterRadiusMm;
         (string innerText, string outerText, double defaultInner, double defaultOuter) = Family switch
         {
             OpticalDiscFamily.Dvd => (_state.DvdInnerRadius, _state.DvdOuterRadius, 24.0, 58.0),
@@ -436,11 +446,14 @@ public partial class DesignViewModel : ObservableObject
         OnPropertyChanged(nameof(DiscRadiusMm));
         OnPropertyChanged(nameof(CanvasOuterRadiusMm));
         CanvasChanged?.Invoke();
-        ScheduleComposite();
+        // Projection settings alone do not change the physical artwork.
+        if (previousRadius != ContentOuterRadiusMm)
+            ScheduleComposite();
     }
 
     public void SetDiscFamily(OpticalDiscFamily family)
     {
+        bool changed = Family != family;
         Family = family;
         OnPropertyChanged(nameof(Family));
         OnPropertyChanged(nameof(IsCd));
@@ -453,7 +466,10 @@ public partial class DesignViewModel : ObservableObject
         DataRegions = null;
         DataRegionOverflow = false;
         DataRegionOverflowText = string.Empty;
+        long revision = CompositeRevision;
         RefreshGeometry();
+        if (changed && revision == CompositeRevision && HasLayers)
+            ScheduleComposite();
         _dataRegionTimer.Stop();
         RecomputeDataRegion();
     }
@@ -489,6 +505,8 @@ public partial class DesignViewModel : ObservableObject
 
     private void State_PropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
+        if (e.PropertyName == nameof(DiscParametersState.GenerationCanvasSize))
+            _artworkCache.Invalidate();
         if (e.PropertyName is
             nameof(DiscParametersState.CdDataDirectory) or nameof(DiscParametersState.CdVolumeLabel)
             or nameof(DiscParametersState.CdFilesAtOuterRing)
@@ -698,9 +716,8 @@ public partial class DesignViewModel : ObservableObject
     // ---- Project load / capture ----
 
     /// <summary>Decodes a project's layer images off the UI thread, ahead of
-    /// <see cref="LoadLayers"/>. Each large photo costs about a tenth of a second to decode
-    /// plus its thumbnail; done inline, a two-dozen-layer project froze the window for seconds
-    /// while opening. Distinct paths decode once, in parallel. The result belongs to the
+    /// <see cref="LoadLayers"/>. Decode distinct paths once, in parallel, and derive
+    /// the layer thumbnails from the same images. The result belongs to the
     /// caller: keeping it off this view model means a superseded open cannot leak its images
     /// into the next project.</summary>
     public Task<Dictionary<string, (ImageSource? Image, ImageSource? Thumbnail)>> PreloadLayerImagesAsync(
@@ -729,10 +746,8 @@ public partial class DesignViewModel : ObservableObject
                 new ParallelOptions { MaxDegreeOfParallelism = Math.Min(4, Environment.ProcessorCount) },
                 path =>
                 {
-                    ImageSource? image = DesignComposer.DecodeFrozenImage(path);
-                    ImageSource? thumbnail = image is DrawingImage
-                        ? image
-                        : DesignComposer.DecodeThumbnail(path);
+                    ImageSource? image = DesignComposer.DecodeFrozenImage(path, warmOriginal: paths.Length == 1);
+                    ImageSource? thumbnail = DesignComposer.CreateThumbnail(image);
                     (ImageSource? Image, ImageSource? Thumbnail) entry = (image, thumbnail);
                     lock (gate)
                     {
@@ -805,7 +820,7 @@ public partial class DesignViewModel : ObservableObject
         SelectedLayer ??= Layers.FirstOrDefault();
         OnPropertyChanged(nameof(HasLayers));
         CanvasChanged?.Invoke();
-        ScheduleComposite();
+        ScheduleInitialPreview();
     }
 
     public void ClearLayers()
@@ -823,32 +838,33 @@ public partial class DesignViewModel : ObservableObject
         }
 
         _compositeRevision++;
-        _exportRenderedRevision = -1;
+        _previewCancellation?.Cancel();
         _compositeTimer.Stop();
         OnPropertyChanged(nameof(HasLayers));
         CanvasChanged?.Invoke();
+        _preview = null;
+        _artworkCache.Invalidate();
         CompositeRendered?.Invoke(null);
-        AdoptPreviewCompositePath(null);
     }
 
     internal void OnWindowClosed()
     {
         _windowClosed = true;
+        CancelOriginalWarmup();
         _compositeRevision++;
+        _previewCancellation?.Cancel();
         _dataRegionRevision++;
         _dataRegionPending = false;
         _compositeTimer.Stop();
         _dataRegionTimer.Stop();
         Tone.OnWindowClosed();
-        RetryPendingCompositeDeletes();
-        TryDeleteOrEnqueueComposite(_lastPreviewCompositePath);
-        TryDeleteOrEnqueueComposite(_previousPreviewCompositePath);
-        _lastPreviewCompositePath = null;
-        _previousPreviewCompositePath = null;
+        _preview = null;
+        _artworkCache.Invalidate();
     }
 
     internal Task WaitForPendingWorkAsync()
-        => Task.WhenAll(_inFlightWork.WaitForAllAsync(), Tone.WaitForPendingRendersAsync());
+        => Task.WhenAll(_inFlightWork.WaitForAllAsync(), Tone.WaitForPendingRendersAsync(),
+            _artworkCache.WaitForPendingWorkAsync());
 
     /// <summary>Stored bottom-first; panel order is the reverse. Rebase each scale onto
     /// the current canvas diameter so reopening preserves its physical size after
@@ -870,8 +886,36 @@ public partial class DesignViewModel : ObservableObject
 
     // ---- Composite pipeline ----
 
-    /// <summary>Schedules the debounced preview composite.</summary>
-    public void ScheduleComposite()
+    internal void OnSamplingChanged()
+    {
+        if (HasLayers)
+            ScheduleComposite();
+        CanvasChanged?.Invoke();
+    }
+
+    // Opening a project or finishing an import is already a complete batch.
+    // Use the next dispatcher tick so workspace and layer changes finish first.
+    private void ScheduleInitialPreview()
+    {
+        if (!_windowClosed && Layers.Count == 1 && Layers[0] is { IsVisible: true, Image: BitmapSource proxy })
+        {
+            CancelOriginalWarmup();
+            _originalWarmup = new CancellationTokenSource();
+            _ = _inFlightWork.Track(DesignComposer.WarmCachedOriginalAsync(proxy, _originalWarmup.Token));
+        }
+        SchedulePreview(initial: true);
+    }
+
+    private void CancelOriginalWarmup()
+    {
+        _originalWarmup?.Cancel();
+        _originalWarmup?.Dispose();
+        _originalWarmup = null;
+    }
+
+    public void ScheduleComposite() => SchedulePreview(initial: false);
+
+    private void SchedulePreview(bool initial)
     {
         if (_windowClosed)
         {
@@ -879,11 +923,16 @@ public partial class DesignViewModel : ObservableObject
         }
 
         _compositeRevision++;
+        _previewCancellation?.Cancel();
+        _artworkCache.Invalidate();
+        Tone?.InvalidateComposite();
+        _initialPreview = initial;
         _compositeTimer.Stop();
+        _compositeTimer.Interval = initial ? TimeSpan.Zero : CompositeDebounce;
         _compositeTimer.Start();
     }
 
-    private List<DesignLayerRenderItem> BuildRenderItems(bool useOriginalBitmaps = false)
+    internal List<DesignLayerRenderItem> BuildRenderItems(bool useOriginalBitmaps = false)
     {
         List<DesignLayerRenderItem> items = [];
         foreach (DesignLayerViewModel layer in Layers)
@@ -900,6 +949,7 @@ public partial class DesignViewModel : ObservableObject
                     layer.Scale)
                 {
                     OriginalPath = useOriginalBitmaps ? layer.ImagePath : null,
+                    UseNearestNeighbor = _state.UseNearestNeighbor,
                 });
             }
         }
@@ -914,150 +964,101 @@ public partial class DesignViewModel : ObservableObject
         _ => "cd",
     };
 
-    private void AdoptPreviewCompositePath(string? nextPath)
-    {
-        string? expired = _previousPreviewCompositePath;
-        _previousPreviewCompositePath = _lastPreviewCompositePath;
-        _lastPreviewCompositePath = nextPath;
-        // Retry previously locked files first, then retire the expired composite while keeping
-        // any still-locked file in a bounded pending list instead of leaking it on disk.
-        RetryPendingCompositeDeletes();
-        TryDeleteOrEnqueueComposite(expired);
-    }
+    // The tone panel captures the interaction frame before leaving the dispatcher.
+    // Live preview may project it temporarily while the full-resolution source renders.
+    internal RasterSource PreviewSource(string path) =>
+        _preview is { } current && current.Path == path ? current : new RasterSource(path);
 
-    private void TryDeleteOrEnqueueComposite(string? path)
-    {
-        if (string.IsNullOrWhiteSpace(path) || TempFiles.TryDeleteTemporaryFile(path))
-        {
-            return;
-        }
+    internal Task RenderPreviewCompositeAsync()
+        => _inFlightWork.Track(RenderPreviewCompositeCoreAsync(initial: false));
 
-        if (_pendingDeleteCompositePaths.Contains(path, StringComparer.OrdinalIgnoreCase))
-        {
-            return;
-        }
-
-        if (_pendingDeleteCompositePaths.Count >= MaxPendingCompositeDeletes)
-        {
-            _pendingDeleteCompositePaths.RemoveAt(0);
-        }
-
-        _pendingDeleteCompositePaths.Add(path);
-    }
-
-    private void RetryPendingCompositeDeletes()
-    {
-        for (int index = _pendingDeleteCompositePaths.Count - 1; index >= 0; index--)
-        {
-            if (TempFiles.TryDeleteTemporaryFile(_pendingDeleteCompositePaths[index]))
-            {
-                _pendingDeleteCompositePaths.RemoveAt(index);
-            }
-        }
-    }
-
-    private Task RenderPreviewCompositeAsync()
-        => _inFlightWork.Track(RenderPreviewCompositeCoreAsync());
-
-    private async Task RenderPreviewCompositeCoreAsync()
+    private async Task RenderPreviewCompositeCoreAsync(bool initial)
     {
         if (_windowClosed)
-        {
             return;
-        }
 
         long revision = _compositeRevision;
-        List<DesignLayerRenderItem> items = BuildRenderItems();
-        string? outputPath = null;
-        bool keepOutput = false;
-        try
+        long sequence = ++_previewRenderSequence;
+        _previewCancellation?.Cancel();
+        var items = BuildRenderItems();
+        double radius = CanvasOuterRadiusMm;
+        RasterSource? next = null;
+        if (items.Count > 0)
         {
-            if (items.Count > 0)
+            using var cancellation = new CancellationTokenSource();
+            _previewCancellation = cancellation;
+            var token = cancellation.Token;
+            try
             {
-                try
-                {
-                    long sequence = ++_previewRenderSequence;
-                    outputPath = TempFiles.GetCacheFilePath($"design-composite-{GetFamilyCacheTag(Family)}-{sequence}.png");
-                    await StaWorker.RunAsync(() =>
-                    {
-                        DesignComposer.Render(items, CanvasOuterRadiusMm, PreviewCompositeSize, outputPath);
-                        return 0;
-                    });
-                }
-                catch (Exception exception)
-                {
-                    if (!_windowClosed)
-                    {
-                        _shell.AppendLog(JobDiagnostics.FormatLog(L.T("设计合成失败"), exception));
-                        _shell.ShowToast(L.T("设计合成失败"), L.Error(exception), ToastKind.Error);
-                    }
-                    return;
-                }
+                string name = $"design-composite-{GetFamilyCacheTag(Family)}-{sequence}.bgra";
+                BgraRaster frame = await StaWorker.RunAsync(() => initial
+                    ? DesignComposer.RenderInitialPreview(items, radius, PreviewCompositeSize, token)
+                    : DesignComposer.RenderTone(items, radius, PreviewCompositeSize, token));
+                next = new RasterSource(name, frame);
             }
-
-            if (_windowClosed || revision != _compositeRevision)
+            catch (OperationCanceledException) when (token.IsCancellationRequested)
             {
                 return;
             }
-
-            AdoptPreviewCompositePath(outputPath);
-            keepOutput = true;
-            CompositeRendered?.Invoke(outputPath);
-        }
-        finally
-        {
-            if (!keepOutput)
+            catch (Exception exception)
             {
-                TryDeleteOrEnqueueComposite(outputPath);
+                if (!_windowClosed && revision == _compositeRevision && sequence == _previewRenderSequence)
+                {
+                    _shell.AppendLog(JobDiagnostics.FormatLog(L.T("设计合成失败"), exception));
+                    _shell.ShowToast(L.T("设计合成失败"), L.Error(exception), ToastKind.Error);
+                }
+                return;
+            }
+            finally
+            {
+                if (ReferenceEquals(_previewCancellation, cancellation))
+                    _previewCancellation = null;
             }
         }
+
+        if (_windowClosed || revision != _compositeRevision || sequence != _previewRenderSequence)
+            return;
+
+        _preview = next;
+        CompositeRendered?.Invoke(next?.Path);
     }
 
-    // A streaming request can capture its input path before the user authorizes rendering.
-    internal string GetExportCompositePath()
+    // Logical source name for job diagnostics and metadata. No cache file is created.
+    internal string GetExportCompositeName()
     {
         if (!HasLayers)
-        {
             throw new ArgumentException(L.T("请先在设计页导入图片。"));
-        }
 
-        return TempFiles.GetCacheFilePath($"design-composite-{GetFamilyCacheTag(Family)}-export-{_state.GenerationCanvasSize}.png");
+        return $"design-composite-{GetFamilyCacheTag(Family)}-export-{_state.GenerationCanvasSize}.bgra";
     }
 
-    /// <summary>Renders (or reuses) the export-quality composite for a generation job.
-    /// Throws when there is nothing to compose.</summary>
-    public async Task<string> EnsureExportCompositeAsync()
+    // Only the current design identifier maps to the shared full-resolution source.
+    // Direct file inputs keep their original loader and size limits.
+    internal Task<RasterSource> EnsurePreviewCompositeAsync(string path, CancellationToken token = default)
     {
-        string outputPath = GetExportCompositePath();
+        token.ThrowIfCancellationRequested();
+        return _preview is { } current && current.Path == path
+            ? EnsureExportCompositeAsync(token)
+            : Task.FromResult(new RasterSource(path));
+    }
+
+    internal async Task<RasterSource> EnsureExportCompositeAsync(CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        if (_windowClosed)
+            throw new InvalidOperationException(L.T("设计合成失败"));
+
+        string name = GetExportCompositeName();
         long revision = _compositeRevision;
         int size = _state.GenerationCanvasSize;
-        List<DesignLayerRenderItem> items = BuildRenderItems(useOriginalBitmaps: true);
-        // Linked bitmaps can be replaced on disk without editing the design.
-        var bitmapFiles = items
-            .Where(layer => layer.Image is BitmapSource && !string.IsNullOrWhiteSpace(layer.OriginalPath))
-            .Select(layer => new FileInfo(layer.OriginalPath!))
-            .Select(file => (file.FullName, file.Length, file.LastWriteTimeUtc))
-            .ToArray();
-        if (_exportRenderedRevision == revision && _lastExportPath == outputPath &&
-            _exportBitmapFiles.SequenceEqual(bitmapFiles) && File.Exists(outputPath))
-        {
-            return _lastExportPath;
-        }
-
-        double radius = CanvasOuterRadiusMm;
-        await StaWorker.RunAsync(() =>
-        {
-            DesignComposer.Render(items, radius, size, outputPath);
-            return 0;
-        });
-
-        _exportRenderedRevision = revision;
-        _exportBitmapFiles = bitmapFiles;
-        _lastExportPath = outputPath;
-        return outputPath;
+        var items = BuildRenderItems(useOriginalBitmaps: true);
+        RasterSource source = await _artworkCache.GetAsync(name, revision, items, CanvasOuterRadiusMm,
+            size, cancellationToken);
+        cancellationToken.ThrowIfCancellationRequested();
+        if (_windowClosed || revision != _compositeRevision || size != _state.GenerationCanvasSize)
+            throw new InvalidOperationException(L.T("设计合成失败"));
+        return source;
     }
-
-    private string? _lastExportPath;
 
     /// <summary>Renders a small square thumbnail for the project file. Returns null when
     /// there is nothing to show.</summary>
@@ -1072,10 +1073,11 @@ public partial class DesignViewModel : ObservableObject
         try
         {
             List<DesignLayerRenderItem> items = BuildRenderItems();
+            double radius = CanvasOuterRadiusMm;
             outputPath = TempFiles.GetCacheFilePath("design-thumbnail.png");
             await StaWorker.RunAsync(() =>
             {
-                DesignComposer.Render(items, CanvasOuterRadiusMm, ProjectDocument.ThumbnailDecodeSize, outputPath);
+                DesignComposer.Render(items, radius, ProjectDocument.ThumbnailDecodeSize, outputPath);
                 return 0;
             });
             return Convert.ToBase64String(await File.ReadAllBytesAsync(outputPath));

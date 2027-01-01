@@ -18,18 +18,23 @@ internal static class ProjectSessionTests
         DiscParametersState state = new();
         Require(state.GenerationCanvasSize == RingImageQuality.GenerationSize, "default to 8K");
         state.GenerationCanvasSize = RingImageQuality.HighResolutionGenerationSize;
+        state.UseNearestNeighbor = true;
         foreach (string family in new[] { ProjectDocument.CdFamily, ProjectDocument.DvdFamily, ProjectDocument.BluRayFamily })
         {
             var project = CdProject("design.iso", string.Empty) with { DiscFamily = family };
             ProjectSession.ApplyToState(project, state);
             Require(state.GenerationCanvasSize == RingImageQuality.HighResolutionGenerationSize,
                 $"opening a {family} project preserves the 16K preference");
+            Require(state.UseNearestNeighbor, $"opening a {family} project preserves nearest sampling");
             var saved = project with { Outputs = ProjectSession.CaptureOutputs(project, state) };
             state.GenerationCanvasSize = RingImageQuality.GenerationSize;
+            state.UseNearestNeighbor = false;
             ProjectSession.ApplyToState(saved, state);
             Require(state.GenerationCanvasSize == RingImageQuality.GenerationSize,
                 $"reopening a {family} project uses the current 8K preference");
+            Require(!state.UseNearestNeighbor, $"reopening a {family} project uses the current bilinear preference");
             state.GenerationCanvasSize = RingImageQuality.HighResolutionGenerationSize;
+            state.UseNearestNeighbor = true;
         }
     }
 

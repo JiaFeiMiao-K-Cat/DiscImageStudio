@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Runtime.Intrinsics;
 using DiscImageStudio.Core;
 using DiscImageStudio.Core.Calibration;
+using DiscImageStudio.ImageIO;
 using DvdImageSolver.Encoding;
 
 namespace DvdImageSolver.Solver;
@@ -55,7 +56,7 @@ public static class FastDispersionImageWriter
     private static readonly int[] PayloadChannelCenters = BuildPayloadChannelCenters();
 
     internal static FastDispersionWriteResult Write(
-        string imagePath,
+        RasterSource imagePath,
         string isoOutputPath,
         MultiBlockSolveOptions options,
         Action<FastDispersionProgress>? progress,
@@ -103,7 +104,7 @@ public static class FastDispersionImageWriter
     }
 
     public static FastDvdStreamSummary WriteStream(
-        string imagePath,
+        RasterSource imagePath,
         Stream output,
         MultiBlockSolveOptions options,
         Action<FastDvdStreamProgress>? progress = null,

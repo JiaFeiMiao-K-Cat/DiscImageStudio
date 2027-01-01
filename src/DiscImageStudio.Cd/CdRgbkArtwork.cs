@@ -75,10 +75,10 @@ internal sealed class CdRgbkArtwork
         }
     }
 
-    internal static CdRgbkArtwork Load(string path, CancellationToken token, bool useArchivedFit = false)
+    internal static CdRgbkArtwork Load(RasterSource path, CancellationToken token, bool useArchivedFit = false)
     {
         token.ThrowIfCancellationRequested();
-        BgraRaster source = RasterCodec.LoadBgra32(path);
+        BgraRaster source = path.LoadBgra32();
         if (source.Width != source.Height)
             throw new ArgumentException("CD RGBK requires a square disc composite.", nameof(path));
 

@@ -71,16 +71,16 @@ public sealed record CalibrationPreviewSummary(
 public static class CalibrationPreviewRenderer
 {
     public static CalibrationPreviewSummary Render(
-        string imagePath,
+        RasterSource imagePath,
         string outputPath,
         CalibrationPreviewOptions options,
         CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
         Validate(options);
-        string sourceFullPath = Path.GetFullPath(imagePath);
+        RasterSource input = imagePath.WithFullPath();
         string outputFullPath = Path.GetFullPath(outputPath);
-        RasterImage source = RasterImage.Load(sourceFullPath);
+        RasterImage source = RasterImage.Load(input);
         double trackLengthMm = options.TotalSectors
             * (double)DvdEccBlockEncoder.ChannelBitsPerSector
             * options.ChannelBitLengthNm
@@ -130,15 +130,40 @@ public static class CalibrationPreviewRenderer
             / (double)options.SamplesPerSector;
         double firstGlobalChannelBit = options.StartLba
             * (double)DvdEccBlockEncoder.ChannelBitsPerSector;
-        int workerCount = Environment.ProcessorCount;
+        // The design page projects back onto the same track. Reuse the exact
+        // geometry and trig values without changing either pixel rounding rule.
+        bool sameTrack = options.GeneratedInnerRadiusMm == options.ActualInnerRadiusMm &&
+            options.GeneratedOuterRadiusMm == options.ActualOuterRadiusMm &&
+            options.GeneratedPitchLinear == options.ActualPitchLinear &&
+            options.GeneratedPitchQuadratic == options.ActualPitchQuadratic &&
+            options.GeneratedPitchCubic == options.ActualPitchCubic;
+
+        // The small tone preview can afford one pair of accumulators per worker
+        // (16 MiB total at 512²). Larger projections keep the shared buffers.
+        bool localSums = size <= 512 && totalSamples >= 524288;
+        int workerCount = localSums ? Math.Min(8, Environment.ProcessorCount) : Environment.ProcessorCount;
+        var partials = new (int[] Levels, int[] Alpha)[localSums ? workerCount : 0];
         ParallelOptions parallelOptions = new() { CancellationToken = cancellationToken };
         Parallel.For(0, workerCount, parallelOptions, worker =>
         {
-            for (long sampleIndex = worker, iteration = 0;
-                 sampleIndex < totalSamples;
-                 sampleIndex += workerCount, iteration++)
+            int[] levels = weightedLevelSums, alphas = alphaSums;
+            if (localSums)
             {
-                if ((iteration & 0x3FF) == 0)
+                if (worker != 0)
+                {
+                    levels = new int[weightedLevelSums.Length];
+                    alphas = new int[alphaSums.Length];
+                }
+                partials[worker] = (levels, alphas);
+            }
+
+            // Adjacent samples lie on nearby source texels. Partition by contiguous
+            // ranges and preserve the absolute sample index for dithering.
+            long first = totalSamples * worker / workerCount;
+            long end = totalSamples * (worker + 1) / workerCount;
+            for (long sampleIndex = first; sampleIndex < end; sampleIndex++)
+            {
+                if (((sampleIndex - first) & 0x3FF) == 0)
                 {
                     cancellationToken.ThrowIfCancellationRequested();
                 }
@@ -148,9 +173,10 @@ public static class CalibrationPreviewRenderer
                 double arcLengthMm = globalChannelBit * options.ChannelBitLengthNm * 1e-6;
                 (double generatedRadiusMm, double generatedTrackAngle) = generated.AtArcLengthFast(arcLengthMm);
                 double generatedPolarAngle = direction * generatedTrackAngle;
+                double cos = Math.Cos(generatedPolarAngle), sin = Math.Sin(generatedPolarAngle);
                 PixelSample sample = source.SampleDisc(
-                    generatedRadiusMm * Math.Cos(generatedPolarAngle),
-                    generatedRadiusMm * Math.Sin(generatedPolarAngle),
+                    generatedRadiusMm * cos,
+                    generatedRadiusMm * sin,
                     options.SourceImageOuterRadiusMm ?? generated.OuterRadiusMm,
                     preserveDiscreteGrayscale: true);
                 if (sample.Alpha < options.AlphaThreshold)
@@ -158,13 +184,18 @@ public static class CalibrationPreviewRenderer
                     continue;
                 }
 
-                (double actualRadiusMm, double actualTrackAngle) = actual.AtArcLengthFast(arcLengthMm);
-                double actualPolarAngle = direction * actualTrackAngle;
+                double actualRadiusMm = generatedRadiusMm;
+                if (!sameTrack)
+                {
+                    (actualRadiusMm, double angle) = actual.AtArcLengthFast(arcLengthMm);
+                    cos = Math.Cos(direction * angle);
+                    sin = Math.Sin(direction * angle);
+                }
                 double pixelRadius = centre * actualRadiusMm / previewOuterRadius;
                 int pixelX = (int)Math.Round(
-                    centre + (pixelRadius * Math.Cos(actualPolarAngle)));
+                    centre + (pixelRadius * cos));
                 int pixelY = (int)Math.Round(
-                    centre - (pixelRadius * Math.Sin(actualPolarAngle)));
+                    centre - (pixelRadius * sin));
                 if ((uint)pixelX >= (uint)size || (uint)pixelY >= (uint)size)
                 {
                     continue;
@@ -178,10 +209,16 @@ public static class CalibrationPreviewRenderer
                     (long)(globalChannelBit / 16.0))
                     ? 255
                     : 0;
-                Interlocked.Add(
-                    ref weightedLevelSums[pixelIndex],
-                    binaryLevel * sample.Alpha);
-                Interlocked.Add(ref alphaSums[pixelIndex], sample.Alpha);
+                if (localSums)
+                {
+                    levels[pixelIndex] += binaryLevel * sample.Alpha;
+                    alphas[pixelIndex] += sample.Alpha;
+                }
+                else
+                {
+                    Interlocked.Add(ref levels[pixelIndex], binaryLevel * sample.Alpha);
+                    Interlocked.Add(ref alphas[pixelIndex], sample.Alpha);
+                }
             }
         });
 
@@ -201,10 +238,16 @@ public static class CalibrationPreviewRenderer
 
                 int pixelIndex = (pixelY * size) + pixelX;
                 int alphaSum = alphaSums[pixelIndex];
+                int levelSum = weightedLevelSums[pixelIndex];
+                for (int i = 1; i < partials.Length; i++)
+                {
+                    alphaSum += partials[i].Alpha[pixelIndex];
+                    levelSum += partials[i].Levels[pixelIndex];
+                }
                 byte level = alphaSum == 0
                     ? (byte)255
                     : (byte)Math.Clamp(
-                        (weightedLevelSums[pixelIndex] + (alphaSum / 2)) / alphaSum,
+                        (levelSum + (alphaSum / 2)) / alphaSum,
                         0,
                         255);
                 int offset = rowOffset + (pixelX * 4);
@@ -218,7 +261,7 @@ public static class CalibrationPreviewRenderer
         cancellationToken.ThrowIfCancellationRequested();
         WritePng(outputFullPath, size, pixels);
         return new CalibrationPreviewSummary(
-            sourceFullPath,
+            input.Path,
             outputFullPath,
             source.Width,
             source.Height,

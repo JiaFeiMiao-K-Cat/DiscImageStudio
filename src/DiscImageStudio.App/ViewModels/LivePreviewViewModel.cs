@@ -8,6 +8,7 @@ using DiscImageStudio.Cd;
 using DiscImageStudio.Core;
 using DiscImageStudio.Dvd;
 using DiscImageStudio.Imaging;
+using DiscImageStudio.ImageIO;
 using DiscImageStudio.Services;
 using DvdImageSolver.Solver;
 
@@ -77,6 +78,7 @@ public partial class LivePreviewViewModel : ObservableObject
     private bool _livePreviewRefreshRunning;
     private bool _livePreviewRefreshPending;
     private bool _isLivePreviewReady;
+    private bool _showingDraft;
     private bool _windowClosed;
     private bool _suppressDiscTypeAutoUpdate;
     private bool _suppressPreviewModeAutoUpdate;
@@ -166,7 +168,8 @@ public partial class LivePreviewViewModel : ObservableObject
         _livePreviewTimer.Tick += (_, _) =>
         {
             _livePreviewTimer.Stop();
-            _ = RefreshAsync();
+            if (!IsCalibrationPreview || _shell.CurrentWorkspace == Workspace.Preview)
+                _ = RefreshAsync();
         };
         RefreshCommand = new RelayCommand(RefreshNow);
         DownloadPreviewCommand = new RelayCommand(DownloadPreview, CanDownloadPreview);
@@ -176,7 +179,7 @@ public partial class LivePreviewViewModel : ObservableObject
 
     public RelayCommand RefreshCommand { get; }
 
-    /// <summary>Writes the current preview next to the picture it was derived from.</summary>
+    /// <summary>Writes the current preview next to its source file or project.</summary>
     public RelayCommand DownloadPreviewCommand { get; }
 
     /// <summary>Picks the generated artifact to read back, matching the export page's pickers.</summary>
@@ -222,6 +225,11 @@ public partial class LivePreviewViewModel : ObservableObject
             DownloadPreviewCommand.NotifyCanExecuteChanged();
             RaiseEmptyStateAction();
         }
+        else if (e.PropertyName is nameof(DiscParametersState.CdOutputPath)
+            or nameof(DiscParametersState.DvdOutputPath) or nameof(DiscParametersState.BdOutputPath))
+        {
+            DownloadPreviewCommand.NotifyCanExecuteChanged();
+        }
     }
 
     // ---- Monitor empty state: the placeholder plus the one jump that fills the gap ----
@@ -233,7 +241,7 @@ public partial class LivePreviewViewModel : ObservableObject
     {
         get
         {
-            if (HasResultImage)
+            if (HasResultImage || (IsCalibrationPreview && _shell.Design.IsPreparingFirstPreview))
             {
                 return null;
             }
@@ -247,7 +255,7 @@ public partial class LivePreviewViewModel : ObservableObject
                     _ => _state.CdImagePath,
                 };
                 imagePath = imagePath.Trim();
-                return imagePath.Length == 0 || !File.Exists(imagePath) ? Workspace.Design : null;
+                return imagePath.Length == 0 || !_shell.Design.PreviewSource(imagePath).Exists ? Workspace.Design : null;
             }
 
             string artifactPath = SelectedFamily switch
@@ -567,7 +575,9 @@ public partial class LivePreviewViewModel : ObservableObject
             return;
         }
 
-        if (_readyStatus is not null)
+        if (_showingDraft)
+            StatusText = L.T("Preview.QuickProjection");
+        else if (_readyStatus is not null)
         {
             StatusText = _readyStatus();
         }
@@ -615,6 +625,8 @@ public partial class LivePreviewViewModel : ObservableObject
     /// line claims the disc still carries what the previous run produced.</summary>
     private void ClearResult()
     {
+        _isLivePreviewReady = false;
+        _showingDraft = false;
         HasFileRegionOverlay = false;
         PreviewGeometry = default;
         ResultImage = null;
@@ -680,7 +692,7 @@ public partial class LivePreviewViewModel : ObservableObject
         ResultPreviewPlaceholderText = message;
     }
 
-    internal void Schedule()
+    internal void Schedule(bool immediate = false)
     {
         HasFileRegionOverlay = false;
         _readyStatus = null;
@@ -690,12 +702,48 @@ public partial class LivePreviewViewModel : ObservableObject
             return;
         }
 
-        _livePreviewCancellation?.Cancel();
-        _livePreviewTimer.Stop();
-        _livePreviewRevision++;
-        _isLivePreviewReady = false;
+        InvalidateRefresh();
+        if (IsCalibrationPreview && _shell.CurrentWorkspace != Workspace.Preview)
+            return;
+        if (immediate && IsCalibrationPreview)
+        {
+            if (!HasResultImage)
+            {
+                ResultPreviewPlaceholderText = L.T("正在生成图片预览…");
+                if (_shell.Design.IsPreparingFirstPreview)
+                {
+                    // A project can be opened straight into Preview. Publishing
+                    // its first composite restarts us immediately. Keep the timer
+                    // as a fallback if the source fails or all layers disappear.
+                    StatusText = ResultPreviewPlaceholderText;
+                    RaiseEmptyStateAction();
+                    _livePreviewTimer.Start();
+                    return;
+                }
+            }
+            _ = RefreshAsync();
+            return;
+        }
+
         StatusText = L.T("参数已变化，准备刷新…");
         _livePreviewTimer.Start();
+    }
+
+    internal void OnPreviewHidden()
+    {
+        if (IsCalibrationPreview)
+            InvalidateRefresh();
+    }
+
+    private void InvalidateRefresh()
+    {
+        _livePreviewTimer.Stop();
+        _livePreviewRefreshPending = false;
+        _livePreviewRevision++;
+        _livePreviewCancellation?.Cancel();
+        _isLivePreviewReady = false;
+        if (_showingDraft)
+            ClearResult();
     }
 
     internal void RefreshNow()
@@ -708,9 +756,7 @@ public partial class LivePreviewViewModel : ObservableObject
         HasFileRegionOverlay = false;
         _readyStatus = null;
         _livePreviewFailure = null;
-        _livePreviewTimer.Stop();
-        _livePreviewCancellation?.Cancel();
-        _livePreviewRevision++;
+        InvalidateRefresh();
         _ = RefreshAsync();
     }
 
@@ -759,15 +805,8 @@ public partial class LivePreviewViewModel : ObservableObject
                         break;
                 }
 
-                if (_windowClosed)
-                {
-                    return;
-                }
-
-                if (revision != _livePreviewRevision)
-                {
-                    _livePreviewRefreshPending = true;
-                }
+                // A new request sets the pending flag when its debounce expires.
+                // Cancellation on navigation alone must not launch another render.
             }
             while (_livePreviewRefreshPending && _shell.IsWindowLoaded && !_windowClosed);
         }
@@ -863,7 +902,8 @@ public partial class LivePreviewViewModel : ObservableObject
                 return;
             }
 
-            PublishPreview(outputPath, trackPath, "预览 - CD", DiscPreviewGeometry.From(parameters), overlay);
+            if (!PublishPreview(outputPath, trackPath, "预览 - CD", DiscPreviewGeometry.From(parameters), overlay))
+                return;
             keepOutput = true;
             SetReadyStatus(() => L.F($"已实时更新 · 读回模拟 · {(dataImage ? L.T("CD 数据盘") : deinterleave ? L.T("逆交织") : L.T("纯音轨"))}")
                 + L.F($" · {outputSize} px · 每扇区 {samplesPerSector} 个采样"));
@@ -903,47 +943,41 @@ public partial class LivePreviewViewModel : ObservableObject
             return;
         }
 
-        string? outputPath = null;
         StatusText = L.F($"正在刷新 {outputSize} px 标定预览…");
-        bool keepOutput = false;
         try
         {
-            outputPath = TempFiles.GetCacheFilePath($"cd-live-warp-{revision}.png");
             string dataDirectory = _state.CdDataDirectory.Trim();
             string volumeLabel = dataDirectory.Length > 0
                 ? _state.ResolveVolumeLabel(OpticalDiscFamily.CompactDisc)
                 : string.Empty;
             bool filesAtOuterRing = _state.CdFilesAtOuterRing;
-            CdDataLayoutPlan? plan = await StaWorker.RunAsync(() =>
+            // The two passes use the same layout, even if the folder changes mid-render.
+            Lazy<CdDataLayoutPlan?> plan = new(() => dataDirectory.Length > 0
+                ? CdDataImageGenerator.PrepareLayout(dataDirectory, generated, volumeLabel, filesAtOuterRing)
+                : null);
+
+            void Render(ProjectionPass pass)
             {
-                cancellationToken.ThrowIfCancellationRequested();
-                CdDataLayoutPlan? layout = dataDirectory.Length > 0
-                    ? CdDataImageGenerator.PrepareLayout(dataDirectory, generated, volumeLabel, filesAtOuterRing)
-                    : null;
-                cancellationToken.ThrowIfCancellationRequested();
+                int samples = pass.Draft ? Math.Min(samplesPerSector, 32) : samplesPerSector;
+                CdDataLayoutPlan? layout = plan.Value;
+                pass.Token.ThrowIfCancellationRequested();
                 if (layout is not null)
                 {
-                    CdDataImageGenerator.PreviewWarp(imagePath, outputPath, generated, actual,
-                        outputSize, samplesPerSector, tone, layout, cancellationToken);
-                    FileRegionPreviewOverlay.ApplyCd(outputPath, actual,
-                        layout.DrawingStartLba, layout.DrawingEndLbaExclusive, cancellationToken);
+                    CdDataImageGenerator.PreviewWarp(pass.Artwork, pass.Path, generated, actual,
+                        pass.Size, samples, tone, layout, pass.Token);
+                    FileRegionPreviewOverlay.ApplyCd(pass.Path, actual,
+                        layout.DrawingStartLba, layout.DrawingEndLbaExclusive, pass.Token);
                 }
                 else
                 {
-                    CdTrackGenerator.PreviewWarp(imagePath, outputPath, generated, actual,
-                        outputSize, samplesPerSector, tone, cancellationToken);
+                    CdTrackGenerator.PreviewWarp(pass.Artwork, pass.Path, generated, actual,
+                        pass.Size, samples, tone, pass.Token);
                 }
-                return layout;
-            });
-            cancellationToken.ThrowIfCancellationRequested();
-            if (revision != _livePreviewRevision)
-            {
-                return;
             }
 
-            PublishPreview(outputPath, imagePath, "预览 - CD", DiscPreviewGeometry.From(actual), plan is not null);
-            keepOutput = true;
-            SetReadyStatus(() => L.F($"已实时更新 · 标定预览 · 灰度 {tone.Levels} 级")
+            await RenderProjectionAsync(revision, cancellationToken, imagePath, "cd-live-warp", outputSize,
+                DiscPreviewGeometry.From(actual), dataDirectory.Length > 0, "预览 - CD", Render,
+                () => L.F($"已实时更新 · 标定预览 · 灰度 {tone.Levels} 级")
                 + L.F($" · 抖动 {tone.DitherStrength * 100:0}% · {outputSize} px")
                 + L.F($" · 每扇区 {samplesPerSector} 个采样"));
         }
@@ -954,13 +988,6 @@ public partial class LivePreviewViewModel : ObservableObject
         {
             ReportPreviewFailure(revision, cancellationToken, exception,
                 () => L.F($"[{DateTime.Now:HH:mm:ss}] 实时预览失败：{exception}\n"));
-        }
-        finally
-        {
-            if (!keepOutput)
-            {
-                TempFiles.TryDeleteTemporaryFile(outputPath);
-            }
         }
     }
 
@@ -1033,7 +1060,8 @@ public partial class LivePreviewViewModel : ObservableObject
                 return;
             }
 
-            PublishPreview(outputPath, isoPath, "预览 - DVD", DiscPreviewGeometry.From(actual), overlay);
+            if (!PublishPreview(outputPath, isoPath, "预览 - DVD", DiscPreviewGeometry.From(actual), overlay))
+                return;
             keepOutput = true;
             SetReadyStatus(() => L.F($"已实时更新 · 读回模拟 · CW · {outputSize} px · 每扇区 {samplesPerSector} 个采样"));
         }
@@ -1074,19 +1102,17 @@ public partial class LivePreviewViewModel : ObservableObject
     private async Task RefreshRgbkDesignAsync(int revision, CancellationToken cancellationToken, bool cd)
     {
         string imagePath = (cd ? _state.CdImagePath : _state.DvdImagePath).Trim();
-        if (imagePath.Length == 0 || !File.Exists(imagePath))
+        if (imagePath.Length == 0 || !_shell.Design.PreviewSource(imagePath).Exists)
         {
             SetLivePreviewUnavailable(L.T("请先在设计页导入图片，合成图会自动填入。"));
             return;
         }
 
-        string? outputPath = null;
-        bool keepOutput = false;
         try
         {
             int outputSize = Math.Clamp(ParameterParser.ParsePositiveInt(cd ? _state.CdPreviewSize : _state.DvdPreviewSize,
                 L.T("预览尺寸")), 256, MaximumPreviewSize);
-            Action<string> render;
+            Action<ProjectionPass> render;
             DiscPreviewGeometry geometry;
             bool hasFileOverlay = false;
             if (cd)
@@ -1098,8 +1124,8 @@ public partial class LivePreviewViewModel : ObservableObject
                 }
                 CdDiscParameters options = CdRgbkProject.ReadOptions(_shell.CurrentProject, _state);
                 geometry = new(options.OuterRadiusMm, CdRgbkStreamingGenerator.GetArtworkFitRadiusMm(options));
-                render = path => CdRgbkStreamingGenerator.RenderPreview(imagePath, path, options,
-                    outputSize, cancellationToken);
+                render = pass => CdRgbkStreamingGenerator.RenderPreview(pass.Artwork, pass.Path, options,
+                    pass.Size, pass.Token);
             }
             else
             {
@@ -1112,37 +1138,26 @@ public partial class LivePreviewViewModel : ObservableObject
                 geometry = DiscPreviewGeometry.From(options);
                 DvdHybridStreamingPlan? plan = DvdRgbkProject.PrepareHybrid(options, _state);
                 hasFileOverlay = plan is not null;
-                render = path =>
+                render = pass =>
                 {
                     if (plan is null)
-                        DvdRgbkStreamingGenerator.RenderPreview(imagePath, path, options, outputSize, cancellationToken);
+                        DvdRgbkStreamingGenerator.RenderPreview(pass.Artwork, pass.Path, options,
+                            pass.Size, pass.Token);
                     else
                     {
-                        DvdRgbkStreamingGenerator.RenderHybridPreview(imagePath, path, options, plan, outputSize, cancellationToken);
-                        FileRegionPreviewOverlay.ApplyDvd(path, options, plan.DrawingStartLba, plan.DrawingEndLbaExclusive,
-                            cancellationToken);
+                        DvdRgbkStreamingGenerator.RenderHybridPreview(pass.Artwork, pass.Path,
+                            options, plan, pass.Size, pass.Token);
+                        FileRegionPreviewOverlay.ApplyDvd(pass.Path, options, plan.DrawingStartLba, plan.DrawingEndLbaExclusive,
+                            pass.Token);
                     }
                 };
             }
 
             StatusText = L.T("Preview.ColorArtworkRendering");
-            string prefix = cd ? "cd-live-" : "dvd-live-";
-            string previewPath = TempFiles.GetCacheFilePath($"{prefix}rgbk-preview-{revision}.png");
-            outputPath = previewPath;
-            await StaWorker.RunAsync(() =>
-            {
-                render(previewPath);
-                return 0;
-            });
-            cancellationToken.ThrowIfCancellationRequested();
-            if (revision != _livePreviewRevision)
-            {
-                return;
-            }
-
-            PublishPreview(previewPath, imagePath, "Preview.ColorArtworkTitle", geometry, hasFileOverlay);
-            keepOutput = true;
-            SetReadyStatus(() => ColorArtworkModelHint(cd ? OpticalDiscFamily.CompactDisc : OpticalDiscFamily.Dvd));
+            await RenderProjectionAsync(revision, cancellationToken, imagePath,
+                cd ? "cd-live-rgbk-preview" : "dvd-live-rgbk-preview", outputSize,
+                geometry, hasFileOverlay, "Preview.ColorArtworkTitle", render,
+                () => ColorArtworkModelHint(cd ? OpticalDiscFamily.CompactDisc : OpticalDiscFamily.Dvd));
         }
         catch (OperationCanceledException)
         {
@@ -1152,20 +1167,12 @@ public partial class LivePreviewViewModel : ObservableObject
             ReportPreviewFailure(revision, cancellationToken, exception,
                 () => JobDiagnostics.FormatLog((cd ? "CD" : "DVD") + " RGBK preview · " + imagePath, exception));
         }
-        finally
-        {
-            if (!keepOutput)
-            {
-                TempFiles.TryDeleteTemporaryFile(outputPath);
-            }
-        }
     }
 
     /// <summary>Calibration projection: the solver renders the source picture at the
     /// generated radii and projects it onto the measured ones.</summary>
     private async Task RefreshDvdCalibrationAsync(int revision, CancellationToken cancellationToken)
     {
-        string? outputPath = null;
         if (!TryBuildDvdCalibrationOptions(
                 out string imagePath,
                 out CalibrationPreviewOptions options,
@@ -1179,29 +1186,23 @@ public partial class LivePreviewViewModel : ObservableObject
         int outputSize = options.PreviewSize;
         int samplesPerSector = options.SamplesPerSector;
         StatusText = L.F($"正在刷新 {outputSize} px DVD 标定预览…");
-        bool keepOutput = false;
         try
         {
-            outputPath = TempFiles.GetCacheFilePath($"dvd-live-warp-{revision}.png");
             DvdStreamingOptions actual = ReadDvdPreviewGeometry(calibration: true);
-            await StaWorker.RunAsync(() =>
+            void Render(ProjectionPass pass)
             {
-                CalibrationPreviewRenderer.Render(imagePath, outputPath, options, cancellationToken);
+                var settings = pass.Draft
+                    ? options with { PreviewSize = pass.Size, SamplesPerSector = Math.Min(samplesPerSector, 4) }
+                    : options;
+                CalibrationPreviewRenderer.Render(pass.Artwork, pass.Path, settings, pass.Token);
                 if (filePlan is not null)
-                    FileRegionPreviewOverlay.ApplyDvd(outputPath, actual,
-                        filePlan.DrawingStartLba, filePlan.DrawingEndLbaExclusive, cancellationToken);
-                return 0;
-            });
-
-            cancellationToken.ThrowIfCancellationRequested();
-            if (revision != _livePreviewRevision)
-            {
-                return;
+                    FileRegionPreviewOverlay.ApplyDvd(pass.Path, actual,
+                        filePlan.DrawingStartLba, filePlan.DrawingEndLbaExclusive, pass.Token);
             }
 
-            PublishPreview(outputPath, imagePath, L.T("预览 - DVD"), DiscPreviewGeometry.From(actual), filePlan is not null);
-            keepOutput = true;
-            SetReadyStatus(() => L.F($"已实时更新 · 标定预览 · CW · 抖动 {_state.DvdTone.DitherStrength * 100:0}%")
+            await RenderProjectionAsync(revision, cancellationToken, imagePath, "dvd-live-warp", outputSize,
+                DiscPreviewGeometry.From(actual), filePlan is not null, "预览 - DVD", Render,
+                () => L.F($"已实时更新 · 标定预览 · CW · 抖动 {_state.DvdTone.DitherStrength * 100:0}%")
                 + L.F($" · {outputSize} px · 每扇区 {samplesPerSector} 个采样"));
         }
         catch (OperationCanceledException)
@@ -1211,13 +1212,6 @@ public partial class LivePreviewViewModel : ObservableObject
         {
             ReportPreviewFailure(revision, cancellationToken, exception,
                 () => JobDiagnostics.FormatLog($"DVD preview · {options}", exception));
-        }
-        finally
-        {
-            if (!keepOutput)
-            {
-                TempFiles.TryDeleteTemporaryFile(outputPath);
-            }
         }
     }
 
@@ -1244,7 +1238,7 @@ public partial class LivePreviewViewModel : ObservableObject
     private async Task RefreshBluRayProjectionAsync(int revision, CancellationToken cancellationToken)
     {
         string imagePath = _state.BdImagePath.Trim();
-        if (imagePath.Length == 0 || !File.Exists(imagePath))
+        if (imagePath.Length == 0 || !_shell.Design.PreviewSource(imagePath).Exists)
         {
             string message = imagePath.Length == 0
                 ? L.T("请先在设计页导入图片，合成图会自动填入。")
@@ -1288,35 +1282,26 @@ public partial class LivePreviewViewModel : ObservableObject
             return;
         }
 
-        string? outputPath = null;
         StatusText = diffraction ? L.T("Preview.ColorArtworkRendering") : L.F($"正在刷新 {outputSize} px 蓝光设计投影…");
-        bool keepOutput = false;
         try
         {
-            outputPath = TempFiles.GetCacheFilePath($"bd-live-projection-{revision}.png");
-            await StaWorker.RunAsync(() =>
+            void Render(ProjectionPass pass)
             {
                 if (diffraction)
-                    BluRayPreviewRenderer.RenderDiffractionProjection(imagePath, outputPath, plan,
-                        imageOuterRadiusMm, outputSize, cancellationToken);
+                    BluRayPreviewRenderer.RenderDiffractionProjection(pass.Artwork, pass.Path, plan,
+                        imageOuterRadiusMm, pass.Size, pass.Token);
                 else
-                    BluRayPreviewRenderer.RenderCalibration(imagePath, outputPath, generated, actual,
-                        plan.DrawingStartSector, plan.DrawingEndSectorExclusive, outputSize, invert, cancellationToken, tone);
+                    BluRayPreviewRenderer.RenderCalibration(pass.Artwork, pass.Path, generated, actual,
+                        plan.DrawingStartSector, plan.DrawingEndSectorExclusive, pass.Size, invert, pass.Token, tone);
                 if (plan.HasFileSystem)
-                    FileRegionPreviewOverlay.ApplyBluRay(outputPath, actual,
-                        plan.DrawingStartSector, plan.DrawingEndSectorExclusive, cancellationToken);
-                return 0;
-            });
-            cancellationToken.ThrowIfCancellationRequested();
-            if (revision != _livePreviewRevision)
-            {
-                return;
+                    FileRegionPreviewOverlay.ApplyBluRay(pass.Path, actual,
+                        plan.DrawingStartSector, plan.DrawingEndSectorExclusive, pass.Token);
             }
 
-            PublishPreview(outputPath, imagePath, diffraction ? "Preview.ColorArtworkTitle" : "预览 - BD",
-                DiscPreviewGeometry.From(actual), plan.HasFileSystem);
-            keepOutput = true;
-            SetReadyStatus(diffraction ? () => ColorArtworkModelHint(OpticalDiscFamily.BluRay)
+            await RenderProjectionAsync(revision, cancellationToken, imagePath, "bd-live-projection", outputSize,
+                DiscPreviewGeometry.From(actual), plan.HasFileSystem,
+                diffraction ? "Preview.ColorArtworkTitle" : "预览 - BD", Render,
+                diffraction ? () => ColorArtworkModelHint(OpticalDiscFamily.BluRay)
                 : () => L.F($"已实时更新 · 设计投影 · 3T/6T 类别图")
                 + $" · {(invert ? L.T("反转 3T/6T") : L.T("标准 3T/6T"))}"
                 + $" · {(tone.SrgbLinearization ? L.T("sRGB 线性化 · ") : string.Empty)}{outputSize} px");
@@ -1328,13 +1313,6 @@ public partial class LivePreviewViewModel : ObservableObject
         {
             ReportPreviewFailure(revision, cancellationToken, exception,
                 () => L.F($"[{DateTime.Now:HH:mm:ss}] 蓝光实时预览失败：{exception}\n"));
-        }
-        finally
-        {
-            if (!keepOutput)
-            {
-                TempFiles.TryDeleteTemporaryFile(outputPath);
-            }
         }
     }
 
@@ -1399,7 +1377,8 @@ public partial class LivePreviewViewModel : ObservableObject
                 return;
             }
 
-            PublishPreview(outputPath, isoPath, "预览 - BD", DiscPreviewGeometry.From(actual), overlay);
+            if (!PublishPreview(outputPath, isoPath, "预览 - BD", DiscPreviewGeometry.From(actual), overlay))
+                return;
             keepOutput = true;
             SetReadyStatus(() => L.F($"已实时更新 · 成品读回 · 3T/6T 类别图（非反射亮度） · {outputSize} px"));
         }
@@ -1468,16 +1447,113 @@ public partial class LivePreviewViewModel : ObservableObject
         return disc;
     }
 
+    private readonly record struct ProjectionPass(RasterSource Artwork, string Path, int Size,
+        bool Draft, CancellationToken Token);
+
+    // Start the shared native render first. If it takes a while and the page is
+    // empty, show the same projection of the interaction composite in parallel.
+    // Only the final pass can become a downloadable preview.
+    private async Task RenderProjectionAsync(int revision, CancellationToken token, string imagePath,
+        string prefix, int outputSize, DiscPreviewGeometry geometry, bool overlay, string titleKey,
+        Action<ProjectionPass> render, Func<string> readyStatus)
+    {
+        Task<RasterSource> full = _shell.Design.EnsurePreviewCompositeAsync(imagePath, token);
+        using var draft = CancellationTokenSource.CreateLinkedTokenSource(token);
+        if (!full.IsCompleted && !HasResultImage && _shell.CurrentWorkspace == Workspace.Preview
+            && _shell.Design.PreviewSource(imagePath) is { InMemory: true } proxy)
+        {
+            _ = _inFlightRefreshes.Track(ShowDraftAsync(proxy, draft.Token));
+        }
+
+        RasterSource artwork;
+        try { artwork = await full; }
+        finally { draft.Cancel(); }
+
+        token.ThrowIfCancellationRequested();
+        string? output = TempFiles.GetCacheFilePath($"{prefix}-{revision}.png");
+        try
+        {
+            await ProjectAsync(new(artwork, output, outputSize, false, token));
+            if (!Current(token))
+                return;
+
+            if (!PublishPreview(output, imagePath, titleKey, geometry, overlay))
+                return;
+            output = null;
+            SetReadyStatus(readyStatus);
+        }
+        finally
+        {
+            TempFiles.TryDeleteTemporaryFile(output);
+        }
+
+        bool Current(CancellationToken stop) =>
+            !_windowClosed && revision == _livePreviewRevision && !stop.IsCancellationRequested;
+
+        Task ProjectAsync(ProjectionPass pass) => StaWorker.RunAsync(() =>
+        {
+            pass.Token.ThrowIfCancellationRequested();
+            render(pass);
+            return 0;
+        });
+
+        async Task ShowDraftAsync(RasterSource source, CancellationToken stop)
+        {
+            string? path = null;
+            try
+            {
+                // Skip fast cache hits, and never hold up the final pass on a draft.
+                await Task.Delay(100, stop);
+                if (!Current(stop) || HasResultImage)
+                    return;
+
+                path = TempFiles.GetCacheFilePath($"{prefix}-draft-{revision}.png");
+                await ProjectAsync(new(source, path, Math.Min(outputSize, 512), true, stop));
+                if (!Current(stop) || HasResultImage || _shell.CurrentWorkspace != Workspace.Preview)
+                    return;
+
+                _downloadablePreview = false;
+                if (ShowResultPreview(path, geometry))
+                {
+                    _showingDraft = true;
+                    HasFileRegionOverlay = overlay;
+                    _resultTitleKey = titleKey;
+                    ResultPreviewTitle = L.T(titleKey);
+                    ResultPreviewPath = Path.GetFileName(imagePath);
+                    StatusText = L.T("Preview.QuickProjection");
+                }
+            }
+            catch (OperationCanceledException) when (stop.IsCancellationRequested) { }
+            catch (Exception ex)
+            {
+                // A speculative failure must not mask the actual render or its diagnostics.
+                if (Current(stop))
+                    _shell.AppendLog(JobDiagnostics.FormatLog(L.T("Preview.QuickProjection"), ex));
+            }
+            finally
+            {
+                TempFiles.TryDeleteTemporaryFile(path);
+            }
+        }
+    }
+
     /// <summary>Adopts a rendered preview as the canvas content and the export source, and
     /// retires the previous temporary file.</summary>
-    private void PublishPreview(string outputPath, string inputPath, string titleKey,
+    private bool PublishPreview(string outputPath, string inputPath, string titleKey,
         DiscPreviewGeometry geometry, bool hasFileRegionOverlay)
     {
         string? previousPath = _lastLivePreviewPath;
+        if (!ShowResultPreview(outputPath, geometry))
+        {
+            SetLivePreviewFailure(new IOException(L.T("图片已生成，但无法在界面中加载。")));
+            return false;
+        }
+
         _lastLivePreviewPath = outputPath;
+        _showingDraft = false;
         _downloadablePreview = true;
-        bool loaded = ShowResultPreview(outputPath, geometry);
-        HasFileRegionOverlay = hasFileRegionOverlay && loaded;
+        DownloadPreviewCommand.NotifyCanExecuteChanged();
+        HasFileRegionOverlay = hasFileRegionOverlay;
         _isLivePreviewReady = true;
         _resultTitleKey = titleKey;
         ResultPreviewTitle = L.T(titleKey);
@@ -1486,6 +1562,7 @@ public partial class LivePreviewViewModel : ObservableObject
         // announced again instead of being silenced by the first notice.
         _toastedPreviewFailure = null;
         TempFiles.TryDeleteTemporaryFile(previousPath);
+        return true;
     }
 
     private bool TryReadCdSettings(
@@ -1579,7 +1656,7 @@ public partial class LivePreviewViewModel : ObservableObject
             return false;
         }
 
-        if (!File.Exists(imagePath))
+        if (!_shell.Design.PreviewSource(imagePath).Exists)
         {
             message = L.T("CD 源图片不存在。");
             return false;
@@ -1704,7 +1781,7 @@ public partial class LivePreviewViewModel : ObservableObject
             return false;
         }
 
-        if (!File.Exists(imagePath))
+        if (!_shell.Design.PreviewSource(imagePath).Exists)
         {
             message = L.T("DVD 源图片不存在。");
             return false;
@@ -1775,6 +1852,7 @@ public partial class LivePreviewViewModel : ObservableObject
 
     internal void PrepareResultPreview(string outputPath)
     {
+        _showingDraft = false;
         HasFileRegionOverlay = false;
         PreviewGeometry = default;
         ResultImage = null;
@@ -1826,6 +1904,8 @@ public partial class LivePreviewViewModel : ObservableObject
     internal void OnWindowClosed()
     {
         _windowClosed = true;
+        if (_showingDraft)
+            ClearResult();
         _livePreviewTimer.Stop();
         _livePreviewRefreshPending = false;
         _livePreviewRevision++;
@@ -1843,28 +1923,22 @@ public partial class LivePreviewViewModel : ObservableObject
     }
 
     private bool CanDownloadPreview()
-        => HasResultImage && _downloadablePreview && PreviewArtifactDirectory() is not null;
+        => HasResultImage && _downloadablePreview
+            && (PreviewDestination(out bool inMemory) is not null || (inMemory && _shell.Dialogs is not null));
 
-    /// <summary>
-    /// Exports the live preview next to the picture it was derived from, named after that
-    /// picture (<c>cd-track-preview.png</c>): the read-back picture belongs with the track or
-    /// ISO the user keeps, and the projection belongs with its source picture, not in the
-    /// preview's temporary directory.
-    /// </summary>
     private void DownloadPreview()
     {
         string? previewPath = _lastLivePreviewPath;
-        string? directory = PreviewArtifactDirectory();
-        if (!_downloadablePreview || previewPath is null || directory is null || !File.Exists(previewPath))
+        if (!_downloadablePreview || previewPath is null || !File.Exists(previewPath))
         {
             return;
         }
 
-        string artifactPath = PreviewInputPath();
-        string baseName = Path.GetFileNameWithoutExtension(artifactPath);
-        string destination = Path.Combine(
-            directory,
-            (baseName.Length == 0 ? "live-preview" : baseName) + "-preview.png");
+        string? destination = PreviewDestination(out bool inMemory);
+        if (destination is null && inMemory)
+            destination = _shell.Dialogs?.PickSave(L.T("PNG 图案|*.png"), ".png", "live-preview.png");
+        if (destination is null)
+            return;
         try
         {
             File.Copy(previewPath, destination, overwrite: true);
@@ -1881,28 +1955,34 @@ public partial class LivePreviewViewModel : ObservableObject
         _shell.AppendLog(L.F($"[{DateTime.Now:HH:mm:ss}] 预览已导出：{destination}\n"));
     }
 
-    /// <summary>The picture the preview is derived from: the artifact being read back, or the
-    /// source picture being projected.</summary>
-    private string PreviewInputPath()
+    private string? PreviewDestination(out bool inMemory)
     {
-        return SelectedFamily switch
+        string path = SelectedFamily switch
         {
             OpticalDiscFamily.Dvd => (IsCalibrationPreview ? _state.DvdImagePath : _state.DvdIsoPath).Trim(),
             OpticalDiscFamily.BluRay => (IsCalibrationPreview ? _state.BdImagePath : _state.BdIsoPath).Trim(),
             _ => (IsCalibrationPreview ? _state.CdImagePath : _state.CdTrackPath).Trim(),
         };
-    }
+        inMemory = IsCalibrationPreview && _shell.Design.PreviewSource(path).InMemory;
+        if (!inMemory)
+            return NextTo(path);
 
-    /// <summary>Folder holding that picture, or null when unknown.</summary>
-    private string? PreviewArtifactDirectory()
-    {
-        string path = PreviewInputPath();
-        if (path.Length == 0)
+        // A composite's logical name has no directory. An unsaved design may
+        // already have an output filename even before the disc image exists.
+        return NextTo(_shell.ProjectFilePath) ?? NextTo(SelectedFamily switch
         {
-            return null;
-        }
+            OpticalDiscFamily.Dvd => _state.DvdOutputPath.Trim(),
+            OpticalDiscFamily.BluRay => _state.BdOutputPath.Trim(),
+            _ => _state.CdOutputPath.Trim(),
+        });
 
-        string? directory = Path.GetDirectoryName(path);
-        return string.IsNullOrEmpty(directory) || !Directory.Exists(directory) ? null : directory;
+        static string? NextTo(string? source)
+        {
+            string? directory = Path.GetDirectoryName(source);
+            if (string.IsNullOrEmpty(directory) || !Directory.Exists(directory))
+                return null;
+            string? name = Path.GetFileNameWithoutExtension(source);
+            return Path.Combine(directory, (string.IsNullOrEmpty(name) ? "live-preview" : name) + "-preview.png");
+        }
     }
 }

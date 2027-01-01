@@ -1,24 +1,25 @@
 using System.IO;
+using DiscImageStudio.ImageIO;
 
 namespace DiscImageStudio.Cd;
 
 public static class CdRgbkTrackExporter
 {
     /// <summary>Writes CD RGBK PCM as a WAV, with the same optional CUE format as other CD-DA tracks.</summary>
-    public static CdGenerationSummary ExportWave(string imagePath, string outputPath, CdDiscParameters parameters,
+    public static CdGenerationSummary ExportWave(RasterSource imagePath, string outputPath, CdDiscParameters parameters,
         bool writeCue = true, Action<CdProgress>? progress = null, CancellationToken cancellationToken = default,
         string? publishedPath = null)
     {
         CdRgbkStreamingGenerator.ValidateOptions(parameters);
         string? presetId = CdRgbkStreamingGenerator.FindProfile(parameters)?.Preset.Id;
 
-        string source = Path.GetFullPath(imagePath);
+        RasterSource source = imagePath.WithFullPath();
         string output = Path.GetFullPath(outputPath);
         string finalPath = Path.GetFullPath(publishedPath ?? output);
         if (!Path.GetExtension(output).Equals(".wav", StringComparison.OrdinalIgnoreCase)
             || !Path.GetFileName(output).Equals(Path.GetFileName(finalPath), StringComparison.OrdinalIgnoreCase))
             throw new ArgumentException("CD RGBK requires a .wav filename.", nameof(outputPath));
-        if (source.Equals(finalPath, StringComparison.OrdinalIgnoreCase) || source.Equals(output, StringComparison.OrdinalIgnoreCase))
+        if (source.Path.Equals(finalPath, StringComparison.OrdinalIgnoreCase) || source.Path.Equals(output, StringComparison.OrdinalIgnoreCase))
             throw new ArgumentException("The output must not overwrite the source image.", nameof(outputPath));
 
         CdWaveFile.ValidateLength(parameters.TotalBytes);
@@ -34,7 +35,7 @@ public static class CdRgbkTrackExporter
         }
 
         cancellationToken.ThrowIfCancellationRequested();
-        CdTrackMetadata.Save(output, new CdTrackMetadata(source, finalPath, parameters.InnerRadiusMm,
+        CdTrackMetadata.Save(output, new CdTrackMetadata(source.Path, finalPath, parameters.InnerRadiusMm,
             parameters.OuterRadiusMm, parameters.Sectors, parameters.LinearVelocityMmPerSecond,
             parameters.StartAngleRadians * 180.0 / Math.PI, parameters.ImageOuterRadiusMm, Interleaved: true,
             PitchLinear: parameters.PitchLinear, PitchQuadratic: parameters.PitchQuadratic,

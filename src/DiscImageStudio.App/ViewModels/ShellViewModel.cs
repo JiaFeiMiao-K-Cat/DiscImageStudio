@@ -259,6 +259,8 @@ public partial class ShellViewModel : ObservableObject
 
     partial void OnCurrentWorkspaceChanged(Workspace oldValue, Workspace newValue)
     {
+        if (oldValue == Workspace.Preview && newValue != Workspace.Preview)
+            LivePreview.OnPreviewHidden();
         if (newValue is Workspace.Calibration or Workspace.CalibrationBurn
             && oldValue is not (Workspace.Calibration or Workspace.CalibrationBurn))
             _calibrationReturnPage = oldValue;
@@ -463,7 +465,7 @@ public partial class ShellViewModel : ObservableObject
                 Home.RefreshRecentProjects();
                 break;
             case Workspace.Preview:
-                LivePreview.Schedule();
+                LivePreview.Schedule(immediate: true);
                 break;
             case Workspace.Burn:
             case Workspace.CalibrationBurn:
@@ -955,6 +957,15 @@ public partial class ShellViewModel : ObservableObject
 
     private void State_PropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
+        if (e.PropertyName == nameof(DiscParametersState.UseNearestNeighbor))
+        {
+            // Refresh the source identity first. The new composite will schedule
+            // its own projection when ready, so don't project the old pixels again.
+            Design?.OnSamplingChanged();
+            Burn?.UpdateSourceSummary();
+            return;
+        }
+
         // Both pages see edits to the shared catalog but retain their own selected values.
         if (e.PropertyName is nameof(DiscParametersState.CdPresets)
             or nameof(DiscParametersState.DvdPresets) or nameof(DiscParametersState.BluRayPresets))
@@ -971,7 +982,7 @@ public partial class ShellViewModel : ObservableObject
         // in-flight read-back and recompute the identical frame.
         if (Array.IndexOf(TextOnlyStateProperties, e.PropertyName) < 0)
         {
-            LivePreview?.Schedule();
+            LivePreview?.Schedule(immediate: _isWritingComposite);
         }
 
         if (e.PropertyName is nameof(DiscParametersState.CdInnerRadius)

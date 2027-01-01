@@ -1,8 +1,10 @@
 using System.IO;
+using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Xml;
+using DiscImageStudio.ImageIO;
 using SharpVectors.Converters;
 using SharpVectors.Dom;
 using SharpVectors.Renderers.Wpf;
@@ -22,6 +24,7 @@ public sealed record DesignLayerRenderItem(
     double Scale)
 {
     public string? OriginalPath { get; init; }
+    public bool UseNearestNeighbor { get; init; }
 }
 
 /// <summary>Renders the layer stack into the square source picture the generation pipeline
@@ -30,55 +33,61 @@ public sealed record DesignLayerRenderItem(
 /// thread or a StaWorker thread) because DrawingVisual/RenderTargetBitmap require one.</summary>
 internal static class DesignComposer
 {
-    /// <summary>Decode width used by the layer importer for the on-screen design.</summary>
+    /// <summary>Maximum long side of the in-memory interaction bitmap.</summary>
     internal const int MaxDecodeWidth = 4096;
 
-    /// <summary>Width of the decode used for the layer panel's thumbnails.</summary>
+    /// <summary>Maximum long side of the layer panel's thumbnails.</summary>
     internal const int ThumbnailDecodeWidth = 96;
 
-    public static void Render(
-        IReadOnlyList<DesignLayerRenderItem> layers,
-        double canvasOuterRadiusMm,
-        int outputSize,
-        string outputPath)
+    private static DesignViewport Square(double canvasOuterRadiusMm, int outputSize)
     {
-        if (canvasOuterRadiusMm <= 0)
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(canvasOuterRadiusMm);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(outputSize);
+        double density = outputSize / (2 * canvasOuterRadiusMm);
+        return new(outputSize, outputSize, outputSize / 2.0, outputSize / 2.0, density, density);
+    }
+
+    internal static BgraRaster RenderBgra(IReadOnlyList<DesignLayerRenderItem> layers,
+        double canvasOuterRadiusMm, int outputSize, CancellationToken cancellationToken = default)
+        => DesignRasterizer.RenderBgra(layers, Square(canvasOuterRadiusMm, outputSize), cancellationToken);
+
+    internal static DesignRasterizer.BgraRegions PrepareBgraRegions(IReadOnlyList<DesignLayerRenderItem> layers,
+        double canvasOuterRadiusMm, int outputSize, CancellationToken cancellationToken = default)
+        => new(layers, Square(canvasOuterRadiusMm, outputSize), cancellationToken);
+
+    // The tone panel never reopens a native bitmap. The canvas interaction pass
+    // and this pass share the frozen proxy and its area-averaged mip levels.
+    internal static BgraRaster RenderTone(IReadOnlyList<DesignLayerRenderItem> layers,
+        double canvasOuterRadiusMm, int outputSize, CancellationToken cancellationToken = default) =>
+        DesignRasterizer.RenderBgra(layers, Square(canvasOuterRadiusMm, outputSize), cancellationToken,
+            interacting: true);
+
+    internal static BgraRaster RenderInitialPreview(IReadOnlyList<DesignLayerRenderItem> layers,
+        double canvasOuterRadiusMm, int outputSize, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        if (outputSize != DesignProxyCache.PreviewSize || layers.Count != 1 ||
+            layers[0] is not { Image: BitmapSource { IsFrozen: true } proxy, OriginalPath: null } layer ||
+            !Imports.TryGetValue(proxy, out var info) || info.SourceDigest is not { } digest)
+            return RenderTone(layers, canvasOuterRadiusMm, outputSize, cancellationToken);
+
+        byte[] key = DesignProxyCache.PreviewKey(digest, layer, canvasOuterRadiusMm, outputSize);
+        if (DesignProxyCache.ReadPreview(key) is { } cached)
         {
-            throw new ArgumentOutOfRangeException(nameof(canvasOuterRadiusMm));
+            cancellationToken.ThrowIfCancellationRequested();
+            return cached;
         }
 
-        double pixelsPerMm = outputSize / (2.0 * canvasOuterRadiusMm);
-        double center = outputSize / 2.0;
+        var frame = RenderTone(layers, canvasOuterRadiusMm, outputSize, cancellationToken);
+        cancellationToken.ThrowIfCancellationRequested();
+        DesignProxyCache.WritePreview(key, frame);
+        return frame;
+    }
 
-        DrawingVisual visual = new();
-        using (DrawingContext context = visual.RenderOpen())
-        {
-            context.DrawRectangle(Brushes.Transparent, null, new Rect(0, 0, outputSize, outputSize));
-            // The layer list is ordered topmost-first, so painting runs bottom-up.
-            for (int index = layers.Count - 1; index >= 0; index--)
-            {
-                DesignLayerRenderItem item = layers[index];
-                double widthPixels = item.BaseWidthMm * item.Scale * pixelsPerMm;
-                double heightPixels = item.BaseHeightMm * item.Scale * pixelsPerMm;
-                if (widthPixels <= 0 || heightPixels <= 0)
-                {
-                    continue;
-                }
-
-                TransformGroup transform = new();
-                transform.Children.Add(new RotateTransform(item.RotationDeg, widthPixels / 2, heightPixels / 2));
-                transform.Children.Add(new TranslateTransform(
-                    center + item.TranslateXMm * pixelsPerMm - widthPixels / 2,
-                    center + item.TranslateYMm * pixelsPerMm - heightPixels / 2));
-                context.PushTransform(transform);
-                ImageSource image = DecodeForOutput(item, canvasOuterRadiusMm, outputSize);
-                context.DrawImage(image, new Rect(0, 0, widthPixels, heightPixels));
-                context.Pop();
-            }
-        }
-
-        RenderTargetBitmap bitmap = new(outputSize, outputSize, 96, 96, PixelFormats.Pbgra32);
-        bitmap.Render(visual);
+    public static void Render(IReadOnlyList<DesignLayerRenderItem> layers,
+        double canvasOuterRadiusMm, int outputSize, string outputPath)
+    {
+        BitmapSource bitmap = DesignRasterizer.Render(layers, Square(canvasOuterRadiusMm, outputSize), straightAlpha: true);
 
         PngBitmapEncoder encoder = new();
         encoder.Frames.Add(BitmapFrame.Create(bitmap));
@@ -86,47 +95,261 @@ internal static class DesignComposer
         encoder.Save(stream);
     }
 
-    /// <summary>Reopens a file-backed raster at the density needed by its physical layer on the output canvas.</summary>
-    internal static ImageSource DecodeForOutput(DesignLayerRenderItem layer, double canvasOuterRadiusMm, int outputSize)
+    // The interaction bitmap can have a short side rounded to a single pixel. Always
+    // fit from the original pixel dimensions, independently of DPI and WIC rounding.
+    private sealed record ImportedRaster(string Path, int Width, int Height, long Length, DateTime ModifiedUtc)
     {
-        if (layer.Image is not BitmapSource || string.IsNullOrWhiteSpace(layer.OriginalPath))
+        public byte[]? SourceDigest;
+        public byte[]? NativeDigest;
+        public bool LoadedFromProxyCache;
+        public volatile bool Warming;
+
+        // A cancelled canvas frame must yield the STA to the next interaction
+        // without waiting for another worker's WIC decode.
+        public readonly SemaphoreSlim DecodeGate = new(1, 1);
+
+        // Reuse a native decode across settled canvas frames without pinning
+        // a 1 GiB bitmap while the canvas is idle.
+        public WeakReference<BitmapSource>? Native;
+        private BitmapSource? _pending;
+
+        public void OfferFirstDecode(BitmapSource image, CancellationToken token = default)
+        {
+            // Proxy allocation and first paint can trigger a collection before the
+            // native pass starts. Hand this one decode to the first reader, with a
+            // short expiry for hidden layers and project opens that are abandoned.
+            Native = new(image);
+            Volatile.Write(ref NativeDigest, SourceDigest);
+            _pending = image;
+            _ = ExpireFirstDecodeAsync(token);
+        }
+
+        private async Task ExpireFirstDecodeAsync(CancellationToken token)
+        {
+            try { await Task.Delay(TimeSpan.FromSeconds(3), token).ConfigureAwait(false); }
+            catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+            Interlocked.Exchange(ref _pending, null);
+        }
+
+        public BitmapSource? TakeFirstDecode() => Interlocked.Exchange(ref _pending, null);
+    }
+
+    private static readonly ConditionalWeakTable<BitmapSource, ImportedRaster> Imports = new();
+    private static readonly SemaphoreSlim OriginalWarmupSlot = new(1, 1);
+
+    // Start only after the project or import is accepted. The first interactive
+    // frame never needs this lock. Native consumers share the same decode below.
+    internal static async Task WarmCachedOriginalAsync(BitmapSource proxy, CancellationToken token)
+    {
+        if (!Imports.TryGetValue(proxy, out var info) || !info.LoadedFromProxyCache ||
+            Math.Max(info.Width, info.Height) > 16384)
+            return;
+
+        try
+        {
+            // An old WIC decode may still be returning after a project change.
+            await OriginalWarmupSlot.WaitAsync(token).ConfigureAwait(false);
+            try
+            {
+                await StaWorker.RunAsync(() =>
+                {
+                    Thread.CurrentThread.Priority = ThreadPriority.BelowNormal;
+                    info.DecodeGate.Wait(token);
+                    try
+                    {
+                        if (token.IsCancellationRequested || info.Native is not null)
+                            return false;
+                        using var guard = DesignProxyCache.TryOpenSource(info.Path);
+                        if (guard is null || !Unchanged(info) || ReadSize(guard) != (info.Width, info.Height))
+                            return false;
+                        BitmapSource native;
+                        byte[]? digest;
+                        info.Warming = true;
+                        try { native = DecodeAndFingerprint(info.Path, guard, out digest); }
+                        finally { info.Warming = false; }
+                        if (token.IsCancellationRequested || digest is null ||
+                            !digest.AsSpan().SequenceEqual(info.SourceDigest))
+                            return false;
+                        info.OfferFirstDecode(native, token);
+                        return true;
+                    }
+                    finally { info.DecodeGate.Release(); }
+                }).ConfigureAwait(false);
+            }
+            finally { OriginalWarmupSlot.Release(); }
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+        catch (Exception error) when (IsDecodeFailure(error) || error is InvalidOperationException)
+        {
+            // Optional warmup. A real request retries and applies its own error policy.
+        }
+    }
+
+    internal static (double Width, double Height) OriginalSize(BitmapSource image) =>
+        Imports.TryGetValue(image, out var info)
+            ? (info.Width, info.Height)
+            : (image.PixelWidth, image.PixelHeight);
+
+    private static bool SamePath(DesignLayerRenderItem layer, ImportedRaster info) =>
+        string.IsNullOrWhiteSpace(layer.OriginalPath) ||
+        string.Equals(Path.GetFullPath(layer.OriginalPath), info.Path, StringComparison.Ordinal);
+
+    private static bool Unchanged(ImportedRaster info)
+    {
+        var file = new FileInfo(info.Path);
+        return file.Exists && file.Length == info.Length && file.LastWriteTimeUtc == info.ModifiedUtc;
+    }
+
+    // The canvas checks metadata while panning. Before a new production frame
+    // uses cached source pixels, also verify the bytes of the linked file.
+    internal static bool CanReusePixels(DesignLayerRenderItem layer, byte[] digest)
+    {
+        if (layer.Image is not BitmapSource proxy || !Imports.TryGetValue(proxy, out var info) ||
+            !SamePath(layer, info) || !Unchanged(info))
+            return false;
+
+        if (string.IsNullOrWhiteSpace(layer.OriginalPath))
+            return ReferenceEquals(Volatile.Read(ref info.NativeDigest), digest);
+
+        using var source = DesignProxyCache.TryOpenSource(info.Path);
+        return source is not null && digest.AsSpan().SequenceEqual(DesignProxyCache.Fingerprint(source));
+    }
+
+    // Never label an arbitrary bitmap, a cropped buffer or a fallback proxy as
+    // the original. Only the exact frozen decode registered below is eligible.
+    internal static byte[]? NativeDigest(BitmapSource proxy, BitmapSource original)
+    {
+        if (ReferenceEquals(proxy, original) || !Imports.TryGetValue(proxy, out var info))
+            return null;
+        if (!info.DecodeGate.Wait(0))
+            return null;
+        try
+        {
+            return info.Native is not null && info.Native.TryGetTarget(out var decoded) &&
+                ReferenceEquals(original, decoded) ? info.NativeDigest : null;
+        }
+        finally { info.DecodeGate.Release(); }
+    }
+
+    internal static ImageSource ResolveForRender(DesignLayerRenderItem layer, bool interacting,
+        CancellationToken token = default)
+    {
+        token.ThrowIfCancellationRequested();
+        if (interacting || layer.Image is not BitmapSource image)
             return layer.Image;
 
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(canvasOuterRadiusMm);
-        double pixelsPerMm = outputSize / (2.0 * canvasOuterRadiusMm);
-        double width = layer.BaseWidthMm * layer.Scale * pixelsPerMm;
-        double height = layer.BaseHeightMm * layer.Scale * pixelsPerMm;
-        if (!(width > 0 && height > 0))
-            return layer.Image;
+        bool required = !string.IsNullOrWhiteSpace(layer.OriginalPath);
+        if (!Imports.TryGetValue(image, out var info) || !SamePath(layer, info))
+            return required ? DecodeOriginal(layer.OriginalPath!) : image;
 
-        using FileStream stream = File.Open(layer.OriginalPath, FileMode.Open, FileAccess.Read, FileShare.Read);
+        try
+        {
+            // A fast page switch can arrive several seconds before WIC finishes.
+            // Verify the file while waiting, keeping our read handle until the
+            // comparison so that a writer cannot replace the verified input.
+            using var validation = required && info.Warming ? DesignProxyCache.TryOpenSource(info.Path) : null;
+            byte[]? digest = validation is null ? null : DesignProxyCache.Fingerprint(validation);
+            info.DecodeGate.Wait(token);
+            try
+            {
+                token.ThrowIfCancellationRequested();
+                if (!Unchanged(info))
+                    return DecodeOriginal(info.Path, required ? FileShare.Read : FileShare.ReadWrite);
+
+                // Native-size imports are already frozen originals. Larger layers
+                // can hand off a decode from import or from the settled canvas.
+                var existing = info.TakeFirstDecode();
+                if (existing is null)
+                    info.Native?.TryGetTarget(out existing);
+                if (!required && existing is not null)
+                    return existing;
+
+                using var source = validation is null ? DesignProxyCache.TryOpenSource(info.Path) : null;
+                var guard = validation ?? source;
+                if (guard is null)
+                    return DecodeOriginal(info.Path, required ? FileShare.Read : FileShare.ReadWrite);
+
+                if (existing is not null)
+                {
+                    digest ??= DesignProxyCache.Fingerprint(guard);
+                    if (digest is not null && digest.AsSpan().SequenceEqual(info.NativeDigest))
+                        return existing;
+                }
+                BitmapSource original = digest is null
+                    ? DecodeAndFingerprint(info.Path, guard, out digest)
+                    : DecodeOriginal(info.Path);
+
+                info.Native = new(original);
+                Volatile.Write(ref info.NativeDigest, digest);
+                return original;
+            }
+            finally { info.DecodeGate.Release(); }
+        }
+        catch (Exception exception) when (!required && IsDecodeFailure(exception))
+        {
+            // Only display may fall back to a proxy for an unavailable original.
+            return image;
+        }
+    }
+
+    // Buffer the small reads made by WIC, including across PNG chunk boundaries.
+    // Use one bounded buffer for all raster formats. WIC still owns the codec,
+    // colour management and transparency handling.
+    internal const int LargeReadBufferSize = 1024 * 1024;
+
+    private static BufferedStream OpenRaster(string path, FileShare sharing)
+    {
+        var file = new FileStream(path, FileMode.Open, FileAccess.Read, sharing, bufferSize: 1);
+        return new BufferedStream(file, file.Length >= LargeReadBufferSize ? LargeReadBufferSize : 256 * 1024);
+    }
+
+    private static BitmapSource DecodeOriginal(string path, FileShare sharing = FileShare.Read)
+    {
+        using var stream = OpenRaster(path, sharing);
+        return DecodeRaster(stream, 0, 0);
+    }
+
+    // Keep the read guard open until both WIC and the content check finish.
+    private static BitmapSource DecodeAndFingerprint(string path, Stream guard, out byte[]? digest)
+    {
+        var fingerprint = Task.Run(() => DesignProxyCache.Fingerprint(guard));
+        try { return DecodeOriginal(path); }
+        finally { digest = fingerprint.GetAwaiter().GetResult(); }
+    }
+
+    private static (int Width, int Height) ReadSize(Stream stream)
+    {
         BitmapFrame frame = BitmapDecoder.Create(stream,
             BitmapCreateOptions.DelayCreation | BitmapCreateOptions.PreservePixelFormat,
             BitmapCacheOption.OnDemand).Frames[0];
-        int sourceWidth = frame.PixelWidth;
-        int sourceHeight = frame.PixelHeight;
-        // Rotation and translation do not change the sample density along either source axis.
-        int longSide = Math.Max(sourceWidth, sourceHeight);
-        double targetLongSide = sourceWidth >= sourceHeight
-            ? Math.Max(width, height * sourceWidth / sourceHeight)
-            : Math.Max(height, width * sourceHeight / sourceWidth);
-        int decodeSide = (int)Math.Clamp(Math.Ceiling(targetLongSide), 1, longSide);
+        return (frame.PixelWidth, frame.PixelHeight);
+    }
 
+    private static (int Width, int Height) FitSize(int width, int height, double limit)
+    {
+        int longest = Math.Max(width, height);
+        int side = (int)Math.Clamp(limit, 1, longest);
+        return (Math.Max(1, (int)((long)width * side / longest)),
+                Math.Max(1, (int)((long)height * side / longest)));
+    }
+
+    private static BitmapImage DecodeRaster(Stream stream, int width, int height)
+    {
         stream.Position = 0;
         BitmapImage bitmap = new();
         bitmap.BeginInit();
         bitmap.CacheOption = BitmapCacheOption.OnLoad;
         bitmap.StreamSource = stream;
-        if (decodeSide < longSide)
-        {
-            // Match WPF's aspect-ratio rounding, with a minimum of one sample on the short axis.
-            bitmap.DecodePixelWidth = Math.Max(1, (int)((long)sourceWidth * decodeSide / longSide));
-            bitmap.DecodePixelHeight = Math.Max(1, (int)((long)sourceHeight * decodeSide / longSide));
-        }
+        bitmap.DecodePixelWidth = width;
+        bitmap.DecodePixelHeight = height;
         bitmap.EndInit();
         bitmap.Freeze();
         return bitmap;
     }
+
+    private static bool IsDecodeFailure(Exception exception) =>
+        exception is IOException or UnauthorizedAccessException or NotSupportedException
+            or OutOfMemoryException or ArgumentException or FileFormatException;
 
     /// <summary>Upper bound on imported SVG file size to guard XML parsing memory.</summary>
     internal const long MaxSvgFileBytes = 32L * 1024 * 1024;
@@ -150,7 +373,7 @@ internal static class DesignComposer
     /// <see cref="MaxDecodeWidth"/>; SVG inputs decode to a frozen vector <see cref="DrawingImage"/>
     /// without pre-rasterizing. Any decode failure returns null; WPF reports damaged
     /// image data as OutOfMemoryException, so that is caught on purpose.</summary>
-    public static ImageSource? DecodeFrozenImage(string path)
+    public static ImageSource? DecodeFrozenImage(string path, bool warmOriginal = false)
     {
         if (IsSvgPath(path))
         {
@@ -159,51 +382,97 @@ internal static class DesignComposer
 
         try
         {
-            using FileStream stream = new(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
-            BitmapImage bitmap = new();
-            bitmap.BeginInit();
-            bitmap.CacheOption = BitmapCacheOption.OnLoad;
-            bitmap.DecodePixelWidth = MaxDecodeWidth;
-            bitmap.StreamSource = stream;
-            bitmap.EndInit();
-            bitmap.Freeze();
+            string fullPath = Path.GetFullPath(path);
+            using var stream = OpenRaster(fullPath, FileShare.ReadWrite);
+            var (width, height) = ReadSize(stream);
+            var size = FitSize(width, height, MaxDecodeWidth);
+            var info = new ImportedRaster(fullPath, width, height, stream.Length,
+                File.GetLastWriteTimeUtc(fullPath));
+            BitmapSource bitmap;
+            // PNG has no cheap reduced decode. For a single large image within
+            // the 16K pixel budget, derive the proxy from one native decode and
+            // make that decode available to the first settled canvas frame.
+            if (warmOriginal && (width != size.Width || height != size.Height) &&
+                (long)width * height <= 16384L * 16384 &&
+                Path.GetExtension(path).Equals(".png", StringComparison.OrdinalIgnoreCase))
+            {
+                using var cacheSource = DesignProxyCache.TryOpenSource(fullPath);
+                string? cachePath = cacheSource is not null && (long)width * height >= 8192L * 8192
+                    ? DesignProxyCache.GetPath(fullPath, info.Length, info.ModifiedUtc) : null;
+                if (cacheSource is not null && cachePath is not null &&
+                    DesignProxyCache.Read(cachePath, cacheSource, size, out info.SourceDigest) is { } cached)
+                {
+                    info.LoadedFromProxyCache = true;
+                    Imports.Add(cached, info);
+                    return cached;
+                }
+
+                try
+                {
+                    var fingerprint = cacheSource is null || info.SourceDigest is not null ? null :
+                        Task.Run(() => DesignProxyCache.Fingerprint(cacheSource));
+                    var native = DecodeRaster(stream, 0, 0);
+                    bitmap = ResizeFrozen(native, size);
+                    info.SourceDigest ??= fingerprint?.GetAwaiter().GetResult();
+                    info.OfferFirstDecode(native);
+                    if (cachePath is null)
+                        info.SourceDigest = null; // No persistent interaction or tone cache for smaller images.
+                    if (cachePath is not null && info.SourceDigest is { } digest)
+                    {
+                        var proxy = bitmap;
+                        _ = Task.Run(() => DesignProxyCache.Write(cachePath, digest, proxy));
+                    }
+                }
+                catch (Exception exception) when (IsDecodeFailure(exception) || exception is InvalidOperationException)
+                {
+                    // Keep the lower-memory import path available under pressure.
+                    bitmap = DecodeRaster(stream, size.Width, size.Height);
+                }
+            }
+            else if (size.Width == width && size.Height == height)
+            {
+                using var guard = DesignProxyCache.TryOpenSource(fullPath);
+                bitmap = DecodeRaster(stream, 0, 0);
+                info.Native = new(bitmap);
+                if (guard is not null)
+                    info.NativeDigest = DesignProxyCache.Fingerprint(guard);
+            }
+            else
+                bitmap = DecodeRaster(stream, size.Width, size.Height);
+            Imports.Add(bitmap, info);
             return bitmap;
         }
-        catch (Exception exception) when (exception is IOException
-                                              or UnauthorizedAccessException
-                                              or NotSupportedException
-                                              or OutOfMemoryException
-                                              or ArgumentException)
+        catch (Exception exception) when (IsDecodeFailure(exception))
         {
             return null;
         }
     }
 
-    /// <summary>Small decode for the layer panel's list row. Kept next to the full decode so
-    /// both can run on the same background thread while a project is opening.</summary>
-    public static ImageSource? DecodeThumbnail(string path)
+    private static BitmapSource ResizeFrozen(BitmapSource source, (int Width, int Height) size)
     {
-        if (IsSvgPath(path))
-        {
-            return DecodeFrozenSvg(path);
-        }
+        var scale = new ScaleTransform((double)size.Width / source.PixelWidth,
+            (double)size.Height / source.PixelHeight);
+        // Copy the scaled result so the proxy does not root the native image.
+        var resized = new WriteableBitmap(new TransformedBitmap(source, scale));
+        resized.Freeze();
+        return resized;
+    }
+
+    /// <summary>Derive the list row from the frozen interaction image. Even a 96 px
+    /// decode from a large PNG would inflate the entire file a second time.</summary>
+    public static ImageSource? CreateThumbnail(ImageSource? image)
+    {
+        if (image is not BitmapSource source ||
+            Math.Max(source.PixelWidth, source.PixelHeight) <= ThumbnailDecodeWidth)
+            return image;
 
         try
         {
-            using FileStream stream = new(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
-            BitmapImage bitmap = new();
-            bitmap.BeginInit();
-            bitmap.CacheOption = BitmapCacheOption.OnLoad;
-            bitmap.DecodePixelWidth = ThumbnailDecodeWidth;
-            bitmap.StreamSource = stream;
-            bitmap.EndInit();
-            bitmap.Freeze();
-            return bitmap;
+            return ResizeFrozen(source, FitSize(source.PixelWidth, source.PixelHeight, ThumbnailDecodeWidth));
         }
-        catch (Exception)
+        catch (Exception exception) when (IsDecodeFailure(exception) || exception is InvalidOperationException)
         {
-            // Thumbnails are cosmetic; this replaces the layer view model's old catch-all, so
-            // a damaged file or an exotic codec must not fail the whole project open.
+            // A thumbnail failure must not prevent importing a valid layer.
             return null;
         }
     }

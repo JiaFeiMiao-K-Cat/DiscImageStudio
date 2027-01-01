@@ -1,10 +1,11 @@
 using DiscImageStudio.Core;
+using DiscImageStudio.ImageIO;
 
 namespace DiscImageStudio.Cd;
 
 /// <summary>A CD audio or data-image export, shared by graphical and command-line hosts.</summary>
 public sealed record CdImageRequest(
-    string SourceImage,
+    RasterSource SourceImage,
     string OutputPath,
     CdDiscParameters Parameters,
     ToneProfile Tone,

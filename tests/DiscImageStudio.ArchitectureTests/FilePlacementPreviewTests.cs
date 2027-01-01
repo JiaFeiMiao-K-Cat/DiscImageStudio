@@ -72,8 +72,11 @@ internal static class FilePlacementPreviewTests
             preview.ShowResultPreview(source);
             string invalid = Path.Combine(directory, "invalid.png");
             File.WriteAllText(invalid, "invalid image");
-            Invoke(preview, "PublishPreview", [invalid, source, "invalid preview", default(DiscPreviewGeometry), true]);
-            Require(!preview.HasFileRegionOverlay, "failed image decoding cannot attach a file legend to the previous image");
+            object? published = Invoke(preview, "PublishPreview",
+                [invalid, source, "invalid preview", default(DiscPreviewGeometry), true]);
+            Require(published is false && !preview.HasFileRegionOverlay && !preview.HasResultImage &&
+                !preview.IsLivePreviewReady && !preview.DownloadPreviewCommand.CanExecute(null),
+                "failed image decoding clears the previous image, file legend and download source");
         }
         finally
         {

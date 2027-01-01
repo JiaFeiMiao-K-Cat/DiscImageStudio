@@ -263,7 +263,8 @@ internal static class BurnJobDockTests
             TaskCompletionSource prompted = new(TaskCreationOptions.RunContinuationsAsynchronously);
             TaskCompletionSource<bool> decision = new(TaskCreationOptions.RunContinuationsAsynchronously);
             shell.ConfirmHandler = (_, _, _) => { prompts++; prompted.TrySetResult(); return decision.Task; };
-            bool StillIdle() => writes == 0 && !File.Exists(composite) && !sawArtwork && !shell.IsJobRunning;
+            bool StillIdle() => writes == 0 && !shell.Design.HasCachedArtwork && !File.Exists(composite)
+                && !sawArtwork && !shell.IsJobRunning;
 
             Task declined = Start(shell.Burn);
             Wait(queried.Task);
@@ -279,12 +280,13 @@ internal static class BurnJobDockTests
             Task accepted = Start(shell.Burn);
             Wait(started.Task);
             Require(prompts == 2 && sawArtwork && writes == 1
-                && RasterCodec.LoadBgra32(composite) is { Width: 64, Height: 64 },
+                && !File.Exists(composite) && shell.Design.HasCachedArtwork
+                && shell.Design.EnsureExportCompositeAsync().GetAwaiter().GetResult().LoadBgra32() is { Width: 64, Height: 64 },
                 "the confirmed burn shows cancellable indeterminate artwork preparation and submits one write");
             burner.Succeed();
             Wait(accepted);
 
-            File.Delete(composite);
+            shell.Design.Layers[0].TranslateXMm = 1;
             sawArtwork = false;
             cancelArtwork = true;
             Task canceled = Start(shell.Burn);

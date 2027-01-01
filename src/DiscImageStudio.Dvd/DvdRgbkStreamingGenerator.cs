@@ -115,17 +115,17 @@ public static class DvdRgbkStreamingGenerator
         return null;
     }
 
-    public static DvdStreamingSummary Generate(string imagePath, Stream output, DvdStreamingOptions options,
+    public static DvdStreamingSummary Generate(RasterSource imagePath, Stream output, DvdStreamingOptions options,
         Action<DvdStreamingProgress>? progress = null, CancellationToken cancellationToken = default)
         => GenerateCore(imagePath, output, options, null, progress, cancellationToken);
 
     // Replay the archived 43284 burn, whose measured payload used a single
     // texture per frame. All production jobs use word sampling at every resolution.
-    internal static DvdStreamingSummary GenerateFrameReference(string imagePath, Stream output, DvdStreamingOptions options)
+    internal static DvdStreamingSummary GenerateFrameReference(RasterSource imagePath, Stream output, DvdStreamingOptions options)
         => GenerateCore(imagePath, output, options, null, null, default, frameReference: true);
 
     /// <summary>Writes the planned filesystem regions and the RGBK payload as one forward-only stream.</summary>
-    public static DvdStreamingSummary GenerateHybrid(string imagePath, Stream output, DvdStreamingOptions options,
+    public static DvdStreamingSummary GenerateHybrid(RasterSource imagePath, Stream output, DvdStreamingOptions options,
         DvdHybridStreamingPlan plan, Action<DvdStreamingProgress>? progress = null,
         CancellationToken cancellationToken = default)
     {
@@ -133,19 +133,19 @@ public static class DvdRgbkStreamingGenerator
         return GenerateCore(imagePath, output, options, plan, progress, cancellationToken);
     }
 
-    private static DvdStreamingSummary GenerateCore(string imagePath, Stream output, DvdStreamingOptions options,
+    private static DvdStreamingSummary GenerateCore(RasterSource imagePath, Stream output, DvdStreamingOptions options,
         DvdHybridStreamingPlan? plan, Action<DvdStreamingProgress>? progress, CancellationToken cancellationToken,
         bool frameReference = false)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(imagePath);
+        ArgumentException.ThrowIfNullOrWhiteSpace(imagePath.Path, nameof(imagePath));
         ArgumentNullException.ThrowIfNull(output);
         ValidateOptions(options);
         ValidatePlan(plan, options);
         cancellationToken.ThrowIfCancellationRequested();
 
-        string path = Path.GetFullPath(imagePath);
+        RasterSource source = imagePath.WithFullPath();
         Stopwatch clock = Stopwatch.StartNew();
-        DvdRgbkColorMap colors = DvdRgbkColorMap.Open(path, options.SamplingImageOuterRadiusMm, cancellationToken);
+        DvdRgbkColorMap colors = DvdRgbkColorMap.Open(source, options.SamplingImageOuterRadiusMm, cancellationToken);
         var sampler = new TextureSampler(options, colors, frameReference);
         int blocks = checked((int)(options.OutputSectors / BlockSectors));
         int firstBlock = checked((int)((plan?.DrawingStartLba ?? 0) / BlockSectors));
@@ -206,25 +206,25 @@ public static class DvdRgbkStreamingGenerator
         }
 
         long drawingBytes = (long)(endBlock - firstBlock) * BlockBytes;
-        return new DvdStreamingSummary(path, options.OutputSectors, bytesWritten, drawingBytes, clock.Elapsed);
+        return new DvdStreamingSummary(source.Path, options.OutputSectors, bytesWritten, drawingBytes, clock.Elapsed);
     }
 
     /// <summary>Renders each part of the annulus as viewed in the design observation sector.</summary>
-    public static void RenderPreview(string imagePath, string outputPath, DvdStreamingOptions options, int outputSize,
+    public static void RenderPreview(RasterSource imagePath, string outputPath, DvdStreamingOptions options, int outputSize,
         CancellationToken cancellationToken = default)
         => RenderPreviewCore(imagePath, outputPath, options, null, outputSize, cancellationToken);
 
-    public static void RenderHybridPreview(string imagePath, string outputPath, DvdStreamingOptions options,
+    public static void RenderHybridPreview(RasterSource imagePath, string outputPath, DvdStreamingOptions options,
         DvdHybridStreamingPlan plan, int outputSize, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(plan);
         RenderPreviewCore(imagePath, outputPath, options, plan, outputSize, cancellationToken);
     }
 
-    private static void RenderPreviewCore(string imagePath, string outputPath, DvdStreamingOptions options,
+    private static void RenderPreviewCore(RasterSource imagePath, string outputPath, DvdStreamingOptions options,
         DvdHybridStreamingPlan? plan, int outputSize, CancellationToken cancellationToken)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(imagePath);
+        ArgumentException.ThrowIfNullOrWhiteSpace(imagePath.Path, nameof(imagePath));
         ArgumentException.ThrowIfNullOrWhiteSpace(outputPath);
         ArgumentOutOfRangeException.ThrowIfLessThan(outputSize, 2);
         ValidateOptions(options);
