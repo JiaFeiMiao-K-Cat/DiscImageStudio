@@ -4,6 +4,7 @@
 
 ### 中文
 
+- 新增铼德 4x Mini DVD-R 的 8 cm 实测预设（MID `RITEKG0401`，圈码 `DR2A02-00179`），可用扇区为 713,936。
 - 重开命中交互图缓存的单张大 PNG 工程时，原图解码与设计首帧并行。切到预览页立即开始供图，等待较久时先显示快速投影。只有正式预览可以下载。
 - 设计页影调小窗复用交互图，DVD 影调投影每扇区采样 4 次。切回未修改的纯绘图工程时保留已完成的影调图。
 - 设计精绘和正式供图可共用已解码的原图像素。切入预览时优先复用最近一张完整大图，重新合成前会核对原文件内容。
@@ -41,6 +42,7 @@
 
 ### English
 
+- Added a measured preset for the 8 cm Ritek 4x Mini DVD-R (MID `RITEKG0401`, ring code `DR2A02-00179`) with 713,936 usable sectors.
 - The design canvas, previews and exports now share double-precision tiled sampling. This fixes small, off-centre layers turning grey or losing detail after rotation (#478). The canvas uses cached images during dragging and zooming, then redraws from the originals.
 - Projects with large images show a temporary canvas frame while the full-resolution render finishes. Layer thumbnails reuse images that are already loaded.
 - When reopening a project with one cached large PNG, the original starts decoding alongside the first canvas frame. Opening Preview starts the full projection immediately. A temporary projection can fill an empty page while it loads. Only the final preview can be downloaded.

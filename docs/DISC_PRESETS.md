@@ -77,10 +77,12 @@ DVD 的 `totalSectors` 必须大于 0 且是 16 的倍数，以满足 ECC Block 
 
 **8 cm 盘片**可从辅助标定或新建工程中选择。小盘 CD 以 94,500 扇区（[常见约 21 分钟](https://www.cdrfaq.org/faq07.html#S7-14)）起步。小盘 BD 按 24–38 mm 和标称轨道参数估算为 3,804,288 扇区，向下对齐到整簇。这两个初值都应以实盘读取结果校正。请保留完整轨道外半径，使用可用扇区数控制实际输出范围。
 
-内置预设按盘型分组，12 cm 标准盘排在最前，8 cm 小盘预设（`cd-80mm`、`dvd-5-80mm`、`bd-80mm`）置于各组末尾；实测预设按介质类型排列（CD-R、CD-RW、DVD-R、DVD+R、DVD-RW、DVD+RW、BD-R、BD-RE），同组内按收录顺序排列。贡献者记录在 `contributor` 字段，名称不再附加「（实测）」后缀。
+**铼德 4x Mini DVD-R**（`ritek-mini-dvd-r-4x`）是 8 cm 实测预设，MID 为 `RITEKG0401`，圈码为 `DR2A02-00179`。实测内外半径分别为 `23.9084916034392` mm 和 `37.98427994690561` mm，采用三次轨距分布。总扇区和可用扇区均为 713,936，无需再扣除 608 个扇区。
+
+内置预设按盘型分组，12 cm 标准盘排在最前，8 cm 通用预设（`cd-80mm`、`dvd-5-80mm`、`bd-80mm`）置于各组末尾；实测预设按介质类型排列（CD-R、CD-RW、DVD-R、DVD+R、DVD-RW、DVD+RW、BD-R、BD-RE），同组内按收录顺序排列。贡献者记录在 `contributor` 字段，名称不再附加「（实测）」后缀。
 
 - CD：标准 `cd-80`、`cd-74`、`cd-80mm`；CD-R `ritek-medical-aqua`、`verbatim-azo-43438`、`verbatim-cd-r-cmc-43437`、`verbatim-cd-r-cmc-97-26-66`；CD-RW `verbatim-cd-rw-43480`、`verbatim-cd-rw-95161`、`ritek-cd-rw-excellent-x`。
-- DVD：标准 `dvd-5-120mm`、`dvd-5-80mm`；DVD-R `verbatim-dvd-r-azo-43533`、`verbatim-dvd-r-azo-43523`、`ritek-dvd-r-e-series`、`mrd-data-dvd-r-cmcmag-ae1`、`ronever-dvd-r-cmcmag-am3`、`vpl-dvd-r-mcc-03rg20`；DVD+R `philips-dvd-plus-r`、`ritek-dvd-plus-r-e-series`、`verbatim-dvd-plus-r-azo-43498`、`arita-dvd-plus-r-f16`、`verbatim-dvd-plus-r-ze4302`、`philips-dvd-plus-r-6849`、`hp-dvd-plus-r-cmcmag-m01-5001`、`banana-dvd-plus-r-16x`、`sony-dvd-plus-r-16x`、`lenovo-thinkplus-dvd-plus-r-1239`；DVD-RW `verbatim-dvd-rw-43284-43285`；DVD+RW `verbatim-dvd-plus-rw-94520-95043`、`ritek-dvd-plus-rw-4x`、`verbatim-dvd-plus-rw-ze5852`、`verbatim-dvd-plus-rw-ze5152`。
+- DVD：标准 `dvd-5-120mm`、`dvd-5-80mm`；DVD-R `verbatim-dvd-r-azo-43533`、`verbatim-dvd-r-azo-43523`、`ritek-dvd-r-e-series`、`mrd-data-dvd-r-cmcmag-ae1`、`ronever-dvd-r-cmcmag-am3`、`vpl-dvd-r-mcc-03rg20`、`ritek-mini-dvd-r-4x`；DVD+R `philips-dvd-plus-r`、`ritek-dvd-plus-r-e-series`、`verbatim-dvd-plus-r-azo-43498`、`arita-dvd-plus-r-f16`、`verbatim-dvd-plus-r-ze4302`、`philips-dvd-plus-r-6849`、`hp-dvd-plus-r-cmcmag-m01-5001`、`banana-dvd-plus-r-16x`、`sony-dvd-plus-r-16x`、`lenovo-thinkplus-dvd-plus-r-1239`；DVD-RW `verbatim-dvd-rw-43284-43285`；DVD+RW `verbatim-dvd-plus-rw-94520-95043`、`ritek-dvd-plus-rw-4x`、`verbatim-dvd-plus-rw-ze5852`、`verbatim-dvd-plus-rw-ze5152`。
 - 蓝光：标准 `bd-r-sl-25gb`、`bd-80mm`；BD-R `bd-r-ritek-10x`、`bd-r-ritek-12x`、`bd-r-verbatim-64099`、`bd-r-verbatim-64293`、`ritek-pro-bd-r-br3`、`mkm-bd-r-verbatim-ime`；BD-RE `bd-re-verbatim-43614`。
 
 收录自上游「贡献参数」区的预设均同时提供 MID 与圈码，两者写入说明文本。MID 与圈码完全相同但标定参数不同的贡献暂不收录，避免同一批次出现互相矛盾的预设。

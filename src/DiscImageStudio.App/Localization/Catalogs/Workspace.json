@@ -1583,6 +1583,24 @@
     "es": "Parámetros medidos: radio interior 24,012425 mm, radio exterior 58,075151 mm, 2.297.888 sectores; distribución cúbica del paso de pista. MID: MCC 03RG20. Código del anillo: 0190929091502B.",
     "cs": "Naměřené parametry: vnitřní poloměr 24,012425 mm, vnější poloměr 58,075151 mm, 2 297 888 sektorů; kubické rozložení rozteče stop. MID: MCC 03RG20. Kód vnitřního prstence: 0190929091502B."
   },
+  "铼德 4x Mini DVD-R": {
+    "zh-CN": "铼德 4x Mini DVD-R",
+    "en": "Ritek 4x Mini DVD-R",
+    "zh-TW": "錸德 4x Mini DVD-R",
+    "ja": "Ritek 4x Mini DVD-R",
+    "tr": "Ritek 4x Mini DVD-R",
+    "es": "Ritek 4x Mini DVD-R",
+    "cs": "Ritek 4x Mini DVD-R"
+  },
+  "8 cm 盘片实测内半径 23.908492 mm、外半径 37.984280 mm，共 713,936 个扇区，采用三次轨距分布。MID 为 RITEKG0401，圈码为 DR2A02-00179。": {
+    "zh-CN": "8 cm 盘片实测内半径 23.908492 mm、外半径 37.984280 mm，共 713,936 个扇区，采用三次轨距分布。MID 为 RITEKG0401，圈码为 DR2A02-00179。",
+    "en": "This 8 cm disc has measured inner and outer radii of 23.908492 mm and 37.984280 mm, 713,936 sectors and a cubic track pitch distribution. The MID is RITEKG0401 and the ring code is DR2A02-00179.",
+    "zh-TW": "8 cm 光碟實測內半徑 23.908492 mm、外半徑 37.984280 mm，共 713,936 個磁區，採用三次軌距分布。MID 為 RITEKG0401，圈碼為 DR2A02-00179。",
+    "ja": "8 cm ディスクの実測値は内半径 23.908492 mm、外半径 37.984280 mm、合計 713,936 セクターです。トラックピッチ分布には 3 次式を使用します。MID は RITEKG0401、リングコードは DR2A02-00179 です。",
+    "tr": "8 cm diskin ölçülen iç yarıçapı 23,908492 mm, dış yarıçapı 37,984280 mm’dir. Disk 713.936 sektör içerir ve iz aralığı dağılımı üçüncü derecedendir. MID değeri RITEKG0401, halka kodu DR2A02-00179.",
+    "es": "Los radios interior y exterior medidos del disco de 8 cm son 23,908492 mm y 37,984280 mm. El disco tiene 713.936 sectores y una distribución cúbica del paso de pista. El MID es RITEKG0401 y el código del anillo es DR2A02-00179.",
+    "cs": "Naměřený vnitřní poloměr 8cm disku je 23,908492 mm a vnější poloměr 37,984280 mm. Disk má 713 936 sektorů a kubické rozložení rozteče stop. MID je RITEKG0401 a kód vnitřního prstence je DR2A02-00179."
+  },
   "PHILIPS DVD+R (CSMWP03-6849)": {
     "zh-CN": "PHILIPS DVD+R (CSMWP03-6849)",
     "en": "PHILIPS DVD+R (CSMWP03-6849)",

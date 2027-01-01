@@ -530,7 +530,7 @@ static void TestDiscPresets()
 {
     DiscPresetJsonDocument builtIn = DiscPresetJsonStore.LoadBuiltIn();
     Equal(10, builtIn.CdPresets.Count, "built-in CD preset count");
-    Equal(23, builtIn.DvdPresets.Count, "built-in DVD preset count");
+    Equal(24, builtIn.DvdPresets.Count, "built-in DVD preset count");
     Equal(9, builtIn.BluRayPresets!.Count, "built-in Blu-ray preset count");
     Equal("zh-CN", builtIn.FallbackLanguage!, "built-in preset fallback language");
     True(
@@ -839,6 +839,13 @@ static void TestDiscPresets()
     Equal(24.012425302231147, vpl.InnerRadiusMm, "VPL DVD-R inner radius");
     True(vpl.Contributor == "Doctor-shengru", "VPL DVD-R contributor is recorded");
 
+    DvdDiscPresetDefinition ritekMini = builtIn.DvdPresets.Single(
+        value => value.Id == "ritek-mini-dvd-r-4x");
+    Equal(133.3, ritekMini.ChannelBitLengthNm, "Ritek Mini DVD-R channel bit length");
+    True(ritekMini.Description.Contains("RITEKG0401", StringComparison.Ordinal)
+        && ritekMini.Description.Contains("DR2A02-00179", StringComparison.Ordinal),
+        "Ritek Mini DVD-R preserves the measured disc's MID and ring code");
+
     DvdDiscPresetDefinition verbatimRwZe5852 = builtIn.DvdPresets.Single(
         value => value.Id == "verbatim-dvd-plus-rw-ze5852");
     True(verbatimRwZe5852.Contributor == "bczhc", "Verbatim DVD+RW ZE5852 contributor is recorded");
@@ -910,7 +917,7 @@ static void TestDiscPresetJson()
 
         DiscPresetJsonDocument merged = DiscPresetJsonStore.Merge(builtIn, created);
         Equal(11, merged.CdPresets.Count, "merged CD preset count");
-        Equal(24, merged.DvdPresets.Count, "merged DVD preset count");
+        Equal(25, merged.DvdPresets.Count, "merged DVD preset count");
         Equal(10, merged.BluRayPresets!.Count, "merged Blu-ray preset count");
         DvdDiscPresetDefinition verbatim = merged.DvdPresets.Single(
             value => value.Id == "verbatim-dvd-r-azo-43533");

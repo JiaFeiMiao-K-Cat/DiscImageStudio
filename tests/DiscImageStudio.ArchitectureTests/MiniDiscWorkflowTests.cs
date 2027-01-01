@@ -15,11 +15,14 @@ internal static class MiniDiscWorkflowTests
             DiscParametersState state = new(Path.Combine(folder, "presets.json"));
             state.LoadPresets();
             RecentTemplateStore recent = new(Path.Combine(folder, "recent.json"));
-            foreach (var (preset, family, total, usable) in new[]
+            foreach (var (preset, family, expected) in new[]
             {
-                ("cd-80mm", ProjectDocument.CdFamily, 94_500, 94_498),
-                ("dvd-5-80mm", ProjectDocument.DvdFamily, 714_544, 713_936),
-                ("bd-80mm", ProjectDocument.BluRayFamily, 3_804_288, 3_804_288),
+                ("cd-80mm", ProjectDocument.CdFamily, new ProjectGeometry(24.5, 38, 94_500, UsableSectors: 94_498)),
+                ("dvd-5-80mm", ProjectDocument.DvdFamily, new ProjectGeometry(24, 38, 714_544, UsableSectors: 713_936)),
+                ("ritek-mini-dvd-r-4x", ProjectDocument.DvdFamily,
+                    new ProjectGeometry(23.9084916034392, 37.98427994690561, 713_936,
+                        -4.2730771172415196E-07, 1.123634100301808E-05, -1.2578598591863694E-05, 713_936)),
+                ("bd-80mm", ProjectDocument.BluRayFamily, new ProjectGeometry(24, 38, 3_804_288, UsableSectors: 3_804_288)),
             })
             {
                 ProjectDialogViewModel dialog = new(state, new ProjectDialogRequest(false, PresetId: preset), recent)
@@ -27,12 +30,12 @@ internal static class MiniDiscWorkflowTests
                     Name = preset,
                     SaveDirectory = folder,
                 };
-                Require(dialog.FamilyBadge.EndsWith("8 cm") && dialog.OuterRadiusValue == 38, preset + " diameter");
+                Require(dialog.FamilyBadge.EndsWith("8 cm") && dialog.OuterRadiusValue == expected.OuterRadiusMm, preset + " diameter");
                 dialog.ConfirmCommand.Execute(null);
                 var result = dialog.Result ?? throw new InvalidOperationException(dialog.ErrorMessage);
-                Require(result.Sectors == total && result.UsableSectors == usable, preset + " capacity");
                 ProjectGeometry geometry = new(result.InnerRadiusMm, result.OuterRadiusMm, result.Sectors,
-                    UsableSectors: result.UsableSectors);
+                    result.PitchLinear, result.PitchQuadratic, result.PitchCubic, result.UsableSectors);
+                Require(geometry == expected, preset + " geometry, track pitch and capacity");
                 ProjectDocument project = new(ProjectJsonStore.CurrentSchemaVersion, preset, family, geometry, [],
                     new ProjectOutputs(Path.Combine(folder, preset + ".iso"), false, "", "DISC", false),
                     null, null, DateTimeOffset.UnixEpoch, DateTimeOffset.UnixEpoch);
