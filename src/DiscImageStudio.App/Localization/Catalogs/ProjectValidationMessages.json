@@ -1,11 +1,21 @@
 {
   "outputs.cdUseRgbk 仅适用于 CD 工程。": {
     "zh-CN": "outputs.cdUseRgbk 仅适用于 CD 工程。",
-    "en": "outputs.cdUseRgbk applies only to CD projects."
+    "en": "outputs.cdUseRgbk applies only to CD projects.",
+    "zh-TW": "outputs.cdUseRgbk 僅適用於 CD 專案。",
+    "ja": "outputs.cdUseRgbk は CD プロジェクトにのみ適用されます。",
+    "tr": "outputs.cdUseRgbk yalnızca CD projeleri için geçerlidir.",
+    "es": "outputs.cdUseRgbk solo se aplica a proyectos de CD.",
+    "cs": "outputs.cdUseRgbk platí pouze pro projekty CD."
   },
   "outputs.dvdUseRgbk 仅适用于 DVD 工程。": {
     "zh-CN": "outputs.dvdUseRgbk 仅适用于 DVD 工程。",
-    "en": "outputs.dvdUseRgbk applies only to DVD projects."
+    "en": "outputs.dvdUseRgbk applies only to DVD projects.",
+    "zh-TW": "outputs.dvdUseRgbk 僅適用於 DVD 專案。",
+    "ja": "outputs.dvdUseRgbk は DVD プロジェクトにのみ適用されます。",
+    "tr": "outputs.dvdUseRgbk yalnızca DVD projeleri için geçerlidir.",
+    "es": "outputs.dvdUseRgbk solo se aplica a proyectos de DVD.",
+    "cs": "outputs.dvdUseRgbk platí pouze pro projekty DVD."
   },
   "工程路径必须包含目录。": {
     "zh-CN": "工程路径必须包含目录。",
