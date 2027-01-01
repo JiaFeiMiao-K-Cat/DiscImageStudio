@@ -5,6 +5,7 @@ using System.Windows.Media.Imaging;
 using DiscImageStudio.Core;
 using DiscImageStudio.Core.Calibration;
 using DiscImageStudio.Dvd;
+using DiscImageStudio.ImageIO;
 using DvdImageSolver.Solver;
 
 internal static class DvdSampleReuseTests
@@ -107,7 +108,8 @@ internal static class DvdSampleReuseTests
         else
         {
             Type rasterType = typeof(FastDispersionImageWriter).Assembly.GetType("DvdImageSolver.Solver.RasterImage", true)!;
-            object raster = rasterType.GetMethod("Load", BindingFlags.Static | BindingFlags.NonPublic)!.Invoke(null, [imagePath])!;
+            object raster = rasterType.GetMethod("Load", BindingFlags.Static | BindingFlags.NonPublic)!
+                .Invoke(null, [new RasterSource(imagePath!)])!;
             arguments = [raster, options.ImageMapping];
         }
         object sampler = Activator.CreateInstance(samplerType, BindingFlags.Instance | BindingFlags.NonPublic,
