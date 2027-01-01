@@ -49,8 +49,8 @@ internal static class SvgImportTests
                 && Math.Abs(decoded.Width / decoded.Height - 2.0) < 1e-6,
                 $"svg preserves explicit 2:1 viewBox aspect ratio (got {decoded.Width}x{decoded.Height})");
 
-            ImageSource? thumbnail = DesignComposer.DecodeThumbnail(viewBoxSvgPath);
-            Require(thumbnail is DrawingImage && thumbnail.IsFrozen,
+            ImageSource? thumbnail = DesignComposer.CreateThumbnail(decoded);
+            Require(ReferenceEquals(thumbnail, decoded) && thumbnail is DrawingImage && thumbnail.IsFrozen,
                 "svg thumbnail uses frozen vector DrawingImage");
 
             // Render onto a 512x512 disc composite and verify viewBox whitespace is preserved.

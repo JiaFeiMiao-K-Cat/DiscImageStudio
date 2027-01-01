@@ -27,6 +27,9 @@ public sealed record AppSettings
     /// <summary>Square artwork canvas used for export and burning, in pixels per side.</summary>
     public int GenerationCanvasSize { get; init; } = RingImageQuality.GenerationSize;
 
+    /// <summary>Use nearest-neighbor sampling for raster layers. Older settings default to bilinear.</summary>
+    public bool UseNearestNeighbor { get; init; }
+
     /// <summary>Default folder for the new-project dialog; empty means the system Documents
     /// folder (see <see cref="Core.ProjectJsonStore.GetDefaultProjectsDirectory"/>).</summary>
     public string DefaultProjectDirectory { get; init; } = string.Empty;

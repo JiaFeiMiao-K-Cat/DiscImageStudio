@@ -1,12 +1,13 @@
 using DiscImageStudio.Core;
 using DiscImageStudio.Core.Calibration;
+using DiscImageStudio.ImageIO;
 using System.Text.Json;
 using DvdImageSolver.Solver;
 
 namespace DiscImageStudio.Dvd;
 
 public sealed record DvdImageRequest(
-    string SourceImage,
+    RasterSource SourceImage,
     string OutputPath,
     DvdStreamingOptions Options,
     string? DataDirectory = null,
@@ -63,7 +64,7 @@ public static class DvdImageGenerator
     {
         ArgumentNullException.ThrowIfNull(request);
         cancellationToken.ThrowIfCancellationRequested();
-        ArgumentException.ThrowIfNullOrWhiteSpace(request.SourceImage);
+        ArgumentException.ThrowIfNullOrWhiteSpace(request.SourceImage.Path);
         ArgumentException.ThrowIfNullOrWhiteSpace(request.OutputPath);
         ArgumentNullException.ThrowIfNull(request.Options);
         request.Options.Validate();

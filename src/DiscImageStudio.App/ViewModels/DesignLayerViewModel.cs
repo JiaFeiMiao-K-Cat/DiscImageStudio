@@ -60,7 +60,7 @@ public partial class DesignLayerViewModel : ObservableObject
 
         (double width, double height) = Image switch
         {
-            BitmapSource bitmap => ((double)bitmap.PixelWidth, (double)bitmap.PixelHeight),
+            BitmapSource bitmap => DesignComposer.OriginalSize(bitmap),
             _ => (Image.Width, Image.Height),
         };
         if (width <= 0 || height <= 0 || !double.IsFinite(width) || !double.IsFinite(height))
@@ -86,7 +86,7 @@ public partial class DesignLayerViewModel : ObservableObject
         {
             Thumbnail = preloaded.HasValue
                 ? preloaded.Value.Thumbnail ?? (Image is DrawingImage ? Image : null)
-                : (Image is DrawingImage ? Image : DesignComposer.DecodeThumbnail(ImagePath));
+                : DesignComposer.CreateThumbnail(Image);
         }
 
         return true;

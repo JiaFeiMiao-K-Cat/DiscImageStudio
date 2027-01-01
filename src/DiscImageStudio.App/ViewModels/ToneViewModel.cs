@@ -13,16 +13,14 @@ namespace DiscImageStudio.ViewModels;
 
 /// <summary>The design page's tone module: the three tone parameters plus a disc projection
 /// of the current composite through the same mapping the engines use. It lives next to the
-/// composite pipeline because it is the last step of the same material: layers become a
-/// picture, tone decides how that picture becomes pit/land bytes. Rendering waits for the
-/// debounced composite and only runs while the design workspace is on screen; export, burn
-/// and preview consume the shared <see cref="DiscParametersState"/> instead of rendering a
-/// second copy.</summary>
+/// interaction canvas because both can reuse the same reduced layer images. The panel
+/// shares <see cref="DiscParametersState"/> with the full-resolution consumers, but
+/// never needs their artwork to project its small image.</summary>
 public partial class ToneViewModel : ObservableObject
 {
     private const int TonePreviewSize = 512;
     private const int TonePreviewSamplesPerSector = 32;
-    private const int TonePreviewDvdSamplesPerSector = 8;
+    private const int TonePreviewDvdSamplesPerSector = 4;
 
     private readonly ShellViewModel _shell;
     private readonly DiscParametersState _state;
@@ -84,6 +82,7 @@ public partial class ToneViewModel : ObservableObject
     private string _tonePreviewStatus = L.T("导入图片后自动生成预览。");
 
     internal bool IsTonePreviewReady => _tonePreviewReady;
+    internal bool IsRendering => _tonePreviewRendering;
 
     /// <summary>The status line is the module's only cached string; the picture itself needs
     /// no redraw for a language switch.</summary>
@@ -186,8 +185,27 @@ public partial class ToneViewModel : ObservableObject
             or nameof(DiscParametersState.DvdFilesAtOuterRing)
             or nameof(DiscParametersState.DvdOuterRingBleed))
         {
-            ScheduleTonePreview();
+            ScheduleTonePreview(debounce: true);
         }
+    }
+
+    // An edit invalidates the pending projection immediately. The last displayed
+    // frame can remain visible until the next composite is published.
+    internal void InvalidateComposite()
+    {
+        if (_compositePath is null)
+            return;
+        _compositePath = null;
+        CancelProjection();
+        RefreshTonePreviewCommand.NotifyCanExecuteChanged();
+    }
+
+    private void CancelProjection()
+    {
+        _tonePreviewRevision++;
+        _tonePreviewCancellation?.Cancel();
+        _tonePreviewReady = false;
+        _tonePreviewRendering = false;
     }
 
     private void Design_CompositeRendered(string? compositePath)
@@ -214,23 +232,32 @@ public partial class ToneViewModel : ObservableObject
             return;
         }
 
-        if (_shell.CurrentWorkspace == Workspace.Design)
+        if (_shell.CurrentWorkspace != Workspace.Design)
         {
-            ScheduleTonePreview();
+            if (_tonePreviewRendering)
+                CancelProjection();
+            return;
         }
+
+        // Mixed discs must re-scan the folder on return. An unchanged artwork-only
+        // projection is already accurate and can be displayed immediately.
+        if (!_tonePreviewReady || HasFileRegionOverlay)
+            ScheduleTonePreview();
     }
 
-    private void ScheduleTonePreview()
+    private void ScheduleTonePreview(bool debounce = false)
     {
-        if (_windowClosed
-            || !_shell.IsProjectOpen
-            || _shell.CurrentWorkspace != Workspace.Design
-            || _compositePath is null)
+        if (_windowClosed || !_shell.IsProjectOpen || _compositePath is null)
         {
             return;
         }
 
-        StartTonePreview();
+        if (_shell.CurrentWorkspace != Workspace.Design)
+        {
+            CancelProjection();
+            return;
+        }
+        StartTonePreview(debounce);
     }
 
     private void RefreshTonePreviewNow()
@@ -243,7 +270,7 @@ public partial class ToneViewModel : ObservableObject
         StartTonePreview();
     }
 
-    private void StartTonePreview()
+    private void StartTonePreview(bool debounce = false)
     {
         _tonePreviewCancellation?.Cancel();
         _tonePreviewCancellation?.Dispose();
@@ -251,7 +278,20 @@ public partial class ToneViewModel : ObservableObject
         _tonePreviewCancellation = cancellation;
         int revision = ++_tonePreviewRevision;
         BeginTonePreview();
-        _ = _inFlightPreviews.Track(RenderTonePreviewAsync(revision, cancellation.Token));
+        _ = _inFlightPreviews.Track(debounce
+            ? RenderAfterEditAsync(revision, cancellation.Token)
+            : RenderTonePreviewAsync(revision, cancellation.Token));
+    }
+
+    private async Task RenderAfterEditAsync(int revision, CancellationToken token)
+    {
+        try
+        {
+            await Task.Delay(180, token);
+            if (!token.IsCancellationRequested)
+                await RenderTonePreviewAsync(revision, token);
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { }
     }
 
     internal void OnWindowClosed()
@@ -278,13 +318,16 @@ public partial class ToneViewModel : ObservableObject
             return;
         }
 
+        var artwork = _design.PreviewSource(sourcePath);
         string? outputPath = null;
         bool keepOutput = false;
         bool enteredGate = false;
         try
         {
             outputPath = TempFiles.GetCacheFilePath($"design-tone-{revision}.png");
-            await Task.Delay(180, cancellationToken);
+            // A cached composite can arrive while the first interactive frame
+            // is being drawn. Let that short pass finish before using all cores.
+            await _design.FirstCanvasFrame.WaitAsync(cancellationToken);
             // Layout planners scan synchronously. Let a cancelled scan finish before
             // starting the latest request instead of accumulating background workers.
             await _tonePreviewGate.WaitAsync(cancellationToken);
@@ -314,7 +357,7 @@ public partial class ToneViewModel : ObservableObject
                         filesAtOuterRing: filesAtOuterRing);
                     cancellationToken.ThrowIfCancellationRequested();
                     BluRayPreviewRenderer.RenderCalibration(
-                        sourcePath,
+                        artwork,
                         outputPath,
                         parameters,
                         parameters,
@@ -350,7 +393,7 @@ public partial class ToneViewModel : ObservableObject
                         : null;
                     cancellationToken.ThrowIfCancellationRequested();
                     DvdTonePreview.Render(
-                        sourcePath,
+                        artwork,
                         outputPath,
                         options,
                         TonePreviewSize,
@@ -388,14 +431,14 @@ public partial class ToneViewModel : ObservableObject
                     cancellationToken.ThrowIfCancellationRequested();
                     if (plan is not null)
                     {
-                        CdDataImageGenerator.PreviewWarp(sourcePath, outputPath, parameters, display,
+                        CdDataImageGenerator.PreviewWarp(artwork, outputPath, parameters, display,
                             TonePreviewSize, samplesPerSector, tone, plan, cancellationToken);
                         FileRegionPreviewOverlay.ApplyCd(outputPath, display,
                             plan.DrawingStartLba, plan.DrawingEndLbaExclusive, cancellationToken);
                     }
                     else
                     {
-                        CdTrackGenerator.PreviewWarp(sourcePath, outputPath, parameters, display,
+                        CdTrackGenerator.PreviewWarp(artwork, outputPath, parameters, display,
                             TonePreviewSize, samplesPerSector, tone, cancellationToken);
                     }
                     return 0;

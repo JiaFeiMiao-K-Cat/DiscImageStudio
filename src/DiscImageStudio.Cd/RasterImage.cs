@@ -37,9 +37,9 @@ internal sealed class RasterImage
 
     internal static RasterImage LoadCalibrationReference() => Reference.Value;
 
-    internal static RasterImage Load(string path)
+    internal static RasterImage Load(RasterSource path)
     {
-        BgraRaster raster = RasterCodec.LoadBgra32(path);
+        BgraRaster raster = path.LoadBgra32();
         return new RasterImage(raster.Width, raster.Height, raster.Pixels);
     }
 

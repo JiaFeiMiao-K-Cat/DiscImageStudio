@@ -34,10 +34,10 @@ internal sealed class DvdRgbkColorMap
         _outerRadiusMm = outerRadiusMm;
     }
 
-    internal static DvdRgbkColorMap Open(string path, double outerRadiusMm, CancellationToken token)
+    internal static DvdRgbkColorMap Open(RasterSource path, double outerRadiusMm, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
-        BgraRaster source = RasterCodec.LoadBgra32(path);
+        BgraRaster source = path.LoadBgra32();
         token.ThrowIfCancellationRequested();
         return new DvdRgbkColorMap(source, outerRadiusMm);
     }

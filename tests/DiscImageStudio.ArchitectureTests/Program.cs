@@ -143,6 +143,12 @@ if (args is ["--test-bdre"])
     return;
 }
 
+if (args is ["--test-bluray-tiled-tone"])
+{
+    BluRayTiledToneTests.Run();
+    return;
+}
+
 if (args is ["--test-bd-diffraction"])
 {
     BluRayDiffractionTests.Run();
@@ -185,6 +191,34 @@ if (args is ["--test-hybrid-parity"])
 if (args is ["--test-outer-ring-bleed"])
 {
     OuterRingBleedTests.Run();
+    return;
+}
+
+if (args is ["--test-app-settings"])
+{
+    AppSettingsTests.Run();
+    ProjectSessionTests.Run();
+    LocalizationTests.Run();
+    Console.WriteLine("app-settings: passed (sampling selector, persistence and localization)");
+    return;
+}
+
+if (args is ["--test-artwork-supply"])
+{
+    DesignArtworkSupplyTests.Run();
+    return;
+}
+
+if (args is ["--test-tone-preview"])
+{
+    TonePreviewTests.Run();
+    return;
+}
+
+if (args is ["--test-design-composer"])
+{
+    DesignCanvasZoomTests.Run();
+    DesignComposerTests.Run();
     return;
 }
 
@@ -290,6 +324,7 @@ BluRayEncodingTests.Run();
 BluRayDiffractionTests.Run();
 BluRayPreviewTests.Run();
 BluRayImageMappingTests.Run();
+BluRayTiledToneTests.Run();
 BluRayParallelGenerationTests.Run();
 BluRayPixelReuseTests.Run();
 BluRayCubicPitchTests.Run();
@@ -419,6 +454,7 @@ DiscImageGenerationApiTests.Run();
 DvdTypedOperationTests.Run();
 JobDiagnosticsTests.Run();
 ViewModelFailureDiagnosticsTests.Run();
+DesignArtworkSupplyTests.Run();
 DesignCompositeConcurrencyTests.Run();
 CalibrationOutputPublisherTests.Run();
 CalibrationPhotoViewModelTests.Run();

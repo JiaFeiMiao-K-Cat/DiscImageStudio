@@ -1224,13 +1224,13 @@
     "cs": "Úložiště"
   },
   "Settings.GeneralPreferences": {
-    "zh-CN": "设置界面外观、语言和盘面分辨率。",
-    "en": "Choose the appearance, language and disc artwork resolution.",
-    "zh-TW": "設定介面外觀、語言和盤面解析度。",
-    "ja": "外観、言語、ディスク面の解像度を設定します。",
-    "tr": "Görünümü, dili ve disk yüzeyi çözünürlüğünü ayarlayın.",
-    "es": "Elige la apariencia, el idioma y la resolución del diseño del disco.",
-    "cs": "Nastavte vzhled, jazyk a rozlišení kresby na disku."
+    "zh-CN": "设置界面外观、语言、盘面分辨率和图层放大方式。",
+    "en": "Choose the appearance, language, artwork resolution and how to enlarge layers.",
+    "zh-TW": "設定介面外觀、語言、盤面解析度和圖層放大方式。",
+    "ja": "外観、言語、ディスク面の解像度、レイヤーの拡大方法を設定します。",
+    "tr": "Görünümü, dili, disk yüzeyi çözünürlüğünü ve katman büyütme yöntemini ayarlayın.",
+    "es": "Elige la apariencia, el idioma, la resolución del diseño y el método de ampliación de las capas.",
+    "cs": "Nastavte vzhled, jazyk, rozlišení kresby na disku a způsob zvětšování vrstev."
   },
   "Settings.DiscResolution": {
     "zh-CN": "盘面分辨率",
@@ -1251,13 +1251,58 @@
     "cs": "8192 × 8192 (výchozí)"
   },
   "Settings.DiscResolutionHint": {
-    "zh-CN": "用于导出和刻录时合成盘面图像。选择 16384 × 16384 会占用更多内存。",
-    "en": "Sets the artwork size for export and burning. 16384 × 16384 uses more memory.",
-    "zh-TW": "用於匯出和燒錄時合成盤面影像。選擇 16384 × 16384 會使用更多記憶體。",
-    "ja": "書き出しと書き込み時の画像サイズです。16384 × 16384 ではメモリ使用量が増えます。",
-    "tr": "Dışa aktarma ve diske yazma sırasında kullanılır. 16384 × 16384 daha fazla bellek kullanır.",
-    "es": "Se aplica al exportar y grabar. La opción de 16384 × 16384 usa más memoria.",
-    "cs": "Určuje velikost obrazu při exportu a vypalování. Rozlišení 16384 × 16384 vyžaduje více paměti."
+    "zh-CN": "预览页、导出和刻录共用此分辨率的盘面图。选择 16384 × 16384 会占用更多内存。",
+    "en": "Sets the artwork size shared by Preview, export and burning. 16384 × 16384 uses more memory.",
+    "zh-TW": "預覽頁、匯出和燒錄共用此解析度的盤面影像。選擇 16384 × 16384 會使用更多記憶體。",
+    "ja": "プレビュー、書き出し、書き込みで共用する画像サイズです。16384 × 16384 ではメモリ使用量が増えます。",
+    "tr": "Önizleme, dışa aktarma ve diske yazma için kullanılır. 16384 × 16384 daha fazla bellek kullanır.",
+    "es": "Se aplica a la vista previa, la exportación y la grabación. La opción de 16384 × 16384 usa más memoria.",
+    "cs": "Určuje velikost obrazu pro náhled, export a vypalování. Rozlišení 16384 × 16384 vyžaduje více paměti."
+  },
+  "Settings.LayerSampling": {
+    "zh-CN": "图层放大采样",
+    "en": "Layer upsampling",
+    "zh-TW": "圖層放大取樣",
+    "ja": "レイヤー拡大時のサンプリング",
+    "tr": "Katman büyütme yöntemi",
+    "es": "Muestreo al ampliar capas",
+    "cs": "Vzorkování při zvětšování vrstev"
+  },
+  "Settings.Bilinear": {
+    "zh-CN": "双线性插值",
+    "en": "Bilinear interpolation",
+    "zh-TW": "雙線性內插",
+    "ja": "バイリニア補間",
+    "tr": "Çift doğrusal enterpolasyon",
+    "es": "Interpolación bilineal",
+    "cs": "Bilineární interpolace"
+  },
+  "Settings.NearestNeighbor": {
+    "zh-CN": "最近邻",
+    "en": "Nearest neighbor",
+    "zh-TW": "最近鄰",
+    "ja": "最近傍補間",
+    "tr": "En yakın komşu",
+    "es": "Vecino más cercano",
+    "cs": "Nejbližší soused"
+  },
+  "Settings.LayerSamplingHint": {
+    "zh-CN": "放大照片时建议用双线性插值，像素画和二值图建议用最近邻。缩小或按原尺寸显示时，统一按像素覆盖面积加权。",
+    "en": "Use bilinear interpolation for photos and nearest neighbor for pixel art or binary images. At original size or smaller, pixels are always weighted by area.",
+    "zh-TW": "放大照片時建議用雙線性內插，像素畫和二值影像建議用最近鄰。縮小或以原尺寸顯示時，一律依像素覆蓋面積加權。",
+    "ja": "写真の拡大にはバイリニア補間、ドット絵や二値画像には最近傍補間が適しています。縮小時と等倍時は常に画素の重なり面積で加重平均します。",
+    "tr": "Fotoğraflar için çift doğrusal enterpolasyonu, piksel sanatı ve ikili görüntüler için en yakın komşu yöntemini seçin. Özgün boyutta ve küçültürken pikseller her zaman kapladıkları alana göre ağırlıklandırılır.",
+    "es": "Usa la interpolación bilineal para fotos y el vecino más cercano para arte pixelado o imágenes binarias. Al reducir o mantener el tamaño original, los píxeles siempre se ponderan por el área que cubren.",
+    "cs": "Pro fotografie zvolte bilineární interpolaci, pro pixel art a dvoubarevné obrázky metodu nejbližšího souseda. Při zmenšení i v původní velikosti se pixely vždy váží podle plochy překryvu."
+  },
+  "Settings.LayerSamplingScope": {
+    "zh-CN": "此设置适用于所有工程，仅在位图图层的宽和高都放大时生效。",
+    "en": "Applies across all projects only when a bitmap layer is enlarged in both width and height.",
+    "zh-TW": "此設定適用於所有專案，僅在點陣圖圖層的寬和高都放大時生效。",
+    "ja": "すべてのプロジェクトで、ビットマップレイヤーの幅と高さを両方とも拡大する場合にのみ適用されます。",
+    "tr": "Tüm projelerde yalnızca bit eşlem katmanının hem genişliği hem de yüksekliği artırıldığında geçerlidir.",
+    "es": "Se aplica en todos los proyectos solo cuando aumentan tanto el ancho como el alto de una capa de mapa de bits.",
+    "cs": "Platí ve všech projektech pouze při zvětšení šířky i výšky bitmapové vrstvy."
   },
   "Settings.Appearance": {
     "zh-CN": "外观",

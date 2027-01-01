@@ -6,12 +6,12 @@ using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using DiscImageStudio.Burning;
 using DiscImageStudio.Core;
+using DiscImageStudio.ImageIO;
 using DiscImageStudio.Services;
 using DiscImageStudio.ViewModels;
 
-/// <summary>Verifies that preview compositing writes to versioned temporary paths and retains
-/// one retired composite so concurrent geometry edits (e.g., toggling OuterRingBleed) never
-/// trigger File.Create vs File.OpenRead sharing violations in LivePreviewViewModel.</summary>
+/// <summary>Preview workers capture a versioned memory snapshot. Publishing a new composite,
+/// clearing the design or closing the window must leave existing readers usable.</summary>
 internal static class DesignCompositeConcurrencyTests
 {
     internal static void Run()
@@ -26,7 +26,7 @@ internal static class DesignCompositeConcurrencyTests
         thread.Start();
         thread.Join();
         if (failure is not null) ExceptionDispatchInfo.Capture(failure).Throw();
-        Console.WriteLine("design-composite-concurrency: passed (versioned composite paths, grace retention, pending-delete retry, ClearLayers timer stop, mid-render OnWindowClosed drain, concurrent render/read, canceled failure guard)");
+        Console.WriteLine("design-composite-concurrency: passed (versioned memory snapshots, concurrent readers, ClearLayers timer stop, mid-render OnWindowClosed drain, canceled failure guard)");
     }
 
     private static void RunOnSta()
@@ -69,50 +69,40 @@ internal static class DesignCompositeConcurrencyTests
 
             shell.OpenProjectForSnapshot(projectPath);
             shell.MarkWindowLoaded();
+            shell.State.GenerationCanvasSize = 512;
             shell.State.DvdPreviewSize = "256";
             shell.State.DvdSamplesPerSector = "1";
             StopTimers(shell);
             shell.ClearLog();
 
-            // 1. Versioned composite outputs keep one retired revision alive across publishes.
-            Wait(InvokeRenderPreviewCompositeAsync(shell.Design));
-            string firstPath = shell.State.DvdImagePath;
-            Require(Path.GetFileName(firstPath).StartsWith("design-composite-dvd-", StringComparison.Ordinal)
-                && File.Exists(firstPath),
-                $"first preview composite exists under a versioned name ({firstPath})");
+            // 1. Move the opaque layer off the centre and back. A reader that has captured
+            // a snapshot must continue seeing its own pixels across multiple publications.
+            Wait(shell.Design.RenderPreviewCompositeAsync());
+            RasterSource first = CurrentSnapshot(shell);
+            Require(CenterAlpha(first) == 255, "first snapshot covers the centre");
 
-            Wait(InvokeRenderPreviewCompositeAsync(shell.Design));
-            string secondPath = shell.State.DvdImagePath;
-            Require(!string.Equals(firstPath, secondPath, StringComparison.Ordinal)
-                && File.Exists(secondPath) && File.Exists(firstPath),
-                $"second publish advances composite path and retains prior revision ({firstPath} vs {secondPath})");
+            shell.Design.Layers[0].TranslateXMm = shell.Design.CanvasOuterRadiusMm;
+            StopTimers(shell);
+            Wait(shell.Design.RenderPreviewCompositeAsync());
+            RasterSource second = CurrentSnapshot(shell);
+            Require(second.Path != first.Path && CenterAlpha(second) == 0,
+                "moving the layer publishes a distinct snapshot with a transparent centre");
 
-            Wait(InvokeRenderPreviewCompositeAsync(shell.Design));
-            string thirdPath = shell.State.DvdImagePath;
-            Require(!string.Equals(secondPath, thirdPath, StringComparison.Ordinal)
-                && File.Exists(thirdPath) && File.Exists(secondPath) && !File.Exists(firstPath),
-                $"third publish keeps second revision and retires the oldest file (1:{File.Exists(firstPath)}, 2:{File.Exists(secondPath)}, 3:{File.Exists(thirdPath)})");
-
-            // 1b. Expired file held open via FileShare.Read is queued for retry and deleted on the next publish once unlocked.
-            FieldInfo pendingDeletesField = typeof(DesignViewModel).GetField(
-                "_pendingDeleteCompositePaths", BindingFlags.Instance | BindingFlags.NonPublic)!;
-            using (FileStream readLock = File.OpenRead(secondPath))
-            {
-                Wait(InvokeRenderPreviewCompositeAsync(shell.Design));
-                Require(File.Exists(secondPath), "locked retired composite remains on disk while reader holds FileShare.Read");
-                var queued = (IReadOnlyList<string>)pendingDeletesField.GetValue(shell.Design)!;
-                Require(queued.Contains(secondPath, StringComparer.OrdinalIgnoreCase),
-                    "locked retired composite is recorded in pending-delete retry queue");
-            }
-
-            Wait(InvokeRenderPreviewCompositeAsync(shell.Design));
-            Require(!File.Exists(secondPath)
-                && ((IReadOnlyList<string>)pendingDeletesField.GetValue(shell.Design)!).Count == 0,
-                "subsequent publish retries and deletes previously locked composite once reader closes");
+            shell.Design.Layers[0].TranslateXMm = 0;
+            StopTimers(shell);
+            Wait(shell.Design.RenderPreviewCompositeAsync());
+            RasterSource third = CurrentSnapshot(shell);
+            Require(third.Path != first.Path && third.Path != second.Path && CenterAlpha(third) == 255,
+                "restoring the layer publishes a new version even when pixels match the first");
+            Require(!shell.Design.PreviewSource(first.Path).InMemory && !shell.Design.PreviewSource(second.Path).InMemory,
+                "retired names no longer resolve to the current snapshot");
+            Wait(Task.Run(() => Require(CenterAlpha(first) == 255 && CenterAlpha(second) == 0,
+                "a worker holding retired snapshots still sees each version's original pixels")));
+            Require(!Directory.EnumerateFiles(cacheDir, "design-composite-*", SearchOption.AllDirectories).Any(),
+                "publishing snapshots creates no composite files");
             StopTimers(shell);
 
-            // 2. Toggle DvdOuterRingBleed and run overlapping composite writes concurrently
-            // with DVD calibration preview reads against the current composite.
+            // 2. Toggle DvdOuterRingBleed while DVD calibration reads a captured snapshot.
             MethodInfo refreshDvdCalibration = typeof(LivePreviewViewModel).GetMethod(
                 "RefreshDvdCalibrationAsync", BindingFlags.Instance | BindingFlags.NonPublic)!;
             FieldInfo livePreviewRevisionField = typeof(LivePreviewViewModel).GetField(
@@ -127,10 +117,13 @@ internal static class DesignCompositeConcurrencyTests
 
                 Task readTask = (Task)refreshDvdCalibration.Invoke(
                     shell.LivePreview, [previewRevision, CancellationToken.None])!;
-                Task writeTask1 = InvokeRenderPreviewCompositeAsync(shell.Design);
-                Task writeTask2 = InvokeRenderPreviewCompositeAsync(shell.Design);
+                RasterSource captured = CurrentSnapshot(shell);
+                Task writeTask1 = shell.Design.RenderPreviewCompositeAsync();
+                Task writeTask2 = shell.Design.RenderPreviewCompositeAsync();
                 Wait(Task.WhenAll(readTask, writeTask1, writeTask2));
 
+                Require(CurrentSnapshot(shell).Path != captured.Path && CenterAlpha(captured) == 255,
+                    $"overlapping renders publish a new snapshot and preserve reader {iteration}");
                 Require(!shell.LogText.Contains("[ERROR]", StringComparison.Ordinal)
                     && !shell.LogText.Contains("IOException", StringComparison.Ordinal),
                     $"concurrent preview read + composite write iteration {iteration} stays free of IOException/errors: {shell.LogText}");
@@ -138,13 +131,14 @@ internal static class DesignCompositeConcurrencyTests
                     $"concurrent iteration {iteration} raises no error toast");
             }
 
-            // Natural dual-450ms timer flow triggered by DvdOuterRingBleed completes without sharing error.
+            // A layer edit changes the source and starts projection only on the preview page.
+            shell.NavigateTo(Workspace.Preview);
             string compositeBeforeTimer = shell.State.DvdImagePath;
-            shell.State.DvdOuterRingBleed = !shell.State.DvdOuterRingBleed;
+            shell.Design.Layers[0].TranslateXMm += 0.1;
             WaitUntil(() => !string.Equals(shell.State.DvdImagePath, compositeBeforeTimer, StringComparison.Ordinal)
                 && shell.LivePreview.HasResultImage
                 && shell.LivePreview.StatusText.StartsWith("已实时更新", StringComparison.Ordinal),
-                "natural dual 450ms timers update composite and live preview without sharing violation");
+                "natural dual 450ms timers update the snapshot and live preview");
             Require(!shell.LogText.Contains("[ERROR]", StringComparison.Ordinal)
                 && !shell.LogText.Contains("IOException", StringComparison.Ordinal),
                 $"natural timer flow stays error-free: {shell.LogText}");
@@ -157,6 +151,7 @@ internal static class DesignCompositeConcurrencyTests
             Require(shell.LivePreview.HasResultImage && !shell.LogText.Contains("[ERROR]", StringComparison.Ordinal),
                 "final DVD calibration preview renders from versioned composite cleanly");
 
+            RasterSource beforeClear = CurrentSnapshot(shell);
             // 3. Canceled live preview task encountering missing file does not log error or show failure.
             shell.ClearLog();
             shell.State.DvdImagePath = Path.Combine(root, "deleted-mid-cancel.png");
@@ -168,46 +163,26 @@ internal static class DesignCompositeConcurrencyTests
             Require(!shell.LogText.Contains("[ERROR]", StringComparison.Ordinal),
                 "canceled preview worker does not log stale error diagnostics");
 
-            // 4. ClearLayers stops pending composite timers and queues/retains files; OnWindowClosed retries and removes all of them.
-            string latestCompositeBeforeClear = (string?)typeof(DesignViewModel)
-                .GetField("_lastPreviewCompositePath", BindingFlags.Instance | BindingFlags.NonPublic)!
-                .GetValue(shell.Design) ?? string.Empty;
-            string previousCompositeBeforeClear = (string?)typeof(DesignViewModel)
-                .GetField("_previousPreviewCompositePath", BindingFlags.Instance | BindingFlags.NonPublic)!
-                .GetValue(shell.Design) ?? string.Empty;
-
+            // 4. Clearing drops the published source while previously captured readers survive.
             DispatcherTimer compositeTimer = (DispatcherTimer)typeof(DesignViewModel)
                 .GetField("_compositeTimer", BindingFlags.Instance | BindingFlags.NonPublic)!
                 .GetValue(shell.Design)!;
             shell.Design.ScheduleComposite();
             Require(compositeTimer.IsEnabled, "ScheduleComposite enables _compositeTimer");
 
-            using (FileStream? clearLock = previousCompositeBeforeClear.Length > 0 && File.Exists(previousCompositeBeforeClear)
-                ? File.OpenRead(previousCompositeBeforeClear)
-                : null)
-            {
-                shell.Design.ClearLayers();
-                Require(!compositeTimer.IsEnabled, "ClearLayers stops pending _compositeTimer");
-                Require(shell.State.DvdImagePath.Length == 0, "ClearLayers clears State.DvdImagePath");
-                if (clearLock is not null)
-                {
-                    Require(File.Exists(previousCompositeBeforeClear)
-                        && ((IReadOnlyList<string>)pendingDeletesField.GetValue(shell.Design)!).Contains(
-                            previousCompositeBeforeClear, StringComparer.OrdinalIgnoreCase),
-                        "ClearLayers retains locked retired composite in pending-delete queue");
-                }
-            }
+            shell.Design.ClearLayers();
+            Require(!compositeTimer.IsEnabled, "ClearLayers stops pending _compositeTimer");
+            Require(shell.State.DvdImagePath.Length == 0 && !shell.Design.PreviewSource(beforeClear.Path).InMemory,
+                "ClearLayers clears the state and releases the published snapshot");
+            Require(CenterAlpha(beforeClear) == 255, "clearing does not invalidate a captured source");
 
             shell.LivePreview.OnWindowClosed();
             shell.Design.OnWindowClosed();
             shell.Calibration.OnWindowClosed();
-            // A canceled preview can still hold the composite open until its worker exits.
             Wait(Task.WhenAll(shell.Design.WaitForPendingWorkAsync(), shell.LivePreview.WaitForPendingRefreshesAsync()));
             shell.Design.OnWindowClosed();
-            Require((latestCompositeBeforeClear.Length == 0 || !File.Exists(latestCompositeBeforeClear))
-                && (previousCompositeBeforeClear.Length == 0 || !File.Exists(previousCompositeBeforeClear))
-                && ((IReadOnlyList<string>)pendingDeletesField.GetValue(shell.Design)!).Count == 0,
-                "OnWindowClosed deletes retained and pending preview composite files");
+            Require(!shell.Design.PreviewSource(beforeClear.Path).InMemory && shell.State.DvdImagePath.Length == 0,
+                "draining workers after close does not republish the cleared snapshot");
 
             // Cache files live under the per-process session directory, so enumerate recursively
             // and count only app-managed artifacts (the session lease lock is not one).
@@ -225,21 +200,31 @@ internal static class DesignCompositeConcurrencyTests
                 midCloseShell.OpenProjectForSnapshot(projectPath);
                 midCloseShell.MarkWindowLoaded();
                 StopTimers(midCloseShell);
+                midCloseShell.State.GenerationCanvasSize = 512;
                 midCloseShell.State.DvdPreviewSize = "256";
                 midCloseShell.State.DvdSamplesPerSector = "1";
 
-                Task inFlightComposite = InvokeRenderPreviewCompositeAsync(midCloseShell.Design);
+                Wait(midCloseShell.Design.RenderPreviewCompositeAsync());
+                StopTimers(midCloseShell);
+                RasterSource beforeClose = CurrentSnapshot(midCloseShell);
+                Task inFlightComposite = midCloseShell.Design.RenderPreviewCompositeAsync();
                 midCloseShell.LivePreview.RefreshNow();
                 midCloseShell.LivePreview.OnWindowClosed();
+                int publications = 0;
+                midCloseShell.Design.CompositeRendered += _ => publications++;
                 midCloseShell.Design.OnWindowClosed();
                 midCloseShell.Calibration.OnWindowClosed();
+                Require(!midCloseShell.Design.PreviewSource(beforeClose.Path).InMemory,
+                    "closing releases the published snapshot immediately");
 
                 Wait(Task.WhenAll(
                     inFlightComposite,
                     midCloseShell.Design.WaitForPendingWorkAsync(),
                     midCloseShell.LivePreview.WaitForPendingRefreshesAsync()));
+                Require(publications == 0 && !midCloseShell.Design.PreviewSource(beforeClose.Path).InMemory,
+                    "late renders cannot publish after the window closes");
+                Require(CenterAlpha(beforeClose) == 255, "a worker can finish using its snapshot after close");
                 midCloseShell.Design.OnWindowClosed();
-
                 string[] midCloseLeftovers = Directory.EnumerateFiles(cacheDir, "*", SearchOption.AllDirectories)
                     .Where(TempFiles.IsManagedCacheFile)
                     .ToArray();
@@ -272,6 +257,22 @@ internal static class DesignCompositeConcurrencyTests
         }
     }
 
+    private static RasterSource CurrentSnapshot(ShellViewModel shell)
+    {
+        string path = shell.State.DvdImagePath;
+        RasterSource source = shell.Design.PreviewSource(path);
+        Require(source.Path == path && path.StartsWith("design-composite-dvd-", StringComparison.Ordinal)
+            && source.InMemory && source.Exists && !File.Exists(path),
+            $"the current DVD source resolves to an in-memory snapshot ({path})");
+        return source;
+    }
+
+    private static byte CenterAlpha(RasterSource source)
+    {
+        BgraRaster frame = source.LoadBgra32();
+        return frame.Pixels[((frame.Height / 2) * frame.Width + frame.Width / 2) * 4 + 3];
+    }
+
     private static void StopTimers(ShellViewModel shell)
     {
         (typeof(DesignViewModel).GetField("_compositeTimer", BindingFlags.Instance | BindingFlags.NonPublic)!
@@ -281,11 +282,6 @@ internal static class DesignCompositeConcurrencyTests
         (typeof(LivePreviewViewModel).GetField("_livePreviewTimer", BindingFlags.Instance | BindingFlags.NonPublic)!
             .GetValue(shell.LivePreview) as DispatcherTimer)?.Stop();
     }
-
-    private static Task InvokeRenderPreviewCompositeAsync(DesignViewModel design)
-        => (Task)typeof(DesignViewModel).GetMethod(
-            "RenderPreviewCompositeAsync", BindingFlags.Instance | BindingFlags.NonPublic)!
-            .Invoke(design, null)!;
 
     private static void WaitUntil(Func<bool> condition, string description)
     {

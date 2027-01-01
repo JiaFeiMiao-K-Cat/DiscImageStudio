@@ -4,6 +4,18 @@
 
 ### 中文
 
+- 重开命中交互图缓存的单张大 PNG 工程时，原图解码与设计首帧并行。切到预览页立即开始供图，等待较久时先显示快速投影。只有正式预览可以下载。
+- 设计页影调小窗复用交互图，DVD 影调投影每扇区采样 4 次。切回未修改的纯绘图工程时保留已完成的影调图。
+- 设计精绘和正式供图可共用已解码的原图像素。切入预览时优先复用最近一张完整大图，重新合成前会核对原文件内容。
+- 独立预览页按盘面分辨率从原图合成，和导出、直接刻录共用一张按需生成的 8K 或 16K 供图。调整预览输出尺寸或切换黑白、彩色时可复用这张图。
+
+- 设计画布、预览和导出共用双精度分块采样，修复偏离盘心的小图层旋转后变灰或丢失细节的问题（#478）。拖动和缩放时使用缓存，停止后从原图重绘。
+- 加快大图工程的首次显示。设计页先显示交互图，原图精绘完成后自动替换。图层列表缩略图复用已加载的图像。
+- 再次打开单张大 PNG 的工程时，设计页可先从本地缓存显示交互图。原图精绘、预览和导出保持原有精度。缓存可在设置中清除。
+- 位图导入和原图读取统一使用系统解码器，通过缓冲读取减少大型图片的文件访问开销。
+- 缩小和原尺寸合成时，直接按原图像素的覆盖面积加权，减少细线和条纹丢失。仅当位图的宽和高都放大时，才使用「设置 → 通用 → 图层放大采样」中的双线性插值（默认）或最近邻。
+- 预览、导出和流式刻录直接在内存中传递设计合成图，省去中间 PNG 的压缩、写入和重新解码。
+- 蓝光黑白绘图按 128 × 128 像素并行处理影调。预览、导出和流式刻录沿用整图像素编号，相同输入和分辨率下的黑白网点保持不变。
 - 黑白、彩色及标定刻录会拦截可识别的 8 cm 与 12 cm 盘径错配，锁盘后复核总扇区数。CD 新粗标靶按可用范围安排宽带，旧记录保留原地址。盘片放不下已生成的粗标靶时停止写入。
 - 8 cm CD、单层 DVD 和单层 BD 可使用紧凑的角度粗标靶。照片矫正、设计画布、影调和盘面预览按 40 mm 实体半径显示，保留原始导出图的绘图区。新增小盘 CD、BD 预设，蓝光直刻会检查盘径和实际物理布局。
 
@@ -29,6 +41,17 @@
 
 ### English
 
+- The design canvas, previews and exports now share double-precision tiled sampling. This fixes small, off-centre layers turning grey or losing detail after rotation (#478). The canvas uses cached images during dragging and zooming, then redraws from the originals.
+- Projects with large images show a temporary canvas frame while the full-resolution render finishes. Layer thumbnails reuse images that are already loaded.
+- When reopening a project with one cached large PNG, the original starts decoding alongside the first canvas frame. Opening Preview starts the full projection immediately. A temporary projection can fill an empty page while it loads. Only the final preview can be downloaded.
+- The Design tone panel reuses the interaction images. DVD tone previews use four samples per sector. Returning to an unchanged artwork-only project keeps its tone image.
+- Preview, export and direct burn can reuse the original pixels decoded by the design canvas. The renderer checks the source file contents before reusing a native decode for a new composite.
+- The Preview page, export and direct burn now share one on-demand 8K or 16K composite from the original artwork. Changing the preview output size or switching between monochrome and colour reuses that composite.
+- Reopening a project with a single large PNG can show a cached canvas image while the original loads. Settled frames, previews and exports retain full precision. Clear the cache in Settings.
+- Raster imports and full-resolution reads use the system decoder with buffered file access to reduce overhead on large images.
+- At original size or smaller, the renderer weights source pixels by their area of overlap to preserve fine lines and stripes. Settings → General → Layer upsampling offers bilinear interpolation (default) or nearest neighbor only when both bitmap dimensions increase.
+- Preview, export and streaming burn jobs now read the composited artwork directly from memory, avoiding an intermediate PNG save and reload.
+- Monochrome Blu-ray previews, exports and streaming burns now process tone in parallel 128 × 128 tiles. Global pixel indices preserve the dot pattern for the same input and resolution.
 - Monochrome, color and calibration burns reject detected 8 cm and 12 cm diameter mismatches and recheck capacity under the tray lock. New CD coarse targets use the writable span. Saved targets retain their address maps and cannot be truncated during direct writing.
 - Added compact coarse calibration for 8 cm CDs and single-layer DVDs and BDs. Photo rectification, design, tone and disc previews use the 40 mm physical radius. Exported artwork keeps its original extent. New mini CD and BD presets complement the mini DVD preset. Direct BD writing checks disc size and physical layout.
 

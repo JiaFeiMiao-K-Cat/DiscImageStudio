@@ -1,5 +1,9 @@
 using System.IO;
 using System.Text.Json;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Threading;
+using DiscImageStudio.Controls;
 using DiscImageStudio.Imaging;
 using DiscImageStudio.Services;
 using DiscImageStudio.ViewModels;
@@ -22,6 +26,7 @@ internal static class AppSettingsTests
             TestSystemDefaultsRoundTrip(directory);
             TestRoundTrip(directory);
             TestDiscResolution(directory);
+            WpfTestHost.Run(() => TestLayerSampling(directory));
             TestLanguagePreferences(directory);
             TestInvalidLanguagesPreservePreferences(directory);
             TestCorruptFile(directory);
@@ -44,6 +49,7 @@ internal static class AppSettingsTests
         Require(settings.Theme == AppTheme.System, "missing file follows the system theme");
         Require(settings.Language == "system", "missing file follows the system language");
         Require(settings.GenerationCanvasSize == 8192, "the default artwork size is 8192 pixels per side");
+        Require(!settings.UseNearestNeighbor, "missing settings default to bilinear sampling");
         Require(settings.DefaultProjectDirectory.Length == 0, "missing file has no project directory");
         Require(settings.CacheDirectory.Length == 0, "missing file has no cache directory");
     }
@@ -73,6 +79,7 @@ internal static class AppSettingsTests
         Require(explicitLegacy.Theme == AppTheme.Dark && explicitLegacy.Language == "zh-CN",
             "explicit legacy dark and Simplified Chinese preferences are not migrated to system");
         Require(explicitLegacy.GenerationCanvasSize == 8192, "older settings use the standard artwork size");
+        Require(!explicitLegacy.UseNearestNeighbor, "older settings default to bilinear sampling");
     }
 
     private static void TestSystemDefaultsRoundTrip(string directory)
@@ -134,6 +141,54 @@ internal static class AppSettingsTests
         reopened.GenerationCanvasSize = RingImageQuality.GenerationSize;
         Require(reopened.TrySave() && store.Load().GenerationCanvasSize == 8192,
             "the resolution can be reset to 8K");
+    }
+
+    private static void TestLayerSampling(string directory)
+    {
+        AppSettingsStore store = new(Path.Combine(directory, "layer-sampling.json"));
+        store.Save(new AppSettings { GenerationCanvasSize = RingImageQuality.HighResolutionGenerationSize });
+        SettingsViewModel dialog = new(store.Load(), store);
+        Require(!dialog.UseNearestNeighbor && !dialog.IsDirty, "the sampling picker opens at bilinear");
+
+        dialog.UseNearestNeighbor = true;
+        Require(dialog.IsDirty && dialog.SavedSettings is null && !store.Load().UseNearestNeighbor,
+            "editing sampling alone prompts on close and leaves the saved setting intact");
+        dialog.UseNearestNeighbor = false;
+        Require(!dialog.IsDirty, "reverting the sampling choice clears the pending change");
+
+        dialog.UseNearestNeighbor = true;
+        Require(dialog.TrySave() && !dialog.IsDirty && dialog.SavedSettings?.UseNearestNeighbor == true,
+            "saving publishes nearest-neighbor sampling and refreshes the dialog snapshot");
+        using JsonDocument document = JsonDocument.Parse(File.ReadAllText(store.FilePath));
+        Require(document.RootElement.GetProperty("useNearestNeighbor").GetBoolean(),
+            "the sampling choice is saved as a camelCase boolean");
+
+        SettingsViewModel reopened = new(store.Load(), store);
+        Require(reopened.UseNearestNeighbor && !reopened.IsDirty
+            && reopened.GenerationCanvasSize == RingImageQuality.HighResolutionGenerationSize,
+            "reopening restores nearest-neighbor sampling without changing the artwork size");
+        var window = new DiscImageStudio.SettingsWindow(reopened);
+        // The window remains hidden. Lay out its content so each SectionCard
+        // attaches its body to the tree and inherits the window's data context.
+        var layout = (FrameworkElement)window.Content;
+        layout.Measure(new Size(window.Width, window.Height));
+        layout.Arrange(new Rect(0, 0, window.Width, window.Height));
+        layout.UpdateLayout();
+        window.Dispatcher.Invoke(static () => { }, DispatcherPriority.DataBind);
+        var selector = window.GeneralPanel.Children.OfType<SectionCard>()
+            .Select(card => card.Body).OfType<StackPanel>()
+            .SelectMany(panel => panel.Children.OfType<SegmentedControl>())
+            .Single(control => control.GetBindingExpression(SegmentedControl.IsSecondSelectedProperty)?
+                .ParentBinding.Path.Path == nameof(SettingsViewModel.UseNearestNeighbor));
+        Require(selector.SelectedIndex == 1, $"the settings window shows the saved nearest option (context {selector.DataContext}, binding {selector.GetBindingExpression(SegmentedControl.IsSecondSelectedProperty)?.Status})");
+        selector.SelectedIndex = 0;
+        window.Dispatcher.Invoke(static () => { }, DispatcherPriority.DataBind);
+        Require(reopened.IsDirty && store.Load().UseNearestNeighbor,
+            "a pending change back to bilinear does not overwrite the saved choice");
+        Require(!reopened.UseNearestNeighbor && reopened.TrySave()
+            && !reopened.IsDirty && !store.Load().UseNearestNeighbor,
+            "the sampling method can be reset to bilinear");
+        window.Close();
     }
 
     private static void TestLanguagePreferences(string directory)

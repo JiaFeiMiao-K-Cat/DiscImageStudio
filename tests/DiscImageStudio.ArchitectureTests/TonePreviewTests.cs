@@ -13,7 +13,9 @@ using DiscImageStudio.Cd;
 using DiscImageStudio.Controls;
 using DiscImageStudio.Core;
 using DiscImageStudio.Dvd;
+using DiscImageStudio.ImageIO;
 using DiscImageStudio.Localization;
+using DiscImageStudio.Services;
 using DiscImageStudio.ViewModels;
 
 internal static class TonePreviewTests
@@ -24,9 +26,85 @@ internal static class TonePreviewTests
     internal static void Run()
     {
         var directory = Directory.CreateTempSubdirectory("tone-preview-ui-");
-        try { WpfTestHost.Run(() => Wait(CheckAsync(directory.FullName))); }
-        finally { directory.Delete(recursive: true); }
-        Console.WriteLine("tone-preview: passed (CD/DVD/BD 512px masks, exact inner/outer file regions, automatic refresh, source isolation, stale-result clearing and offscreen panel)");
+        string previous = TempFiles.LivePreviewDirectory;
+        string cache = Path.Combine(directory.FullName, "cache");
+        try
+        {
+            Require(TempFiles.TryConfigureCacheDirectory(cache) == cache, "isolated preview cache");
+            WpfTestHost.Run(() =>
+            {
+                CheckPreviewCache(cache);
+                Wait(CheckAsync(directory.FullName));
+            });
+        }
+        finally
+        {
+            TempFiles.TryConfigureCacheDirectory(previous);
+            directory.Delete(recursive: true);
+        }
+        Console.WriteLine("tone-preview: passed (2048px cache integrity and invalidation, CD/DVD/BD 512px masks, exact inner/outer file regions, automatic refresh, source isolation, stale-result clearing and offscreen panel)");
+    }
+
+    private static void CheckPreviewCache(string cache)
+    {
+        const int size = 2048;
+        const double radius = 58;
+        byte[] source = [31, 12, 3, 128, 255, 240, 0, 255];
+        var image = BitmapSource.Create(2, 1, 96, 96, PixelFormats.Pbgra32, null, source, 8);
+        image.Freeze();
+        var layer = new DesignLayerRenderItem(image, 108, 54, -2, 3, 17, 0.875);
+        byte[] digest = SHA256.HashData(source);
+        byte[] key = DesignProxyCache.PreviewKey(digest, layer, radius, size);
+        Require(DesignProxyCache.ReadPreview(key) is null, "empty preview cache");
+
+        var frame = new BgraRaster(size, size, new byte[size * size * 4]);
+        new Random(478).NextBytes(frame.Pixels);
+        DesignProxyCache.WritePreview(key, new BgraRaster(size / 2, size * 2, frame.Pixels));
+        Require(DesignProxyCache.ReadPreview(key) is null, "a same-length frame of the wrong shape is rejected");
+        DesignProxyCache.WritePreview(key, frame);
+        byte[] reopened = DesignProxyCache.PreviewKey(SHA256.HashData(source), layer with { }, radius, size);
+        Require(DesignProxyCache.ReadPreview(reopened) is { Width: size, Height: size } hit
+            && hit.Pixels.AsSpan().SequenceEqual(frame.Pixels), "reopened preview preserves every BGRA byte");
+
+        void Miss(byte[] changed, string parameter) =>
+            Require(!key.AsSpan().SequenceEqual(changed) && DesignProxyCache.ReadPreview(changed) is null,
+                parameter + " invalidates the preview");
+        byte[] replacement = (byte[])source.Clone();
+        replacement[0] ^= 1;
+        Miss(DesignProxyCache.PreviewKey(SHA256.HashData(replacement), layer, radius, size), "same-length source replacement");
+        Miss(DesignProxyCache.PreviewKey(digest, layer, Math.BitIncrement(radius), size), "radius");
+        Miss(DesignProxyCache.PreviewKey(digest, layer, radius, size / 2), "output size");
+        foreach (var change in new[]
+        {
+            layer with { BaseWidthMm = 109 }, layer with { BaseHeightMm = 55 },
+            layer with { TranslateXMm = -1 }, layer with { TranslateYMm = 4 },
+            layer with { RotationDeg = 18 }, layer with { Scale = 1 }, layer with { UseNearestNeighbor = true }
+        })
+            Miss(DesignProxyCache.PreviewKey(digest, change, radius, size), change.ToString());
+
+        string path = Directory.EnumerateFiles(cache, "*.bgra").Single();
+        using (var file = File.Open(path, FileMode.Open, FileAccess.ReadWrite))
+        {
+            file.Position = file.Length - 1;
+            int last = file.ReadByte();
+            file.Position--;
+            file.WriteByte((byte)(last ^ 1));
+        }
+        Require(DesignProxyCache.ReadPreview(key) is null, "damaged preview is ignored");
+        File.WriteAllBytes(path, [1]);
+        Require(DesignProxyCache.ReadPreview(key) is null, "truncated preview is ignored");
+        DesignProxyCache.WritePreview(key, frame);
+        Require(DesignProxyCache.ReadPreview(key) is not null, "preview cache can be repaired");
+
+        string proxy = DesignProxyCache.GetPath("source", source.Length, DateTime.UnixEpoch);
+        DesignProxyCache.Write(proxy, digest, image);
+        string unrelated = Path.Combine(cache, "design-preview-v1-personal.bgra");
+        File.WriteAllBytes(unrelated, [42]);
+        Require(TempFiles.LivePreviewDirectory == cache &&
+            TempFiles.GetCacheSize() == new FileInfo(path).Length + new FileInfo(proxy).Length,
+            "cache size includes the design preview and the interaction proxy only");
+        Require(TempFiles.ClearCache() == 2 && !File.Exists(path) && !File.Exists(proxy) && File.Exists(unrelated),
+            "clearing both caches preserves unrelated files");
     }
 
     internal static ShellViewModel CreateOfflineShell() =>
@@ -64,8 +142,21 @@ internal static class TonePreviewTests
                 await Until(() => tone.IsTonePreviewReady && tone.TonePreviewImage is not null, tone, "initial " + familyName);
                 CheckImage(tone.TonePreviewImage!, family, 24, 58, null, familyName + " no files");
                 Snapshot(tone, familyName + "-no-files");
-                string composite = SourcePath(shell.State, family);
-                byte[] originalComposite = SHA256.HashData(File.ReadAllBytes(composite));
+                var composite = shell.Design.PreviewSource(SourcePath(shell.State, family));
+                Require(composite.InMemory, familyName + ": preview uses the published frame");
+                byte[] originalComposite = SHA256.HashData(composite.LoadBgra32().Pixels);
+
+                var firstImage = tone.TonePreviewImage;
+                shell.SelectWorkspace(Workspace.Preview);
+                shell.SelectWorkspace(Workspace.Design);
+                Require(tone.IsTonePreviewReady && ReferenceEquals(firstImage, tone.TonePreviewImage),
+                    familyName + ": unchanged artwork survives workspace switches");
+                shell.SelectWorkspace(Workspace.Preview);
+                shell.State.ToneBrightness = 11;
+                Require(!tone.IsTonePreviewReady && !tone.IsRendering,
+                    familyName + ": an offscreen edit invalidates without starting a render");
+                await Refresh(tone, () => shell.SelectWorkspace(Workspace.Design), familyName + " return after edit");
+                await Refresh(tone, () => shell.State.ToneBrightness = 0, familyName + " restore brightness");
 
                 await Refresh(tone, () => SetFolder(shell.State, family, firstFolder), familyName + " folder change");
                 CheckImage(tone.TonePreviewImage!, family, 24, 58,
@@ -80,7 +171,7 @@ internal static class TonePreviewTests
                 await Refresh(tone, () => SetFolder(shell.State, family, secondFolder), familyName + " replacement folder");
                 CheckImage(tone.TonePreviewImage!, family, 24, 58,
                     DrawingRange(family, secondFolder, true, 24, 58), familyName + " larger files");
-                Require(SHA256.HashData(File.ReadAllBytes(composite)).AsSpan().SequenceEqual(originalComposite),
+                Require(SHA256.HashData(composite.LoadBgra32().Pixels).AsSpan().SequenceEqual(originalComposite),
                     familyName + ": file overlays never change the composite");
                 await Refresh(tone, () => SetGeometry(shell.State, family, "30", "54"), familyName + " geometry change");
                 CheckImage(tone.TonePreviewImage!, family, 30, 54,

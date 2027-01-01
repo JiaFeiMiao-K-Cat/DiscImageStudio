@@ -1110,6 +1110,15 @@
     "es": "Se va a escribir en: {0}\n{1}\n",
     "cs": "Bude se zapisovat na: {0}\n{1}\n"
   },
+  "Preview.QuickProjection": {
+    "zh-CN": "快速预览 · 正在生成精确预览…",
+    "en": "Quick preview · Rendering the full-quality preview…",
+    "zh-TW": "快速預覽 · 正在產生精確預覽…",
+    "ja": "簡易プレビュー · 高精細プレビューを作成中…",
+    "tr": "Hızlı önizleme · Tam kaliteli önizleme oluşturuluyor…",
+    "es": "Vista previa rápida · Generando la vista previa a máxima calidad…",
+    "cs": "Rychlý náhled · Vytváří se náhled v plné kvalitě…"
+  },
   "参数已变化，准备刷新…": {
     "zh-CN": "参数已变化，准备刷新…",
     "en": "Parameters changed. Preparing to refresh…",

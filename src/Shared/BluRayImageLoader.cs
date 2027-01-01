@@ -10,12 +10,12 @@ public static class BluRayImageLoader
     private const long MaxFileBytes = 256L * 1024 * 1024;
     private const long MaxPixels = 64L * 1024 * 1024;
 
-    public static BluRayDiffractionArtwork LoadDiffraction(string path, BluRayDiscParameters disc,
+    public static BluRayDiffractionArtwork LoadDiffraction(RasterSource path, BluRayDiscParameters disc,
         double imageOuterRadiusMm, CancellationToken cancellationToken = default)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(path);
+        ArgumentException.ThrowIfNullOrWhiteSpace(path.Path);
         cancellationToken.ThrowIfCancellationRequested();
-        BgraRaster frame = RasterCodec.LoadBgra32(path, MaxFileBytes, MaxPixels);
+        BgraRaster frame = path.LoadBgra32(MaxFileBytes, MaxPixels);
         cancellationToken.ThrowIfCancellationRequested();
         return BluRayDiffractionArtwork.FromBgra32(disc, frame.Width, frame.Height, frame.Pixels, imageOuterRadiusMm: imageOuterRadiusMm);
     }
@@ -23,29 +23,29 @@ public static class BluRayImageLoader
     /// <summary>Uses encoded-space Rec. 709 weights and composites straight alpha over
     /// white. Without a tone profile the conversion preserves source dimensions and performs
     /// no thresholding, dithering, ICC conversion or optical-reflectance calibration.
-    /// A tone profile is applied here, at source resolution: BD payload positions are far
-    /// denser than any practical raster, so dithering per byte is neither needed nor
-    /// reproducible.</summary>
+    /// A tone profile uses the same global image-pixel index as Blu-ray export.</summary>
     public static BluRayGray8Raster Load(string path, CancellationToken cancellationToken = default)
         => Load(path, tone: null, cancellationToken);
 
-    public static BluRayGray8Raster Load(string path, ToneProfile? tone,
+    public static BluRayGray8Raster Load(RasterSource path, ToneProfile? tone,
         CancellationToken cancellationToken = default)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(path);
+        ArgumentException.ThrowIfNullOrWhiteSpace(path.Path);
         cancellationToken.ThrowIfCancellationRequested();
-        BgraRaster frame = RasterCodec.LoadBgra32(path, MaxFileBytes, MaxPixels);
-        return ConsumeGray8(frame, tone, cancellationToken);
+        BgraRaster frame = path.LoadBgra32(MaxFileBytes, MaxPixels);
+        return ConsumeGray8(frame, tone, cancellationToken, preservePixels: path.InMemory);
     }
 
     internal static BluRayGray8Raster ConsumeGray8(BgraRaster frame, ToneProfile? tone,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken, bool preservePixels = false)
     {
         int width = frame.Width, height = frame.Height;
         byte[] bgra = frame.Pixels;
-        // The decoded buffer is ours. Each write follows the read of all four source
-        // bytes, so pack in place before the immutable raster takes its snapshot.
-        Span<byte> gray = bgra.AsSpan(0, checked(width * height));
+        // Private file decodes can be packed in place. Memory composites can be
+        // shared with a concurrent colour preview or a subsequent export.
+        int count = checked(width * height);
+        Memory<byte> buffer = preservePixels ? new byte[count] : bgra.AsMemory(0, count);
+        Span<byte> gray = buffer.Span;
         for (int y = 0; y < height; y++)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -59,18 +59,8 @@ public static class BluRayImageLoader
             }
         }
 
-        if (tone is { IsLegacyBinary: false } effective)
-        {
-            for (int pixel = 0; pixel < gray.Length; pixel++)
-            {
-                if ((pixel & 0xFFFF) == 0)
-                {
-                    cancellationToken.ThrowIfCancellationRequested();
-                }
-
-                gray[pixel] = effective.UseWhite(gray[pixel], pixel) ? (byte)255 : (byte)0;
-            }
-        }
+        if (tone is { } profile)
+            BluRayToneMapping.ApplyInPlace(buffer, width, profile, cancellationToken);
 
         cancellationToken.ThrowIfCancellationRequested();
         return new(width, height, gray);

@@ -25,6 +25,7 @@ public class DiscDesignCanvas : FrameworkElement
     private const double WheelZoomStep = 1.15;
 
     private DesignViewModel? _design;
+    private DesignCanvasFrames? _frames;
     private System.Collections.Specialized.NotifyCollectionChangedEventHandler? _collectionHandler;
     private DragMode _dragMode;
     private Point _dragStartMm;
@@ -124,11 +125,12 @@ public class DiscDesignCanvas : FrameworkElement
         DetachDesign();
         if (DataContext is not DesignViewModel design)
         {
+            InvalidateVisual();
             return;
         }
 
         _design = design;
-        design.CanvasChanged += InvalidateVisual;
+        design.CanvasChanged += OnCanvasChanged;
         _collectionHandler = (_, args) =>
         {
             InvalidateVisual();
@@ -154,14 +156,18 @@ public class DiscDesignCanvas : FrameworkElement
             layer.PropertyChanged += OnLayerPropertyChanged;
         }
 
-        InvalidateVisual();
+        OnCanvasChanged();
     }
+
+    // Only the rasterizer knows which layers are enlarged. The temporary
+    // viewport stretch during a gesture is independent of that per-layer choice.
+    private void OnCanvasChanged() => InvalidateVisual();
 
     private void DetachDesign()
     {
         if (_design is not null)
         {
-            _design.CanvasChanged -= InvalidateVisual;
+            _design.CanvasChanged -= OnCanvasChanged;
             if (_collectionHandler is not null)
             {
                 _design.Layers.CollectionChanged -= _collectionHandler;
@@ -173,6 +179,8 @@ public class DiscDesignCanvas : FrameworkElement
             }
         }
 
+        _frames?.Dispose();
+        _frames = null;
         _collectionHandler = null;
         _design = null;
     }
@@ -279,6 +287,12 @@ public class DiscDesignCanvas : FrameworkElement
 
     // ---- Rendering ----
 
+    protected override void OnDpiChanged(DpiScale oldDpi, DpiScale newDpi)
+    {
+        base.OnDpiChanged(oldDpi, newDpi);
+        InvalidateVisual();
+    }
+
     protected override void OnRender(DrawingContext drawingContext)
     {
         drawingContext.DrawRectangle(DiscTheme.Backdrop, null, new Rect(0, 0, ActualWidth, ActualHeight));
@@ -295,11 +309,24 @@ public class DiscDesignCanvas : FrameworkElement
 
         DiscRenderCore.DrawDiscBody(drawingContext, center, discRadius, hubRadius);
 
-        // Bottom-up: the layer list stores the panel order with index 0 on top, so painting
-        // walks it backwards to match what the exporter composites and the hit test selects.
-        for (int index = _design.Layers.Count - 1; index >= 0; index--)
+        var layers = _design.BuildRenderItems();
+        if (layers.Count == 0)
         {
-            DrawLayer(drawingContext, _design.Layers[index]);
+            _frames?.Dispose();
+            _frames = null;
+        }
+        else
+        {
+            _frames ??= new DesignCanvasFrames(this);
+            _frames.Draw(drawingContext, layers, center, ViewScale);
+            _design.FirstCanvasFrame = _frames.FirstFrame;
+        }
+
+        // Placeholders, handles and guides are screen-space editor adornments.
+        foreach (var layer in _design.Layers)
+        {
+            if (!layer.IsVisible || !layer.HasImage)
+                DrawPlaceholder(drawingContext, layer);
         }
 
         DrawDimMask(drawingContext, center, outerRadius, innerRadius);
@@ -323,57 +350,19 @@ public class DiscDesignCanvas : FrameworkElement
         }
     }
 
-    private void DrawLayer(DrawingContext context, DesignLayerViewModel layer)
+    private void DrawPlaceholder(DrawingContext context, DesignLayerViewModel layer)
     {
-        double widthPx = ScreenLength(SizeWidthMm(layer));
-        double heightPx = ScreenLength(SizeHeightMm(layer));
-        if (widthPx <= 0 || heightPx <= 0)
-        {
+        if (SizeWidthMm(layer) <= 0 || SizeHeightMm(layer) <= 0)
             return;
-        }
 
-        Point topLeft = ScreenFromMm(
-            layer.TranslateXMm - SizeWidthMm(layer) / 2,
-            layer.TranslateYMm - SizeHeightMm(layer) / 2);
-        if (!layer.IsVisible)
+        var pen = new Pen(layer.IsVisible ? DiscTheme.MissingImage : DiscTheme.Guide, 1)
         {
-            // Hidden layers stay faintly visible in the editor so they can be re-selected.
-            // The outline follows the rotated footprint: an axis-aligned rect would keep
-            // sitting at the unrotated position once RotationDeg changes.
-            Pen hiddenPen = new(DiscTheme.Guide, 1) { DashStyle = DashStyles.Dash };
-            Point[] corners = LayerCorners(layer)
-                .Select(corner => ScreenFromMm(corner.X, corner.Y))
-                .ToArray();
-            context.DrawGeometry(null, hiddenPen, PolygonGeometry(corners));
-            return;
-        }
-
-        if (layer.HasImage)
-        {
-            // TransformGroup applies children in order: move the image onto the unrotated
-            // rect first, then rotate around that rect's centre. Rotating first made the
-            // centre land at C + topLeft - R(topLeft) instead of C, so the image drifted
-            // away from the selection frame as soon as RotationDeg != 0.
-            TransformGroup transform = new();
-            transform.Children.Add(new TranslateTransform(topLeft.X, topLeft.Y));
-            transform.Children.Add(new RotateTransform(
-                layer.RotationDeg,
-                topLeft.X + widthPx / 2,
-                topLeft.Y + heightPx / 2));
-            context.PushTransform(transform);
-            context.DrawImage(layer.Image, new Rect(0, 0, widthPx, heightPx));
-            context.Pop();
-        }
-        else
-        {
-            // The file went missing or cannot decode; keep the footprint findable, rotated
-            // like the layer would have been.
-            Pen placeholderPen = new(DiscTheme.MissingImage, 1) { DashStyle = DashStyles.Dash };
-            Point[] corners = LayerCorners(layer)
-                .Select(corner => ScreenFromMm(corner.X, corner.Y))
-                .ToArray();
-            context.DrawGeometry(null, placeholderPen, PolygonGeometry(corners));
-        }
+            DashStyle = DashStyles.Dash,
+        };
+        Point[] corners = LayerCorners(layer)
+            .Select(corner => ScreenFromMm(corner.X, corner.Y))
+            .ToArray();
+        context.DrawGeometry(null, pen, PolygonGeometry(corners));
     }
 
     /// <summary>The data-occupied zone as a theme-blue ring (DiscDataRegionBrush), painted

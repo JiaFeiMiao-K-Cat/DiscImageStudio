@@ -231,6 +231,8 @@ internal static class TempFiles
     internal static bool IsManagedCacheFile(string path)
     {
         string name = Path.GetFileName(path);
+        if (DesignProxyCache.IsCacheFile(name))
+            return true;
         if (!name.EndsWith(".png", StringComparison.OrdinalIgnoreCase)
             && !name.EndsWith(".png.json", StringComparison.OrdinalIgnoreCase))
         {

@@ -67,18 +67,18 @@ public static class CdDataImageGenerator
         return plan;
     }
 
-    public static CdGenerationSummary Generate(string imagePath, string outputPath,
+    public static CdGenerationSummary Generate(RasterSource imagePath, string outputPath,
         CdDiscParameters parameters, CdDataLayoutPlan plan, Action<CdProgress>? progress = null,
         CancellationToken cancellationToken = default, ToneProfile? tone = null, bool useSimdSampling = true,
         bool useParallelSampling = true)
     {
         Validate(parameters, plan);
         cancellationToken.ThrowIfCancellationRequested();
-        string source = Path.GetFullPath(imagePath);
+        RasterSource source = imagePath.WithFullPath();
         string target = Path.GetFullPath(outputPath);
         if (!Path.GetExtension(target).Equals(".iso", StringComparison.OrdinalIgnoreCase))
             throw new ArgumentException("CD data output must be a Mode 1 .iso image.", nameof(outputPath));
-        if (target.Equals(source, StringComparison.OrdinalIgnoreCase)
+        if (target.Equals(source.Path, StringComparison.OrdinalIgnoreCase)
             || target.StartsWith(Path.TrimEndingDirectorySeparator(plan.SourceDirectory)
                 + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
             throw new ArgumentException("The output must be outside the source data folder and must not overwrite the source image.", nameof(outputPath));
@@ -89,7 +89,7 @@ public static class CdDataImageGenerator
         using (FileStream output = new(target, FileMode.Create, FileAccess.Write, FileShare.None,
             1024 * 1024, FileOptions.SequentialScan))
         {
-            result = GenerateImageToStream(source, image, output, parameters, plan, progress,
+            result = GenerateImageToStream(source.Path, image, output, parameters, plan, progress,
                 cancellationToken, effectiveTone, useSimdSampling, useParallelSampling) with { OutputTrack = target };
         }
         CdDataImageMetadata.Save(target, new(parameters, plan.DrawingStartLba,
@@ -97,15 +97,15 @@ public static class CdDataImageGenerator
         return result;
     }
 
-    public static CdGenerationSummary GenerateToStream(string imagePath, Stream output,
+    public static CdGenerationSummary GenerateToStream(RasterSource imagePath, Stream output,
         CdDiscParameters parameters, CdDataLayoutPlan plan, Action<CdProgress>? progress = null,
         CancellationToken cancellationToken = default, ToneProfile? tone = null, bool useSimdSampling = true,
         bool useParallelSampling = true)
     {
         Validate(parameters, plan);
         cancellationToken.ThrowIfCancellationRequested();
-        string source = Path.GetFullPath(imagePath);
-        return GenerateImageToStream(source, RasterImage.Load(source), output, parameters, plan,
+        RasterSource source = imagePath.WithFullPath();
+        return GenerateImageToStream(source.Path, RasterImage.Load(source), output, parameters, plan,
             progress, cancellationToken, (tone ?? ToneProfile.LegacyBinary).Normalized(), useSimdSampling, useParallelSampling);
     }
 
@@ -277,30 +277,40 @@ public static class CdDataImageGenerator
         return mask;
     }
 
-    public static void PreviewWarp(string imagePath, string outputPath, CdDiscParameters generated,
+    public static void PreviewWarp(RasterSource imagePath, string outputPath, CdDiscParameters generated,
         CdDiscParameters actual, int outputSize, int samplesPerSector, ToneProfile tone,
         CdDataLayoutPlan? plan = null, CancellationToken cancellationToken = default)
     {
         ValidatePreview(actual, outputSize, samplesPerSector);
         generated.Validate();
         if (plan is not null) Validate(generated, plan);
+        cancellationToken.ThrowIfCancellationRequested();
         tone = tone.Normalized();
-        CdImageSampler sampler = new(RasterImage.Load(Path.GetFullPath(imagePath)), generated);
-        DataPreview preview = new(outputSize, actual);
+        CdImageSampler sampler = new(RasterImage.Load(imagePath.WithFullPath()), generated);
         long start = plan?.DrawingStartLba ?? 0;
         long end = plan?.DrawingEndLbaExclusive ?? generated.OutputSectors;
         int step = Math.Max(1, BytesPerSector / samplesPerSector);
-        for (long lba = start; lba < end; lba++)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            for (int offset = 0; offset < BytesPerSector; offset += step)
-            {
-                long physicalByte = PhysicalByteForPayload(lba, offset);
-                if (physicalByte < 0) continue;
-                preview.Splat(actual, physicalByte, CdToneMapping.Map(sampler.Sample(physicalByte), tone, physicalByte));
-            }
-        }
+        int samples = (BytesPerSector - 1) / step + 1;
+        DataPreview preview = CdTrackGenerator.ProjectWarp(outputSize, end - start, samples, Project,
+            static (sum, part) => sum.Merge(part), cancellationToken);
+        cancellationToken.ThrowIfCancellationRequested();
         preview.Save(outputPath);
+
+        DataPreview Project(long first, long limit)
+        {
+            DataPreview part = new(outputSize, actual);
+            for (long lba = start + first; lba < start + limit; lba++)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                for (int offset = 0; offset < BytesPerSector; offset += step)
+                {
+                    long physicalByte = PhysicalByteForPayload(lba, offset);
+                    if (physicalByte < 0) continue;
+                    part.Splat(actual, physicalByte, CdToneMapping.Map(sampler.Sample(physicalByte), tone, physicalByte));
+                }
+            }
+            return part;
+        }
     }
 
     public static void PreviewTrack(string isoPath, string outputPath, CdDiscParameters actual,
@@ -351,6 +361,14 @@ public static class CdDataImageGenerator
             int index = py * size + px;
             _sum[index] += CdToneMapping.DisplayGray(palette);
             _count[index]++;
+        }
+        internal void Merge(DataPreview part)
+        {
+            for (int i = 0; i < _count.Length; i++)
+            {
+                _sum[i] += part._sum[i];
+                _count[i] += part._count[i];
+            }
         }
         internal void Save(string path)
         {

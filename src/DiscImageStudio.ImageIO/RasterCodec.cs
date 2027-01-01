@@ -34,7 +34,7 @@ public static partial class RasterCodec
             throw new ArgumentException($"The source image must be no larger than {maxBytes / 1_048_576d:G} MiB.", "path");
     }
 
-    private static void CheckDimensions(int width, int height, long maxPixels)
+    internal static void CheckDimensions(int width, int height, long maxPixels)
     {
         if (width <= 0 || height <= 0 || (long)width * height > Math.Min(maxPixels, int.MaxValue / 4))
             throw new ArgumentException(FormattableString.Invariant(

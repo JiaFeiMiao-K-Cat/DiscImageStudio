@@ -25,7 +25,7 @@ public sealed record CdGenerationSummary(
 public static class CdTrackGenerator
 {
     public static CdGenerationSummary Generate(
-        string imagePath,
+        RasterSource imagePath,
         string outputPath,
         CdDiscParameters parameters,
         bool interleave,
@@ -37,7 +37,7 @@ public static class CdTrackGenerator
     {
         parameters.Validate();
         ToneProfile effectiveTone = (tone ?? ToneProfile.LegacyBinary).Normalized();
-        string sourceFullPath = Path.GetFullPath(imagePath);
+        RasterSource source = imagePath.WithFullPath();
         string outputFullPath = Path.GetFullPath(outputPath);
         string extension = Path.GetExtension(outputFullPath);
         bool wave = extension.Equals(".wav", StringComparison.OrdinalIgnoreCase);
@@ -51,7 +51,7 @@ public static class CdTrackGenerator
             CdWaveFile.ValidateLength(parameters.TotalBytes);
         }
 
-        if (sourceFullPath.Equals(outputFullPath, StringComparison.OrdinalIgnoreCase))
+        if (source.Path.Equals(outputFullPath, StringComparison.OrdinalIgnoreCase))
         {
             throw new ArgumentException("The output must not overwrite the source image.", nameof(outputPath));
         }
@@ -70,7 +70,7 @@ public static class CdTrackGenerator
         }
 
         CdGenerationSummary summary = GenerateToStream(
-            sourceFullPath,
+            source,
             file,
             parameters,
             interleave,
@@ -84,7 +84,7 @@ public static class CdTrackGenerator
         CdTrackMetadata.Save(
             outputFullPath,
             new CdTrackMetadata(
-                sourceFullPath,
+                source.Path,
                 outputFullPath,
                 parameters.InnerRadiusMm,
                 parameters.OuterRadiusMm,
@@ -108,7 +108,7 @@ public static class CdTrackGenerator
     }
 
     public static CdGenerationSummary GenerateToStream(
-        string imagePath,
+        RasterSource imagePath,
         Stream output,
         CdDiscParameters parameters,
         bool interleave,
@@ -128,12 +128,11 @@ public static class CdTrackGenerator
 
         CdAudioSamples.Validate(audioByteOrder);
         parameters.Validate();
-        string sourceFullPath = Path.GetFullPath(imagePath);
-        RasterImage source = RasterImage.Load(sourceFullPath);
-        CdImageSampler sampler = new(source, parameters);
+        RasterSource source = imagePath.WithFullPath();
+        CdImageSampler sampler = new(RasterImage.Load(source), parameters);
         return GenerateSamplesToStream(
             sampler.Sample,
-            sourceFullPath,
+            source.Path,
             output,
             parameters,
             interleave,
@@ -492,7 +491,7 @@ public static class CdTrackGenerator
     /// distortion a disc whose measured geometry differs from the generated one would show.
     /// </summary>
     public static void PreviewWarp(
-        string imagePath,
+        RasterSource imagePath,
         string outputPath,
         CdDiscParameters generated,
         CdDiscParameters actual,
@@ -510,7 +509,7 @@ public static class CdTrackGenerator
             cancellationToken);
 
     public static void PreviewWarp(
-        string imagePath,
+        RasterSource imagePath,
         string outputPath,
         CdDiscParameters generated,
         CdDiscParameters actual,
@@ -522,47 +521,77 @@ public static class CdTrackGenerator
         generated.Validate();
         actual.Validate();
         ValidatePreview(outputSize, samplesPerSector);
+        cancellationToken.ThrowIfCancellationRequested();
         tone = tone.Normalized();
-        RasterImage source = RasterImage.Load(Path.GetFullPath(imagePath));
+        RasterImage source = RasterImage.Load(imagePath.WithFullPath());
         CdImageSampler sampler = new(source, generated);
-        GrayPreview preview = new(outputSize, actual);
         long step = Math.Max(1, CdDiscParameters.BytesPerSector / samplesPerSector);
-        long totalBytes = generated.TotalBytes;
-        long sampleNumber = 0;
-        uint packedSamples = 0;
-        long packedGroup = -1;
-        for (long globalByte = 0; globalByte < totalBytes; globalByte += step)
-        {
-            if ((sampleNumber & 0x3FFF) == 0)
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-            }
+        long samples = (generated.TotalBytes - 1) / step + 1;
+        GrayPreview preview = ProjectWarp(outputSize, samples, 1, Project,
+            static (sum, part) => sum.Merge(part), cancellationToken);
+        cancellationToken.ThrowIfCancellationRequested();
+        WritePng(Path.GetFullPath(outputPath), outputSize, preview.CreatePixels());
 
-            byte gray;
-            if (sampler.SupportsSimd)
+        GrayPreview Project(long first, long end)
+        {
+            GrayPreview part = new(outputSize, actual);
+            uint packedSamples = 0;
+            long packedGroup = -1;
+            for (long sampleNumber = first; sampleNumber < end; sampleNumber++)
             {
-                // Generation samples four consecutive bytes per lane; reuse that exact
-                // packed group so a sparse preview cannot land on a different side of a
-                // pixel boundary than the generated track did.
-                long group = globalByte & ~3L;
-                if (group != packedGroup)
+                if ((sampleNumber & 0x3FFF) == 0)
+                    cancellationToken.ThrowIfCancellationRequested();
+
+                // Keep the global stride and the generator's four-byte groups even when
+                // a partition starts mid-sector or part-way through a SIMD group.
+                long globalByte = sampleNumber * step;
+                byte gray;
+                if (sampler.SupportsSimd)
                 {
-                    packedSamples = sampler.SampleFour(group);
-                    packedGroup = group;
+                    long group = globalByte & ~3L;
+                    if (group != packedGroup)
+                    {
+                        packedSamples = sampler.SampleFour(group);
+                        packedGroup = group;
+                    }
+
+                    gray = (byte)(packedSamples >> (int)((globalByte & 3) * 8));
+                }
+                else
+                {
+                    gray = sampler.Sample(globalByte);
                 }
 
-                gray = (byte)(packedSamples >> (int)((globalByte & 3) * 8));
+                Splat(actual, outputSize, part, globalByte, CdToneMapping.Map(gray, tone, globalByte));
             }
-            else
-            {
-                gray = sampler.Sample(globalByte);
-            }
-
-            Splat(actual, outputSize, preview, globalByte, CdToneMapping.Map(gray, tone, globalByte));
-            sampleNumber++;
+            return part;
         }
+    }
 
-        WritePng(Path.GetFullPath(outputPath), outputSize, preview.CreatePixels());
+    // Audio partitions count samples, Mode 1 partitions count whole drawing sectors.
+    // At 512 px, eight independent sum/count buffers cost at most 16 MiB (Mode 1: 24 MiB).
+    internal static T ProjectWarp<T>(int size, long units, int samplesPerUnit,
+        Func<long, long, T> project, Action<T, T> merge, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        int partitions = size == 512
+            ? (int)Math.Min(Math.Min(Environment.ProcessorCount, 8), units * samplesPerUnit / 262_144)
+            : 1;
+        if (partitions < 2) return project(0, units);
+
+        T[] parts = new T[partitions];
+        long length = units / partitions;
+        Parallel.For(0, partitions, new ParallelOptions { CancellationToken = cancellationToken }, i =>
+        {
+            long start = i * length;
+            parts[i] = project(start, i == partitions - 1 ? units : start + length);
+        });
+        for (int i = 1; i < partitions; i++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            merge(parts[0], parts[i]);
+        }
+        return parts[0];
     }
 
     /// <summary>
@@ -784,6 +813,15 @@ public static class CdTrackGenerator
             int pixelIndex = checked((y * size) + x);
             _levelSums[pixelIndex] += level;
             _sampleCounts[pixelIndex]++;
+        }
+
+        internal void Merge(GrayPreview part)
+        {
+            for (int i = 0; i < _sampleCounts.Length; i++)
+            {
+                _levelSums[i] += part._levelSums[i];
+                _sampleCounts[i] += part._sampleCounts[i];
+            }
         }
 
         internal byte[] CreatePixels()

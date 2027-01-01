@@ -31,6 +31,9 @@ public partial class SettingsViewModel : ObservableObject
     private int _generationCanvasSize;
 
     [ObservableProperty]
+    private bool _useNearestNeighbor;
+
+    [ObservableProperty]
     private string _defaultProjectDirectory = string.Empty;
 
     [ObservableProperty]
@@ -83,6 +86,7 @@ public partial class SettingsViewModel : ObservableObject
             _ => 2,
         };
         GenerationCanvasSize = normalized.GenerationCanvasSize;
+        UseNearestNeighbor = normalized.UseNearestNeighbor;
         DefaultProjectDirectory = normalized.DefaultProjectDirectory;
         CacheDirectory = normalized.CacheDirectory;
         RefreshCacheUsage();
@@ -91,10 +95,10 @@ public partial class SettingsViewModel : ObservableObject
 
     // The closing confirmation compares the editable fields against this snapshot; saving
     // refreshes it so a saved dialog closes without prompting.
-    private (int Theme, int Language, int CanvasSize, string ProjectDirectory, string CacheDirectory) _savedSnapshot;
+    private (int Theme, int Language, int CanvasSize, bool Nearest, string ProjectDirectory, string CacheDirectory) _savedSnapshot;
 
-    private (int Theme, int Language, int CanvasSize, string ProjectDirectory, string CacheDirectory) CaptureSnapshot()
-        => (ThemeIndex, LanguageIndex, GenerationCanvasSize, DefaultProjectDirectory, CacheDirectory);
+    private (int Theme, int Language, int CanvasSize, bool Nearest, string ProjectDirectory, string CacheDirectory) CaptureSnapshot()
+        => (ThemeIndex, LanguageIndex, GenerationCanvasSize, UseNearestNeighbor, DefaultProjectDirectory, CacheDirectory);
 
     /// <summary>True when any editable field differs from the initial or last saved values.</summary>
     public bool IsDirty => CaptureSnapshot() != _savedSnapshot;
@@ -204,6 +208,7 @@ public partial class SettingsViewModel : ObservableObject
                 _ => AppTheme.System,
             },
             GenerationCanvasSize = GenerationCanvasSize,
+            UseNearestNeighbor = UseNearestNeighbor,
             DefaultProjectDirectory = projectDirectory,
             CacheDirectory = cacheDirectory,
         };

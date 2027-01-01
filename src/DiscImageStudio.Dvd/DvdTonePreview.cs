@@ -1,3 +1,4 @@
+using DiscImageStudio.ImageIO;
 using DvdImageSolver.Solver;
 
 namespace DiscImageStudio.Dvd;
@@ -10,7 +11,7 @@ namespace DiscImageStudio.Dvd;
 public static class DvdTonePreview
 {
     public static CalibrationPreviewSummary Render(
-        string imagePath,
+        RasterSource imagePath,
         string outputPath,
         DvdStreamingOptions options,
         int previewSize,

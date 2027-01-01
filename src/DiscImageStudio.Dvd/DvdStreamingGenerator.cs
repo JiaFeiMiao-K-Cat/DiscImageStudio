@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using DiscImageStudio.Core;
 using DiscImageStudio.Core.Calibration;
+using DiscImageStudio.ImageIO;
 using DvdImageSolver;
 using DvdImageSolver.Encoding;
 using DvdImageSolver.Solver;
@@ -195,23 +196,23 @@ public static class DvdStreamingGenerator
     }
 
     public static DvdStreamingSummary Generate(
-        string imagePath,
+        RasterSource imagePath,
         Stream output,
         DvdStreamingOptions options,
         Action<DvdStreamingProgress>? progress = null,
         CancellationToken cancellationToken = default)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(imagePath);
+        ArgumentException.ThrowIfNullOrWhiteSpace(imagePath.Path, nameof(imagePath));
         ArgumentNullException.ThrowIfNull(output);
         ArgumentNullException.ThrowIfNull(options);
         options.Validate();
-        string sourceFullPath = Path.GetFullPath(imagePath);
+        RasterSource source = imagePath.WithFullPath();
         MultiBlockSolveOptions solveOptions = CreateSolveOptions(
             options,
             startLba: 0,
             fillSectors: options.OutputSectors);
         FastDvdStreamSummary summary = FastDispersionImageWriter.WriteStream(
-            sourceFullPath,
+            source,
             output,
             solveOptions,
             value => progress?.Invoke(new DvdStreamingProgress(
@@ -222,7 +223,7 @@ public static class DvdStreamingGenerator
                 value.Elapsed)),
             cancellationToken);
         return new DvdStreamingSummary(
-            sourceFullPath,
+            source.Path,
             summary.SectorsWritten,
             summary.BytesWritten,
             summary.ControlledWords,
@@ -317,14 +318,14 @@ public static class DvdStreamingGenerator
     }
 
     public static DvdStreamingSummary GenerateHybrid(
-        string imagePath,
+        RasterSource imagePath,
         Stream output,
         DvdStreamingOptions options,
         DvdHybridStreamingPlan plan,
         Action<DvdStreamingProgress>? progress = null,
         CancellationToken cancellationToken = default)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(imagePath);
+        ArgumentException.ThrowIfNullOrWhiteSpace(imagePath.Path, nameof(imagePath));
         ArgumentNullException.ThrowIfNull(output);
         ArgumentNullException.ThrowIfNull(options);
         ArgumentNullException.ThrowIfNull(plan);
@@ -336,7 +337,7 @@ public static class DvdStreamingGenerator
                 nameof(plan));
         }
 
-        string sourceFullPath = Path.GetFullPath(imagePath);
+        RasterSource source = imagePath.WithFullPath();
         Stopwatch stopwatch = Stopwatch.StartNew();
         if (plan.FilesAtOuterRing)
             HybridIsoImageWriter.WriteOuterRingPrefix(plan.IsoLayout, output, plan.DrawingStartLba, cancellationToken);
@@ -357,7 +358,7 @@ public static class DvdStreamingGenerator
             plan.DrawingStartLba,
             plan.DrawingSectors);
         FastDvdStreamSummary drawing = FastDispersionImageWriter.WriteStream(
-            sourceFullPath,
+            source,
             output,
             solveOptions,
             value => progress?.Invoke(new DvdStreamingProgress(
@@ -376,7 +377,7 @@ public static class DvdStreamingGenerator
         }
         stopwatch.Stop();
         return new DvdStreamingSummary(
-            sourceFullPath,
+            source.Path,
             options.OutputSectors,
             options.ContentLength,
             drawing.ControlledWords,

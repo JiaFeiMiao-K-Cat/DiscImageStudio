@@ -7,6 +7,7 @@ using DiscImageStudio.Dvd;
 using DiscImageStudio.BluRay;
 using DiscImageStudio.Iso;
 using DiscImageStudio.Services;
+using DiscImageStudio.ImageIO;
 using System.IO;
 using System.Text.Json;
 
@@ -275,18 +276,18 @@ public partial class ExportViewModel : ObservableObject
         {
             // The composite renders here at export quality even when the design page has not
             // been visited in this session, so a reopened project can generate immediately.
-            string compositePath = await _design.EnsureExportCompositeAsync();
+            RasterSource artwork = await _design.EnsureExportCompositeAsync();
             if (IsBluRay)
             {
-                await GenerateBluRayAsync(compositePath);
+                await GenerateBluRayAsync(artwork);
             }
             else if (IsDvd)
             {
-                await GenerateDvdAsync(compositePath);
+                await GenerateDvdAsync(artwork);
             }
             else
             {
-                await GenerateCdAsync(compositePath);
+                await GenerateCdAsync(artwork);
             }
         }
         catch (Exception exception)
@@ -299,7 +300,7 @@ public partial class ExportViewModel : ObservableObject
         }
     }
 
-    private async Task GenerateCdAsync(string compositePath)
+    private async Task GenerateCdAsync(RasterSource artwork)
     {
         if (IsCdRgbk)
         {
@@ -314,7 +315,7 @@ public partial class ExportViewModel : ObservableObject
 
             bool writeCue = _state.CdWriteCue;
             if (await _shell.RunImageJobAsync(L.T("CdRgbk.Generating"), wav,
-                    (progress, token) => ExportCdRgbk(compositePath, wav, rgbkOptions, writeCue, progress, token)))
+                    (progress, token) => ExportCdRgbk(artwork, wav, rgbkOptions, writeCue, progress, token)))
                 _state.CdTrackPath = wav;
             return;
         }
@@ -329,7 +330,7 @@ public partial class ExportViewModel : ObservableObject
             PitchQuadratic: ParameterParser.ParseDouble(_state.CdPitchQuadratic, L.T("相对二次项")),
             PitchCubic: ParameterParser.ParseDouble(_state.CdPitchCubic, L.T("相对三次项")),
             UsableSectors: _state.GetUsableSectors(OpticalDiscFamily.CompactDisc));
-        CdImageRequest request = new(compositePath, output, parameters, _state.Tone,
+        CdImageRequest request = new(artwork, output, parameters, _state.Tone,
             _state.CdInterleave, _state.CdWriteCue, _state.CdDataDirectory.Trim(),
             _state.ResolveVolumeLabel(OpticalDiscFamily.CompactDisc),
             _state.CdFilesAtOuterRing);
@@ -339,7 +340,7 @@ public partial class ExportViewModel : ObservableObject
             _state.CdTrackPath = output;
     }
 
-    private DiscImageResult ExportCdRgbk(string compositePath, string path, CdDiscParameters options, bool writeCue,
+    private DiscImageResult ExportCdRgbk(RasterSource artwork, string path, CdDiscParameters options, bool writeCue,
         IProgress<DiscJobProgress> progress, CancellationToken token)
     {
         string output = Path.GetFullPath(path);
@@ -351,7 +352,7 @@ public partial class ExportViewModel : ObservableObject
         {
             string status = L.T("CdRgbk.Generating");
             progress.Report(new("cd", "prepare", status));
-            CdRgbkTrackExporter.ExportWave(compositePath, stagedWave, options, writeCue, value =>
+            CdRgbkTrackExporter.ExportWave(artwork, stagedWave, options, writeCue, value =>
                 progress.Report(new("cd", "generate", status, value.Fraction,
                     value.CompletedBytes, value.TotalBytes, value.Elapsed)), token, publishedPath: output);
             token.ThrowIfCancellationRequested();
@@ -366,7 +367,7 @@ public partial class ExportViewModel : ObservableObject
         }
     }
 
-    private async Task GenerateDvdAsync(string compositePath)
+    private async Task GenerateDvdAsync(RasterSource artwork)
     {
         if (IsDvdRgbk)
         {
@@ -382,7 +383,7 @@ public partial class ExportViewModel : ObservableObject
 
             DvdHybridStreamingPlan? plan = DvdRgbkProject.PrepareHybrid(rgbkOptions, _state);
             if (await _shell.RunImageJobAsync(L.T("DvdRgbk.Generating"), raw,
-                    (progress, token) => ExportRgbk(compositePath, raw, rgbkOptions, plan, progress, token)))
+                    (progress, token) => ExportRgbk(artwork, raw, rgbkOptions, plan, progress, token)))
                 _state.DvdIsoPath = raw;
             return;
         }
@@ -399,7 +400,7 @@ public partial class ExportViewModel : ObservableObject
             Tone: _state.DvdTone,
             ReadCompatibility: _state.DvdReadCompatibility,
             ReadCompatibilityMode: _state.DvdReadCompatibilityMode);
-        DvdImageRequest request = new(compositePath, output, options, _state.DvdDataDirectory.Trim(),
+        DvdImageRequest request = new(artwork, output, options, _state.DvdDataDirectory.Trim(),
             _state.ResolveVolumeLabel(OpticalDiscFamily.Dvd),
             !string.IsNullOrWhiteSpace(_state.DvdDataDirectory) && _state.DvdFilesAtOuterRing);
         if (await _shell.RunImageJobAsync(L.T("正在生成 DVD ISO…"), output,
@@ -407,7 +408,7 @@ public partial class ExportViewModel : ObservableObject
             _state.DvdIsoPath = output;
     }
 
-    private DiscImageResult ExportRgbk(string compositePath, string path, DvdStreamingOptions options,
+    private DiscImageResult ExportRgbk(RasterSource artwork, string path, DvdStreamingOptions options,
         DvdHybridStreamingPlan? plan,
         IProgress<DiscJobProgress> progress, CancellationToken cancellationToken)
     {
@@ -430,14 +431,14 @@ public partial class ExportViewModel : ObservableObject
                     "dvd", "generate", L.T("DvdRgbk.Generating"), value.Fraction,
                     value.CompletedBytes, value.TotalBytes, value.Elapsed));
                 result = plan is null
-                    ? DvdRgbkStreamingGenerator.Generate(compositePath, output, options, Report, cancellationToken)
-                    : DvdRgbkStreamingGenerator.GenerateHybrid(compositePath, output, options, plan, Report, cancellationToken);
+                    ? DvdRgbkStreamingGenerator.Generate(artwork, output, options, Report, cancellationToken)
+                    : DvdRgbkStreamingGenerator.GenerateHybrid(artwork, output, options, plan, Report, cancellationToken);
             }
 
             var metadata = new
             {
                 format = DvdImageMetadata.RgbkPayloadFormat,
-                sourceImage = Path.GetFullPath(compositePath),
+                sourceImage = artwork.Path,
                 startLba = plan?.DrawingStartLba ?? 0,
                 fillSectors = plan?.DrawingSectors ?? result.Sectors,
                 totalSectors = options.TotalSectors,
@@ -488,21 +489,21 @@ public partial class ExportViewModel : ObservableObject
         }
     }
 
-    private async Task GenerateBluRayAsync(string compositePath)
+    private async Task GenerateBluRayAsync(RasterSource artwork)
     {
         string output = RequirePath(_state.BdOutputPath, L.T("请选择蓝光 ISO 输出位置。"));
         BluRayDiscParameters parameters = BluRayDiffractionProject.ReadParameters(_state);
         bool diffraction = IsBluRayDiffraction;
         double sourceRadius = diffraction ? BluRayDiffractionProject.ReadImageOuterRadius(_state, parameters) : 0;
-        BluRayImageRequest request = new(compositePath, output, parameters, _state.BluRayTone,
+        BluRayImageRequest request = new(artwork.Path, output, parameters, _state.BluRayTone,
             _state.BdInvertMapping, _state.BdDataDirectory.Trim(),
             _state.ResolveVolumeLabel(OpticalDiscFamily.BluRay),
             _state.HasBluRayFiles && _state.BdFilesAtOuterRing);
         if (await _shell.RunImageJobAsync(L.T(diffraction ? "ColorArtwork.BdGenerating" : "正在生成蓝光 ISO…"), output,
                 (progress, token) => diffraction
                     ? BluRayImageGenerator.GenerateDiffraction(request,
-                        (path, disc, ct) => BluRayCompositeLoader.LoadDiffraction(path, disc, sourceRadius, ct), progress, token)
-                    : new BluRayImageGenerator(BluRayCompositeLoader.Load).Generate(request, progress, token), request.ToString()))
+                        (_, disc, ct) => BluRayCompositeLoader.LoadDiffraction(artwork, disc, sourceRadius, ct), progress, token)
+                    : new BluRayImageGenerator((_, ct) => BluRayCompositeLoader.Load(artwork, ct)).Generate(request, progress, token), request.ToString()))
             _state.BdIsoPath = output;
     }
 

@@ -60,8 +60,9 @@ public partial class DiscParametersState : ObservableObject
 
     private bool _isApplyingDiscPreset;
 
-    // App-wide output preference shared by CD, DVD and Blu-ray.
+    // App-wide artwork preferences shared by CD, DVD and Blu-ray.
     [ObservableProperty] private int _generationCanvasSize = RingImageQuality.GenerationSize;
+    [ObservableProperty] private bool _useNearestNeighbor;
 
     // CD page / live preview shared fields. Linear velocity, start angle and the image
     // outer radius are physical constants of the scheme (1200 mm/s, 0°, 57.5 mm) and are
