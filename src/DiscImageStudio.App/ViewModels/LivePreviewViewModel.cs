@@ -902,7 +902,8 @@ public partial class LivePreviewViewModel : ObservableObject
                 return;
             }
 
-            PublishPreview(outputPath, trackPath, "预览 - CD", DiscPreviewGeometry.From(parameters), overlay);
+            if (!PublishPreview(outputPath, trackPath, "预览 - CD", DiscPreviewGeometry.From(parameters), overlay))
+                return;
             keepOutput = true;
             SetReadyStatus(() => L.F($"已实时更新 · 读回模拟 · {(dataImage ? L.T("CD 数据盘") : deinterleave ? L.T("逆交织") : L.T("纯音轨"))}")
                 + L.F($" · {outputSize} px · 每扇区 {samplesPerSector} 个采样"));
@@ -1059,7 +1060,8 @@ public partial class LivePreviewViewModel : ObservableObject
                 return;
             }
 
-            PublishPreview(outputPath, isoPath, "预览 - DVD", DiscPreviewGeometry.From(actual), overlay);
+            if (!PublishPreview(outputPath, isoPath, "预览 - DVD", DiscPreviewGeometry.From(actual), overlay))
+                return;
             keepOutput = true;
             SetReadyStatus(() => L.F($"已实时更新 · 读回模拟 · CW · {outputSize} px · 每扇区 {samplesPerSector} 个采样"));
         }
@@ -1375,7 +1377,8 @@ public partial class LivePreviewViewModel : ObservableObject
                 return;
             }
 
-            PublishPreview(outputPath, isoPath, "预览 - BD", DiscPreviewGeometry.From(actual), overlay);
+            if (!PublishPreview(outputPath, isoPath, "预览 - BD", DiscPreviewGeometry.From(actual), overlay))
+                return;
             keepOutput = true;
             SetReadyStatus(() => L.F($"已实时更新 · 成品读回 · 3T/6T 类别图（非反射亮度） · {outputSize} px"));
         }
@@ -1474,7 +1477,8 @@ public partial class LivePreviewViewModel : ObservableObject
             if (!Current(token))
                 return;
 
-            PublishPreview(output, imagePath, titleKey, geometry, overlay);
+            if (!PublishPreview(output, imagePath, titleKey, geometry, overlay))
+                return;
             output = null;
             SetReadyStatus(readyStatus);
         }
@@ -1535,12 +1539,15 @@ public partial class LivePreviewViewModel : ObservableObject
 
     /// <summary>Adopts a rendered preview as the canvas content and the export source, and
     /// retires the previous temporary file.</summary>
-    private void PublishPreview(string outputPath, string inputPath, string titleKey,
+    private bool PublishPreview(string outputPath, string inputPath, string titleKey,
         DiscPreviewGeometry geometry, bool hasFileRegionOverlay)
     {
         string? previousPath = _lastLivePreviewPath;
         if (!ShowResultPreview(outputPath, geometry))
-            throw new IOException(L.T("图片已生成，但无法在界面中加载。"));
+        {
+            SetLivePreviewFailure(new IOException(L.T("图片已生成，但无法在界面中加载。")));
+            return false;
+        }
 
         _lastLivePreviewPath = outputPath;
         _showingDraft = false;
@@ -1555,6 +1562,7 @@ public partial class LivePreviewViewModel : ObservableObject
         // announced again instead of being silenced by the first notice.
         _toastedPreviewFailure = null;
         TempFiles.TryDeleteTemporaryFile(previousPath);
+        return true;
     }
 
     private bool TryReadCdSettings(
