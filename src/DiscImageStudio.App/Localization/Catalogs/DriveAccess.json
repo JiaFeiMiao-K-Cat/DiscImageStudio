@@ -1,0 +1,92 @@
+{
+  "DriveAccess.Denied": {
+    "zh-CN": "光驱访问被拒绝",
+    "en": "Access to the optical drive was denied",
+    "zh-TW": "光碟機存取遭拒",
+    "ja": "光学ドライブへのアクセスが拒否されました",
+    "tr": "Optik sürücüye erişim reddedildi",
+    "es": "Se denegó el acceso a la unidad óptica",
+    "cs": "Přístup k optické mechanice byl odepřen"
+  },
+  "DriveAccess.Restart": {
+    "zh-CN": "以管理员身份重启",
+    "en": "Restart as administrator",
+    "zh-TW": "以系統管理員身分重新啟動",
+    "ja": "管理者として再起動",
+    "tr": "Yönetici olarak yeniden başlat",
+    "es": "Reiniciar como administrador",
+    "cs": "Restartovat jako správce"
+  },
+  "DriveAccess.ConfirmTitle": {
+    "zh-CN": "以管理员身份重启？",
+    "en": "Restart as administrator?",
+    "zh-TW": "要以系統管理員身分重新啟動嗎？",
+    "ja": "管理者として再起動しますか？",
+    "tr": "Yönetici olarak yeniden başlatılsın mı?",
+    "es": "¿Reiniciar como administrador?",
+    "cs": "Restartovat jako správce?"
+  },
+  "DriveAccess.Continue": {
+    "zh-CN": "继续",
+    "en": "Continue",
+    "zh-TW": "繼續",
+    "ja": "続行",
+    "tr": "Devam et",
+    "es": "Continuar",
+    "cs": "Pokračovat"
+  },
+  "DriveAccess.ConfirmBody": {
+    "zh-CN": "仅在信任当前工程和素材时继续。新窗口将恢复工程和标定状态，保留未保存的修改和原保存路径。恢复成功后，原窗口才会关闭。取消授权或恢复失败时，可在原窗口继续操作。",
+    "en": "Continue only if you trust the project and its source files. The new window will restore your project and calibration, including unsaved edits and existing save paths. The original window will close only after recovery succeeds. If you cancel or recovery fails, you can keep working in the original window.",
+    "zh-TW": "請僅在信任目前專案和素材時繼續。新視窗會還原專案和校準狀態，保留未儲存的變更和原儲存路徑。還原成功後，原視窗才會關閉。若取消授權或還原失敗，可在原視窗繼續操作。",
+    "ja": "プロジェクトと素材を信頼できる場合のみ続行してください。新しいウィンドウで、未保存の変更と元の保存先を含むプロジェクトとキャリブレーションの状態を復元します。復元が完了すると元のウィンドウが閉じます。キャンセルした場合や復元に失敗した場合は元のウィンドウで作業を続けられます。",
+    "tr": "Yalnızca projeye ve kaynak dosyalarına güveniyorsanız devam edin. Yeni pencere projeyi ve kalibrasyonu geri yükler. Kaydedilmemiş değişiklikler ve kayıt yolları korunur. İlk pencere ancak geri yükleme tamamlandığında kapanır. İptal ederseniz veya geri yükleme başarısız olursa ilk pencerede çalışmaya devam edebilirsiniz.",
+    "es": "Continúe solo si confía en el proyecto y sus archivos de origen. La nueva ventana restaurará el proyecto y la calibración, incluidos los cambios sin guardar y las rutas de guardado. La ventana original solo se cerrará cuando finalice la restauración. Si cancela o la restauración falla, podrá seguir trabajando en la ventana original.",
+    "cs": "Pokračujte jen v případě, že důvěřujete projektu i jeho zdrojovým souborům. Nové okno obnoví projekt a kalibraci včetně neuložených změn a původních cest pro ukládání. Původní okno se zavře až po úspěšné obnově. Pokud akci zrušíte nebo se obnovení nezdaří, můžete v původním okně pokračovat v práci."
+  },
+  "DriveAccess.AdminTitle": {
+    "zh-CN": "管理员",
+    "en": "Administrator",
+    "zh-TW": "系統管理員",
+    "ja": "管理者",
+    "tr": "Yönetici",
+    "es": "Administrador",
+    "cs": "Správce"
+  },
+  "DriveAccess.RestartReady": {
+    "zh-CN": "已恢复工程和标定状态。刻录或擦除光盘前需重新确认。",
+    "en": "Project and calibration restored. Confirm again before burning or erasing a disc.",
+    "zh-TW": "已還原專案和校準狀態。燒錄或清除光碟前需重新確認。",
+    "ja": "プロジェクトとキャリブレーションの状態を復元しました。ディスクへの書き込みや消去には再確認が必要です。",
+    "tr": "Proje ve kalibrasyon geri yüklendi. Diske yazmadan veya diski silmeden önce yeniden onaylayın.",
+    "es": "Se han restaurado el proyecto y la calibración. Vuelva a confirmar antes de grabar o borrar un disco.",
+    "cs": "Projekt a kalibrace byly obnoveny. Vypálení nebo vymazání disku je třeba znovu potvrdit."
+  },
+  "DriveAccess.Failed": {
+    "zh-CN": "无法以管理员身份重启",
+    "en": "Could not restart as administrator",
+    "zh-TW": "無法以系統管理員身分重新啟動",
+    "ja": "管理者として再起動できませんでした",
+    "tr": "Yönetici olarak yeniden başlatılamadı",
+    "es": "No se pudo reiniciar como administrador",
+    "cs": "Restart s právy správce se nezdařil"
+  },
+  "DriveAccess.InvalidInput": {
+    "zh-CN": "请先修正当前页面中未完成的输入。",
+    "en": "Please correct any incomplete entries on this page before continuing.",
+    "zh-TW": "請先修正目前頁面中尚未完成的輸入。",
+    "ja": "このページで入力が完了していない項目を修正してから続行してください。",
+    "tr": "Devam etmeden önce bu sayfadaki eksik girişleri düzeltin.",
+    "es": "Corrija los datos incompletos de esta página antes de continuar.",
+    "cs": "Než budete pokračovat, opravte neúplné údaje na této stránce."
+  },
+  "DriveAccess.OriginalSafe": {
+    "zh-CN": "当前工程和标定状态仍保留在原窗口。",
+    "en": "Your project and calibration are still in the original window.",
+    "zh-TW": "目前的專案和校準狀態仍保留在原視窗。",
+    "ja": "プロジェクトとキャリブレーションの状態は元のウィンドウに保持されています。",
+    "tr": "Projeniz ve kalibrasyonunuz ilk pencerede korunuyor.",
+    "es": "El proyecto y la calibración se conservan en la ventana original.",
+    "cs": "Projekt i stav kalibrace jsou stále v původním okně."
+  }
+}

@@ -12,6 +12,7 @@ public partial class ConfirmModal : UserControl
 {
     private TaskCompletionSource<bool>? _pending;
     private TaskCompletionSource<bool?>? _pendingThreeWay;
+    private Window? _owner;
     private bool _closing;
     private int _transitionVersion;
 
@@ -109,6 +110,10 @@ public partial class ConfirmModal : UserControl
 
     private void ShowSurface()
     {
+        // WPF may dispatch Unloaded after the exit animation's completion.
+        // Closing the host must revoke a pending answer before it can start UAC or a burn.
+        _owner = Window.GetWindow(this);
+        if (_owner is not null) _owner.Closed += OwnerClosed;
         ++_transitionVersion;
         _closing = false;
         DialogCard.IsHitTestVisible = true;
@@ -145,8 +150,12 @@ public partial class ConfirmModal : UserControl
         });
     }
 
+    private void OwnerClosed(object? sender, EventArgs args) => CancelPending();
+
     private void Finish(bool? confirmed)
     {
+        if (_owner is not null) _owner.Closed -= OwnerClosed;
+        _owner = null;
         ++_transitionVersion;
         _closing = false;
         Root.Visibility = Visibility.Collapsed;

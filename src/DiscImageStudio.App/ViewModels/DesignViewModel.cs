@@ -775,6 +775,7 @@ public partial class DesignViewModel : ObservableObject
             {
                 DesignLayerViewModel viewModel = new()
                 {
+                    Id = layer.Id,
                     Name = layer.Name,
                     ImagePath = layer.ImagePath,
                     IsVisible = layer.Visible,

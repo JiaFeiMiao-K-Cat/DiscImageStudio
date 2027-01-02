@@ -33,6 +33,8 @@ public partial class MainWindow : Window
     private bool _closeApproved;
     private bool _isCloseFlowRunning;
     private bool _isUpdateRestarting;
+    private Guid? _restartId;
+    private bool _isElevationRestarting;
     private int _projectUpdateRevision;
 
     public MainWindow()
@@ -41,13 +43,15 @@ public partial class MainWindow : Window
     }
 
     internal MainWindow(AppSettings settings, AppSettingsStore settingsStore,
-        IOpticalDriveProbe? driveProbe = null)
+        IOpticalDriveProbe? driveProbe = null, Func<ElevationSnapshot, Task>? restart = null)
     {
         _settings = settings.Normalize();
         _settingsStore = settingsStore;
         InitializeComponent();
         _workArea = new WindowWorkArea(this);
-        _shell = new ShellViewModel(Dispatcher, new WindowsImapiBurner(), driveProbe)
+        restart ??= DriveElevation.CanRequest ? DriveElevation.RestartAsync : null;
+        _shell = new ShellViewModel(Dispatcher, new WindowsImapiBurner(), driveProbe,
+            restart is null ? null : snapshot => RestartAsAdministratorAsync(snapshot, restart))
         {
             Dialogs = new FileDialogService(() => this),
         };
@@ -104,6 +108,48 @@ public partial class MainWindow : Window
         {
             Application.Current.SessionEnding += OnSessionEnding;
         }
+    }
+
+    private async Task RestartAsAdministratorAsync(ElevationSnapshot snapshot, Func<ElevationSnapshot, Task> restart)
+    {
+        if (_isCloseFlowRunning || _closeApproved || _isUpdateRestarting || _isElevationRestarting) return;
+        // A failed WPF conversion exists only in the editor, not in the snapshot.
+        if (HasInvalidInput(PageHost)) throw new InvalidDataException(L.T("DriveAccess.InvalidInput"));
+
+        _isElevationRestarting = true;
+        IsEnabled = false;
+        try
+        {
+            await restart(snapshot);
+            // Only the administrator window owns the dirty project now.
+            _closeApproved = true;
+            Close();
+        }
+        finally
+        {
+            if (!_closeApproved)
+            {
+                _isElevationRestarting = false;
+                IsEnabled = true;
+                Activate();
+            }
+        }
+    }
+
+    private static bool HasInvalidInput(DependencyObject root)
+    {
+        if (Validation.GetHasError(root)) return true;
+        for (int i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
+            if (HasInvalidInput(VisualTreeHelper.GetChild(root, i))) return true;
+        return false;
+    }
+
+    internal void ReceiveElevatedRestart(Guid id)
+    {
+        _restartId = id;
+        _isElevationRestarting = true;
+        IsEnabled = false;
+        Title += " · " + L.T("DriveAccess.AdminTitle");
     }
 
     // ---- Snapshot hooks (used by UiPreviewRenderer / CLI ui-snapshot) ----
@@ -344,7 +390,7 @@ public partial class MainWindow : Window
 
     // ---- Window lifecycle ----
 
-    private void MainWindow_Loaded(object sender, RoutedEventArgs e)
+    private async void MainWindow_Loaded(object sender, RoutedEventArgs e)
     {
         Loaded -= MainWindow_Loaded;
         // Page visual trees exist now (the constructor ran while the window was still
@@ -353,6 +399,31 @@ public partial class MainWindow : Window
         UpdateStageBars();
         _shell.MarkWindowLoaded();
         _shell.Drive.Start();
+        if (_restartId is { } id)
+        {
+            // This is never an update restart. Only the original handles the updater.
+            try
+            {
+                await DriveElevation.ReceiveAsync(id, async snapshot =>
+                {
+                    await _shell.RestoreElevationSnapshotAsync(snapshot);
+                    await Dispatcher.InvokeAsync(UpdateLayout, DispatcherPriority.Loaded);
+                    if (!IsLoaded || !ReferenceEquals(PageHost.Content, _pages[(int)snapshot.Workspace]))
+                        throw new InvalidOperationException();
+                });
+            }
+            catch (Exception)
+            {
+                // The sender keeps all edits if this process cannot take over.
+                _closeApproved = true;
+                Close();
+                return;
+            }
+            _isElevationRestarting = false;
+            IsEnabled = true;
+            Activate();
+            return;
+        }
         string? updateFailure = AppUpdateService.CompleteStartupUpdate();
         if (!string.IsNullOrWhiteSpace(updateFailure))
         {
@@ -367,10 +438,9 @@ public partial class MainWindow : Window
             return;
         }
 
-        if (_isUpdateRestarting)
+        if (_isUpdateRestarting || _isElevationRestarting)
         {
-            // The update flow closes the window itself once the helper owns the file swap;
-            // a user close during that preparation must not exit before the helper is ready.
+            // The restart flow owns closing until it commits or rolls back.
             e.Cancel = true;
             return;
         }
@@ -428,6 +498,12 @@ public partial class MainWindow : Window
     // window and exits the app normally.
     private async void OnSessionEnding(object? sender, SessionEndingCancelEventArgs e)
     {
+        if (_isElevationRestarting && !_closeApproved)
+        {
+            e.Cancel = true;
+            return;
+        }
+
         if (!_shell.IsProjectOpen || !_shell.IsDirty || _isCloseFlowRunning)
         {
             return;
@@ -856,7 +932,7 @@ public partial class MainWindow : Window
     /// when no recorder is present.</summary>
     private void UpdateDriveCardVisibility()
     {
-        bool visible = _shell.IsProjectMode && _shell.Drive.HasDrive;
+        bool visible = _shell.IsProjectMode && _shell.Drive.HasDrive && !_shell.Drive.ShowDriveElevation;
         DriveCardHost.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
         if (!visible)
         {
@@ -866,7 +942,7 @@ public partial class MainWindow : Window
 
     private void Drive_PropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(OpticalDriveViewModel.HasDrive))
+        if (e.PropertyName is nameof(OpticalDriveViewModel.HasDrive) or nameof(OpticalDriveViewModel.ShowDriveElevation))
         {
             UpdateDriveCardVisibility();
         }

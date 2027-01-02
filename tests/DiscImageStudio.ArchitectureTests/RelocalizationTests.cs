@@ -383,7 +383,7 @@ internal static class RelocalizationTests
                 // A failed drive probe is state, not chrome: the switch must re-word it
                 // instead of falling back to the idle hint, and a probe that is still running
                 // must keep saying so.
-                SetField(burn, "_deviceStatusError", "boom");
+                SetField(burn, "_deviceStatusError", new InvalidOperationException("boom"));
                 burn.Relocalize();
                 Require(burn.DeviceStatusText == "检测刻录机失败：boom",
                     "device failure text survives a relocalize: " + burn.DeviceStatusText);
@@ -391,6 +391,10 @@ internal static class RelocalizationTests
                 burn.Relocalize();
                 Require(burn.DeviceStatusText == "Recorder detection failed: boom",
                     "device failure text is re-worded: " + burn.DeviceStatusText);
+
+                SetField(burn, "_deviceStatusError", new UnauthorizedAccessException("native error"));
+                burn.Relocalize();
+                Require(burn.DeviceStatusText == L.T("DriveAccess.Denied"), "access denied has a localized explanation");
 
                 SetField(burn, "_isRefreshingDevices", true);
                 burn.Relocalize();
@@ -401,7 +405,7 @@ internal static class RelocalizationTests
                 // Speed probing follows the same rules once a device is selected. The backing
                 // field is set directly so the selection callback does not probe the hardware.
                 SetField(burn, "_selectedDevice", new OpticalBurnDevice("test", "Test recorder", []));
-                SetField(burn, "_speedStatusError", "speed boom");
+                SetField(burn, "_speedStatusError", new InvalidOperationException("speed boom"));
                 burn.Relocalize();
                 Require(burn.SpeedStatusText == "Could not read the disc’s speeds. The burn interface "
                         + "will use its conservative fallback: speed boom",
@@ -411,6 +415,7 @@ internal static class RelocalizationTests
                 Require(burn.SpeedStatusText.StartsWith("未能读取当前盘片速度，将使用刻录接口的保守回退设置：",
                         StringComparison.Ordinal),
                     "speed failure text is re-worded: " + burn.SpeedStatusText);
+                Require(burn.DeviceStatusText == "光驱访问被拒绝", "access denial follows the display language");
 
                 SetField(burn, "_isRefreshingSpeeds", true);
                 burn.Relocalize();

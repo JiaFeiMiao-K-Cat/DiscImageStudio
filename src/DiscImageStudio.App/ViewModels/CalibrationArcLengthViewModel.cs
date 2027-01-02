@@ -30,7 +30,8 @@ public partial class CalibrationViewModel
          new(CalibrationArcBendDirection.Counterclockwise,"Arc.CCW")];
     [ObservableProperty] private int _selectedArcBand;
     private CalibrationArcLengthMark? CurrentArc => (uint)SelectedArcBand < (uint)_arcMarks.Length ? _arcMarks[SelectedArcBand] : null;
-    private bool HasArcLengthMarks => _arcMarks.Any(m => m.Points.Count > 0);
+    private bool HasArcLengthMarks => _arcMarks.Any(m =>
+        m.Points.Count > 0 || m.Direction != CalibrationArcBendDirection.Unknown);
     public IReadOnlyList<CalibrationPoint> ArcLengthPoints => CurrentArc?.Points ?? [];
     public CalibrationArcBendDirection SelectedArcDirection
     {

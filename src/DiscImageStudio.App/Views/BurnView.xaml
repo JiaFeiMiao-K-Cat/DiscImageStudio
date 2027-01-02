@@ -116,6 +116,11 @@
                         </Button>
                     </Grid>
                     <TextBlock Text="{Binding DeviceStatusText}" Style="{StaticResource HintText}" />
+                    <controls:VisibilityGate IsOpen="{Binding ShowDriveElevation}" Margin="0,8,0,0">
+                        <Button Command="{Binding OpenElevatedCommand}" Style="{StaticResource DriveElevationButton}"
+                                HorizontalAlignment="Left" Content="{loc:Text DriveAccess.Restart}"
+                                ToolTip="{loc:Text DriveAccess.Denied}" />
+                    </controls:VisibilityGate>
                     <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Text Xaml.WriteSpeed}" Margin="0,16,0,6" />
                     <Grid Margin="0,0,0,8">
                         <Grid.ColumnDefinitions>

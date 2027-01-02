@@ -74,7 +74,12 @@ internal static class UnifiedCommandRunner
 
             if (command == "burn-devices")
             {
-                return PrintBurnDevices();
+                try { return PrintBurnDevices(); }
+                catch (Exception exception) when (OpticalDriveAccess.IsDenied(exception))
+                {
+                    Console.Error.WriteLine("Access to the optical drive was denied. Check drive permissions or run as administrator.");
+                    return 1;
+                }
             }
 
             if (command == "burn-build-info")

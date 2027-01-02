@@ -32,8 +32,8 @@ public partial class BurnViewModel : ObservableObject
     // Probe failures are cached for the same reason: their text carries an exception message
     // that must not be replaced by the idle hint after a language switch. The in-flight flags
     // keep a switch from showing the idle hint while a probe is still running.
-    private string? _deviceStatusError;
-    private string? _speedStatusError;
+    private Exception? _deviceStatusError;
+    private Exception? _speedStatusError;
     private bool _isRefreshingDevices;
     private bool _isRefreshingSpeeds;
     // An empty or spinning-up drive is a state, not a speed failure: it blocks the burn and
@@ -57,6 +57,11 @@ public partial class BurnViewModel : ObservableObject
 
     [ObservableProperty]
     private string _deviceStatusText = L.T("进入此页面后会检测本机刻录机。");
+
+    [ObservableProperty]
+    private bool _showDriveElevation;
+
+    public IAsyncRelayCommand OpenElevatedCommand => _shell.OpenElevatedCommand;
 
     [ObservableProperty]
     private IReadOnlyList<BurnWriteSpeedOption> _speeds = [BurnWriteSpeedOption.Automatic];
@@ -110,8 +115,8 @@ public partial class BurnViewModel : ObservableObject
         _design = design;
         _opticalDiscBurner = opticalDiscBurner;
         UseCalibrationPattern = useCalibrationPattern;
-        RefreshDevicesCommand = new RelayCommand(() => _ = RefreshDevicesAsync(), () => !_shell.IsBusy);
-        RefreshSpeedsCommand = new RelayCommand(() => _ = RefreshWriteSpeedsAsync(), () => !_shell.IsBusy);
+        RefreshDevicesCommand = new RelayCommand(() => _ = RefreshDevicesAsync(), () => !_shell.IsRecorderBusy);
+        RefreshSpeedsCommand = new RelayCommand(() => _ = RefreshWriteSpeedsAsync(), () => !_shell.IsRecorderBusy);
         StartBurnCommand = new AsyncRelayCommand(() => StartStreamBurnAsync(), CanStartBurn);
         CancelBurnCommand = new RelayCommand(CancelStreamBurn, () => IsBurnRunning);
         _shell.BusyChanged += () =>
@@ -119,16 +124,8 @@ public partial class BurnViewModel : ObservableObject
             InvalidateConfirmation();
             OnPropertyChanged(nameof(IsSetupEnabled));
             OnPropertyChanged(nameof(CanEditDvdReadCompatibility));
-            RefreshDevicesCommand.NotifyCanExecuteChanged();
-            RefreshSpeedsCommand.NotifyCanExecuteChanged();
-            UpdateActionState();
+            NotifyRecorderAvailabilityChanged();
             CancelBurnCommand.NotifyCanExecuteChanged();
-            // A becoming-ready retry that met a busy shell was held back; resume it now.
-            if (!_shell.IsBusy && _mediaReadyRetryPending && !_isRefreshingSpeeds
-                && _mediaUnavailable == OpticalMediaUnavailableReason.BecomingReady)
-            {
-                _ = RefreshWriteSpeedsAsync(isMediaReadyRetry: true);
-            }
         };
         // The disc family is derived from the burn source (project family, or the calibration
         // target's family), so a project switch or a new target has to re-derive and re-arm.
@@ -278,7 +275,7 @@ public partial class BurnViewModel : ObservableObject
 
     /// <summary>Device→speeds→confirm gating: not busy, device chosen, checkbox ticked.</summary>
     private bool CanStartBurn()
-        => !_shell.IsBusy
+        => !_shell.IsRecorderBusy
             && !_isPreparingBurn
             && SelectedDevice is not null
             && _mediaUnavailable is null
@@ -292,7 +289,7 @@ public partial class BurnViewModel : ObservableObject
     {
         get
         {
-            if (_shell.IsBusy) return L.T("已有任务正在运行。");
+            if (_shell.IsRecorderBusy) return L.T("已有任务正在运行。");
             if (_isPreparingBurn) return L.T("正在准备刻录…");
             if (SelectedDevice is null) return L.T("请先选择刻录机。");
             if (_mediaUnavailable is not null)
@@ -480,7 +477,7 @@ public partial class BurnViewModel : ObservableObject
         else
         {
             DeviceStatusText = _deviceStatusError is { } deviceError
-                ? L.T("检测刻录机失败：") + deviceError
+                ? DriveError(deviceError, "检测刻录机失败：")
                 : L.T("进入此页面后会检测本机刻录机。");
         }
 
@@ -512,11 +509,23 @@ public partial class BurnViewModel : ObservableObject
         }
         else if (_speedStatusError is { } speedError)
         {
-            SpeedStatusText =
-                L.T("未能读取当前盘片速度，将使用刻录接口的保守回退设置：") + speedError;
+            SpeedStatusText = DriveError(speedError, "未能读取当前盘片速度，将使用刻录接口的保守回退设置：");
         }
 
         UpdateActionState();
+    }
+
+    private static string DriveError(Exception error, string prefix) => OpticalDriveAccess.IsDenied(error)
+        ? L.T("DriveAccess.Denied") : L.T(prefix) + error.Message;
+
+    internal void NotifyRecorderAvailabilityChanged()
+    {
+        RefreshDevicesCommand.NotifyCanExecuteChanged();
+        RefreshSpeedsCommand.NotifyCanExecuteChanged();
+        UpdateActionState();
+        if (!_shell.IsRecorderBusy && _mediaReadyRetryPending && !_isRefreshingSpeeds
+            && _mediaUnavailable == OpticalMediaUnavailableReason.BecomingReady)
+            _ = RefreshWriteSpeedsAsync(isMediaReadyRetry: true);
     }
 
     private void UpdateActionState()
@@ -527,11 +536,12 @@ public partial class BurnViewModel : ObservableObject
 
     internal async Task RefreshDevicesAsync()
     {
-        if (_shell.IsBusy)
+        if (_shell.IsRecorderBusy || _isRefreshingDevices)
         {
             return;
         }
 
+        ShowDriveElevation = false;
         Devices = null;
         _deviceStatusError = null;
         _isRefreshingDevices = true;
@@ -550,8 +560,9 @@ public partial class BurnViewModel : ObservableObject
         {
             Devices = null;
             SelectedDevice = null;
-            _deviceStatusError = exception.Message;
-            DeviceStatusText = L.T("检测刻录机失败：") + exception.Message;
+            ShowDriveElevation = _shell.CanRequestElevation && OpticalDriveAccess.IsDenied(exception);
+            _deviceStatusError = exception;
+            DeviceStatusText = DriveError(exception, "检测刻录机失败：");
         }
         finally
         {
@@ -564,7 +575,7 @@ public partial class BurnViewModel : ObservableObject
     /// change. Re-read speeds when that is this page's drive and nothing owns the recorder.</summary>
     internal void OnDriveMediaChanged(string deviceId)
     {
-        if (_shell.IsBusy || _isPreparingBurn || IsBurnRunning
+        if (_shell.IsRecorderBusy || _isPreparingBurn || IsBurnRunning
             || !string.Equals(SelectedDevice?.Id, deviceId, StringComparison.Ordinal))
         {
             return;
@@ -579,7 +590,7 @@ public partial class BurnViewModel : ObservableObject
 
     private async Task RefreshWriteSpeedsAsync(bool isMediaReadyRetry)
     {
-        if (_shell.IsBusy)
+        if (_shell.IsRecorderBusy)
         {
             return;
         }
@@ -612,6 +623,7 @@ public partial class BurnViewModel : ObservableObject
             return;
         }
 
+        ShowDriveElevation = false;
         OpticalBurnMediaKind mediaKind = CurrentMediaKind;
         _isRefreshingSpeeds = true;
         IsSpeedComboEnabled = false;
@@ -665,9 +677,9 @@ public partial class BurnViewModel : ObservableObject
             if (revision == _burnWriteSpeedRefreshRevision)
             {
                 _mediaUnavailable = null;
-                _speedStatusError = exception.Message;
-                SpeedStatusText =
-                    L.T("未能读取当前盘片速度，将使用刻录接口的保守回退设置：") + exception.Message;
+                ShowDriveElevation = _shell.CanRequestElevation && OpticalDriveAccess.IsDenied(exception);
+                _speedStatusError = exception;
+                SpeedStatusText = DriveError(exception, "未能读取当前盘片速度，将使用刻录接口的保守回退设置：");
             }
         }
         finally
@@ -695,7 +707,7 @@ public partial class BurnViewModel : ObservableObject
 
         // A busy shell would make the refresh return without a result; keep the retry
         // pending and let the idle transition in the BusyChanged handler run it.
-        if (!_shell.IsBusy)
+        if (!_shell.IsRecorderBusy)
         {
             await RefreshWriteSpeedsAsync(isMediaReadyRetry: true);
         }
@@ -724,7 +736,7 @@ public partial class BurnViewModel : ObservableObject
 
     private async Task StartStreamBurnAsync()
     {
-        if (_shell.IsBusy || _isPreparingBurn)
+        if (_shell.IsRecorderBusy || _isPreparingBurn)
         {
             _shell.ShowToast(L.T("操作未执行"), L.T("已有任务正在运行。"), ToastKind.Info);
             return;
@@ -764,7 +776,19 @@ public partial class BurnViewModel : ObservableObject
             bool ejectOnSuccess = EjectOnSuccess;
             OpticalBurnRequest request;
             string contentDescription;
-            OpticalMediaCapacity capacity = await _opticalDiscBurner.GetMediaCapacityAsync(device.Id, mediaKind);
+            // Only the drive query can suggest elevation. A denied artwork or data file
+            // later in preparation must never trigger a request for drive permissions.
+            OpticalMediaCapacity capacity;
+            try
+            {
+                capacity = await _opticalDiscBurner.GetMediaCapacityAsync(device.Id, mediaKind);
+            }
+            catch (Exception exception) when (OpticalDriveAccess.IsDenied(exception))
+            {
+                if (preparationRevision == _burnPreparationRevision)
+                    ShowDriveElevation = _shell.CanRequestElevation;
+                throw new InvalidOperationException(L.T("DriveAccess.Denied"), exception);
+            }
             if (preparationRevision != _burnPreparationRevision || !ConfirmChecked)
                 return;
             // Use the frozen target or the complete project track, before any

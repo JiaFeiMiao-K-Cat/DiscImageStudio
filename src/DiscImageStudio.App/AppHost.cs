@@ -8,7 +8,7 @@ namespace DiscImageStudio;
 
 internal static class AppHost
 {
-    internal static int Run()
+    internal static int Run(Guid? restartId = null)
     {
         AppSettingsStore store = new();
         AppSettings settings = store.Load();
@@ -17,6 +17,7 @@ internal static class AppHost
         // paths, which is why switching never migrates old cache.
         TempFiles.TryConfigureCacheDirectory(settings.CacheDirectory);
         MainWindow window = new(settings, store);
+        if (restartId is { } id) window.ReceiveElevatedRestart(id);
         InstallFaultHandlers(application, window);
         return application.Run(window);
     }

@@ -3,6 +3,7 @@ using System.Collections.Concurrent;
 using System.IO;
 using System.Reflection;
 using System.Runtime.ExceptionServices;
+using System.Text.Json;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
@@ -77,9 +78,32 @@ internal static class CalibrationConfirmedFitTests
         model.SaveSessionTo(path);
         Require(CalibrationSessionJson.Load(path).ConfirmedFit is null, "unconfirmed fitted candidates are not saved");
 
+        // Elevation preserves the preview and its current approval without applying or saving it.
+        string onDisk = File.ReadAllText(path);
+        if (kind == CalibrationDiscKind.Dvd) await CheckSessionPathsAsync(model.CaptureElevationState());
+        foreach (bool approved in new[] { false, true })
+        {
+            model.ContourConfirmed = approved;
+            Require(model.ApplyParametersCommand.CanExecute(null) == approved, "approval controls whether a candidate can be applied");
+            byte[] snapshot = JsonSerializer.SerializeToUtf8Bytes(model.CaptureElevationState());
+            var copy = new ShellViewModel(Dispatcher.CurrentDispatcher).Calibration;
+            bool everApproved = false;
+            copy.PropertyChanged += (_, _) => everApproved |= copy.ContourConfirmed;
+            try
+            {
+                await copy.RestoreElevationStateAsync(JsonSerializer.Deserialize<CalibrationViewModel.ElevationState>(snapshot)!);
+                Require(copy.CaptureElevationState().SessionPath == path, "restart preserves the calibration file path");
+                Require(copy.Target?.Id == target.Id && copy.PhotoImage is not null && copy.RectifiedPhoto is not null
+                    && copy.TracePoints.SequenceEqual(model.TracePoints) && copy.CrossPredictionContours.Count > 0,
+                    "elevated copy restores the target, photo, traced points and prediction");
+                Require(everApproved == approved && copy.ContourConfirmed == approved && copy.SelectedCoarseCandidate?.Parameters == fitted
+                    && copy.ApplyParametersCommand.CanExecute(null) == approved && Number(copy.SetupPitchLinear) == burned.PitchLinear
+                    && File.ReadAllText(path) == onDisk, "elevation preserves approval and leaves the saved record unchanged");
+            }
+            finally { copy.OnWindowClosed(); }
+        }
+
         // Confirmation alone is sufficient; applying is a separate action and is not required.
-        model.ContourConfirmed = true;
-        Require(model.ApplyParametersCommand.CanExecute(null), "candidate is ready for confirmation persistence");
         model.SaveSessionTo(path);
         CalibrationSession saved = CalibrationSessionJson.Load(path);
         Require(saved.Target.Id == target.Id && saved.Target.Parameters == burned, "confirmed fit does not replace frozen geometry");
@@ -136,6 +160,27 @@ internal static class CalibrationConfirmedFitTests
         await CheckRestoreRaces(model, saved.ConfirmedFit!);
     }
 
+    private static async Task CheckSessionPathsAsync(CalibrationViewModel.ElevationState state)
+    {
+        var restored = new ShellViewModel(Dispatcher.CurrentDispatcher).Calibration;
+        try
+        {
+            foreach (string invalid in new[] { "relative.json", Path.ChangeExtension(state.SessionPath!, ".iso") })
+            {
+                try
+                {
+                    await restored.RestoreElevationStateAsync(state with { SessionPath = invalid });
+                    throw new InvalidOperationException("confirmed-calibration-fit: invalid session path accepted");
+                }
+                catch (InvalidDataException) { }
+            }
+            await restored.RestoreElevationStateAsync(state with { SessionPath = null });
+            Require(restored.CaptureElevationState().SessionPath is null && restored.SelectedCoarseCandidate is not null,
+                "an unsaved calibration remains untitled and keeps its pending fit");
+        }
+        finally { restored.OnWindowClosed(); }
+    }
+
     private static async Task CheckRestoreRaces(CalibrationViewModel model, CalibrationConfirmedFit saved)
     {
         // Hold each real renderer's UI continuations separately so the newly selected
@@ -150,6 +195,9 @@ internal static class CalibrationConfirmedFitTests
         Set(model, "_installing", false);
         QueuedContext switched = new();
         Task preview = InContext(switched, () => ShowCandidate(model));
+        var switching = model.CaptureElevationState();
+        Require(switching.PendingFit?.SelectedCandidateIndex == 0 && switching.Session?.ConfirmedFit is null,
+            "restart captures the newly selected candidate without inheriting the previous approval");
         await switched.CompleteAsync(preview);
         Require(model.CrossPredictionContours.Count > 0 && !model.ContourConfirmed,
             "the replacement candidate preview completed without manual approval");

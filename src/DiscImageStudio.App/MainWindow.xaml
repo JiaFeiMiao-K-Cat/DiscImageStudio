@@ -178,6 +178,14 @@
                     <controls:DriveInfoCard x:Name="DriveCardHost" Grid.Row="1"
                                             DataContext="{Binding Drive}"
                                             HasDisc="{Binding HasMedia}" Margin="0,0,0,16" />
+                    <controls:VisibilityGate Grid.Row="1" IsOpen="{Binding Drive.ShowDriveElevation}" Margin="0,0,0,16">
+                        <StackPanel>
+                            <TextBlock Text="{loc:Text DriveAccess.Denied}" Style="{StaticResource CompactHint}"
+                                       TextAlignment="Center" Margin="0,0,0,8" />
+                            <Button Command="{Binding OpenElevatedCommand}" Style="{StaticResource DriveElevationButton}"
+                                    Content="{loc:Text DriveAccess.Restart}" />
+                        </StackPanel>
+                    </controls:VisibilityGate>
                 </Grid>
             </Border>
 

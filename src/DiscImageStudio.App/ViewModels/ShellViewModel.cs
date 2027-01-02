@@ -47,7 +47,7 @@ public partial class ShellViewModel : ObservableObject
     }
 
     internal ShellViewModel(Dispatcher dispatcher, IOpticalDiscBurner opticalDiscBurner,
-        IOpticalDriveProbe? driveProbe = null)
+        IOpticalDriveProbe? driveProbe = null, Func<ElevationSnapshot, Task>? openElevated = null)
     {
         _dispatcher = dispatcher;
         OpticalBurner = opticalDiscBurner;
@@ -65,6 +65,18 @@ public partial class ShellViewModel : ObservableObject
         Burn = new BurnViewModel(this, State, Design, opticalDiscBurner);
         CalibrationBurn = new BurnViewModel(this, calibrationState, Design, opticalDiscBurner, useCalibrationPattern: true);
         Drive = new OpticalDriveViewModel(this, _dispatcher, driveProbe ?? new ImapiOpticalDriveProbe());
+        _openElevated = openElevated;
+        OpenElevatedCommand = new AsyncRelayCommand(OpenElevatedAsync, CanOpenElevated);
+        OpenElevatedCommand.PropertyChanged += (_, args) =>
+        {
+            if (args.PropertyName != nameof(IAsyncRelayCommand.IsRunning)) return;
+            Burn.NotifyRecorderAvailabilityChanged();
+            CalibrationBurn.NotifyRecorderAvailabilityChanged();
+            Calibration.ReadDiscSectorsCommand.NotifyCanExecuteChanged();
+        };
+        Design.ImportImagesCommand.CanExecuteChanged += (_, _) => OpenElevatedCommand.NotifyCanExecuteChanged();
+        Burn.PropertyChanged += ElevationAvailabilityChanged;
+        CalibrationBurn.PropertyChanged += ElevationAvailabilityChanged;
         Export = new ExportViewModel(this, State, Design);
         Design.CompositeRendered += Design_CompositeRendered;
         Design.DesignEdited += () => MarkProjectDirty();
@@ -212,9 +224,8 @@ public partial class ShellViewModel : ObservableObject
     public string? ProjectFilePath { get; private set; }
 
     /// <summary>Title-bar text: the project name plus the unsaved dot.</summary>
-    public string ProjectTitleDisplay => !IsProjectOpen
-        ? string.Empty
-        : CurrentProject!.Name + (IsDirty ? " •" : string.Empty);
+    public string ProjectTitleDisplay => (IsElevatedRestart ? L.T("DriveAccess.AdminTitle") + (IsProjectOpen ? " · " : "") : "")
+        + (IsProjectOpen ? CurrentProject!.Name + (IsDirty ? " •" : string.Empty) : "");
 
     // The job dock's buttons rely on their commands' own CanExecute rather than a second
     // IsEnabled binding, so the enablement has to reach the commands.
@@ -424,6 +435,7 @@ public partial class ShellViewModel : ObservableObject
     /// they describe work that already happened.</summary>
     internal void Relocalize()
     {
+        if (IsElevatedRestart) OnPropertyChanged(nameof(ProjectTitleDisplay));
         if (!IsJobRunning && !HasLogContent)
         {
             JobTitle = L.T("就绪");
@@ -581,7 +593,9 @@ public partial class ShellViewModel : ObservableObject
 
     /// <summary>Every path that replaces the open project (file picker, recent-project cards)
     /// funnels through here, so the unsaved-changes check has exactly one home.</summary>
-    internal async Task OpenProjectFromAsync(string path)
+    internal Task OpenProjectFromAsync(string path) => WithProjectFileAsync(() => OpenProjectCoreAsync(path));
+
+    private async Task OpenProjectCoreAsync(string path)
     {
         ProjectDocument document;
         try
@@ -631,20 +645,22 @@ public partial class ShellViewModel : ObservableObject
     }
 
     private void OpenDocument(
-        string path,
+        string? path,
         ProjectDocument document,
-        IReadOnlyDictionary<string, (ImageSource? Image, ImageSource? Thumbnail)>? preloadedLayers = null)
+        IReadOnlyDictionary<string, (ImageSource? Image, ImageSource? Thumbnail)>? preloadedLayers = null,
+        ProjectDraft? draft = null)
     {
         _isApplyingProject = true;
         try
         {
             CurrentProject = document;
-            ProjectFilePath = Path.GetFullPath(path);
+            ProjectFilePath = path is null ? null : Path.GetFullPath(path);
             IsProjectOpen = true;
             IsDirty = false;
             Design.SetDiscFamily(document.Family);
             LivePreview.SetDiscType(document.Family, clearResult: true);
             ProjectSession.ApplyToState(document, State);
+            draft?.ApplyTo(State);
             Design.LoadLayers(document.Layers, preloadedLayers);
         }
         finally
@@ -652,10 +668,12 @@ public partial class ShellViewModel : ObservableObject
             _isApplyingProject = false;
         }
 
+        // A restart resumes the current session. Do not rewrite its file or recent entry.
+        if (draft is not null) return;
         _recentProjects.Record(new RecentProjectEntry(
             document.Name,
             document.DiscFamily,
-            ProjectFilePath,
+            ProjectFilePath!,
             document.ThumbnailPngBase64,
             DateTimeOffset.Now));
         Home.RefreshRecentProjects();
@@ -738,9 +756,15 @@ public partial class ShellViewModel : ObservableObject
             return;
         }
 
+        if (ProjectFilePath is null)
+        {
+            await SaveProjectAsAsync();
+            return;
+        }
+
         try
         {
-            await SaveToAsync(ProjectFilePath!);
+            await SaveToAsync(ProjectFilePath);
         }
         catch (Exception exception)
         {
@@ -758,7 +782,8 @@ public partial class ShellViewModel : ObservableObject
         string? picked = Dialogs?.PickSave(
             L.T(ProjectJsonStore.FileFilter),
             ProjectJsonStore.FileExtension,
-            Path.GetFileName(ProjectFilePath!));
+            ProjectFilePath is null ? CurrentProject.Name + ProjectJsonStore.FileExtension
+                : Path.GetFileName(ProjectFilePath));
         if (picked is null)
         {
             return;
@@ -774,7 +799,9 @@ public partial class ShellViewModel : ObservableObject
         }
     }
 
-    private async Task SaveToAsync(string path)
+    private Task SaveToAsync(string path) => WithProjectFileAsync(() => SaveProjectCoreAsync(path));
+
+    private async Task SaveProjectCoreAsync(string path)
     {
         ProjectDocument current = CurrentProject!;
         ProjectDocument document = current with

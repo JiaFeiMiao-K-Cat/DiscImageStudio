@@ -256,49 +256,16 @@ public sealed class WindowsImapiBurner : IOpticalDiscBurner
 
     private static IReadOnlyList<OpticalBurnDevice> EnumerateDevices(
         CancellationToken cancellationToken)
-    {
-        cancellationToken.ThrowIfCancellationRequested();
-        dynamic master = ImapiCom.CreateComObject("IMAPI2.MsftDiscMaster2");
-        try
+        => ImapiCom.EnumerateRecorders(cancellationToken, (id, index, recorder) =>
         {
-            if (!(bool)master.IsSupportedEnvironment)
-            {
-                return [];
-            }
-
-            int count = (int)master.Count;
-            List<OpticalBurnDevice> devices = new(count);
-            for (int index = 0; index < count; index++)
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-                string id = (string)master.Item(index);
-                dynamic recorder = ImapiCom.CreateRecorder(id);
-                try
-                {
-                    string vendor = Convert.ToString(recorder.VendorId)?.Trim() ?? string.Empty;
-                    string product = Convert.ToString(recorder.ProductId)?.Trim() ?? string.Empty;
-                    IReadOnlyList<string> volumes = ImapiCom.ReadStrings(recorder.VolumePathNames);
-                    string drive = volumes.Count == 0 ? string.Empty : $" ({string.Join(", ", volumes)})";
-                    string model = string.Join(" ", new[] { vendor, product }
-                        .Where(value => !string.IsNullOrWhiteSpace(value)));
-                    devices.Add(new OpticalBurnDevice(
-                        id,
-                        (model.Length == 0 ? $"光驱 {index + 1}" : model) + drive,
-                        volumes));
-                }
-                finally
-                {
-                    ImapiCom.ReleaseComObject(recorder);
-                }
-            }
-
-            return devices;
-        }
-        finally
-        {
-            ImapiCom.ReleaseComObject(master);
-        }
-    }
+            string vendor = Convert.ToString(recorder.VendorId)?.Trim() ?? string.Empty;
+            string product = Convert.ToString(recorder.ProductId)?.Trim() ?? string.Empty;
+            IReadOnlyList<string> volumes = ImapiCom.ReadStrings(recorder.VolumePathNames);
+            string drive = volumes.Count == 0 ? string.Empty : $" ({string.Join(", ", volumes)})";
+            string model = string.Join(" ", new[] { vendor, product }
+                .Where(value => !string.IsNullOrWhiteSpace(value)));
+            return new OpticalBurnDevice(id, (model.Length == 0 ? $"光驱 {index + 1}" : model) + drive, volumes);
+        });
 
     private static IReadOnlyList<OpticalWriteSpeed> EnumerateWriteSpeeds(
         string deviceId,

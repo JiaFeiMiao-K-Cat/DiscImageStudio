@@ -10,6 +10,20 @@ using System.Runtime.InteropServices.ComTypes;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
+if (args is ["--test-restart-receiver", var pipeId])
+{
+    DriveElevationTests.Receive(Guid.ParseExact(pipeId, "N"));
+    return;
+}
+
+if (args is ["--test-drive-elevation"])
+{
+    RecorderAccessTests.Run();
+    DriveElevationUiTests.Run();
+    DriveElevationTests.Run();
+    return;
+}
+
 if (args is ["--test-mini-discs"])
 {
     TestDiscPresets();
@@ -351,6 +365,9 @@ BurnProgressDisplayTests.Run();
 OpticalBurnOperationGateTests.Run();
 MediaSectorCountTests.Run();
 OpticalDriveProbeTests.Run();
+RecorderAccessTests.Run();
+DriveElevationUiTests.Run();
+DriveElevationTests.Run();
 BluRaySequentialBurnTests.Run();
 BluRayRewritableMmcTests.Run();
 BluRayRewritableBurnTests.Run();

@@ -315,6 +315,14 @@ internal static class CalibrationPhotoViewModelTests
         Require(model.IsRadialArcStep && !model.IsRingStep && !model.IsClockStep && !model.IsFineStep,
             "reopening a rectified arc photograph offers the arc length workflow");
 
+        model.SelectedArcDirection = CalibrationArcBendDirection.Clockwise;
+        var restart = model.CaptureElevationState();
+        model.SelectedArcDirection = CalibrationArcBendDirection.Unknown;
+        Await(model, "RestoreElevationStateAsync", restart);
+        Require(model.SelectedArcDirection == CalibrationArcBendDirection.Clockwise && model.ArcLengthPoints.Count == 0,
+            "restart keeps the bend direction chosen before the first point");
+        model.SelectedArcDirection = CalibrationArcBendDirection.Unknown;
+
         CalibrationPoint At(CalibrationRadialArc arc, double angle) =>
             new(arc.RadiusMm * Math.Cos(angle), arc.RadiusMm * Math.Sin(angle));
         var inner = target.RadialArcDashes[0];

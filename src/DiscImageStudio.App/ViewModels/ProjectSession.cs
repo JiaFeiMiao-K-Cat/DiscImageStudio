@@ -144,13 +144,15 @@ internal static class ProjectSession
         }
     }
 
-    public static ProjectOutputs CaptureOutputs(ProjectDocument current, DiscParametersState state)
+    public static ProjectOutputs CaptureOutputs(ProjectDocument current, DiscParametersState state, bool forRestart = false)
     {
+        // The draft carries its own raw path, including a temporarily empty editor.
+        string OutputPath(string raw, string field) => forRestart ? current.Outputs.OutputPath : RequireOutput(raw, field);
         switch (current.Family)
         {
             case OpticalDiscFamily.Dvd:
                 return new ProjectOutputs(
-                    RequireOutput(state.DvdOutputPath, L.T("DVD ISO 输出位置")),
+                    OutputPath(state.DvdOutputPath, L.T("DVD ISO 输出位置")),
                     WriteCue: false,
                     state.DvdDataDirectory,
                     state.DvdVolumeLabel,
@@ -163,7 +165,7 @@ internal static class ProjectSession
                     DvdUseRgbk: state.DvdUseRgbk);
             case OpticalDiscFamily.BluRay:
                 return new ProjectOutputs(
-                    RequireOutput(state.BdOutputPath, L.T("蓝光 ISO 输出位置")),
+                    OutputPath(state.BdOutputPath, L.T("蓝光 ISO 输出位置")),
                     WriteCue: false,
                     state.BdDataDirectory,
                     state.BdVolumeLabel,
@@ -172,7 +174,7 @@ internal static class ProjectSession
                     OuterRingBleed: state.BdOuterRingBleed);
             default:
                 return new ProjectOutputs(
-                    RequireOutput(state.CdOutputPath, state.HasCdFiles ? L.T("CD ISO 输出位置") : L.T("CD 音轨输出位置")),
+                    OutputPath(state.CdOutputPath, state.HasCdFiles ? L.T("CD ISO 输出位置") : L.T("CD 音轨输出位置")),
                     state.CdWriteCue,
                     state.CdDataDirectory,
                     state.CdVolumeLabel,

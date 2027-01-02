@@ -73,6 +73,11 @@ public partial class OpticalDriveViewModel : ObservableObject
     private bool _hasDrive;
 
     [ObservableProperty]
+    private bool _showDriveElevation;
+
+    public IAsyncRelayCommand OpenElevatedCommand => _shell.OpenElevatedCommand;
+
+    [ObservableProperty]
     private bool _hasMedia;
 
     [ObservableProperty]
@@ -216,6 +221,8 @@ public partial class OpticalDriveViewModel : ObservableObject
             }
             catch (Exception exception)
             {
+                ShowDriveElevation = !_isClosing && _shell.IsProjectMode && _shell.CanRequestElevation
+                    && OpticalDriveAccess.IsDenied(exception);
                 if (!_probeFailureReported)
                 {
                     _probeFailureReported = true;
@@ -261,6 +268,7 @@ public partial class OpticalDriveViewModel : ObservableObject
 
     private void Apply(OpticalDriveProbeResult result)
     {
+        ShowDriveElevation = false;
         _probeFailureReported = false;
         _drive = result.Drive;
         _media = result.Media;
@@ -514,7 +522,7 @@ public partial class OpticalDriveViewModel : ObservableObject
     }
 
     private bool IsBurnActive()
-        => _shell.Burn.IsBurnRunning || _shell.CalibrationBurn.IsBurnRunning || _shell.IsBusy;
+        => _shell.Burn.IsBurnRunning || _shell.CalibrationBurn.IsBurnRunning || _shell.IsRecorderBusy;
 
     private void OnBusyChanged()
     {
@@ -576,6 +584,7 @@ public partial class OpticalDriveViewModel : ObservableObject
         if (!_shell.IsProjectMode)
         {
             IsDetailsOpen = false;
+            ShowDriveElevation = false;
             return;
         }
 

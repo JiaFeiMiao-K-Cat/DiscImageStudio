@@ -11,7 +11,7 @@ namespace DiscImageStudio.ViewModels;
 /// content ring's diameter at import time).</summary>
 public partial class DesignLayerViewModel : ObservableObject
 {
-    public string Id { get; } = Guid.NewGuid().ToString("N");
+    public string Id { get; internal init; } = Guid.NewGuid().ToString("N");
 
     [ObservableProperty] private string _name = string.Empty;
     [ObservableProperty] private string _imagePath = string.Empty;

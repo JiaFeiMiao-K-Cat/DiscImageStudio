@@ -14,18 +14,22 @@ public partial class CalibrationViewModel
     private IReadOnlyList<OpticalBurnDevice> _capacityRecorders = [];
     [ObservableProperty] private OpticalBurnDevice? _selectedCapacityRecorder;
     [ObservableProperty] private string _capacityStatus = string.Empty;
+    [ObservableProperty] private bool _showDriveElevation;
     public bool HasRecorderChoice => CapacityRecorders.Count > 1;
     public IAsyncRelayCommand ReadDiscSectorsCommand { get; private set; } = null!;
+    public IAsyncRelayCommand OpenElevatedCommand => _shell.OpenElevatedCommand;
 
     partial void OnSelectedCapacityRecorderChanged(OpticalBurnDevice? value) => CapacityStatus = string.Empty;
+    partial void OnCapacityStatusChanged(string value) => ShowDriveElevation = false;
 
     private void InitializeCapacityCommands() =>
-        ReadDiscSectorsCommand = new AsyncRelayCommand(ReadDiscSectorsAsync, () => !IsBusy);
+        ReadDiscSectorsCommand = new AsyncRelayCommand(ReadDiscSectorsAsync, () => !_shell.IsRecorderBusy);
 
     private void RefreshCapacityCommands() => ReadDiscSectorsCommand?.NotifyCanExecuteChanged();
 
     private async Task ReadDiscSectorsAsync()
     {
+        if (_shell.IsRecorderBusy) return;
         string family = SelectedDiscType;
         var kind = family switch
         {
@@ -118,6 +122,12 @@ public partial class CalibrationViewModel
             {
                 CapacityStatus = string.Empty;
                 throw;
+            }
+            catch (Exception ex) when (OpticalDriveAccess.IsDenied(ex))
+            {
+                CapacityStatus = L.T("DriveAccess.Denied");
+                ShowDriveElevation = _shell.CanRequestElevation;
+                throw new InvalidOperationException(CapacityStatus, ex);
             }
             catch (Exception ex)
             {

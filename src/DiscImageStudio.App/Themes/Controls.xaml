@@ -363,6 +363,23 @@
         <Setter Property="MinWidth" Value="0" />
     </Style>
 
+    <Style x:Key="DriveElevationButton" TargetType="Button" BasedOn="{StaticResource CompactButton}">
+        <Setter Property="Height" Value="Auto" />
+        <Setter Property="MinHeight" Value="{StaticResource CompactHeight}" />
+        <Setter Property="Padding" Value="10,6" />
+        <Setter Property="ContentTemplate">
+            <Setter.Value>
+                <DataTemplate>
+                    <DockPanel>
+                        <iconPacks:PackIconLucide Kind="ShieldUser" Width="14" Height="14"
+                                                  VerticalAlignment="Center" Margin="0,0,7,0" />
+                        <TextBlock Text="{Binding}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    </DockPanel>
+                </DataTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <Style TargetType="controls:ColorArtworkGuideButton" BasedOn="{StaticResource CompactButton}">
         <Setter Property="HorizontalAlignment" Value="Left" />
         <Setter Property="Margin" Value="0,8,0,0" />

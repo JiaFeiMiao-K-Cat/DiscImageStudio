@@ -230,6 +230,11 @@ public partial class CalibrationViewModel : ObservableObject
     /// selection and the fitted result intact.</summary>
     internal void Relocalize()
     {
+        if (ShowDriveElevation)
+        {
+            CapacityStatus = L.T("DriveAccess.Denied");
+            ShowDriveElevation = true;
+        }
         foreach (CoarseSearchRange range in CoarseSearchRangeChoices)
         {
             range.RefreshLabel();
@@ -580,13 +585,17 @@ public partial class CalibrationViewModel : ObservableObject
         if (!_installing) InvalidateFit();
     }
     private CalibrationSession Session() => new(_target ?? throw new InvalidOperationException(L.T("请先创建图案。")),
-        [], FitOptions(useRingSeed: false), _cdInterleave, PhotoSession(), CaptureConfirmedFit());
+        [], FitOptions(useRingSeed: false), _cdInterleave, PhotoSession(), ContourConfirmed ? CapturePreviewFit() : null);
 
-    private CalibrationConfirmedFit? CaptureConfirmedFit()
+    private CalibrationConfirmedFit? CapturePreviewFit(bool includeRendering = false)
     {
         // Session() also runs while an export owns the busy state. Confirmation belongs
         // to the measured inputs and current candidate, not to the operation status.
-        if (!ContourConfirmed || !_previewReady || _photoTransform is null || _photoPng is null
+        // An in-flight selection can be redrawn after a restart, but it must
+        // never count as a confirmed fit in a saved calibration record.
+        if (!_previewReady && !(includeRendering && _previewCancellation is { IsCancellationRequested: false }))
+            return null;
+        if (_photoTransform is null || _photoPng is null
             || _target is null || _fit is null || SelectedCoarseCandidate is not { } selected
             || !CoarseCandidates.Contains(selected)) return null;
         int index = _fit.Candidates.ToList().FindIndex(candidate => candidate.Parameters == selected.Parameters
@@ -601,7 +610,10 @@ public partial class CalibrationViewModel : ObservableObject
             : L.F($"候选 {index + 1} · 偏差 {candidate.RmsErrorMm:0.###} mm"), candidate.Parameters,
             candidate.RotationRadians, candidate.RmsErrorMm, candidate.MaxErrorMm, candidate.OutlierCount)).ToArray();
 
-    private async Task RestoreConfirmedFitAsync(CalibrationConfirmedFit saved, CancellationToken token)
+    private Task RestoreConfirmedFitAsync(CalibrationConfirmedFit saved, CancellationToken token)
+        => RestorePreviewFitAsync(saved, token, confirmed: true);
+
+    private async Task RestorePreviewFitAsync(CalibrationConfirmedFit saved, CancellationToken token, bool confirmed)
     {
         token.ThrowIfCancellationRequested();
         CalibrationTarget? target = _target;
@@ -618,7 +630,7 @@ public partial class CalibrationViewModel : ObservableObject
         token.ThrowIfCancellationRequested();
         // Another candidate can finish rendering before this cancelled preview resumes.
         // Approval belongs only to the saved result and its unchanged measurement inputs.
-        if (_previewReady && ReferenceEquals(_target, target) && _inputRevision == revision
+        if (confirmed && _previewReady && ReferenceEquals(_target, target) && _inputRevision == revision
             && ReferenceEquals(_fit, result) && ReferenceEquals(SelectedCoarseCandidate, candidate))
         {
             ContourConfirmed = true;

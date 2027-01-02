@@ -1,5 +1,6 @@
 using System.IO;
 using System.Runtime.InteropServices;
+using DiscImageStudio.Services;
 
 namespace DiscImageStudio;
 
@@ -11,6 +12,12 @@ internal static class Program
         if (arguments.Length == 0)
         {
             return AppHost.Run();
+        }
+
+        if (arguments is [DriveElevation.Argument, var token])
+        {
+            return Guid.TryParseExact(token, "N", out Guid id) && DriveElevation.IsDesktopExecutable && DriveElevation.IsAdministrator
+                ? AppHost.Run(id) : 1;
         }
 
         AttachToParentConsole();

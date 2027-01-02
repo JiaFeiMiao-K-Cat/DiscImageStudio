@@ -39,50 +39,12 @@ public sealed class ImapiOpticalDriveProbe : IOpticalDriveProbe
     }
 
     private static IReadOnlyList<OpticalDriveInfo> EnumerateDrives(CancellationToken cancellationToken)
-    {
-        cancellationToken.ThrowIfCancellationRequested();
-        dynamic master = ImapiCom.CreateComObject("IMAPI2.MsftDiscMaster2");
-        try
-        {
-            if (!(bool)master.IsSupportedEnvironment)
-            {
-                return [];
-            }
-
-            int count = (int)master.Count;
-            List<OpticalDriveInfo> drives = new(count);
-            for (int index = 0; index < count; index++)
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-                string id = (string)master.Item(index);
-                dynamic? recorder = null;
-                try
-                {
-                    recorder = ImapiCom.CreateRecorder(id);
-                    drives.Add(new OpticalDriveInfo(
-                        id,
-                        ReadText(recorder.VendorId),
-                        ReadText(recorder.ProductId),
-                        ReadText(recorder.ProductRevision),
-                        ImapiCom.ReadStrings(recorder.VolumePathNames)));
-                }
-                catch (COMException)
-                {
-                    // The device disappeared between enumeration and property access.
-                }
-                finally
-                {
-                    if (recorder is not null) ImapiCom.ReleaseComObject((object)recorder);
-                }
-            }
-
-            return drives;
-        }
-        finally
-        {
-            ImapiCom.ReleaseComObject((object)master);
-        }
-    }
+        => ImapiCom.EnumerateRecorders(cancellationToken, (id, _, recorder) => new OpticalDriveInfo(
+            id,
+            ReadText(recorder.VendorId),
+            ReadText(recorder.ProductId),
+            ReadText(recorder.ProductRevision),
+            ImapiCom.ReadStrings(recorder.VolumePathNames)), ignoreUnavailable: true);
 
     private static OpticalDriveMediaInfo? ReadMedia(string deviceId, CancellationToken cancellationToken)
     {
