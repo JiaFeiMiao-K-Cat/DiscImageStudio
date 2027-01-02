@@ -1,0 +1,776 @@
+{
+  "AutoCalibration.SpeedResetFailed": {
+    "zh-CN": "无法解除光驱读速限制。",
+    "zh-TW": "無法解除光碟機讀速限制。",
+    "en": "Could not reset the drive read speed.",
+    "ja": "読取速度をリセットできません。",
+    "tr": "Okuma hızı sıfırlanamadı.",
+    "es": "No se pudo restablecer la velocidad de lectura.",
+    "cs": "Rychlost čtení nelze obnovit."
+  },
+  "AutoCalibration.UnlockFailed": {
+    "zh-CN": "无法解锁光驱托盘，请检查设备。",
+    "zh-TW": "無法解鎖光碟機托盤，請檢查裝置。",
+    "en": "Could not unlock the tray. Check the drive.",
+    "ja": "トレイのロックを解除できません。ドライブを確認してください。",
+    "tr": "Tepsi kilidi açılamadı. Sürücüyü kontrol edin.",
+    "es": "No se pudo desbloquear la bandeja. Compruebe la unidad.",
+    "cs": "Nelze odemknout zásuvku. Zkontrolujte mechaniku."
+  },
+  "AutoCalibration.Title": {
+    "zh-CN": "自动标定（实验性）",
+    "zh-TW": "自動標定（實驗性）",
+    "en": "Automatic calibration (experimental)",
+    "ja": "自動キャリブレーション（試験版）",
+    "tr": "Otomatik kalibrasyon (deneysel)",
+    "es": "Calibración automática (experimental)",
+    "cs": "Automatická kalibrace (experimentální)"
+  },
+  "AutoCalibration.Hint": {
+    "zh-CN": "使用光驱自动刻录标定盘、验证数据并测定盘片几何，无需拍照。支持单层 DVD 和 CD-R。",
+    "zh-TW": "使用光碟機自動燒錄標定片、驗證資料並測量光碟幾何，無需拍照。支援單層 DVD 和 CD-R。",
+    "en": "Use a recorder to burn and verify a calibration disc, then measure its geometry without taking photos. Supports single-layer DVDs and CD-R.",
+    "ja": "校正用ディスクを書き込んで検証し、撮影せずに形状を測定します。1層DVDとCD-Rに対応します。",
+    "tr": "Kalibrasyon diskini yazıp doğrulayın ve fotoğraf çekmeden geometrisini ölçün. Tek katmanlı DVD ve CD-R desteklenir.",
+    "es": "Grabe y verifique un disco de calibración para medir su geometría sin fotos. Admite DVD de una capa y CD-R.",
+    "cs": "Ve vypalovačce vypalte a ověřte kalibrační disk a změřte jeho geometrii bez fotografování. Podporovány jsou jednovrstvé DVD a CD-R."
+  },
+  "AutoCalibration.Start": {
+    "zh-CN": "开始自动标定",
+    "zh-TW": "開始自動標定",
+    "en": "Start calibration",
+    "ja": "校正を開始",
+    "tr": "Kalibrasyonu başlat",
+    "es": "Iniciar calibración",
+    "cs": "Spustit kalibraci"
+  },
+  "AutoCalibration.Media": {
+    "zh-CN": "{0} · {1}",
+    "zh-TW": "{0} · {1}",
+    "en": "{0} · {1}",
+    "ja": "{0} · {1}",
+    "tr": "{0} · {1}",
+    "es": "{0} · {1}",
+    "cs": "{0} – {1}"
+  },
+  "AutoCalibration.Media.Ready": {
+    "zh-CN": "已识别标定盘，可以直接测量",
+    "zh-TW": "已辨識標定片，可以直接測量",
+    "en": "Calibration disc ready to measure",
+    "ja": "校正用ディスクを測定できます",
+    "tr": "Kalibrasyon diski ölçüme hazır",
+    "es": "Disco de calibración listo para medir",
+    "cs": "Kalibrační disk je připraven k měření"
+  },
+  "AutoCalibration.Media.Blank": {
+    "zh-CN": "空白盘片，将刻录标定数据",
+    "zh-TW": "空白光碟，將燒錄標定資料",
+    "en": "Blank disc ready to burn",
+    "ja": "空のディスクに書き込めます",
+    "tr": "Boş disk yazmaya hazır",
+    "es": "Disco vacío listo para grabar",
+    "cs": "Prázdný disk je připraven k vypálení"
+  },
+  "AutoCalibration.Media.Erase": {
+    "zh-CN": "盘片已有数据，需要擦除后刻录",
+    "zh-TW": "光碟已有資料，需要清除後燒錄",
+    "en": "Rewritable disc with existing data",
+    "ja": "データのある書き換え可能なディスク",
+    "tr": "Veri içeren yeniden yazılabilir disk",
+    "es": "Disco regrabable con datos",
+    "cs": "Přepisovatelný disk s daty"
+  },
+  "AutoCalibration.Media.Empty": {
+    "zh-CN": "请插入空白盘片或已刻录的标定盘，然后刷新。",
+    "zh-TW": "請插入空白光碟或已燒錄的標定片，然後重新整理。",
+    "en": "Insert a blank disc or an existing calibration disc, then refresh.",
+    "ja": "空のディスクまたは校正用ディスクを挿入し、更新してください。",
+    "tr": "Boş bir disk veya kalibrasyon diski takıp yenileyin.",
+    "es": "Inserte un disco vacío o de calibración y actualice la lista.",
+    "cs": "Vložte prázdný nebo kalibrační disk a obnovte seznam."
+  },
+  "AutoCalibration.Media.Unsupported": {
+    "zh-CN": "自动标定暂不支持此盘型",
+    "zh-TW": "自動標定暫不支援此光碟類型",
+    "en": "Media type unsupported for automatic calibration",
+    "ja": "自動校正に対応していないメディアです",
+    "tr": "Bu ortam otomatik kalibrasyonu desteklemiyor",
+    "es": "Medio incompatible con la calibración automática",
+    "cs": "Médium nepodporuje automatickou kalibraci"
+  },
+  "AutoCalibration.Media.Written": {
+    "zh-CN": "这是已刻录的数据盘，请更换盘片",
+    "zh-TW": "這是已燒錄的資料光碟，請更換光碟",
+    "en": "Recorded data disc. Insert a different disc.",
+    "ja": "記録済みです。別のディスクを挿入してください。",
+    "tr": "Diskte veri var. Başka bir disk takın.",
+    "es": "El disco contiene datos. Inserte otro disco.",
+    "cs": "Disk obsahuje data. Vložte jiný disk."
+  },
+  "AutoCalibration.Media.Unreadable": {
+    "zh-CN": "暂时无法读取盘片。请检查盘面后刷新。",
+    "zh-TW": "暫時無法讀取光碟。請檢查光碟表面後重新整理。",
+    "en": "The disc could not be read. Check its surface and refresh.",
+    "ja": "ディスクを読み取れません。表面を確認して更新してください。",
+    "tr": "Disk okunamadı. Yüzeyini kontrol edip yenileyin.",
+    "es": "No se pudo leer el disco. Revise la superficie y actualice la lista.",
+    "cs": "Disk nelze přečíst. Zkontrolujte povrch a obnovte seznam."
+  },
+  "AutoCalibration.ConfirmBurn": {
+    "zh-CN": "我同意使用这张空白盘片刻录标定数据。",
+    "zh-TW": "我同意使用這張空白光碟燒錄標定資料。",
+    "en": "I agree to use this blank disc for calibration.",
+    "ja": "この空のディスクを校正に使用することに同意します。",
+    "tr": "Bu boş diskin kalibrasyonda kullanılmasını kabul ediyorum.",
+    "es": "Acepto usar este disco vacío para la calibración.",
+    "cs": "Souhlasím s použitím tohoto prázdného disku ke kalibraci."
+  },
+  "AutoCalibration.ConfirmErase": {
+    "zh-CN": "我确认擦除这张盘片上的全部数据并刻录标定数据。",
+    "zh-TW": "我確認清除這張光碟上的所有資料並燒錄標定資料。",
+    "en": "Erase all data on this disc and burn calibration data.",
+    "ja": "このディスクの全データを消去して校正データを書き込みます。",
+    "tr": "Diskteki tüm verileri sil ve kalibrasyon verilerini yaz.",
+    "es": "Borrar todos los datos del disco y grabar los de calibración.",
+    "cs": "Smazat všechna data na disku a vypálit kalibrační data."
+  },
+  "AutoCalibration.NoDrives": {
+    "zh-CN": "未检测到可访问的刻录机。请连接刻录机后刷新，或以管理员身份重新启动应用。",
+    "zh-TW": "未偵測到可存取的燒錄機。請連接燒錄機後重新整理，或以系統管理員身分重新啟動應用程式。",
+    "en": "No accessible recorder found. Connect a recorder and refresh, or restart the app as administrator.",
+    "ja": "利用可能なドライブがありません。接続して更新するか、管理者としてアプリを再起動してください。",
+    "tr": "Yazıcıya erişilemiyor. Disk yazıcıyı bağlayıp yenileyin veya uygulamayı yönetici olarak yeniden başlatın.",
+    "es": "No hay grabadoras disponibles. Conecte una y actualice la lista o reinicie la aplicación como administrador.",
+    "cs": "Žádná vypalovačka není dostupná. Připojte ji a obnovte seznam nebo spusťte aplikaci znovu jako správce."
+  },
+  "AutoCalibration.Stage.Probe": {
+    "zh-CN": "正在检测光驱和盘片…",
+    "zh-TW": "正在偵測光碟機和光碟…",
+    "en": "Detecting recorders and media…",
+    "ja": "ドライブとメディアを検出中…",
+    "tr": "Disk yazıcılar ve ortamlar algılanıyor…",
+    "es": "Detectando grabadoras y medios…",
+    "cs": "Vyhledávají se vypalovačky a média…"
+  },
+  "AutoCalibration.Stage.Start": {
+    "zh-CN": "正在检查所选盘片…",
+    "zh-TW": "正在檢查所選光碟…",
+    "en": "Checking the selected disc…",
+    "ja": "選択したディスクを確認中…",
+    "tr": "Seçilen disk kontrol ediliyor…",
+    "es": "Comprobando el disco seleccionado…",
+    "cs": "Kontroluje se vybraný disk…"
+  },
+  "AutoCalibration.Stage.Image": {
+    "zh-CN": "正在生成标定镜像…",
+    "zh-TW": "正在產生標定映像…",
+    "en": "Generating the calibration image…",
+    "ja": "校正用イメージを生成中…",
+    "tr": "Kalibrasyon kalıbı oluşturuluyor…",
+    "es": "Generando imagen de calibración…",
+    "cs": "Vytváří se kalibrační obraz…"
+  },
+  "AutoCalibration.Stage.Erase": {
+    "zh-CN": "正在擦除盘片…",
+    "zh-TW": "正在清除光碟…",
+    "en": "Erasing the disc…",
+    "ja": "ディスクを消去中…",
+    "tr": "Disk siliniyor…",
+    "es": "Borrando el disco…",
+    "cs": "Maže se disk…"
+  },
+  "AutoCalibration.Stage.Burn": {
+    "zh-CN": "正在刻录标定数据…",
+    "zh-TW": "正在燒錄標定資料…",
+    "en": "Burning calibration data…",
+    "ja": "校正データを書き込み中…",
+    "tr": "Kalibrasyon verileri yazılıyor…",
+    "es": "Grabando datos de calibración…",
+    "cs": "Vypalují se kalibrační data…"
+  },
+  "AutoCalibration.Stage.Wait": {
+    "zh-CN": "正在等待读取刻好的盘片…",
+    "zh-TW": "正在等候讀取燒錄好的光碟…",
+    "en": "Waiting for the recorder to read the burned disc…",
+    "ja": "書き込み後の読み取りを待機中…",
+    "tr": "Yazılan diskin okunması bekleniyor…",
+    "es": "Esperando a que se lea el disco grabado…",
+    "cs": "Čeká se, až vypalovačka načte vypálený disk…"
+  },
+  "AutoCalibration.Stage.Reinsert": {
+    "zh-CN": "正在等待读取标定盘。如果托盘已弹出，请将原盘放回同一光驱。",
+    "zh-TW": "正在等候讀取標定片。如果托盤已退出，請將原光碟放回同一光碟機。",
+    "en": "Waiting for the calibration disc. If it was ejected, reinsert it in the same recorder.",
+    "ja": "校正用ディスクを待機中です。排出された場合は同じドライブに戻してください。",
+    "tr": "Kalibrasyon diski bekleniyor. Çıkarıldıysa aynı sürücüye tekrar takın.",
+    "es": "Esperando el disco de calibración. Si se expulsó, vuelva a insertarlo en la misma unidad.",
+    "cs": "Čeká se na kalibrační disk. Pokud se vysunul, vložte jej zpět do stejné vypalovačky."
+  },
+  "AutoCalibration.Stage.Verify": {
+    "zh-CN": "正在抽查标定盘上的扇区…",
+    "zh-TW": "正在抽查標定片上的磁區…",
+    "en": "Verifying sectors on the calibration disc…",
+    "ja": "校正用ディスクのセクターを検証中…",
+    "tr": "Kalibrasyon diskinin sektörleri doğrulanıyor…",
+    "es": "Verificando sectores del disco de calibración…",
+    "cs": "Ověřují se sektory kalibračního disku…"
+  },
+  "AutoCalibration.Stage.Measure": {
+    "zh-CN": "正在稳定光驱转速并采集读取时序…",
+    "zh-TW": "正在穩定光碟機轉速並收集讀取時序…",
+    "en": "Stabilizing the spindle and measuring read timing…",
+    "ja": "回転の安定を待ち、読み取り時間を測定中…",
+    "tr": "Dönüş hızı dengeleniyor ve okuma süresi ölçülüyor…",
+    "es": "Estabilizando el giro y midiendo los tiempos de lectura…",
+    "cs": "Stabilizují se otáčky a měří se doba čtení…"
+  },
+  "AutoCalibration.Stage.Fit": {
+    "zh-CN": "正在拟合轨距和半径…",
+    "zh-TW": "正在擬合軌距和半徑…",
+    "en": "Fitting track pitch and radii…",
+    "ja": "トラックピッチと半径を推定中…",
+    "tr": "İz aralığı ve yarıçaplar hesaplanıyor…",
+    "es": "Ajustando el paso de pista y los radios…",
+    "cs": "Počítá se rozteč stop a poloměry…"
+  },
+  "AutoCalibration.Completed": {
+    "zh-CN": "标定完成，可以保存为盘片预设。",
+    "zh-TW": "標定完成，可以儲存為光碟預設。",
+    "en": "Calibration complete. Save the geometry as a disc preset.",
+    "ja": "校正が完了しました。形状をプリセットに保存してください。",
+    "tr": "Kalibrasyon tamamlandı. Geometriyi disk önayarı olarak kaydedin.",
+    "es": "Calibración terminada. Guarde la geometría como preajuste de disco.",
+    "cs": "Kalibrace dokončena. Uložte geometrii jako předvolbu disku."
+  },
+  "AutoCalibration.Geometry": {
+    "zh-CN": "内半径 {0:F4} mm，外半径 {1:F4} mm，共 {2:N0} 扇区。拟合 RMS {3:F2}°。",
+    "zh-TW": "內半徑 {0:F4} mm，外半徑 {1:F4} mm，共 {2:N0} 磁區。擬合 RMS {3:F2}°。",
+    "en": "Inner radius {0:F4} mm, outer radius {1:F4} mm, {2:N0} sectors. Fit RMS {3:F2}°.",
+    "ja": "内半径 {0:F4} mm、外半径 {1:F4} mm、{2:N0} セクター。近似 RMS {3:F2}°。",
+    "tr": "İç yarıçap {0:F4} mm, dış yarıçap {1:F4} mm, {2:N0} sektör. Uyum RMS {3:F2}°.",
+    "es": "Radio interior {0:F4} mm, exterior {1:F4} mm, {2:N0} sectores. RMS del ajuste {3:F2}°.",
+    "cs": "Vnitřní poloměr {0:F4} mm, vnější {1:F4} mm, {2:N0} sektorů. RMS aproximace {3:F2}°."
+  },
+  "AutoCalibration.ExperimentalCd": {
+    "zh-CN": "这是 CD-R 的初始几何预设。用照片精细标定可修正计时无法分辨的沿轨偏移。",
+    "zh-TW": "這是 CD-R 的初始幾何預設。可用照片進行精細標定，以修正計時無法分辨的沿軌偏移。",
+    "en": "This is an initial CD-R geometry preset. Use fine photo calibration to refine the along-track offset.",
+    "ja": "CD-Rの初期プリセットです。写真による精密校正でトラック方向のずれを調整してください。",
+    "tr": "Bu bir başlangıç CD-R önayarıdır. İz boyunca kaymayı fotoğrafla hassas kalibrasyon yaparak düzeltin.",
+    "es": "Preajuste inicial de CD-R. Afine el desplazamiento a lo largo de la pista con la calibración fina por foto.",
+    "cs": "Výchozí předvolba CD-R. Posun podél stopy upřesněte jemnou kalibrací podle fotografie."
+  },
+  "AutoCalibration.Saved": {
+    "zh-CN": "已保存预设「{0}」。",
+    "zh-TW": "已儲存預設「{0}」。",
+    "en": "Saved preset “{0}”.",
+    "ja": "「{0}」を保存しました。",
+    "tr": "“{0}” önayarı kaydedildi.",
+    "es": "Se guardó el preajuste «{0}».",
+    "cs": "Předvolba „{0}“ byla uložena."
+  },
+  "AutoCalibration.Cancelling": {
+    "zh-CN": "正在取消。请等待光驱完成当前操作。",
+    "zh-TW": "正在取消。請等候光碟機完成目前的操作。",
+    "en": "Cancelling. Wait for the recorder to finish its current operation.",
+    "ja": "キャンセル中です。ドライブの処理が終わるまでお待ちください。",
+    "tr": "İptal ediliyor. Sürücünün işlemi bitirmesini bekleyin.",
+    "es": "Cancelando. Espere a que la grabadora termine la operación.",
+    "cs": "Ruší se. Počkejte na dokončení operace vypalovačky."
+  },
+  "AutoCalibration.Cancelled": {
+    "zh-CN": "已取消自动标定。",
+    "zh-TW": "已取消自動標定。",
+    "en": "Automatic calibration canceled.",
+    "ja": "自動校正をキャンセルしました。",
+    "tr": "Otomatik kalibrasyon iptal edildi.",
+    "es": "Calibración automática cancelada.",
+    "cs": "Automatická kalibrace byla zrušena."
+  },
+  "AutoCalibration.DriveNotFound": {
+    "zh-CN": "选定的光驱已不可用。请重新连接并刷新。",
+    "zh-TW": "選定的光碟機已無法使用。請重新連接後重新整理。",
+    "en": "The selected recorder is unavailable. Reconnect it and refresh.",
+    "ja": "選択したドライブを接続し直し、更新してください。",
+    "tr": "Seçilen yazıcı kullanılamıyor. Yeniden bağlayıp yenileyin.",
+    "es": "Grabadora no disponible. Vuelva a conectarla y actualice la lista.",
+    "cs": "Vybraná vypalovačka není dostupná. Připojte ji znovu a obnovte seznam."
+  },
+  "AutoCalibration.MediaChanged": {
+    "zh-CN": "盘片状态已更改。请刷新并重新确认。",
+    "zh-TW": "光碟狀態已變更。請重新整理並重新確認。",
+    "en": "The disc or its state changed. Refresh and confirm again.",
+    "ja": "ディスクまたは状態が変わりました。更新して再確認してください。",
+    "tr": "Disk veya durumu değişti. Yenileyip tekrar onaylayın.",
+    "es": "Cambió el disco o su estado. Actualice y confirme de nuevo.",
+    "cs": "Disk nebo jeho stav se změnil. Obnovte seznam a potvrďte znovu."
+  },
+  "AutoCalibration.WrongDisc": {
+    "zh-CN": "请插入与本次标定匹配的盘片。",
+    "zh-TW": "請插入與本次標定相符的光碟。",
+    "en": "Insert the disc for this calibration.",
+    "ja": "今回の校正用ディスクを挿入してください。",
+    "tr": "Bu kalibrasyona ait diski takın.",
+    "es": "Inserte el disco de esta calibración.",
+    "cs": "Vložte disk pro tuto kalibraci."
+  },
+  "AutoCalibration.DiscTimeout": {
+    "zh-CN": "等待标定盘超时。请确认原盘已放回光驱，然后刷新重试。",
+    "zh-TW": "等候標定片逾時。請確認原光碟已放回光碟機，然後重新整理再試一次。",
+    "en": "Timed out waiting for the calibration disc. Reinsert it and refresh to retry.",
+    "ja": "待機時間を超えました。校正用ディスクを入れ直して更新してください。",
+    "tr": "Süre doldu. Kalibrasyon diskini tekrar takıp yenileyin.",
+    "es": "Se agotó el tiempo. Vuelva a insertar el disco de calibración y actualice la lista.",
+    "cs": "Čas vypršel. Znovu vložte kalibrační disk a obnovte seznam."
+  },
+  "AutoCalibration.EraseTimeout": {
+    "zh-CN": "刻录机未报告盘片已擦除。请刷新并检查盘片状态。",
+    "zh-TW": "燒錄機未回報光碟已清除。請重新整理並檢查光碟狀態。",
+    "en": "The recorder did not report a blank disc after erasing. Refresh to check its state.",
+    "ja": "消去後も空と認識されません。更新して確認してください。",
+    "tr": "Silinen disk boş görünmüyor. Durumunu kontrol etmek için yenileyin.",
+    "es": "Tras el borrado, el disco no figura como vacío. Actualice para comprobarlo.",
+    "cs": "Vypalovačka po smazání nehlásí prázdný disk. Obnovte seznam a zkontrolujte stav."
+  },
+  "AutoCalibration.EraseUnsupported": {
+    "zh-CN": "这台刻录机无法擦除当前盘片。请换用空白盘片。",
+    "zh-TW": "這台燒錄機無法清除目前的光碟。請換用空白光碟。",
+    "en": "This recorder cannot erase the current disc. Insert a blank one.",
+    "ja": "このドライブでは消去できません。空のディスクを挿入してください。",
+    "tr": "Bu sürücü diski silemiyor. Boş disk takın.",
+    "es": "Esta unidad no puede borrar el disco. Inserte uno vacío.",
+    "cs": "Vypalovačka nemůže disk smazat. Vložte prázdný disk."
+  },
+  "AutoCalibration.SuspectFit": {
+    "zh-CN": "本次测量不稳定，未得到可保存的几何参数。请刷新后重新测量标定盘。",
+    "zh-TW": "本次測量不穩定，未取得可儲存的幾何參數。請重新整理後再次測量標定片。",
+    "en": "Timing was too unstable to save the fit. Refresh and measure the calibration disc again.",
+    "ja": "測定が不安定で保存できません。更新して再測定してください。",
+    "tr": "Zamanlama kararsız olduğu için sonuç kaydedilemedi. Yenileyip tekrar ölçün.",
+    "es": "Los tiempos son demasiado inestables para guardar el ajuste. Actualice y vuelva a medir.",
+    "cs": "Časování je příliš nestálé pro uložení výsledku. Obnovte seznam a znovu změřte kalibrační disk."
+  },
+  "AutoCalibration.ManualTitle": {
+    "zh-CN": "手动标定",
+    "zh-TW": "手動標定",
+    "en": "Manual calibration",
+    "ja": "手動キャリブレーション",
+    "tr": "Elle kalibrasyon",
+    "es": "Calibración manual",
+    "cs": "Ruční kalibrace"
+  },
+  "AutoCalibration.NavTitle": {
+    "zh-CN": "自动标定（实验性）",
+    "zh-TW": "自動標定（實驗性）",
+    "en": "Automatic calibration\n(experimental)",
+    "ja": "自動校正\n（試験版）",
+    "tr": "Otomatik kalibrasyon\n(deneysel)",
+    "es": "Calibración automática\n(experimental)",
+    "cs": "Automatická kalibrace\n(experimentální)"
+  },
+  "AutoCalibration.DiscStatus": {
+    "zh-CN": "盘片标定状态",
+    "zh-TW": "光碟標定狀態",
+    "en": "Disc calibration status",
+    "ja": "ディスクの校正状況",
+    "tr": "Disk kalibrasyon durumu",
+    "es": "Estado de la calibración",
+    "cs": "Stav kalibrace disku"
+  },
+  "AutoCalibration.Settings": {
+    "zh-CN": "标定设置",
+    "zh-TW": "標定設定",
+    "en": "Calibration settings",
+    "ja": "校正設定",
+    "tr": "Kalibrasyon ayarları",
+    "es": "Ajustes de calibración",
+    "cs": "Nastavení kalibrace"
+  },
+  "AutoCalibration.TotalProgress": {
+    "zh-CN": "总进度",
+    "zh-TW": "總進度",
+    "en": "Overall progress",
+    "ja": "全体の進捗",
+    "tr": "Genel ilerleme",
+    "es": "Progreso total",
+    "cs": "Celkový průběh"
+  },
+  "AutoCalibration.Idle": {
+    "zh-CN": "选择刻录机和测量精度，然后开始标定。",
+    "zh-TW": "選擇燒錄機和測量精度，然後開始標定。",
+    "en": "Choose a recorder and measurement level to start calibration.",
+    "ja": "ドライブと測定精度を選択してください。",
+    "tr": "Başlamak için disk yazıcıyı ve ölçüm düzeyini seçin.",
+    "es": "Elija la grabadora y el nivel de medición para empezar.",
+    "cs": "Pro zahájení kalibrace vyberte vypalovačku a úroveň měření."
+  },
+  "AutoCalibration.SelectDrive": {
+    "zh-CN": "请选择刻录机",
+    "zh-TW": "請選擇燒錄機",
+    "en": "Select a recorder",
+    "ja": "ドライブを選択",
+    "tr": "Disk yazıcı seçin",
+    "es": "Seleccionar grabadora",
+    "cs": "Vyberte vypalovačku"
+  },
+  "AutoCalibration.RefreshBeforeRetry": {
+    "zh-CN": "请刷新后重新检查盘片。",
+    "zh-TW": "請重新整理後再次檢查光碟。",
+    "en": "Refresh to check the disc again.",
+    "ja": "更新して再確認してください。",
+    "tr": "Diski tekrar kontrol etmek için yenileyin.",
+    "es": "Actualice para volver a comprobar el disco.",
+    "cs": "Opakujte kontrolu disku obnovením seznamu."
+  },
+  "AutoCalibration.Quality": {
+    "zh-CN": "测量精度",
+    "zh-TW": "測量精度",
+    "en": "Measurement level",
+    "ja": "測定精度",
+    "tr": "Ölçüm düzeyi",
+    "es": "Nivel de medición",
+    "cs": "Úroveň měření"
+  },
+  "AutoCalibration.Quality.Fast": {
+    "zh-CN": "快速",
+    "zh-TW": "快速",
+    "en": "Fast",
+    "ja": "高速",
+    "tr": "Hızlı",
+    "es": "Rápido",
+    "cs": "Rychlá"
+  },
+  "AutoCalibration.Quality.Standard": {
+    "zh-CN": "标准",
+    "zh-TW": "標準",
+    "en": "Standard",
+    "ja": "標準",
+    "tr": "Standart",
+    "es": "Estándar",
+    "cs": "Standardní"
+  },
+  "AutoCalibration.Quality.Fine": {
+    "zh-CN": "精细",
+    "zh-TW": "精細",
+    "en": "Fine",
+    "ja": "高精度",
+    "tr": "Hassas",
+    "es": "Preciso",
+    "cs": "Přesná"
+  },
+  "AutoCalibration.ResultTitle": {
+    "zh-CN": "标定完成，请命名并保存预设",
+    "zh-TW": "標定完成，請命名並儲存預設",
+    "en": "Calibration complete. Name and save the preset",
+    "ja": "校正完了。名前を付けてプリセットを保存してください",
+    "tr": "Kalibrasyon tamamlandı. Önayarı adlandırıp kaydedin",
+    "es": "Calibración terminada. Asigne un nombre y guarde el preajuste",
+    "cs": "Kalibrace dokončena. Pojmenujte a uložte předvolbu"
+  },
+  "AutoCalibration.PresetSaved": {
+    "zh-CN": "预设已保存",
+    "zh-TW": "預設已儲存",
+    "en": "Preset saved",
+    "ja": "プリセットを保存しました",
+    "tr": "Önayar kaydedildi",
+    "es": "Preajuste guardado",
+    "cs": "Předvolba uložena"
+  },
+  "AutoCalibration.NewDesign": {
+    "zh-CN": "以此预设新建设计",
+    "zh-TW": "使用此預設建立新設計",
+    "en": "Create design with preset",
+    "ja": "プリセットからデザインを作成",
+    "tr": "Önayarla tasarım oluştur",
+    "es": "Crear diseño con el preajuste",
+    "cs": "Vytvořit návrh z předvolby"
+  },
+  "AutoCalibration.CreateDesign": {
+    "zh-CN": "新建设计",
+    "zh-TW": "建立新設計",
+    "en": "Create design",
+    "ja": "デザインを作成",
+    "tr": "Tasarım oluştur",
+    "es": "Crear diseño",
+    "cs": "Vytvořit návrh"
+  },
+  "AutoCalibration.DesignPrompt": {
+    "zh-CN": "已保存「{0}」。要使用这套盘片参数新建设计吗？",
+    "zh-TW": "已儲存「{0}」。要使用這組光碟參數建立新設計嗎？",
+    "en": "“{0}” was saved. Create a new design using its disc geometry?",
+    "ja": "「{0}」を保存しました。このディスク形状で新しいデザインを作成しますか？",
+    "tr": "“{0}” kaydedildi. Bu disk geometrisiyle yeni bir tasarım oluşturulsun mu?",
+    "es": "Se guardó «{0}». ¿Desea crear un diseño con esta geometría de disco?",
+    "cs": "Předvolba „{0}“ byla uložena. Vytvořit nový návrh s touto geometrií disku?"
+  },
+  "AutoCalibration.Stage.Timing": {
+    "zh-CN": "正在检查内、中、外圈转速并选择读速…",
+    "zh-TW": "正在檢查內、中、外圈轉速並選擇讀速…",
+    "en": "Checking spindle speed across the disc and selecting a read speed…",
+    "ja": "各領域の回転数を確認し、読み取り速度を選択中…",
+    "tr": "Diskin farklı bölgelerinde dönüş hızı kontrol ediliyor ve okuma hızı seçiliyor…",
+    "es": "Comprobando el giro por zonas y eligiendo la velocidad de lectura…",
+    "cs": "Kontrolují se otáčky v jednotlivých oblastech disku a vybírá se rychlost čtení…"
+  },
+  "AutoCalibration.Stage.RepeatCheck": {
+    "zh-CN": "正在复测独立扇区，验证拟合结果…",
+    "zh-TW": "正在複測獨立磁區，驗證擬合結果…",
+    "en": "Measuring independent sectors to validate the fit…",
+    "ja": "別のセクターで近似結果を検証中…",
+    "tr": "Uyum bağımsız sektörlerde doğrulanıyor…",
+    "es": "Verificando el ajuste con sectores independientes…",
+    "cs": "Ověřuje se aproximace na nezávislých sektorech…"
+  },
+  "AutoCalibration.Rotation": {
+    "zh-CN": "{0:N0} kB/s · {1:N0} RPM · {2} · 圈间转速差 {3:F2}%",
+    "zh-TW": "{0:N0} kB/s · {1:N0} RPM · {2} · 圈間轉速差 {3:F2}%",
+    "en": "{0:N0} kB/s · {1:N0} RPM · {2} · zone spread {3:F2}%",
+    "ja": "{0:N0} kB/s · {1:N0} RPM · {2} · 領域間の差 {3:F2}%",
+    "tr": "{0:N0} kB/s · {1:N0} dev/dk · {2} · bölge farkı %{3:F2}",
+    "es": "{0:N0} kB/s · {1:N0} rpm · {2} · variación entre zonas {3:F2} %",
+    "cs": "{0:N0} kB/s · {1:N0} ot/min · {2} · rozdíl oblastí {3:F2} %"
+  },
+  "AutoCalibration.Holdout": {
+    "zh-CN": "独立复测 RMS {0:F2}°，覆盖半径 {1:F2}–{2:F2} mm。",
+    "zh-TW": "獨立複測 RMS {0:F2}°，涵蓋半徑 {1:F2}–{2:F2} mm。",
+    "en": "Independent RMS {0:F2}°, measured radii {1:F2}–{2:F2} mm.",
+    "ja": "独立検証 RMS {0:F2}°、測定半径 {1:F2}～{2:F2} mm。",
+    "tr": "Bağımsız RMS {0:F2}°, ölçülen yarıçaplar {1:F2}–{2:F2} mm.",
+    "es": "RMS independiente {0:F2}°, radios medidos {1:F2}–{2:F2} mm.",
+    "cs": "Nezávislá RMS {0:F2}°, naměřené poloměry {1:F2}–{2:F2} mm."
+  },
+  "AutoCalibration.MeasurementLog": {
+    "zh-CN": "自动标定计时：{0}，{1} kB/s，{2:F0} RPM，{3}，{4} 个采样点。拟合 RMS {5:F2}°，独立复测 RMS {6:F2}°。",
+    "zh-TW": "自動標定計時：{0}，{1} kB/s，{2:F0} RPM，{3}，{4} 個取樣點。擬合 RMS {5:F2}°，獨立複測 RMS {6:F2}°。",
+    "en": "Automatic calibration timing: {0}, {1} kB/s, {2:F0} RPM, {3}, {4} samples. Fit RMS {5:F2}°, independent RMS {6:F2}°.",
+    "ja": "自動校正の計時：{0}、{1} kB/s、{2:F0} RPM、{3}、{4} 点。近似 RMS {5:F2}°、独立検証 RMS {6:F2}°。",
+    "tr": "Otomatik kalibrasyon zamanlaması: {0}, {1} kB/s, {2:F0} dev/dk, {3}, {4} örnek. Uyum RMS {5:F2}°, bağımsız RMS {6:F2}°.",
+    "es": "Tiempos de calibración automática: {0}, {1} kB/s, {2:F0} rpm, {3}, {4} muestras. RMS del ajuste {5:F2}°, independiente {6:F2}°.",
+    "cs": "Časování automatické kalibrace: {0}, {1} kB/s, {2:F0} ot/min, {3}, {4} vzorků. RMS aproximace {5:F2}°, nezávislá RMS {6:F2}°."
+  },
+  "AutoCalibration.InvalidLength": {
+    "zh-CN": "标定镜像的扇区数与盘片不匹配。",
+    "zh-TW": "標定映像的磁區數與光碟不符。",
+    "en": "The calibration image has an invalid sector count for this disc.",
+    "ja": "校正イメージのセクター数がこのディスクに適合しません。",
+    "tr": "Kalibrasyon kalıbının sektör sayısı bu disk için geçersiz.",
+    "es": "El número de sectores de la imagen de calibración no es válido para este disco.",
+    "cs": "Počet sektorů kalibračního obrazu není pro tento disk platný."
+  },
+  "AutoCalibration.IncompleteImage": {
+    "zh-CN": "没有读到完整的标定镜像。请检查盘片或更换标定盘。",
+    "zh-TW": "未讀到完整的標定映像。請檢查或更換標定片。",
+    "en": "The calibration image could not be read in full. Check or replace the calibration disc.",
+    "ja": "校正イメージを最後まで読み取れません。ディスクを確認または交換してください。",
+    "tr": "Kalibrasyon kalıbı tam okunamadı. Diski kontrol edin veya değiştirin.",
+    "es": "No se pudo leer toda la imagen de calibración. Revise o cambie el disco.",
+    "cs": "Kalibrační obraz nelze přečíst celý. Disk zkontrolujte nebo vyměňte."
+  },
+  "AutoCalibration.UnstableRead": {
+    "zh-CN": "扇区读取时序波动过大。",
+    "zh-TW": "磁區讀取時序波動過大。",
+    "en": "Sector read timing is too unstable.",
+    "ja": "セクターの読み取り時間が不安定です。",
+    "tr": "Sektör okuma süreleri çok değişken.",
+    "es": "Los tiempos de lectura de sectores son inestables.",
+    "cs": "Doba čtení sektorů příliš kolísá."
+  },
+  "AutoCalibration.NoStableRotation": {
+    "zh-CN": "尝试的读速下，光驱无法稳定地以恒定转速读取全盘。",
+    "zh-TW": "在嘗試的讀速下，光碟機無法穩定地以恆定轉速讀取全片。",
+    "en": "The recorder could not maintain a stable rotation rate across the disc at the tested speeds.",
+    "ja": "試した速度ではディスク全域で回転数を一定に保てませんでした。",
+    "tr": "Sürücü, denenen hızlarda diskin tamamında sabit dönüş hızını koruyamadı.",
+    "es": "La unidad no mantuvo un giro estable en todo el disco a las velocidades probadas.",
+    "cs": "Při zkoušených rychlostech vypalovačka neudržela stálé otáčky po celém disku."
+  },
+  "AutoCalibration.RotationChanged": {
+    "zh-CN": "测量期间光驱转速发生变化，请重新测量。",
+    "zh-TW": "測量期間光碟機轉速發生變化，請重新測量。",
+    "en": "The spindle speed changed during measurement. Measure the disc again.",
+    "ja": "測定中に回転数が変化しました。再測定してください。",
+    "tr": "Ölçüm sırasında dönüş hızı değişti. Tekrar ölçün.",
+    "es": "El giro cambió durante la medición. Vuelva a medir.",
+    "cs": "Během měření se změnily otáčky disku. Měření opakujte."
+  },
+  "AutoCalibration.IncompleteSpan": {
+    "zh-CN": "可靠采样未覆盖盘片内外圈，本次结果无法保存。",
+    "zh-TW": "可靠取樣未涵蓋光碟內外圈，本次結果無法儲存。",
+    "en": "Reliable samples did not cover both the inner and outer disc.",
+    "ja": "内周と外周の両方で信頼できる測定値を得られませんでした。",
+    "tr": "Güvenilir örnekler hem iç hem dış bölgeyi kapsamadı.",
+    "es": "Las muestras fiables no cubren ambas zonas del disco, interior y exterior.",
+    "cs": "Spolehlivé vzorky nepokrývají vnitřní i vnější oblast disku."
+  },
+  "AutoCalibration.InvalidGeometry": {
+    "zh-CN": "拟合的半径或轨距超出该盘型的合理范围。",
+    "zh-TW": "擬合的半徑或軌距超出該光碟類型的合理範圍。",
+    "en": "The fitted radii or track pitch are outside this medium’s plausible range.",
+    "ja": "推定した半径またはトラックピッチがメディアの想定範囲外です。",
+    "tr": "Hesaplanan yarıçaplar veya iz aralığı bu ortam için beklenen aralığın dışında.",
+    "es": "Los radios o el paso de pista calculados quedan fuera del intervalo previsto para este medio.",
+    "cs": "Vypočtené poloměry nebo rozteč stop jsou mimo očekávaný rozsah média."
+  },
+  "AutoCalibration.OffsetTitle": {
+    "zh-CN": "DVD 读取偏移修正",
+    "zh-TW": "DVD 讀取偏移修正",
+    "en": "DVD read-completion correction",
+    "ja": "DVD読み取り完了位置の補正",
+    "tr": "DVD okuma bitişi düzeltmesi",
+    "es": "Corrección del fin de lectura de DVD",
+    "cs": "Korekce konce čtení DVD"
+  },
+  "AutoCalibration.OffsetHint": {
+    "zh-CN": "少数光驱会让刻出的 DVD 图案从内圈到外圈逐渐扭曲。遇到这种情况，可展开「DVD 读取偏移修正」。",
+    "zh-TW": "少數光碟機會讓燒錄的 DVD 圖案從內圈到外圈逐漸扭曲。遇到這種情況，可展開「DVD 讀取偏移修正」。",
+    "en": "Some optical drives cause DVD artwork to twist from the inner edge to the outer edge. Open DVD read-completion correction if this happens.",
+    "ja": "一部のドライブではDVDの図柄が内周から外周にかけてねじれます。その場合は読み取り完了位置の補正を開いてください。",
+    "tr": "Bazı sürücülerde DVD deseni içten dışa doğru burulur. Bu durumda DVD okuma bitişi düzeltmesini açın.",
+    "es": "Algunas unidades deforman el dibujo del DVD del centro al borde. Si ocurre, abra la corrección del fin de lectura de DVD.",
+    "cs": "U některých mechanik se obraz DVD od vnitřního okraje k vnějšímu stáčí. V tom případě otevřete korekci konce čtení DVD."
+  },
+  "AutoCalibration.OffsetOpen": {
+    "zh-CN": "打开 DVD 测量记录",
+    "zh-TW": "開啟 DVD 測量記錄",
+    "en": "Open DVD measurement",
+    "ja": "DVD測定記録を開く",
+    "tr": "DVD ölçümünü aç",
+    "es": "Abrir medición de DVD",
+    "cs": "Otevřít měření DVD"
+  },
+  "AutoCalibration.OffsetRecordFilter": {
+    "zh-CN": "DVD 测量记录|*.dvd-offset.json",
+    "zh-TW": "DVD 測量記錄|*.dvd-offset.json",
+    "en": "DVD measurements|*.dvd-offset.json",
+    "ja": "DVD測定記録|*.dvd-offset.json",
+    "tr": "DVD ölçümleri|*.dvd-offset.json",
+    "es": "Mediciones de DVD|*.dvd-offset.json",
+    "cs": "Měření DVD|*.dvd-offset.json"
+  },
+  "AutoCalibration.OffsetSectors": {
+    "zh-CN": "额外的读取完成偏移（扇区）",
+    "zh-TW": "額外的讀取完成偏移（磁區）",
+    "en": "Additional read-completion offset (sectors)",
+    "ja": "読み取り完了位置の追加補正（セクター）",
+    "tr": "Ek okuma bitişi kayması (sektör)",
+    "es": "Desfase adicional del fin de lectura (sectores)",
+    "cs": "Dodatečný posun konce čtení (sektory)"
+  },
+  "AutoCalibration.OffsetRefit": {
+    "zh-CN": "用所选偏移重新拟合",
+    "zh-TW": "用所選偏移重新擬合",
+    "en": "Refit with selected offset",
+    "ja": "選択した補正値で再計算",
+    "tr": "Seçili kaymayla yeniden hesapla",
+    "es": "Recalcular con el desfase elegido",
+    "cs": "Přepočítat se zvoleným posunem"
+  },
+  "AutoCalibration.OffsetCreateCheck": {
+    "zh-CN": "生成十字检查盘记录",
+    "zh-TW": "產生十字檢查片記錄",
+    "en": "Create crosshair check record",
+    "ja": "十字検証用の記録を作成",
+    "tr": "Artı işaretli kontrol kaydı oluştur",
+    "es": "Crear registro de control con cruz",
+    "cs": "Vytvořit kontrolní záznam s křížem"
+  },
+  "AutoCalibration.OffsetCompare": {
+    "zh-CN": "比较已描线的检查盘记录",
+    "zh-TW": "比較已描線的檢查片記錄",
+    "en": "Compare a traced check record",
+    "ja": "トレース済みの記録を比較",
+    "tr": "İşaretlenmiş kontrol kaydını karşılaştır",
+    "es": "Comparar registro trazado",
+    "cs": "Porovnat záznam s vyznačenými body"
+  },
+  "AutoCalibration.OffsetTargetFilter": {
+    "zh-CN": "十字标定记录|*.calibration.json",
+    "zh-TW": "十字標定記錄|*.calibration.json",
+    "en": "Crosshair calibration records|*.calibration.json",
+    "ja": "十字校正記録|*.calibration.json",
+    "tr": "Artı işaretli kalibrasyon kayıtları|*.calibration.json",
+    "es": "Registros de calibración con cruz|*.calibration.json",
+    "cs": "Kalibrační záznamy s křížem|*.calibration.json"
+  },
+  "AutoCalibration.OffsetCheckInstructions": {
+    "zh-CN": "在「手动标定」打开此记录并刻录检查盘。导入实盘照片，校正照片后沿同一条十字臂从内圈到外圈描点。保存记录，再回这里比较偏移。",
+    "zh-TW": "在「手動標定」開啟此記錄並燒錄檢查片。匯入實片照片，校正後沿同一條十字臂從內圈到外圈描點。儲存記錄，再回這裡比較偏移。",
+    "en": "Open this record in Manual calibration and burn the check disc. Import and rectify its photo, trace one crosshair arm from the inner to the outer region, then save the record and compare it here.",
+    "ja": "手動キャリブレーションでこの記録を開き、検証用ディスクを書き込みます。写真を取り込んで補正し、十字の片腕を内周から外周までトレースして保存し、ここで比較します。",
+    "tr": "Kaydı elle kalibrasyonda açıp kontrol diskini yazın. Fotoğrafı içe aktarıp düzeltin. Artı işaretinin tek kolunu içten dışa işaretleyin, kaydedip burada karşılaştırın.",
+    "es": "Abra el registro en Calibración manual y grabe el disco de control. Importe y rectifique la foto, trace un brazo de la cruz de dentro hacia fuera, guarde el registro y compárelo aquí.",
+    "cs": "Otevřete záznam v ruční kalibraci a vypalte kontrolní disk. Importujte a narovnejte fotografii, vyznačte jedno rameno kříže od středu k okraji, záznam uložte a zde porovnejte."
+  },
+  "AutoCalibration.OffsetRecordWriteFailed": {
+    "zh-CN": "测量记录未能保存到本机。关闭程序前仍可用本次结果修正。",
+    "zh-TW": "測量記錄未能儲存到本機。關閉程式前仍可用本次結果修正。",
+    "en": "The measurement could not be saved locally. It remains available for correction until the app closes.",
+    "ja": "測定記録を保存できませんでした。アプリを閉じるまでは補正に使用できます。",
+    "tr": "Ölçüm yerel olarak kaydedilemedi. Uygulama kapanana kadar düzeltmede kullanılabilir.",
+    "es": "No se pudo guardar la medición localmente. Podrá usarla para corregir hasta cerrar la aplicación.",
+    "cs": "Měření nelze uložit místně. Pro korekci je dostupné do zavření aplikace."
+  },
+  "AutoCalibration.OffsetRefitReady": {
+    "zh-CN": "已按 {0:+0;-0;0} 扇区重新拟合。请命名并另存预设。",
+    "zh-TW": "已按 {0:+0;-0;0} 磁區重新擬合。請命名並另存預設。",
+    "en": "Fit recalculated at {0:+0;-0;0} sectors. Name and save the result as a new preset.",
+    "ja": "{0:+0;-0;0} セクターで再計算しました。名前を付けて新しいプリセットに保存してください。",
+    "tr": "{0:+0;-0;0} sektör kaymayla yeniden hesaplandı. Sonucu adlandırıp yeni önayar olarak kaydedin.",
+    "es": "Ajuste recalculado con {0:+0;-0;0} sectores. Asigne un nombre y guarde un preajuste nuevo.",
+    "cs": "Přepočítáno s posunem {0:+0;-0;0} sektorů. Výsledek pojmenujte a uložte jako novou předvolbu."
+  },
+  "AutoCalibration.OffsetMatch": {
+    "zh-CN": "建议 {0:+0;-0;0} 扇区。照片角度 RMS {1:F2}°。选择「重新拟合」应用。",
+    "zh-TW": "建議 {0:+0;-0;0} 磁區。照片角度 RMS {1:F2}°。選擇「重新擬合」套用。",
+    "en": "Suggested offset: {0:+0;-0;0} sectors. Photo angular RMS {1:F2}°. Select Refit to apply.",
+    "ja": "推奨値は {0:+0;-0;0} セクターです。写真の角度 RMS {1:F2}°。再計算して適用してください。",
+    "tr": "Önerilen kayma {0:+0;-0;0} sektör. Fotoğraf açı RMS değeri {1:F2}°. Uygulamak için yeniden hesaplayın.",
+    "es": "Desfase sugerido de {0:+0;-0;0} sectores. RMS angular de la foto {1:F2}°. Pulse Recalcular para aplicarlo.",
+    "cs": "Doporučený posun je {0:+0;-0;0} sektorů. Úhlová RMS fotografie {1:F2}°. Použijte přepočet."
+  },
+  "AutoCalibration.OffsetAmbiguous": {
+    "zh-CN": "照片无法可靠区分偏移。请复核同一条十字臂的描点，或使用「手动标定」的精细标定。",
+    "zh-TW": "照片無法可靠區分偏移。請確認同一條十字臂的描點，或使用「手動標定」的精細標定。",
+    "en": "The photo did not distinguish the offsets reliably. Check the points on one crosshair arm, or use Fine calibration in Manual calibration.",
+    "ja": "写真から補正値を判別できません。十字の片腕の点を確認するか、手動キャリブレーションで精密校正を行ってください。",
+    "tr": "Fotoğraftan kayma belirlenemedi. Tek koldaki noktaları kontrol edin veya elle kalibrasyonda hassas kalibrasyonu kullanın.",
+    "es": "La foto no permite distinguir los desfases. Revise los puntos de un solo brazo o use la calibración fina en Calibración manual.",
+    "cs": "Fotografie neumožňuje spolehlivě určit posun. Zkontrolujte body na jednom rameni nebo použijte jemnou kalibraci v ruční kalibraci."
+  },
+  "AutoCalibration.OffsetNeedTrace": {
+    "zh-CN": "请导入已校正照片且包含同一条十字臂描点的记录。内圈、中圈、外圈各至少描两个分开的位置。",
+    "zh-TW": "請匯入已校正照片且包含同一條十字臂描點的記錄。內圈、中圈、外圈各至少描兩個分開的位置。",
+    "en": "Import a record with a rectified photo and points on a single crosshair arm. Trace at least two separated points in each of the inner, middle and outer regions.",
+    "ja": "補正済み写真と十字の片腕の点を含む記録を読み込んでください。内周・中央・外周の各領域で離れた点を2点以上指定します。",
+    "tr": "Düzeltilmiş fotoğraf ve tek kolda noktalar içeren bir kayıt alın. İç, orta ve dış bölgelerin her birinde birbirinden uzak en az iki nokta işaretleyin.",
+    "es": "Importe un registro con la foto rectificada y puntos en un solo brazo. Marque al menos dos puntos separados en cada zona, interior, media y exterior.",
+    "cs": "Načtěte záznam s opravenou fotografií a body na jednom rameni kříže. Ve vnitřní, střední i vnější oblasti vyznačte alespoň dva vzájemně vzdálené body."
+  },
+  "AutoCalibration.OffsetWrongTarget": {
+    "zh-CN": "检查盘记录与当前测量的生成参数不匹配。请选择对应的测量记录和检查盘。",
+    "zh-TW": "檢查片記錄與目前測量的產生參數不符。請選擇對應的測量記錄和檢查片。",
+    "en": "This check target was generated with different parameters. Select the matching measurement and check record.",
+    "ja": "検証パターンのパラメーターが異なります。対応する測定記録と検証記録を選択してください。",
+    "tr": "Kontrol deseni farklı parametrelerle oluşturulmuş. Eşleşen ölçüm ve kontrol kaydını seçin.",
+    "es": "El patrón se creó con otros parámetros. Elija la medición y el registro de control correspondientes.",
+    "cs": "Kontrolní vzor má jiné parametry. Vyberte odpovídající měření a kontrolní záznam."
+  },
+  "AutoCalibration.InvalidTimingRecord": {
+    "zh-CN": "DVD 测量记录无效或不完整。",
+    "zh-TW": "DVD 測量記錄無效或不完整。",
+    "en": "The DVD measurement record is invalid or incomplete.",
+    "ja": "DVD測定記録が無効または不完全です。",
+    "tr": "DVD ölçüm kaydı geçersiz veya eksik.",
+    "es": "El registro de medición del DVD no es válido o está incompleto.",
+    "cs": "Záznam měření DVD je neplatný nebo neúplný."
+  },
+  "AutoCalibration.InvalidCompletionOffset": {
+    "zh-CN": "DVD 偏移必须为 0、±16 或 ±32 扇区。",
+    "zh-TW": "DVD 偏移必須為 0、±16 或 ±32 磁區。",
+    "en": "The DVD offset must be 0, ±16 or ±32 sectors.",
+    "ja": "DVDの補正値は 0、±16、±32 セクターから選択してください。",
+    "tr": "DVD kayması 0, ±16 veya ±32 sektör olmalıdır.",
+    "es": "El desfase del DVD debe ser de 0, ±16 o ±32 sectores.",
+    "cs": "Posun DVD musí být 0, ±16 nebo ±32 sektorů."
+  }
+}
